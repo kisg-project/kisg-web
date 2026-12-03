@@ -107,11 +107,13 @@ select ok(
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000001703", "role": "authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000001703', true);
 select ok(
   (select count(*) from public.approval_tasks where requester_id = '00000000-0000-4000-8000-000000001703') > 0,
   'pengaju melihat riwayat persetujuannya'
 );
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000001705", "role": "authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000001705', true);
 select is(
   (select count(*)::integer from public.approval_tasks),
   0,
@@ -130,6 +132,7 @@ select throws_ok(
   '42501', null, 'hanya Direktur Utama yang mengatur alur'
 );
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000001701", "role": "authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000001701', true);
 select lives_ok(
   format(
     $$select public.save_approval_flow('absen_luar_lokasi', 48, 6, '[{"kind": "jabatan", "position_id": "%s"}, {"kind": "atasan", "label": ""}]'::jsonb)$$,
