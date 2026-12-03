@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrgPosition } from "./types";
-import { coverageFor, delegateOptions, vacantCount } from "./utils";
+import { coverageFor, delegateOptions, departmentTree, filledCount, vacantCount } from "./utils";
 
 const person = (id: string) => ({ id, name: `Orang ${id}` });
 const holder = (id: string) => ({ id: `h-${id}`, person: person(id), startedAt: "2026-11-23" });
@@ -83,5 +83,51 @@ describe("vacantCount dan delegateOptions", () => {
     expect(vacantCount(tree)).toBe(2);
     const b = tree[2];
     expect(b ? delegateOptions(b, tree).map((item) => item.id) : []).toEqual(["du"]);
+  });
+});
+
+describe("departmentTree", () => {
+  const inDept = (item: OrgPosition, departmentId: string): OrgPosition => ({
+    ...item,
+    departmentId,
+  });
+  const tree = [
+    inDept(position("gm", null, ["g"]), "direksi"),
+    position("mgr", "gm", ["m"]),
+    position("site", "mgr"),
+    position("qc", "site", ["q"]),
+    position("qs", "mgr"),
+    position("gudang", "site"),
+  ];
+
+  it("menyusun jabatan bertingkat dengan urutan atasan lalu bawahan", () => {
+    expect(departmentTree("d", tree).map((row) => [row.position.id, row.depth])).toEqual([
+      ["mgr", 0],
+      ["site", 1],
+      ["qc", 2],
+      ["gudang", 2],
+      ["qs", 1],
+    ]);
+  });
+
+  it("jabatan teratas mencatat atasan dari departemen lain", () => {
+    const [first, second] = departmentTree("d", tree);
+    expect(first?.outsideParent?.id).toBe("gm");
+    expect(second?.outsideParent).toBeNull();
+  });
+
+  it("atasan di departemen lain menjadikan jabatan sebagai akar", () => {
+    const other = [...tree, inDept(position("beli", "mgr"), "pembelian")];
+    expect(
+      departmentTree("pembelian", other).map((row) => [
+        row.position.id,
+        row.depth,
+        row.outsideParent?.id,
+      ]),
+    ).toEqual([["beli", 0, "mgr"]]);
+  });
+
+  it("menghitung jabatan terisi", () => {
+    expect(filledCount(tree)).toBe(3);
   });
 });
