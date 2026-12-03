@@ -92,9 +92,10 @@ select is(
   'tugas lama ditandai dieskalasi'
 );
 select ok(
-  '00000000-0000-4000-8000-000000001701' = any (
-    (select assignee_ids from public.approval_tasks
-     where doc_id = '00000000-0000-4000-8000-000000001712' and status = 'menunggu')
+  exists (
+    select 1 from public.approval_tasks
+    where doc_id = '00000000-0000-4000-8000-000000001712' and status = 'menunggu'
+      and '00000000-0000-4000-8000-000000001701'::uuid = any (assignee_ids)
   ),
   'eskalasi naik ke atasan, berakhir di Direktur Utama'
 );
