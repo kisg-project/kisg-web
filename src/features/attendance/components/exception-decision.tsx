@@ -20,9 +20,15 @@ export function ExceptionDecision({
   const router = useRouter();
   const [open, setOpen] = useState<ApprovalDecision | null>(null);
   const { execute, result, isPending, reset } = useAction(decideExceptionAction, {
-    onSuccess: ({ input }) => {
+    onSuccess: ({ input, data }) => {
       setOpen(null);
-      toast.success(input.decision === "disetujui" ? "Pengajuan disetujui." : "Pengajuan ditolak.");
+      toast.success(
+        input.decision === "ditolak"
+          ? "Pengajuan ditolak."
+          : !data.final
+            ? "Disetujui, diteruskan ke penyetuju berikutnya."
+            : "Pengajuan disetujui.",
+      );
       router.refresh();
     },
   });

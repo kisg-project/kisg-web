@@ -18,10 +18,15 @@ const writes: { table: string; op: string; values?: unknown; filters: [string, u
 vi.mock("@/env", () => ({ env: {} }));
 
 const notifications = vi.hoisted(() => ({
-  approversOf: vi.fn(() => Promise.resolve(["owner-1"])),
   notify: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@/features/notifications/server", () => notifications);
+const approvals = vi.hoisted(() => ({
+  openApprovalAssignees: vi.fn(() => Promise.resolve(["atasan-1"])),
+  confirmSignature: vi.fn(),
+  signerUserAgent: vi.fn(),
+}));
+vi.mock("@/features/approvals/server", () => approvals);
 
 function from(table: string) {
   const write: { table: string; op: string; values?: unknown; filters: [string, unknown][] } = {
@@ -205,13 +210,13 @@ describe("requestExceptionAction", () => {
     expect(result.data).toEqual({ id: RECORD });
     expect(rpcCalls[0]?.name).toBe("request_attendance_exception");
     expect(rpcCalls[0]?.args.p_reason).toBe("Survei lahan calon pembeli.");
-    expect(notifications.approversOf).toHaveBeenCalledWith(USER, ["owner", "admin"]);
+    expect(approvals.openApprovalAssignees).toHaveBeenCalledWith("absen_luar_lokasi", RECORD);
     expect(notifications.notify).toHaveBeenCalledWith(
-      ["owner-1"],
+      ["atasan-1"],
       expect.objectContaining({
         kind: "absen_luar_lokasi_diajukan",
         title: "Karyawan Uji mengajukan absen masuk di luar lokasi",
-        href: "/portal/owner/absensi",
+        href: "/portal/persetujuan",
         dedupeKey: `absen-luar:${RECORD}:diajukan`,
         email: true,
       }),

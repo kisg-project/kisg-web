@@ -8,6 +8,7 @@ import {
   CheckmarkCircle02Icon,
   Clock01Icon,
   InboxIcon,
+  Task01Icon,
   UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type AppIcon } from "@/components/shared/icon";
@@ -28,6 +29,8 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   lead_baru: { icon: UserAdd01Icon, tone: "bg-info-100 text-info-800" },
   lead_antrean: { icon: InboxIcon, tone: "bg-warning-100 text-warning-800" },
   lead_sla_lewat: { icon: Clock01Icon, tone: "bg-danger-100 text-danger-700" },
+  persetujuan_baru: { icon: Task01Icon, tone: "bg-violet-100 text-violet-700" },
+  persetujuan_pengingat: { icon: Clock01Icon, tone: "bg-warning-100 text-warning-800" },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {

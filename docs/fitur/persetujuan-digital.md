@@ -35,9 +35,11 @@ Aturan ini berlaku untuk semua alur persetujuan: pengajuan dana (PRA, PR, RMBS, 
 
 ## Cakupan
 Persetujuan
-- [ ] Rantai persetujuan per jenis dokumen yang diatur owner, dengan langkah jabatan dan langkah fungsi (keuangan, HR)
-- [ ] Lewati otomatis jabatan kosong, nonaktif, atau pengaju sendiri, naik ke atasan, berakhir di Direktur Utama
-- [ ] Delegasi saat cuti dan eskalasi saat lewat batas waktu
+- [x] Rantai persetujuan per jenis dokumen yang diatur owner, dengan langkah jabatan dan langkah fungsi (keuangan, HR) (`/portal/owner/alur-persetujuan`)
+- [x] Lewati otomatis jabatan kosong, nonaktif, atau pengaju sendiri, naik ke atasan, berakhir di Direktur Utama
+- [x] Delegasi saat cuti (Akun saya, "Tidak di kantor") dan eskalasi saat lewat batas waktu (pg_cron tiap 15 menit, pengingat sebelum batas)
+- [x] Kotak masuk `/portal/persetujuan`: menunggu saya, di penyetuju lain (Direktur Utama), pengajuan saya, keputusan saya
+- [x] Direktur Utama bisa memutuskan langsung di langkah mana pun (tercatat sebagai keputusan Direktur Utama)
 - [ ] Riwayat langkah yang dilewati di halaman dokumen dan PDF
 - [x] Tabel `approval_stamps` tanpa policy tulis, trigger menolak update dan delete
 - [x] Fungsi keputusan hanya dari server setelah verifikasi
@@ -57,8 +59,10 @@ e-Meterai
 ## Data
 `approval_stamps`, `webauthn_credentials`, `webauthn_challenges`, fungsi `document_hash`, `verify_approval`.
 
+Rantai: `approval_settings` (batas waktu dan pengingat per jenis dokumen), `approval_flow_steps` (langkah `atasan` atau `jabatan`, `min_amount` untuk dokumen bernominal), `approval_tasks` (satu tugas terbuka per dokumen, `assignee_ids`, status `menunggu`, `disetujui`, `ditolak`, `dilewati`, `dieskalasi`, `dibatalkan`), `approval_delegations` (tidak di kantor, pengganti opsional). Fungsi `private.approval_advance`, `public.approval_escalate` (cron `approval-escalate`), `public.save_approval_flow` (khusus Direktur Utama), `public.open_approval_assignees` (server).
+
 ## Test
-pgTAP `10_approvals`, `11_webauthn`. E2E `e2e/owner/sidik-jari.spec.ts`, `kehadiran.spec.ts`.
+pgTAP `10_approvals`, `11_webauthn`, `17_approval_chain`. E2E `e2e/owner/sidik-jari.spec.ts`, `kehadiran.spec.ts`, `persetujuan.spec.ts`.
 
 ## Data dari owner
 - Distributor e-Meterai yang dipilih (Peruri Digital Security, Mitra Pajakku, Mitracomm, Finnet, Pos Indonesia, atau Mekari Sign) dan apakah mau API.

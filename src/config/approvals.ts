@@ -1,4 +1,3 @@
-/** Persetujuan digital (CLAUDE.md bagian 8). Sama dengan enum Postgres approval_decision dan approval_doc_type. */
 export const APPROVAL_DECISIONS = ["disetujui", "ditolak"] as const;
 export type ApprovalDecision = (typeof APPROVAL_DECISIONS)[number];
 
@@ -8,6 +7,40 @@ export type ApprovalDocType = (typeof APPROVAL_DOC_TYPES)[number];
 export const APPROVAL_DOC_LABEL: Record<ApprovalDocType, string> = {
   absen_luar_lokasi: "Absen di luar lokasi",
 };
+
+export const APPROVAL_DOC_HAS_AMOUNT: Record<ApprovalDocType, boolean> = {
+  absen_luar_lokasi: false,
+};
+
+export const APPROVAL_STEP_KINDS = ["atasan", "jabatan"] as const;
+export type ApprovalStepKind = (typeof APPROVAL_STEP_KINDS)[number];
+
+export const APPROVAL_STEP_KIND_LABEL: Record<ApprovalStepKind, string> = {
+  atasan: "Atasan langsung",
+  jabatan: "Jabatan tertentu",
+};
+
+export const APPROVAL_TASK_STATUSES = [
+  "menunggu",
+  "disetujui",
+  "ditolak",
+  "dilewati",
+  "dieskalasi",
+  "dibatalkan",
+] as const;
+export type ApprovalTaskStatus = (typeof APPROVAL_TASK_STATUSES)[number];
+
+export const APPROVAL_TASK_STATUS_LABEL: Record<ApprovalTaskStatus, string> = {
+  menunggu: "Menunggu",
+  disetujui: "Disetujui",
+  ditolak: "Ditolak",
+  dilewati: "Dilewati",
+  dieskalasi: "Naik ke atasan",
+  dibatalkan: "Selesai",
+};
+
+export const APPROVAL_MAX_STEPS = 8;
+export const AWAY_MAX_DAYS = 90;
 
 export const APPROVAL_DECISION_LABEL: Record<ApprovalDecision, string> = {
   disetujui: "Disetujui",

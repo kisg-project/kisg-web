@@ -1,0 +1,191 @@
+import type { Metadata } from "next";
+import {
+  Clock01Icon,
+  SecurityCheckIcon,
+  Task01Icon,
+  UserMultiple02Icon,
+} from "@hugeicons/core-free-icons";
+import { Icon, type AppIcon } from "@/components/shared/icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { EmptyState } from "@/components/shared/state-message";
+import {
+  APPROVAL_DOC_LABEL,
+  APPROVAL_TASK_STATUS_LABEL,
+  type ApprovalTaskStatus,
+} from "@/config/approvals";
+import { ExceptionCard, getExceptionsByIds, type OverviewException } from "@/features/attendance";
+import {
+  activeCredential,
+  getApprovalInbox,
+  type ApprovalTaskView,
+} from "@/features/approvals/server";
+import { requirePortalUser } from "@/features/auth";
+import { formatDateTimeWIB } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Persetujuan" };
+
+const STATUS_TONE: Record<ApprovalTaskStatus, string> = {
+  menunggu: "bg-warning-50 text-warning-800 dark:bg-warning-950 dark:text-warning-200",
+  disetujui: "bg-success-50 text-success-800 dark:bg-success-950 dark:text-success-200",
+  ditolak: "bg-danger-50 text-danger-700 dark:bg-danger-950 dark:text-danger-200",
+  dilewati: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
+  dieskalasi: "bg-info-50 text-info-800 dark:bg-info-950 dark:text-info-200",
+  dibatalkan: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
+};
+
+function deadline(task: ApprovalTaskView): string {
+  if (!task.dueAt) return task.label;
+  return `${task.label}, ${task.overdue ? "lewat batas" : "batas"} ${formatDateTimeWIB(task.dueAt)}`;
+}
+
+function Heading({
+  id,
+  icon,
+  title,
+  count,
+}: {
+  id: string;
+  icon: AppIcon;
+  title: string;
+  count?: number;
+}) {
+  return (
+    <h2 id={id} className="flex items-center gap-2 text-sm font-semibold">
+      <Icon icon={icon} className="size-5" />
+      {title}
+      {count ? (
+        <span className="rounded-full bg-warning-100 px-2.5 py-0.5 text-xs font-semibold text-warning-800 tabular-nums">
+          {count}
+        </span>
+      ) : null}
+    </h2>
+  );
+}
+
+function TaskRow({ task, detail }: { task: ApprovalTaskView; detail: string }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+      <span className="grid min-w-0 gap-0.5 text-xs">
+        <span className="text-[0.8125rem] font-semibold">{APPROVAL_DOC_LABEL[task.docType]}</span>
+        <span className="text-muted-foreground">{detail}</span>
+      </span>
+      <span
+        className={cn(
+          "rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold",
+          STATUS_TONE[task.status],
+        )}
+      >
+        {APPROVAL_TASK_STATUS_LABEL[task.status]}
+      </span>
+    </li>
+  );
+}
+
+export default async function ApprovalInboxPage() {
+  const user = await requirePortalUser(undefined, { skipWorkReport: true });
+  const isOwner = user.roles.includes("owner");
+  const [inbox, credential] = await Promise.all([
+    getApprovalInbox(user.id, isOwner),
+    activeCredential(user.id),
+  ]);
+  const open = [...inbox.waiting, ...inbox.others];
+  const exceptions = await getExceptionsByIds(open.map((task) => task.docId));
+  const docOf = new Map<string, OverviewException>(exceptions.map((item) => [item.id, item]));
+  const cards = (tasks: readonly ApprovalTaskView[], context: (task: ApprovalTaskView) => string) =>
+    tasks.flatMap((task) => {
+      const item = docOf.get(task.docId);
+      return item
+        ? [
+            <ExceptionCard
+              key={task.id}
+              item={item}
+              fingerprint={Boolean(credential)}
+              context={context(task)}
+            />,
+          ]
+        : [];
+    });
+
+  return (
+    <div className="tone-amber grid grid-cols-[minmax(0,1fr)] gap-5">
+      <PageHeader title="Persetujuan" description="Pengajuan yang menunggu keputusan Anda" />
+
+      <section aria-labelledby="menunggu-anda" className="grid gap-3">
+        <Heading
+          id="menunggu-anda"
+          icon={Task01Icon}
+          title="Menunggu Anda"
+          count={inbox.waiting.length}
+        />
+        {inbox.waiting.length === 0 ? (
+          <EmptyState
+            title="Tidak ada yang menunggu persetujuan Anda"
+            description="Pengajuan baru masuk ke sini dan ke lonceng notifikasi."
+          />
+        ) : (
+          <ul aria-label="Menunggu persetujuan Anda" className="grid gap-3 lg:grid-cols-2">
+            {cards(inbox.waiting, (task) => deadline(task))}
+          </ul>
+        )}
+      </section>
+
+      {inbox.others.length > 0 ? (
+        <section aria-labelledby="penyetuju-lain" className="grid gap-3">
+          <Heading
+            id="penyetuju-lain"
+            icon={UserMultiple02Icon}
+            title="Di penyetuju lain"
+            count={inbox.others.length}
+          />
+          <ul aria-label="Menunggu penyetuju lain" className="grid gap-3 lg:grid-cols-2">
+            {cards(
+              inbox.others,
+              (task) => `Menunggu ${task.assigneeNames.join(", ")} (${deadline(task)})`,
+            )}
+          </ul>
+        </section>
+      ) : null}
+
+      {inbox.requested.length > 0 ? (
+        <section aria-labelledby="pengajuan-saya" className="grid gap-3">
+          <Heading id="pengajuan-saya" icon={Clock01Icon} title="Pengajuan saya" />
+          <ul
+            aria-label="Pengajuan saya"
+            className="divide-y divide-(--line-soft) overflow-hidden rounded-xl border border-(--line-strong) bg-card"
+          >
+            {inbox.requested.map((task) => (
+              <TaskRow
+                key={task.id}
+                task={task}
+                detail={
+                  task.status === "menunggu"
+                    ? `Di ${task.assigneeNames.join(", ")} (${task.label})`
+                    : `${task.label}, ${formatDateTimeWIB(task.actedAt ?? task.createdAt)}`
+                }
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {inbox.history.length > 0 ? (
+        <section aria-labelledby="riwayat-keputusan" className="grid gap-3">
+          <Heading id="riwayat-keputusan" icon={SecurityCheckIcon} title="Keputusan saya" />
+          <ul
+            aria-label="Keputusan saya"
+            className="divide-y divide-(--line-soft) overflow-hidden rounded-xl border border-(--line-strong) bg-card"
+          >
+            {inbox.history.map((task) => (
+              <TaskRow
+                key={task.id}
+                task={task}
+                detail={`${task.requesterName}, ${formatDateTimeWIB(task.actedAt ?? task.createdAt)}`}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}

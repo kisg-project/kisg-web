@@ -7,3 +7,5 @@ export {
 } from "./schemas/approval";
 export { FingerprintSetup } from "./components/fingerprint-setup";
 export { ResetFingerprintButton } from "./components/reset-fingerprint-button";
+export { FlowCard } from "./components/flow-editor";
+export { AwayPanel } from "./components/away-panel";

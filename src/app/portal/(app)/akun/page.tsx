@@ -2,18 +2,21 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/shared/page-header";
 import { ROLE_LABELS } from "@/config/roles";
 import { ChangePasswordForm, ProfileForm, ProfilePhotoForm } from "@/features/account";
-import { FingerprintSetup } from "@/features/approvals";
-import { activeCredential } from "@/features/approvals/server";
+import { AwayPanel, FingerprintSetup } from "@/features/approvals";
+import { activeCredential, getAwayOverview } from "@/features/approvals/server";
 import { requirePortalUser } from "@/features/auth";
 import { PushSetup } from "@/features/notifications";
 import { pushConfigured } from "@/features/notifications/server";
 import { env } from "@/env";
+import { getOrgChart } from "@/features/organization/server";
 import { avatarUrl } from "@/features/users";
 
 export const metadata: Metadata = { title: "Akun saya" };
 
 export default async function AccountPage() {
   const user = await requirePortalUser(undefined, { skipWorkReport: true });
+  const [away, chart] = await Promise.all([getAwayOverview(user.id), getOrgChart()]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
   const panel = "rounded-xl border border-(--line-strong) bg-card p-4";
   const heading = "mb-3 text-sm font-semibold";
   return (
@@ -58,6 +61,14 @@ export default async function AccountPage() {
             Sidik jari
           </h2>
           <FingerprintSetup registered={await activeCredential(user.id)} />
+        </section>
+
+        <section aria-labelledby="akun-tidak-di-kantor" className={panel}>
+          <AwayPanel
+            away={away}
+            today={today}
+            people={chart.employees.filter((person) => person.id !== user.id)}
+          />
         </section>
 
         <section aria-labelledby="akun-notifikasi" className={panel}>
