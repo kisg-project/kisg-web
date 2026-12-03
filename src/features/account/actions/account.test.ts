@@ -166,7 +166,7 @@ describe("updateProfileAction dan changePasswordAction", () => {
   });
 
   const change = {
-    code: "123456",
+    code: "12345678",
     password: "BaruRahasia2027",
     confirm: "BaruRahasia2027",
   };
@@ -193,7 +193,7 @@ describe("updateProfileAction dan changePasswordAction", () => {
     expect((await changePasswordAction(change)).data).toEqual({ ok: true });
     expect(verifyOtp).toHaveBeenCalledWith({
       email: "budi@kis.test",
-      token: "123456",
+      token: "12345678",
       type: "recovery",
     });
     expect(updateUser).toHaveBeenCalledWith({ password: "BaruRahasia2027" });
@@ -207,9 +207,9 @@ describe("updateProfileAction dan changePasswordAction", () => {
     expect(updateUser).not.toHaveBeenCalled();
   });
 
-  it("kode bukan 6 digit ditolak sebelum ke server", async () => {
+  it("kode bukan 8 digit ditolak sebelum ke server", async () => {
     const result = await changePasswordAction({ ...change, code: "12ab" });
-    expect(result.validationErrors?.code?._errors?.[0]).toBe("Masukkan 6 digit kode dari email.");
+    expect(result.validationErrors?.code?._errors?.[0]).toBe("Masukkan 8 digit kode dari email.");
     expect(updateUser).not.toHaveBeenCalled();
   });
 

@@ -74,7 +74,7 @@ export const updateProfileAction = authActionClient
 
 /**
  * Ganti password di Akun saya dengan kode email (OTP, keputusan owner): langkah pertama mengirim kode
- * 6 digit ke email akun (template kode password Supabase Auth). Dibatasi 3 kali per 15 menit.
+ * ke email akun (template kode password Supabase Auth). Dibatasi 3 kali per 15 menit.
  */
 export const sendPasswordCodeAction = authActionClient.action(async ({ ctx }) => {
   const allowed = await hitRateLimit("kode-password", ctx.userId, 15 * 60, 3);

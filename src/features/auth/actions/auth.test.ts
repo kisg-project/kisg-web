@@ -163,7 +163,7 @@ describe("forgotPasswordAction", () => {
 describe("resetPasswordWithCodeAction", () => {
   const input = {
     email: "a@kisgroup.co.id",
-    code: "123456",
+    code: "12345678",
     password: "Rahasia2026",
     confirm: "Rahasia2026",
   };
@@ -172,7 +172,7 @@ describe("resetPasswordWithCodeAction", () => {
     await expect(resetPasswordWithCodeAction(input)).rejects.toEqual(redirectTo("/portal/crm"));
     expect(auth.verifyOtp).toHaveBeenCalledWith({
       email: "a@kisgroup.co.id",
-      token: "123456",
+      token: "12345678",
       type: "recovery",
     });
     expect(auth.updateUser).toHaveBeenCalledWith({ password: "Rahasia2026" });

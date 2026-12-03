@@ -7,7 +7,7 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <h1 className="text-2xl leading-tight font-semibold tracking-tight">Lupa password</h1>
-      <p className="mt-1.5 text-sm text-muted-foreground">Kode 6 digit dikirim ke email Anda.</p>
+      <p className="mt-1.5 text-sm text-muted-foreground">Kode 8 digit dikirim ke email Anda.</p>
       <div className="mt-6">
         <ForgotPasswordForm />
       </div>

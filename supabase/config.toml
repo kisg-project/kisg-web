@@ -243,7 +243,7 @@ secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
 max_frequency = "1s"
 # Number of characters used in the email OTP.
-otp_length = 6
+otp_length = 8
 # Number of seconds before the email OTP expires (defaults to 1 hour).
 # 24 jam supaya tautan undangan dan lupa password sempat dibuka karyawan (batas maksimum Supabase).
 otp_expiry = 86400
@@ -258,7 +258,7 @@ otp_expiry = 86400
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Template email berbahasa Indonesia. Lupa password dan ganti password memakai kode 6 digit (OTP),
+# Template email berbahasa Indonesia. Lupa password dan ganti password memakai kode 8 digit (OTP),
 # bukan tautan (keputusan owner, 21 November 2026). Undangan memakai email aplikasi (Brevo).
 # Staging dan production memakai file yang sama lewat scripts/supabase-auth-config.mjs.
 [auth.email.template.invite]

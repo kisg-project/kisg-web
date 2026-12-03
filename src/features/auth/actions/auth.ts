@@ -93,7 +93,7 @@ export const forgotPasswordAction = actionClient
   });
 
 /**
- * Lupa password langkah kedua (OTP, keputusan owner): kode 6 digit dari email diverifikasi ke Supabase
+ * Lupa password langkah kedua (OTP, keputusan owner): kode dari email diverifikasi ke Supabase
  * Auth, password baru disimpan, lalu pengguna langsung masuk ke berandanya. Pesan salah kode tidak
  * membedakan email terdaftar atau tidak.
  */
