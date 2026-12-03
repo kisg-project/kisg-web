@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OTP_LENGTH, OTP_MESSAGE } from "@/config/auth";
 import { normalizePhoneID } from "@/lib/format";
 
 const fullName = z
@@ -77,7 +78,7 @@ export const changePasswordSchema = z
     code: z
       .string({ error: "Masukkan kode dari email." })
       .trim()
-      .regex(/^\d{6}$/, "Masukkan 6 digit kode dari email."),
+      .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), OTP_MESSAGE),
     password: passwordRule,
     confirm: z.string({ error: "Ulangi password baru." }),
   })

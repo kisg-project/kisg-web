@@ -46,18 +46,18 @@ describe("activationSchema", () => {
 });
 
 describe("changePasswordSchema", () => {
-  it("wajib kode 6 digit dari email", () => {
+  it("wajib kode 8 digit dari email", () => {
     const result = changePasswordSchema.safeParse({
       code: "12345",
       password: "Rahasia2026x",
       confirm: "Rahasia2026x",
     });
-    expect(result.error?.issues[0]?.message).toBe("Masukkan 6 digit kode dari email.");
+    expect(result.error?.issues[0]?.message).toBe("Masukkan 8 digit kode dari email.");
   });
 
   it("konfirmasi password harus sama", () => {
     const result = changePasswordSchema.safeParse({
-      code: " 123456 ",
+      code: " 12345678 ",
       password: "Rahasia2026x",
       confirm: "Rahasia2026y",
     });

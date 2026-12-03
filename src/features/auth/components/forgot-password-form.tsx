@@ -17,6 +17,7 @@ import {
 } from "../schemas/auth";
 import { Loading03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
+import { OTP_LENGTH } from "@/config/auth";
 
 function BackToLogin({ app }: { app: AuthApp }) {
   return (
@@ -59,14 +60,14 @@ function CodeStep({
       }}
     >
       <p role="status" className="text-sm">
-        Kalau email itu terdaftar, kode 6 digit sudah dikirim ke <strong>{email}</strong>. Periksa
-        kotak masuk dan folder spam.
+        Kalau email itu terdaftar, kode {OTP_LENGTH} digit sudah dikirim ke <strong>{email}</strong>
+        . Periksa kotak masuk dan folder spam.
       </p>
       <TextField
         label="Kode dari email"
         inputMode="numeric"
         autoComplete="one-time-code"
-        maxLength={6}
+        maxLength={OTP_LENGTH}
         className="tracking-[0.4em] tabular"
         error={form.formState.errors.code?.message}
         {...form.register("code")}

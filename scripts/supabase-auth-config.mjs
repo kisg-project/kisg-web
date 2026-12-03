@@ -39,6 +39,7 @@ const payload = {
   // Verifikasi dua langkah tidak dipakai (keputusan owner, 20 November 2026).
   // Tautan undangan dan lupa password berlaku 24 jam (sama dengan supabase/config.toml).
   mailer_otp_exp: 86400,
+  mailer_otp_length: 8,
   mfa_totp_enroll_enabled: false,
   mfa_totp_verify_enabled: false,
   hook_custom_access_token_enabled: true,

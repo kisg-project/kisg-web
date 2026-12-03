@@ -8,7 +8,7 @@ Hanya karyawan undangan yang bisa masuk, dengan akun yang aman dan mudah dikelol
 - 20 November 2026: tanpa verifikasi dua langkah. Akun utama adalah akun owner (akses CMS dan PWA penuh, bisa mengundang semua role). Akun admin bootstrap dinonaktifkan setelah owner berhasil login.
 - 20 November 2026: role `admin` tidak dipakai lagi dan tidak bisa dipilih di undangan. Nilai enum tetap ada.
 - 20 November 2026: multi role. Satu akun bisa beberapa role, salah satunya role utama (`is_primary`). Hak akses gabungan, role utama menentukan beranda. Akun yang memegang `owner` tidak wajib absensi.
-- 21 November 2026: password memakai kode OTP 6 digit lewat email, untuk lupa password dan ganti password di Akun saya (tanpa password lama).
+- 21 November 2026: password memakai kode OTP 8 digit lewat email, untuk lupa password dan ganti password di Akun saya (tanpa password lama).
 - Foto profil wajib untuk semua akun. Akun tanpa foto diarahkan ke aktivasi.
 - Undangan: owner mengisi nama, email, role. Email undangan (Brevo, dari `notifikasi@`) berisi tautan aktivasi sekali pakai yang kedaluwarsa. Aktivasi: password (minimal 10 karakter, huruf besar, kecil, angka, indikator kekuatan), foto profil, nomor HP.
 - Owner tampil sebagai "Direktur Utama" (label saja).

@@ -254,7 +254,9 @@ test.describe("Aktivasi dan Akun saya", () => {
     const mail = await waitForEmail(user.email, "Kode password akun KIS Group");
     const code = codeFrom(mail);
     const next = "BaruRahasia2027";
-    await password.getByLabel("Kode dari email").fill(code === "000000" ? "111111" : "000000");
+    await password
+      .getByLabel("Kode dari email")
+      .fill(code === "00000000" ? "11111111" : "00000000");
     await password.getByLabel("Password baru", { exact: true }).fill(next);
     await password.getByLabel("Ulangi password baru", { exact: true }).fill(next);
     await password.getByRole("button", { name: "Ganti password" }).click();

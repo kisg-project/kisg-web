@@ -5,7 +5,7 @@ import { expectNoA11yViolations } from "../fixtures/test";
 import { expect, loginViaForm, test } from "../fixtures/portal";
 
 const RESET_SUBJECT = "Kode password akun KIS Group";
-const SENT_MESSAGE = /Kalau email itu terdaftar, kode 6 digit sudah dikirim/;
+const SENT_MESSAGE = /Kalau email itu terdaftar, kode 8 digit sudah dikirim/;
 
 test.describe("Lupa password", () => {
   test("atur ulang dengan kode dari email, langsung masuk, lalu password baru berlaku", async ({
@@ -33,13 +33,13 @@ test.describe("Lupa password", () => {
     await step.getByLabel("Password baru", { exact: true }).fill("pendek");
     await step.getByLabel("Ulangi password baru", { exact: true }).fill("lain");
     await step.getByRole("button", { name: "Simpan password baru" }).click();
-    await expect(step.getByText("Masukkan 6 digit kode dari email.")).toBeVisible();
+    await expect(step.getByText("Masukkan 8 digit kode dari email.")).toBeVisible();
     await expect(step.getByText("Password minimal 10 karakter.")).toBeVisible();
     await expect(step.getByText("Konfirmasi password tidak sama.")).toBeVisible();
 
     // Dibuat saat test berjalan (bukan literal) supaya tidak dianggap rahasia oleh gitleaks.
     const newPassword = `Baru${randomUUID().slice(0, 8)}X9`;
-    const wrong = code === "000000" ? "111111" : "000000";
+    const wrong = code === "00000000" ? "11111111" : "00000000";
     await step.getByLabel("Kode dari email").fill(wrong);
     await step.getByLabel("Password baru", { exact: true }).fill(newPassword);
     await step.getByLabel("Ulangi password baru", { exact: true }).fill(newPassword);

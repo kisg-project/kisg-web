@@ -20,6 +20,7 @@ import {
 } from "../schemas/account";
 import { AvatarUploader } from "./avatar-uploader";
 import { PasswordField } from "@/components/shared/password-field";
+import { OTP_LENGTH } from "@/config/auth";
 
 /** Foto profil di halaman Akun saya. Tersimpan langsung setelah diunggah. */
 export function ProfilePhotoForm({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
@@ -118,7 +119,8 @@ export function ChangePasswordForm() {
     return (
       <div className="grid gap-3">
         <p className="text-sm text-muted-foreground">
-          Untuk keamanan, kami kirim kode 6 digit ke email akun Anda sebelum password diganti.
+          Untuk keamanan, kami kirim kode {OTP_LENGTH} digit ke email akun Anda sebelum password
+          diganti.
         </p>
         {sendCode.result.serverError ? (
           <p role="alert" className="text-sm text-destructive">
@@ -153,13 +155,13 @@ export function ChangePasswordForm() {
       }}
     >
       <p role="status" className="text-sm text-muted-foreground">
-        Kode 6 digit sudah dikirim ke {sentTo}. Periksa kotak masuk dan folder spam.
+        Kode {OTP_LENGTH} digit sudah dikirim ke {sentTo}. Periksa kotak masuk dan folder spam.
       </p>
       <TextField
         label="Kode dari email"
         inputMode="numeric"
         autoComplete="one-time-code"
-        maxLength={6}
+        maxLength={OTP_LENGTH}
         className="tracking-[0.4em] tabular"
         error={form.formState.errors.code?.message}
         {...form.register("code")}

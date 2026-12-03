@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OTP_LENGTH, OTP_MESSAGE } from "@/config/auth";
 
 const email = z
   .string({ error: "Isi email." })
@@ -41,11 +42,10 @@ export const newPasswordSchema = z
     message: "Konfirmasi password tidak sama.",
   });
 
-/** Kode 6 digit dari email (OTP Supabase Auth). */
 export const otpCode = z
   .string({ error: "Masukkan kode dari email." })
   .trim()
-  .regex(/^\d{6}$/, "Masukkan 6 digit kode dari email.");
+  .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), OTP_MESSAGE);
 
 /** Lupa password langkah kedua: kode dari email dan password baru (keputusan owner, OTP). */
 export const resetWithCodeSchema = z
