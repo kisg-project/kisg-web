@@ -116,7 +116,7 @@ export async function ModulePlaceholder({ prefix }: { prefix: string }) {
   if (ROLE_HOME[user.role] !== prefix) notFound();
   return (
     <div className="grid gap-5">
-      <HomeIntro roles={user.roles} duties={user.duties} userId={user.id} label={area.label} />
+      <HomeIntro roles={user.ownRoles} duties={user.duties} userId={user.id} label={area.label} />
       <ShortcutSection roles={user.roles} primary={user.role} label={`Modul ${area.label}`} />
     </div>
   );

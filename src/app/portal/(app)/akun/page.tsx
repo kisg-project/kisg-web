@@ -40,14 +40,14 @@ export default async function AccountPage() {
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">Role hanya bisa diubah owner.</p>
           <ul aria-label="Role saya" className="mt-3 flex flex-wrap gap-1.5">
-            {user.roles.map((role, index) => (
+            {user.ownRoles.map((role, index) => (
               <li
                 key={role}
                 className="inline-flex items-center gap-1.5 rounded-full border border-(--line-strong) bg-(--band-soft) px-2.5 py-0.5 text-[0.6875rem] font-medium"
               >
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-primary-600" />
                 {ROLE_LABELS[role]}
-                {index === 0 && user.roles.length > 1 ? " (utama)" : ""}
+                {index === 0 && user.ownRoles.length > 1 ? " (utama)" : ""}
               </li>
             ))}
           </ul>

@@ -40,21 +40,31 @@ export function HomeHeader({
         }
       />
       {duties.length > 0 ? (
-        <section
-          aria-label="Tugas jabatan yang belum terisi"
-          className="rounded-xl border border-(--line-strong) bg-warning-50 px-4 py-3 text-[0.8125rem] text-warning-900 dark:bg-warning-950 dark:text-warning-100"
-        >
-          <p className="font-semibold">Anda juga memegang tugas jabatan yang belum terisi</p>
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
-            {duties.map((duty) => (
-              <li
-                key={`${duty.role}-${duty.positionTitle}`}
-                className="rounded-full border border-warning-200 bg-card px-2.5 py-0.5 text-[0.6875rem] font-medium text-foreground"
-              >
-                {duty.positionTitle}
-              </li>
-            ))}
-          </ul>
+        <section aria-label="Tugas jabatan yang belum terisi">
+          <details className="group rounded-xl border border-(--line-strong) bg-card text-[0.8125rem]">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
+              <span className="flex min-w-0 items-center gap-2">
+                <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-warning-500" />
+                <span className="truncate">Juga memegang {duties.length} tugas jabatan kosong</span>
+              </span>
+              <span className="shrink-0 text-xs font-medium text-primary-700 group-open:hidden">
+                Lihat
+              </span>
+              <span className="hidden shrink-0 text-xs font-medium text-primary-700 group-open:inline">
+                Tutup
+              </span>
+            </summary>
+            <ul className="flex flex-wrap gap-1.5 border-t border-(--line-strong) px-4 py-3">
+              {duties.map((duty) => (
+                <li
+                  key={`${duty.role}-${duty.positionTitle}`}
+                  className="rounded-full border border-(--line-strong) bg-(--band-soft) px-2.5 py-0.5 text-[0.6875rem] font-medium"
+                >
+                  {duty.positionTitle}
+                </li>
+              ))}
+            </ul>
+          </details>
         </section>
       ) : null}
     </>

@@ -13,6 +13,7 @@ export interface PortalUser {
   fullName: string;
   role: AppRole;
   roles: AppRole[];
+  ownRoles: AppRole[];
   duties: InheritedDuty[];
   phone: string | null;
   avatarPath: string | null;
@@ -32,7 +33,7 @@ const getPortalSession = cache(async (): Promise<PortalSession> => {
   const userId = data?.claims.sub;
   if (!userId) return { signedIn: false, user: null };
 
-  const { roles, duties, profile } = await loadAccountRoles(supabase, userId);
+  const { roles, ownRoles, duties, profile } = await loadAccountRoles(supabase, userId);
   const [role] = roles;
   if (!role || !profile) return { signedIn: true, user: null };
   return {
@@ -43,6 +44,7 @@ const getPortalSession = cache(async (): Promise<PortalSession> => {
       fullName: profile.fullName,
       role,
       roles,
+      ownRoles,
       duties,
       phone: profile.phone,
       avatarPath: profile.avatarPath,

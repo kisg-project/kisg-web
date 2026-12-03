@@ -106,7 +106,16 @@ test.describe("Struktur organisasi", () => {
       const manager = await context.newPage();
       await manager.goto("/portal/beranda");
       const duties = manager.getByRole("region", { name: "Tugas jabatan yang belum terisi" });
-      await expect(duties).toContainText("Drafter atau Arsitek");
+      const toggle = duties.getByText(/^Juga memegang \d+ tugas jabatan kosong$/);
+      await expect(toggle).toBeVisible();
+      await expect(duties.getByText("Drafter atau Arsitek", { exact: true })).toBeHidden();
+      await toggle.click();
+      await expect(duties.getByText("Drafter atau Arsitek", { exact: true })).toBeVisible();
+      await expect(
+        manager
+          .getByRole("list", { name: "Role" })
+          .getByText("Drafter atau arsitek", { exact: true }),
+      ).toHaveCount(0);
       await context.close();
     } finally {
       if (ids.length > 0) {

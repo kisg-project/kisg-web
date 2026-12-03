@@ -11,6 +11,7 @@ export interface InheritedDuty {
 
 export interface AccountRoles {
   roles: AppRole[];
+  ownRoles: AppRole[];
   duties: InheritedDuty[];
   profile: {
     email: string;
@@ -38,7 +39,9 @@ export async function loadAccountRoles(
     supabase.rpc("my_inherited_duties"),
   ]);
   const profile = profileResult.data;
-  if (!profile?.is_active || profile.deleted_at) return { roles: [], duties: [], profile: null };
+  if (!profile?.is_active || profile.deleted_at) {
+    return { roles: [], ownRoles: [], duties: [], profile: null };
+  }
   const rows = roleResult.data ?? [];
   const primary = rows.find((row) => row.is_primary)?.role;
   const own = orderRoles(
@@ -51,6 +54,7 @@ export async function loadAccountRoles(
   const inherited = [...new Set(duties.map((duty) => duty.role))];
   return {
     roles: own.length > 0 ? [...own, ...inherited] : [],
+    ownRoles: own,
     duties,
     profile: {
       email: profile.email,
