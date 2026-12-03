@@ -5,7 +5,81 @@ export type Database = {
   
   "public": {
           Tables: {
-            "approval_stamps": {
+            "approval_delegations": {
+                  Row: {
+                    "created_at": string,"delegate_id": string | null,"ends_on": string,"id": string,"starts_on": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"delegate_id"?: string | null,"ends_on": string,"id"?: string,"starts_on": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"delegate_id"?: string | null,"ends_on"?: string,"id"?: string,"starts_on"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_delegations_delegate_id_fkey"
+      columns: ["delegate_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "approval_delegations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_flow_steps": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"doc_type": Database["public"]['Enums']["approval_doc_type"],"id": string,"kind": Database["public"]['Enums']["approval_step_kind"],"label": string,"min_amount": number | null,"position_id": string | null,"step_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"doc_type": Database["public"]['Enums']["approval_doc_type"],"id"?: string,"kind": Database["public"]['Enums']["approval_step_kind"],"label": string,"min_amount"?: number | null,"position_id"?: string | null,"step_order": number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"doc_type"?: Database["public"]['Enums']["approval_doc_type"],"id"?: string,"kind"?: Database["public"]['Enums']["approval_step_kind"],"label"?: string,"min_amount"?: number | null,"position_id"?: string | null,"step_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_flow_steps_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "approval_flow_steps_position_id_fkey"
+      columns: ["position_id"]
+isOneToOne: false
+      referencedRelation: "positions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_settings": {
+                  Row: {
+                    "doc_type": Database["public"]['Enums']["approval_doc_type"],"escalate_hours": number,"reminder_hours": number,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "doc_type": Database["public"]['Enums']["approval_doc_type"],"escalate_hours"?: number,"reminder_hours"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "doc_type"?: Database["public"]['Enums']["approval_doc_type"],"escalate_hours"?: number,"reminder_hours"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_stamps": {
                   Row: {
                     "content_hash": string,"created_at": string,"credential_id": string | null,"decision": Database["public"]['Enums']["approval_decision"],"doc_id": string,"doc_type": Database["public"]['Enums']["approval_doc_type"],"id": string,"lat": number | null,"lng": number | null,"method": Database["public"]['Enums']["signature_method"],"note": string | null,"signed_at": string,"signer_id": string,"signer_name": string,"signer_role": Database["public"]['Enums']["app_role"],"subject_user_id": string | null,"user_agent": string | null,"verify_code": string
                   }
@@ -28,6 +102,47 @@ isOneToOne: false
       columns: ["subject_user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_tasks": {
+                  Row: {
+                    "acted_at": string | null,"acted_by": string | null,"assignee_ids": string[],"created_at": string,"doc_id": string,"doc_type": Database["public"]['Enums']["approval_doc_type"],"due_at": string | null,"id": string,"label": string,"note": string | null,"position_id": string | null,"reminded_at": string | null,"requester_id": string,"stamp_id": string | null,"status": Database["public"]['Enums']["approval_task_status"],"step_order": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acted_at"?: string | null,"acted_by"?: string | null,"assignee_ids"?: string[],"created_at"?: string,"doc_id": string,"doc_type": Database["public"]['Enums']["approval_doc_type"],"due_at"?: string | null,"id"?: string,"label": string,"note"?: string | null,"position_id"?: string | null,"reminded_at"?: string | null,"requester_id": string,"stamp_id"?: string | null,"status"?: Database["public"]['Enums']["approval_task_status"],"step_order"?: number | null
+                  }
+                  Update: {
+                    "acted_at"?: string | null,"acted_by"?: string | null,"assignee_ids"?: string[],"created_at"?: string,"doc_id"?: string,"doc_type"?: Database["public"]['Enums']["approval_doc_type"],"due_at"?: string | null,"id"?: string,"label"?: string,"note"?: string | null,"position_id"?: string | null,"reminded_at"?: string | null,"requester_id"?: string,"stamp_id"?: string | null,"status"?: Database["public"]['Enums']["approval_task_status"],"step_order"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_tasks_acted_by_fkey"
+      columns: ["acted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "approval_tasks_position_id_fkey"
+      columns: ["position_id"]
+isOneToOne: false
+      referencedRelation: "positions"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "approval_tasks_requester_id_fkey"
+      columns: ["requester_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "approval_tasks_stamp_id_fkey"
+      columns: ["stamp_id"]
+isOneToOne: false
+      referencedRelation: "approval_stamps"
       referencedColumns: ["id"]
     }
                   ]
@@ -981,7 +1096,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "attendance_clock":
+            "approval_escalate":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"attendance_clock":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string }; Returns: Json
                            },
 "chat_record_usage":
@@ -1013,6 +1131,9 @@ isOneToOne: false
 "notification_approvers":
 { Args: { "p_user": string }; Returns: string[]
                            },
+"open_approval_assignees":
+{ Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string[]
+                           },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
@@ -1021,6 +1142,9 @@ isOneToOne: false
                            },
 "request_attendance_exception":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string,"p_reason": string }; Returns: string
+                           },
+"save_approval_flow":
+{ Args: { "p_doc_type": Database["public"]['Enums']["approval_doc_type"],"p_escalate_hours": number,"p_reminder_hours": number,"p_steps": Json }; Returns: undefined
                            },
 "set_user_active":
 { Args: { "p_active": boolean,"p_user": string }; Returns: undefined
@@ -1044,7 +1168,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor","application_status": "baru"|"diproses"|"wawancara"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi","attendance_kind": "masuk"|"pulang","audit_action": "insert"|"update"|"delete"|"soft_delete","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","content_status": "draft"|"terjadwal"|"terbit"|"arsip","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
+            "app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor","application_status": "baru"|"diproses"|"wawancara"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","attendance_kind": "masuk"|"pulang","audit_action": "insert"|"update"|"delete"|"soft_delete","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","content_status": "draft"|"terjadwal"|"terbit"|"arsip","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1160,7 +1284,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["owner", "admin", "marketing_manager", "marketing", "site_manager", "site_supervisor", "finance", "cms", "direktur", "general_manager", "marketing_supervisor", "marketing_admin", "kpr_officer", "finance_manager", "cashier", "collection_staff", "tax_staff", "purchasing_staff", "warehouse_staff", "project_manager", "quantity_surveyor", "drafter", "qc_staff", "legal_manager", "legal_staff", "hr_manager", "hr_staff", "ga_staff", "customer_service", "estate_manager", "auditor"],"application_status": ["baru", "diproses", "wawancara", "diterima", "ditolak"],"approval_decision": ["disetujui", "ditolak"],"approval_doc_type": ["absen_luar_lokasi"],"attendance_kind": ["masuk", "pulang"],"audit_action": ["insert", "update", "delete", "soft_delete"],"career_level": ["berpengalaman", "lulusan_baru", "lapangan", "magang"],"content_status": ["draft", "terjadwal", "terbit", "arsip"],"form_kind": ["minat", "kontak", "brosur", "landing_page", "karir", "chat"],"lead_activity_type": ["telepon", "whatsapp", "email", "survei", "pertemuan", "catatan", "perubahan_tahap", "dokumen", "sistem"],"lead_assignment_reason": ["giliran", "manual", "sla_lewat", "tanpa_marketing", "dibuat_sendiri"],"lead_source_kind": ["website", "landing_page", "meta_lead_ads", "chat", "manual", "walk_in", "instagram", "whatsapp", "referral"],"lead_stage": ["baru", "dihubungi", "prospek", "jadwal_survei", "sudah_survei", "negosiasi", "booking_fee", "proses_berkas", "akad", "batal"],"media_kind": ["foto", "video", "siteplan", "denah", "brosur"],"notification_kind": ["absen_luar_lokasi_diajukan", "absen_luar_lokasi_diputuskan", "sidik_jari_direset", "lead_baru", "lead_antrean", "lead_sla_lewat"],"project_role": ["supervisor", "manager", "marketing"],"project_status": ["segera", "tersedia", "sold_out"],"request_status": ["menunggu", "disetujui", "ditolak"],"schedule_scope": ["perusahaan", "lokasi", "karyawan", "role"],"signature_method": ["password", "biometrik", "cadangan"],"submission_status": ["diterima", "ditolak_validasi", "ditolak_honeypot", "ditolak_rate_limit", "ditolak_turnstile"],"team_kind": ["marketing", "lapangan"],"unit_status": ["tersedia", "hold", "booking", "terjual"],"work_location_kind": ["kantor", "proyek"],"work_report_kind": ["rencana", "hasil"]
+            "app_role": ["owner", "admin", "marketing_manager", "marketing", "site_manager", "site_supervisor", "finance", "cms", "direktur", "general_manager", "marketing_supervisor", "marketing_admin", "kpr_officer", "finance_manager", "cashier", "collection_staff", "tax_staff", "purchasing_staff", "warehouse_staff", "project_manager", "quantity_surveyor", "drafter", "qc_staff", "legal_manager", "legal_staff", "hr_manager", "hr_staff", "ga_staff", "customer_service", "estate_manager", "auditor"],"application_status": ["baru", "diproses", "wawancara", "diterima", "ditolak"],"approval_decision": ["disetujui", "ditolak"],"approval_doc_type": ["absen_luar_lokasi"],"approval_step_kind": ["atasan", "jabatan"],"approval_task_status": ["menunggu", "disetujui", "ditolak", "dilewati", "dieskalasi", "dibatalkan"],"attendance_kind": ["masuk", "pulang"],"audit_action": ["insert", "update", "delete", "soft_delete"],"career_level": ["berpengalaman", "lulusan_baru", "lapangan", "magang"],"content_status": ["draft", "terjadwal", "terbit", "arsip"],"form_kind": ["minat", "kontak", "brosur", "landing_page", "karir", "chat"],"lead_activity_type": ["telepon", "whatsapp", "email", "survei", "pertemuan", "catatan", "perubahan_tahap", "dokumen", "sistem"],"lead_assignment_reason": ["giliran", "manual", "sla_lewat", "tanpa_marketing", "dibuat_sendiri"],"lead_source_kind": ["website", "landing_page", "meta_lead_ads", "chat", "manual", "walk_in", "instagram", "whatsapp", "referral"],"lead_stage": ["baru", "dihubungi", "prospek", "jadwal_survei", "sudah_survei", "negosiasi", "booking_fee", "proses_berkas", "akad", "batal"],"media_kind": ["foto", "video", "siteplan", "denah", "brosur"],"notification_kind": ["absen_luar_lokasi_diajukan", "absen_luar_lokasi_diputuskan", "sidik_jari_direset", "lead_baru", "lead_antrean", "lead_sla_lewat", "persetujuan_baru", "persetujuan_pengingat"],"project_role": ["supervisor", "manager", "marketing"],"project_status": ["segera", "tersedia", "sold_out"],"request_status": ["menunggu", "disetujui", "ditolak"],"schedule_scope": ["perusahaan", "lokasi", "karyawan", "role"],"signature_method": ["password", "biometrik", "cadangan"],"submission_status": ["diterima", "ditolak_validasi", "ditolak_honeypot", "ditolak_rate_limit", "ditolak_turnstile"],"team_kind": ["marketing", "lapangan"],"unit_status": ["tersedia", "hold", "booking", "terjual"],"work_location_kind": ["kantor", "proyek"],"work_report_kind": ["rencana", "hasil"]
           }
         }
 } as const

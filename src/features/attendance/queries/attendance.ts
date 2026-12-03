@@ -2,6 +2,7 @@ import "server-only";
 import { mustAttend } from "@/config/attendance";
 import { ROLE_LABELS, type AppRole } from "@/config/roles";
 import { workdaysFor, type ScheduleRule } from "../utils/schedule";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export function todayWib(at: Date = new Date()): string {
@@ -567,4 +568,47 @@ export async function getAttendanceTrend(days = 14): Promise<AttendanceTrendDay[
       reportsComplete: present.length > 0 ? Math.round((complete / present.length) * 100) : null,
     };
   });
+}
+
+export async function getExceptionsByIds(ids: readonly string[]): Promise<OverviewException[]> {
+  if (ids.length === 0) return [];
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("attendance_exceptions")
+    .select(EXCEPTION_SELECT)
+    .in("id", [...ids])
+    .order("requested_at");
+  if (error) throw new Error(`Pengajuan gagal dimuat: ${error.message}`);
+  const rows = data as unknown as ExceptionRow[];
+  const [{ data: people }, { data: photos }] = await Promise.all([
+    admin
+      .from("profiles")
+      .select("id, full_name, email")
+      .in("id", [...new Set(rows.map((row) => row.user_id))]),
+    admin.storage
+      .from("attendance-photos")
+      .createSignedUrls([...new Set(rows.map((row) => row.photo_path))], SIGNED_URL_SECONDS),
+  ]);
+  const nameOf = new Map((people ?? []).map((row) => [row.id, row.full_name || row.email]));
+  const photoOf = new Map(
+    (photos ?? []).flatMap((item) =>
+      item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : [],
+    ),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    userName: nameOf.get(row.user_id) ?? "Karyawan",
+    kind: row.kind,
+    workDate: row.work_date,
+    requestedAt: row.requested_at,
+    nearestName: row.nearest?.name ?? null,
+    nearestDistanceM: row.nearest_distance_m,
+    reason: row.reason,
+    photoUrl: photoOf.get(row.photo_path) ?? null,
+    status: row.status,
+    decidedAt: row.decided_at,
+    decisionNote: row.decision_note,
+    signerName: null,
+    verifyCode: null,
+  }));
 }

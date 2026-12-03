@@ -21,6 +21,9 @@ const TABLES = [
   "departments",
   "positions",
   "position_holders",
+  "approval_tasks",
+  "approval_delegations",
+  "approval_flow_steps",
 ] as const;
 
 const PAUSE_ATTRIBUTE = "data-tahan-langsung";
