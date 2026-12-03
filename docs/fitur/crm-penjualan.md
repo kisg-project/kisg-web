@@ -5,7 +5,7 @@ Setiap lead tercatat dan direspons cepat, sampai akad, serah terima, dan komisi.
 
 ## Keputusan owner
 - Marketing hanya melihat lead miliknya. Manajer, supervisor, admin marketing, dan KPR officer melihat timnya dan antrean. Owner, Direktur, dan General Manager melihat semua (23 November 2026).
-- 22 dan 23 November 2026: distribusi lead hybrid. Lead baru dibagi bergiliran ke marketing yang sedang clock in dan berada di jam kerjanya. Kalau proyek punya marketing terdaftar (`project_assignments`), hanya mereka yang ikut giliran. Tanpa marketing bertugas, lead masuk antrean manajer. Lead yang belum direspons sampai batas respons (`crm_settings.sla_minutes`, bawaan 30 menit, diatur owner) kembali ke antrean lewat `crm_sla_sweep` (pg_cron tiap menit). Respons pertama tercatat otomatis saat pemilik mencatat aktivitas atau mengubah tahap. Pemindahan hanya lewat `reassign_lead` oleh manajer marketing atau Direktur Utama, tercatat di `lead_assignments`. Kuota dan bobot per marketing diputuskan owner (belum dibangun).
+- 22 dan 23 November 2026: distribusi lead hybrid. Lead baru dibagi bergiliran ke marketing yang sedang clock in dan berada di jam kerjanya. Kalau proyek punya marketing terdaftar (`project_assignments`), hanya mereka yang ikut giliran. Tanpa marketing bertugas, lead masuk antrean manajer. Lead yang belum direspons sampai batas respons (`crm_settings.sla_minutes`, bawaan 30 menit, diatur owner) kembali ke antrean lewat `crm_sla_sweep` (pg_cron tiap menit). Respons pertama tercatat otomatis saat pemilik mencatat aktivitas atau mengubah tahap. Pemindahan hanya lewat `reassign_lead` oleh manajer marketing atau Direktur Utama, tercatat di `lead_assignments`. Kuota dan bobot per marketing diatur manajer di Pembagian lead (bawaan bobot 1 tanpa kuota, 4 Desember 2026).
 - Konsumen dan pembayaran: 23 November 2026, tanpa payment gateway. Transfer manual, unggah bukti, dicek keuangan.
 - 23 November 2026: pesan WhatsApp lewat tautan `wa.me` dengan template. WAHA dipasang setelah ada VPS (lihat [integrasi-eksternal.md](integrasi-eksternal.md)).
 
@@ -16,7 +16,7 @@ Lead
 - [x] Halaman CRM: tab Antrean, Lead saya, Semua lead, cari, filter tahap, tambah lead
 - [x] Detail lead: telepon, WhatsApp, ubah tahap, catat aktivitas, riwayat
 - [x] Notifikasi lead baru ke marketing atau manajer
-- [ ] Kuota dan bobot per marketing, sakelar "menerima lead", libur atau cuti otomatis keluar dari giliran
+- [x] Kuota dan bobot per marketing, sakelar "menerima lead", libur atau cuti otomatis keluar dari giliran (`/portal/crm/distribusi`, sakelar di CRM marketing, jadwal tidak di kantor dan hari libur jadwal kerja ikut dicek di `pick_marketing`)
 - [ ] Gabung lead duplikat dan riwayat penggabungan
 - [ ] Kanban tahap: seret di desktop, menu di HP, riwayat tahap
 - [ ] Lead dari sumber lain: input manual, walk-in (buku tamu show unit dengan QR), Instagram, WhatsApp, referral, Meta Lead Ads, agen
@@ -49,10 +49,10 @@ Komisi dan laporan
 - [ ] Ekspor PDF dan Excel
 
 ## Data
-`leads`, `lead_activities`, `lead_assignments`, `lead_rotation`, `crm_settings`, `utm_touchpoints`. Tabel baru (rencana): `appointments`, `tasks`, `deals`, `payment_schedules`, `lead_documents`, `kpr_applications`, `commissions`, `discount_rules`.
+`leads`, `lead_activities`, `lead_assignments`, `lead_rotation`, `crm_settings`, `crm_marketing_settings` (terima lead, bobot 1 sampai 5, kuota harian), `utm_touchpoints`. Giliran memilih marketing bertugas dengan beban hari ini dibagi bobot terkecil, lalu yang paling lama tidak menerima lead. Tabel baru (rencana): `appointments`, `tasks`, `deals`, `payment_schedules`, `lead_documents`, `kpr_applications`, `commissions`, `discount_rules`.
 
 ## Test
-pgTAP `15_crm_distribution`. E2E `e2e/crm/`. Skenario di [`../e2e-coverage.md`](../e2e-coverage.md) bagian CRM.
+pgTAP `15_crm_distribution`, `18_crm_distribution_controls`. E2E `e2e/crm/`. Skenario di [`../e2e-coverage.md`](../e2e-coverage.md) bagian CRM.
 
 ## Risiko teknis
 - Booking bersamaan: diuji dengan dua browser paralel, penguncian baris di `book_unit()`.

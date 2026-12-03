@@ -1,4 +1,11 @@
 import "server-only";
 
 export { notifyLeadEntry } from "./server/notify-lead";
-export { getLead, getSlaMinutes, listAssignableMarketing, listLeads } from "./queries";
+export {
+  getLead,
+  getMyAvailability,
+  getSlaMinutes,
+  listAssignableMarketing,
+  listDistribution,
+  listLeads,
+} from "./queries";

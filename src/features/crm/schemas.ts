@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { LEAD_STAGES, LOGGABLE_ACTIVITIES, MANUAL_LEAD_SOURCES } from "@/config/crm";
+import {
+  LEAD_STAGES,
+  LOGGABLE_ACTIVITIES,
+  MANUAL_LEAD_SOURCES,
+  MAX_DAILY_LEAD_QUOTA,
+} from "@/config/crm";
 import { normalizePhoneID } from "@/lib/format";
 
 const optionalText = (max: number, message: string) =>
@@ -65,3 +70,18 @@ export const crmSettingsSchema = z.object({
     .max(1440, "Maksimal 1440 menit (24 jam)."),
 });
 export type CrmSettingsInput = z.input<typeof crmSettingsSchema>;
+
+export const distributionSchema = z.object({
+  userId: z.uuid(),
+  acceptsLeads: z.boolean(),
+  weight: z.number("Pilih bobot.").int().min(1, "Bobot 1 sampai 5.").max(5, "Bobot 1 sampai 5."),
+  dailyQuota: z
+    .number("Isi angka kuota.")
+    .int("Isi angka bulat.")
+    .min(1, "Kuota minimal 1 lead.")
+    .max(MAX_DAILY_LEAD_QUOTA, `Kuota maksimal ${String(MAX_DAILY_LEAD_QUOTA)} lead.`)
+    .nullable(),
+});
+export type DistributionInput = z.input<typeof distributionSchema>;
+
+export const availabilitySchema = z.object({ acceptsLeads: z.boolean() });

@@ -7,4 +7,5 @@ export {
   StageDialog,
 } from "./components/lead-dialogs";
 export { LeadTimeline } from "./components/lead-timeline";
-export type { LeadDetail, LeadSummary, MarketingChoice } from "./types";
+export { AvailabilitySwitch, DistributionList } from "./components/distribution";
+export type { DistributionRow, LeadDetail, LeadSummary, MarketingChoice } from "./types";
