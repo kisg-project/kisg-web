@@ -23,8 +23,7 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "approval_delegations_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -50,8 +49,7 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "approval_flow_steps_position_id_fkey"
       columns: ["position_id"]
 isOneToOne: false
@@ -107,14 +105,14 @@ isOneToOne: false
                   ]
                 },"approval_tasks": {
                   Row: {
-                    "acted_at": string | null,"acted_by": string | null,"assignee_ids": string[],"created_at": string,"doc_id": string,"doc_type": Database["public"]['Enums']["approval_doc_type"],"due_at": string | null,"id": string,"label": string,"note": string | null,"position_id": string | null,"reminded_at": string | null,"requester_id": string,"stamp_id": string | null,"status": Database["public"]['Enums']["approval_task_status"],"step_order": number | null
+                    "acted_at": string | null,"acted_by": string | null,"assignee_ids": (string)[],"created_at": string,"doc_id": string,"doc_type": Database["public"]['Enums']["approval_doc_type"],"due_at": string | null,"id": string,"label": string,"note": string | null,"position_id": string | null,"reminded_at": string | null,"requester_id": string,"stamp_id": string | null,"status": Database["public"]['Enums']["approval_task_status"],"step_order": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "acted_at"?: string | null,"acted_by"?: string | null,"assignee_ids"?: string[],"created_at"?: string,"doc_id": string,"doc_type": Database["public"]['Enums']["approval_doc_type"],"due_at"?: string | null,"id"?: string,"label": string,"note"?: string | null,"position_id"?: string | null,"reminded_at"?: string | null,"requester_id": string,"stamp_id"?: string | null,"status"?: Database["public"]['Enums']["approval_task_status"],"step_order"?: number | null
+                    "acted_at"?: string | null,"acted_by"?: string | null,"assignee_ids"?: (string)[],"created_at"?: string,"doc_id": string,"doc_type": Database["public"]['Enums']["approval_doc_type"],"due_at"?: string | null,"id"?: string,"label": string,"note"?: string | null,"position_id"?: string | null,"reminded_at"?: string | null,"requester_id": string,"stamp_id"?: string | null,"status"?: Database["public"]['Enums']["approval_task_status"],"step_order"?: number | null
                   }
                   Update: {
-                    "acted_at"?: string | null,"acted_by"?: string | null,"assignee_ids"?: string[],"created_at"?: string,"doc_id"?: string,"doc_type"?: Database["public"]['Enums']["approval_doc_type"],"due_at"?: string | null,"id"?: string,"label"?: string,"note"?: string | null,"position_id"?: string | null,"reminded_at"?: string | null,"requester_id"?: string,"stamp_id"?: string | null,"status"?: Database["public"]['Enums']["approval_task_status"],"step_order"?: number | null
+                    "acted_at"?: string | null,"acted_by"?: string | null,"assignee_ids"?: (string)[],"created_at"?: string,"doc_id"?: string,"doc_type"?: Database["public"]['Enums']["approval_doc_type"],"due_at"?: string | null,"id"?: string,"label"?: string,"note"?: string | null,"position_id"?: string | null,"reminded_at"?: string | null,"requester_id"?: string,"stamp_id"?: string | null,"status"?: Database["public"]['Enums']["approval_task_status"],"step_order"?: number | null
                   }
                   Relationships: [
                     {
@@ -123,22 +121,19 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "approval_tasks_position_id_fkey"
       columns: ["position_id"]
 isOneToOne: false
       referencedRelation: "positions"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "approval_tasks_requester_id_fkey"
       columns: ["requester_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "approval_tasks_stamp_id_fkey"
       columns: ["stamp_id"]
 isOneToOne: false
@@ -1132,7 +1127,7 @@ isOneToOne: false
 { Args: { "p_user": string }; Returns: string[]
                            },
 "open_approval_assignees":
-{ Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string[]
+{ Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: (string)[]
                            },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
