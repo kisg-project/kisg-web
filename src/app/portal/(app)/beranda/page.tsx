@@ -12,7 +12,7 @@ export default async function GeneralHomePage() {
   if (ROLE_HOME[user.role] !== "/portal/beranda") redirect(ROLE_HOME[user.role]);
   return (
     <div className="tone-mint grid grid-cols-[minmax(0,1fr)] gap-5">
-      <HomeIntro roles={user.roles} duties={user.duties} userId={user.id} label="Beranda" />
+      <HomeIntro roles={user.ownRoles} duties={user.duties} userId={user.id} label="Beranda" />
       <ShortcutSection roles={user.roles} primary={user.role} label="Fitur" />
     </div>
   );

@@ -56,7 +56,7 @@ export default async function OwnerPage() {
     <div className="tone-mint grid gap-5">
       {isHome ? (
         <HomeHeader
-          roles={user.roles}
+          roles={user.ownRoles}
           description={
             pending > 0
               ? `${String(pending)} pengajuan menunggu persetujuan`

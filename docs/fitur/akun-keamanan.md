@@ -70,6 +70,7 @@ Role yang sudah ada dipetakan ke role baru: `marketing_manager` ke Manajer Marke
 - [ ] Role kustom: hak akses per menu dan aksi diatur owner (seperti Odoo), di atas role bawaan
 - [ ] Undangan memilih role dan jabatan sekaligus
 - [x] Pelimpahan tugas dan hak akses jabatan kosong ke jabatan terdekat di atasnya (`private.role_inheritance`, dipakai RLS, JWT, dan menu), pelimpahan khusus per jabatan, penanda di beranda
+- [x] Badge role di beranda dan Akun saya hanya role milik sendiri. Tugas limpahan dipadatkan jadi satu baris yang bisa dibuka, tidak tampil untuk Direktur Utama (owner, 3 Desember 2026: tampilan terlalu ramai)
 - [ ] Penanda tugas limpahan di Akun saya
 - [ ] Antrean kerja ditujukan ke jabatan (bukan orang) di semua modul, berpindah otomatis saat jabatan terisi
 - [ ] Riwayat login dan perangkat aktif di Akun saya, keluar dari semua perangkat

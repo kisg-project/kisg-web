@@ -31,6 +31,10 @@ test.describe("Dashboard direktur utama", () => {
     });
 
     await page.goto("/portal/owner");
+    await expect(page.getByRole("list", { name: "Role" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Tugas jabatan yang belum terisi" })).toHaveCount(
+      0,
+    );
     const clock = page.getByRole("region", { name: "Jam kerja hari ini" });
     await expect(clock.getByText(/^\d{2}:\d{2}:\d{2}$/)).toBeVisible();
     await expect(clock.getByText(/^Hadir \d+ dari \d+$/)).toBeVisible();
