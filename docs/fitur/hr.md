@@ -15,7 +15,7 @@ Direktori dan profil
 - [ ] Data pribadi: tanggal lahir, alamat, kontak darurat, pendidikan, keluarga (untuk BPJS dan PPh)
 - [ ] Data sensitif: rekening bank, NPWP, BPJS Kesehatan dan Ketenagakerjaan
 - [ ] Dokumen karyawan di bucket privat (KTP, KK, ijazah, kontrak) dengan masa berlaku
-- [ ] Struktur organisasi dan bagan, tim, atasan
+- [ ] Struktur perusahaan dan bagan, tim, atasan (halaman /portal/owner/struktur sudah ada, tinggal tim per proyek)
 - [ ] NIP otomatis, kartu pegawai digital dengan QR, PDF ukuran kartu CR80, kolom UID RFID
 
 Siklus karyawan
