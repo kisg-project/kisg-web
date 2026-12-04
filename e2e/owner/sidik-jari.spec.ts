@@ -37,8 +37,8 @@ async function addFingerprintDevice(page: Page) {
   });
 }
 
-async function loginOwnerOnLocalhost(page: Page): Promise<TestUser> {
-  const owner = await createPortalUser({ role: "owner", prefix: "owner-jari" });
+async function loginOwnerOnLocalhost(page: Page, face = true): Promise<TestUser> {
+  const owner = await createPortalUser({ role: "owner", prefix: "owner-jari", face });
   await page.goto(localhostUrl("/portal/login"));
   await loginViaForm(page, owner);
   await expect(page).toHaveURL(/\/portal\/owner$/);
@@ -180,8 +180,8 @@ test.describe("Tanda tangan sidik jari", () => {
     expect(linkFrom(email, "/portal/akun")).toContain("#akun-sidik-jari");
   });
 
-  test("tanpa sidik jari terdaftar, persetujuan diarahkan ke pendaftaran", async ({ page }) => {
-    await loginOwnerOnLocalhost(page);
+  test("tanpa sidik jari dan wajah, persetujuan diarahkan ke pendaftaran", async ({ page }) => {
+    await loginOwnerOnLocalhost(page, false);
     const reason = `Survei tanpa sidik jari ${randomUUID().slice(0, 6)}.`;
     await pendingException(reason);
     await page.goto(localhostUrl("/portal/owner/absensi"));
@@ -191,12 +191,13 @@ test.describe("Tanda tangan sidik jari", () => {
       .filter({ hasText: reason })
       .getByRole("button", { name: "Setujui" })
       .click();
-    const dialog = page.getByRole("dialog", { name: "Daftarkan sidik jari dulu" });
+    const dialog = page.getByRole("dialog", { name: "Daftarkan sidik jari atau wajah dulu" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel("Password akun Anda", { exact: true })).toHaveCount(0);
     await expectNoA11yViolations(page);
     await dialog.getByRole("link", { name: "Daftar sekarang" }).click();
     await expect(page).toHaveURL(/\/portal\/akun/);
     await expect(page.getByRole("button", { name: "Daftarkan sidik jari" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Daftarkan wajah" })).toBeVisible();
   });
 });
