@@ -355,3 +355,10 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 ## Penghapusan data uji coba
 
 `private.purge_trial_data(batas timestamptz)` menghapus data operasional sebelum batas (absensi, pengajuan, koreksi, laporan harian, tugas dan cap persetujuan terkait, notifikasi, lead beserta aktivitas dan riwayat form, chat Jaka) beserta jejaknya di `audit_log`. Hanya bisa dijalankan pemilik database. Dipanggil sekali oleh migrasi `20261204000600` dengan batas 1 Desember 2026 00.00 WIB, tanggal efektif platform (keputusan owner, 4 Desember 2026). File foto absen dan lampiran sebelum batas dihapus lewat workflow manual `purge-trial-files.yml` (Storage API).
+
+## Agenda CRM
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `lead_appointments` | `lead_id`, `kind lead_appointment_kind` (survei, pertemuan), `starts_at`, `location`, `note`, `status lead_appointment_status`, `outcome`, `assigned_to`, `client_id` (idempotensi), `completed_at`, `reminded_at` | dibaca mengikuti akses lead, ditulis server. `crm_agenda_sweep` (pg_cron tiap 5 menit) mengirim pengingat `janji_temu_pengingat` 60 menit sebelumnya |
+| `lead_tasks` | `lead_id`, `title` (3 sampai 160 karakter), `due_at`, `done_at`, `assigned_to`, `client_id`, `reminded_at` | dibaca mengikuti akses lead, ditulis server. Pengingat `tugas_jatuh_tempo` saat tenggat lewat |

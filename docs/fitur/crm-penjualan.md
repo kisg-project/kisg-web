@@ -22,8 +22,8 @@ Lead
 - [ ] Lead dari sumber lain: input manual, walk-in (buku tamu show unit dengan QR), Instagram, WhatsApp, referral, Meta Lead Ads, agen
 - [x] Tag, skor lead (panas, hangat, dingin), alasan batal terstandar (dialog Label lead, filter suhu dan cari tag di daftar, delapan alasan batal dengan keterangan wajib untuk Lainnya)
 - [x] Template pesan WhatsApp per tahap (tautan `wa.me` berisi pesan), aktivitas tercatat otomatis saat diklik (`/portal/crm/template-wa` dikelola manajer, penanda `{nama}`, `{proyek}`, `{marketing}`)
-- [ ] Jadwal survei dan janji temu dengan pengingat, hasil survei
-- [ ] Tugas follow-up dengan tenggat dan pengingat
+- [x] Jadwal survei dan janji temu dengan pengingat, hasil survei (lonceng 1 jam sebelumnya, hasil selesai, tidak datang, atau batal, tercatat otomatis di riwayat lead, agenda 7 hari di halaman CRM)
+- [x] Tugas follow-up dengan tenggat dan pengingat (lonceng saat jatuh tempo, tanda lewat tenggat di agenda, selesai tercatat di riwayat)
 - [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](chat-jaka.md))
 
 Analisa dan penawaran

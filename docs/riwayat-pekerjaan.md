@@ -6,6 +6,7 @@ Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terba
 
 Sudah selesai dikerjakan, CI sedang berjalan atau menunggu giliran merge.
 
+- CRM: jadwal survei dan janji temu dengan pengingat dan hasil, tugas follow-up dengan tenggat, agenda 7 hari di halaman CRM (#74)
 - Daftar tugas otomatis (`docs/TODO.md`) dan riwayat pekerjaan ini (#68)
 - Hapus data uji coba sebelum 1 Desember 2026 (tanggal efektif platform): absensi, laporan harian, notifikasi, lead, dan chat, beserta foto dan lampirannya (#69)
 - Desain dialog dan sistem tombol yang konsisten: Batal bergaris netral, aksi utama hijau solid, merah hanya untuk aksi berbahaya; klik area blur tidak menutup dialog (#70)
