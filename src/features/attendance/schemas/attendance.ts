@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SCHEDULE_ROLES } from "@/config/attendance";
+import { ATTENDANCE_LIVENESS, SCHEDULE_ROLES } from "@/config/attendance";
 import { APPROVAL_DECISIONS } from "@/config/approvals";
 import { refineSignature, signatureFields } from "@/features/approvals/schemas";
 
@@ -16,7 +16,19 @@ const photoPath = z
     "Foto absensi tidak valid.",
   );
 
-export const clockSchema = z.object({ kind, ...coordinate, photoPath });
+export const clockSchema = z.object({
+  kind,
+  ...coordinate,
+  photoPath,
+  clientId: z.uuid(),
+  capturedAt: z.iso.datetime({ offset: true }),
+  liveness: z.enum(ATTENDANCE_LIVENESS),
+});
+
+export const flexibleLocationSchema = z.object({
+  userId: z.uuid(),
+  flexible: z.boolean(),
+});
 
 export const exceptionSchema = z.object({
   kind,

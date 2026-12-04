@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { NavigationProgress } from "@/components/shared/navigation-progress";
+import { AttendanceQueueSync } from "@/features/attendance";
 import { InstallButton } from "@/features/pwa";
 import { StickyHeader } from "./_components/portal-nav";
 import {
@@ -48,6 +49,7 @@ export default function PortalAppLayout({ children }: { children: React.ReactNod
       <Suspense fallback={null}>
         <LiveRefreshForUser />
       </Suspense>
+      <AttendanceQueueSync />
     </div>
   );
 }

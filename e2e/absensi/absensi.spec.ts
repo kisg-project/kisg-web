@@ -76,9 +76,12 @@ async function loginEmployee(page: Page, user: TestUser) {
   await expect(page).not.toHaveURL(/\/portal\/login/);
 }
 
-/** Ambil foto lewat kamera palsu. Tombol uji muncul setelah kamera siap. */
-async function takeSelfie(page: Page) {
-  await page.getByRole("button", { name: "Ambil foto (mode uji)" }).click();
+async function takeSelfie(page: Page, kind: "clock in" | "clock out" = "clock in") {
+  await page.getByRole("button", { name: "Buka kamera" }).click();
+  const camera = page.getByRole("dialog", { name: `Kamera ${kind}` });
+  await expect(camera.getByRole("list", { name: "Cek warna wajah" })).toBeVisible();
+  await camera.getByRole("button", { name: "Ambil foto (mode uji)" }).click();
+  await expect(camera).toBeHidden();
   await expect(page.getByRole("img", { name: "Foto absensi yang diambil" })).toBeVisible();
 }
 
@@ -86,7 +89,7 @@ async function attendanceOf(userId: string) {
   const { data } = await adminClient()
     .from("attendance_records")
     .select(
-      "work_date, clock_in_location_id, clock_in_distance_m, clock_in_photo_path, clock_out_at, clock_out_location_id, clock_out_photo_path",
+      "work_date, clock_in_at, clock_in_location_id, clock_in_distance_m, clock_in_photo_path, clock_in_client_id, clock_in_liveness, clock_in_delayed, clock_in_flexible, clock_in_area, clock_out_at, clock_out_location_id, clock_out_photo_path",
     )
     .eq("user_id", userId);
   return data ?? [];
@@ -209,7 +212,7 @@ test.describe("Absensi karyawan", () => {
     await page.getByRole("link", { name: "Clock out sekarang" }).click();
     await expect(page).toHaveURL("/portal/absensi/pulang");
     await expect(page.getByText(/Lokasi ditemukan/)).toBeVisible();
-    await takeSelfie(page);
+    await takeSelfie(page, "clock out");
     await page.getByRole("button", { name: "Kirim clock out" }).click();
     await expect(
       page.getByRole("status").filter({ hasText: /Clock out tercatat pukul/ }),
@@ -337,6 +340,44 @@ test.describe("Absensi karyawan", () => {
     await expect(pendingSection.getByText("Menunggu persetujuan", { exact: true })).toBeVisible();
   });
 
+  test("sinyal putus: absen tersimpan di HP lalu terkirim otomatis dengan jam foto", async ({
+    page,
+    context,
+  }) => {
+    const user = await createPortalUser({ role: "marketing", prefix: "antre" });
+    const point = randomPoint();
+    const location = await createWorkLocation(point);
+    await useFakeCamera(page);
+    await standAt(context, point);
+    await loginEmployee(page, user);
+
+    await page.goto("/portal/absensi/masuk");
+    await expect(page.getByText(/Lokasi ditemukan/)).toBeVisible();
+    await takeSelfie(page);
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Kirim clock in" }).click();
+    const waiting = page.getByRole("region", { name: "Tersimpan di HP" });
+    await expect(waiting).toBeVisible();
+    await expect(waiting.getByText(/terkirim otomatis saat sinyal kembali/)).toBeVisible();
+    await expectNoA11yViolations(page);
+    expect(await attendanceOf(user.id)).toEqual([]);
+
+    await context.setOffline(false);
+    await expect(
+      page.getByRole("status").filter({ hasText: /Clock in tercatat pukul/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(`${location.name}, 0 m dari titik.`, { exact: false }),
+    ).toBeVisible();
+    const records = await attendanceOf(user.id);
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({
+      clock_in_location_id: location.id,
+      clock_in_liveness: "kedip",
+      clock_in_flexible: false,
+    });
+    expect(records[0]?.clock_in_client_id).toMatch(/^[0-9a-f-]{36}$/);
+  });
   test("izin lokasi ditolak: tombol kirim tetap mati dan ada petunjuk", async ({
     page,
     context,
@@ -351,6 +392,76 @@ test.describe("Absensi karyawan", () => {
   });
 });
 
+test.describe("Lokasi fleksibel", () => {
+  test("owner mengizinkan, karyawan absen jauh dari titik, laporan menampilkan daerah", async ({
+    browser,
+  }) => {
+    const user = await createPortalUser({ role: "site_supervisor", prefix: "fleksibel" });
+    const point = randomPoint();
+    await createWorkLocation(point);
+
+    const ownerContext = await browser.newContext({ storageState: storageStateFor("owner") });
+    const owner = await ownerContext.newPage();
+    await owner.goto("/portal/owner/titik-absensi");
+    const list = owner.getByRole("list", { name: "Lokasi fleksibel per karyawan" });
+    const toggle = list.getByRole("switch", { name: `Lokasi fleksibel ${user.fullName}` });
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await expectNoA11yViolations(owner);
+    await toggle.click();
+    await expect(owner.getByText(`${user.fullName} bisa absen dari mana saja.`)).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await expect
+      .poll(async () => {
+        const { data } = await adminClient()
+          .from("attendance_user_settings")
+          .select("flexible_location")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        return data?.flexible_location ?? false;
+      })
+      .toBe(true);
+
+    const employeeContext = await browser.newContext();
+    const page = await employeeContext.newPage();
+    await useFakeCamera(page);
+    await standAt(employeeContext, {
+      latitude: Number((point.latitude + 0.5).toFixed(6)),
+      longitude: point.longitude,
+    });
+    await loginEmployee(page, user);
+    await page.goto("/portal/absensi/masuk");
+    await expect(page.getByText(/Lokasi ditemukan/)).toBeVisible();
+    await takeSelfie(page);
+    await page.getByRole("button", { name: "Kirim clock in" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: /Clock in tercatat pukul/ }),
+    ).toBeVisible();
+    await expect(page.getByText("Lokasi fleksibel.", { exact: false })).toBeVisible();
+
+    await expect
+      .poll(async () => (await attendanceOf(user.id))[0]?.clock_in_area ?? null)
+      .toBe("Kelurahan Uji, Kecamatan Uji, Kota Uji");
+    const [record] = await attendanceOf(user.id);
+    expect(record).toMatchObject({ clock_in_location_id: null, clock_in_flexible: true });
+
+    await owner.goto("/portal/owner/absensi");
+    const row = owner.getByRole("listitem").filter({ hasText: user.fullName });
+    await expect(row.getByText("Lokasi fleksibel", { exact: true }).first()).toBeVisible();
+    const places = row.getByRole("list", { name: "Lokasi absen" });
+    await expect(places.getByText("Kelurahan Uji, Kecamatan Uji, Kota Uji")).toBeVisible();
+    await expect(places.getByRole("link", { name: "Peta lokasi masuk" })).toHaveAttribute(
+      "href",
+      /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=-?\d/,
+    );
+    await expectNoA11yViolations(owner);
+
+    await owner.goto("/portal/owner/titik-absensi");
+    await toggle.click();
+    await expect(owner.getByText(`${user.fullName} kembali absen di titik absensi.`)).toBeVisible();
+    await ownerContext.close();
+    await employeeContext.close();
+  });
+});
 test.describe("Absensi: akses", () => {
   test.use({ storageState: storageStateFor("owner") });
 

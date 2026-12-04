@@ -1,4 +1,4 @@
-export const SW_VERSION = "2026-11-23-1";
+export const SW_VERSION = "2026-12-04-1";
 
 export function serviceWorkerSource(base: string): string {
   const offlineUrl = `${base}/offline`;
@@ -46,7 +46,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/")) {
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/brand/") ||
+    url.pathname.startsWith("/vendor/mediapipe/")
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

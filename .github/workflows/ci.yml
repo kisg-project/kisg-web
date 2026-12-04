@@ -26,6 +26,8 @@ env:
   NEXT_PUBLIC_E2E_FACE_STUB: "1"
   # Chat Jaka memakai model tiruan di E2E: jawaban tetap, tanpa memanggil Gemini.
   CHAT_MOCK: "1"
+  # Nama daerah absen lokasi fleksibel memakai jawaban tiruan di E2E, tanpa memanggil OpenStreetMap.
+  GEOCODER_MOCK: "1"
 
 jobs:
   changes:
