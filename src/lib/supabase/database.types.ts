@@ -1131,14 +1131,14 @@ isOneToOne: false
                   ]
                 },"units": {
                   Row: {
-                    "block": string,"building_area": number | null,"cluster": string | null,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"excess_land_area": number,"facing": string | null,"held_by": string | null,"hold_lead_id": string | null,"hold_note": string | null,"hold_expires_at": string | null,"id": string,"is_corner": boolean,"land_area": number | null,"number": string,"position": Database["public"]['Enums']["unit_position"],"price": number | null,"project_id": string,"siteplan_shape_id": string | null,"status": Database["public"]['Enums']["unit_status"],"unit_type_id": string | null,"updated_at": string
+                    "block": string,"building_area": number | null,"cluster": string | null,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"excess_land_area": number,"facing": string | null,"held_by": string | null,"hold_expires_at": string | null,"hold_lead_id": string | null,"hold_note": string | null,"id": string,"is_corner": boolean,"land_area": number | null,"number": string,"position": Database["public"]['Enums']["unit_position"],"price": number | null,"project_id": string,"siteplan_shape_id": string | null,"status": Database["public"]['Enums']["unit_status"],"unit_type_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "block": string,"building_area"?: number | null,"cluster"?: string | null,"code": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"excess_land_area"?: number,"facing"?: string | null,"held_by"?: string | null,"hold_lead_id"?: string | null,"hold_note"?: string | null,"hold_expires_at"?: string | null,"id"?: string,"is_corner"?: boolean,"land_area"?: number | null,"number": string,"position"?: Database["public"]['Enums']["unit_position"],"price"?: number | null,"project_id": string,"siteplan_shape_id"?: string | null,"status"?: Database["public"]['Enums']["unit_status"],"unit_type_id"?: string | null,"updated_at"?: string
+                    "block": string,"building_area"?: number | null,"cluster"?: string | null,"code": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"excess_land_area"?: number,"facing"?: string | null,"held_by"?: string | null,"hold_expires_at"?: string | null,"hold_lead_id"?: string | null,"hold_note"?: string | null,"id"?: string,"is_corner"?: boolean,"land_area"?: number | null,"number": string,"position"?: Database["public"]['Enums']["unit_position"],"price"?: number | null,"project_id": string,"siteplan_shape_id"?: string | null,"status"?: Database["public"]['Enums']["unit_status"],"unit_type_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "block"?: string,"building_area"?: number | null,"cluster"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"excess_land_area"?: number,"facing"?: string | null,"held_by"?: string | null,"hold_lead_id"?: string | null,"hold_note"?: string | null,"hold_expires_at"?: string | null,"id"?: string,"is_corner"?: boolean,"land_area"?: number | null,"number"?: string,"position"?: Database["public"]['Enums']["unit_position"],"price"?: number | null,"project_id"?: string,"siteplan_shape_id"?: string | null,"status"?: Database["public"]['Enums']["unit_status"],"unit_type_id"?: string | null,"updated_at"?: string
+                    "block"?: string,"building_area"?: number | null,"cluster"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"excess_land_area"?: number,"facing"?: string | null,"held_by"?: string | null,"hold_expires_at"?: string | null,"hold_lead_id"?: string | null,"hold_note"?: string | null,"id"?: string,"is_corner"?: boolean,"land_area"?: number | null,"number"?: string,"position"?: Database["public"]['Enums']["unit_position"],"price"?: number | null,"project_id"?: string,"siteplan_shape_id"?: string | null,"status"?: Database["public"]['Enums']["unit_status"],"unit_type_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1146,6 +1146,12 @@ isOneToOne: false
       columns: ["held_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "units_hold_lead_id_fkey"
+      columns: ["hold_lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "units_project_id_fkey"
@@ -1381,17 +1387,11 @@ isOneToOne: false
 "face_template_key":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
-"my_face_enrolled":
-{ Args: Record<PropertyKey, never>; Returns: boolean
-                           },
 "hold_unit":
 { Args: { "p_lead"?: string,"p_note"?: string,"p_unit": string }; Returns: string
                            },
-"release_expired_holds":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
-"release_unit_hold":
-{ Args: { "p_unit": string }; Returns: undefined
+"my_face_enrolled":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "my_inherited_duties":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1412,6 +1412,12 @@ isOneToOne: false
                            },
 "reassign_lead":
 { Args: { "p_lead": string,"p_to"?: string }; Returns: undefined
+                           },
+"release_expired_holds":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"release_unit_hold":
+{ Args: { "p_unit": string }; Returns: undefined
                            },
 "request_attendance_exception":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string,"p_reason": string }; Returns: string
