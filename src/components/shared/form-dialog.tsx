@@ -9,17 +9,9 @@ import { Icon, type AppIcon } from "@/components/shared/icon";
 import { useSwipeClose } from "@/components/shared/use-swipe-close";
 
 export type DialogTone = "primary" | "danger";
-const TONE: Record<DialogTone, { band: string; chip: string; ring: string }> = {
-  primary: {
-    band: "bg-linear-to-b from-primary-100/80 via-primary-50/60 to-popover dark:from-primary-900/70 dark:via-primary-950/40",
-    chip: "bg-primary-100 text-primary-800 ring-1 ring-primary-200 dark:bg-primary-900 dark:text-primary-100 dark:ring-primary-800",
-    ring: "border-primary-200/70 dark:border-primary-800/50",
-  },
-  danger: {
-    band: "bg-linear-to-b from-danger-100/80 via-danger-50/60 to-popover dark:from-danger-900/60 dark:via-danger-950/40",
-    chip: "bg-danger-100 text-danger-700 ring-1 ring-danger-200 dark:bg-danger-900 dark:text-danger-100 dark:ring-danger-800",
-    ring: "border-danger-200/70 dark:border-danger-800/50",
-  },
+const TONE: Record<DialogTone, string> = {
+  primary: "bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200",
+  danger: "bg-danger-50 text-danger-700 dark:bg-danger-950 dark:text-danger-200",
 };
 
 export function FormDialog({
@@ -43,7 +35,6 @@ export function FormDialog({
   tone?: DialogTone;
   children: ReactNode;
 }) {
-  const style = TONE[tone];
   const sheet = useRef<HTMLDivElement>(null);
   const swipe = useSwipeClose(
     sheet,
@@ -73,51 +64,34 @@ export function FormDialog({
             event.preventDefault();
           }}
           className={cn(
-            "app-feel portal-layer fixed z-50 flex flex-col overflow-hidden bg-popover text-popover-foreground shadow-2xl outline-none",
-            "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[1.75rem] pb-[env(safe-area-inset-bottom)] data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom",
-            "sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.75rem] sm:pb-0 sm:data-open:fade-in-0 sm:data-open:slide-in-from-bottom-0 sm:data-open:zoom-in-95 sm:data-closed:fade-out-0 sm:data-closed:slide-out-to-bottom-0 sm:data-closed:zoom-out-95",
+            "app-feel portal-layer fixed z-50 flex flex-col overflow-hidden border border-border bg-popover text-popover-foreground shadow-xl outline-none",
+            "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl border-b-0 pb-[env(safe-area-inset-bottom)] data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom",
+            "sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border-b sm:pb-0 sm:data-open:fade-in-0 sm:data-open:slide-in-from-bottom-0 sm:data-open:zoom-in-95 sm:data-closed:fade-out-0 sm:data-closed:slide-out-to-bottom-0 sm:data-closed:zoom-out-95",
           )}
         >
           <div
-            className={cn(
-              "relative isolate shrink-0 touch-none overflow-hidden rounded-t-[1.75rem] px-5 pt-3 pb-5 sm:px-6 sm:pt-6",
-              style.band,
-            )}
+            className="shrink-0 touch-none border-b border-border px-5 pt-2.5 pb-4 sm:px-6 sm:pt-5"
             {...swipe}
           >
             <span
               aria-hidden="true"
-              className={cn(
-                "absolute -top-16 -right-12 -z-10 size-44 rounded-full border-[14px]",
-                style.ring,
-              )}
+              className="mx-auto mb-3 block h-1 w-10 rounded-full bg-neutral-300 sm:hidden dark:bg-neutral-700"
             />
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute -top-6 right-14 -z-10 size-16 rounded-full border-[6px]",
-                style.ring,
-              )}
-            />
-            <span
-              aria-hidden="true"
-              className="mx-auto mb-4 block h-1.5 w-11 rounded-full bg-neutral-400/60 sm:hidden"
-            />
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-3">
               <span
                 className={cn(
-                  "flex size-12 shrink-0 items-center justify-center rounded-2xl",
-                  style.chip,
+                  "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                  TONE[tone],
                 )}
               >
-                <Icon icon={icon} className="size-6" />
+                <Icon icon={icon} className="size-5" />
               </span>
               <div className="min-w-0 pt-0.5">
-                <DialogPrimitive.Title className="text-lg leading-snug font-bold">
+                <DialogPrimitive.Title className="text-base leading-snug font-semibold">
                   {title}
                 </DialogPrimitive.Title>
                 {description ? (
-                  <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">
+                  <DialogPrimitive.Description className="mt-0.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
                     {description}
                   </DialogPrimitive.Description>
                 ) : (
@@ -128,7 +102,8 @@ export function FormDialog({
               </div>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 sm:px-6">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 sm:px-6">
+            {" "}
             {children}
           </div>
         </DialogPrimitive.Content>
@@ -142,7 +117,7 @@ export function FormDialogFooter({
   busy = false,
   saveLabel = "Simpan",
   busyLabel = "Menyimpan",
-  saveVariant = "save",
+  tone = "primary",
   saveIcon,
   disabled = false,
 }: {
@@ -150,25 +125,30 @@ export function FormDialogFooter({
   busy?: boolean;
   saveLabel?: string;
   busyLabel?: string;
-  saveVariant?: "save" | "cancel";
+  tone?: DialogTone;
   saveIcon?: ReactNode;
   disabled?: boolean;
 }) {
   return (
-    <div className="sticky bottom-0 -mx-5 mt-2 grid grid-cols-2 gap-3 border-t border-border bg-popover px-5 pt-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-5">
-      <Button type="button" variant="cancel" size="lg" disabled={busy} onClick={onCancel}>
+    <div className="sticky bottom-0 -mx-5 mt-5 grid grid-cols-2 gap-2.5 border-t border-border bg-popover px-5 py-3.5 sm:-mx-6 sm:flex sm:justify-end sm:px-6 sm:py-4">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={busy}
+        onClick={onCancel}
+        className="sm:min-w-28"
+      >
         Batal
       </Button>
       <Button
         type="submit"
-        variant={saveVariant}
-        size="lg"
+        variant={tone === "danger" ? "destructive" : "default"}
         disabled={busy || disabled}
         aria-busy={busy}
-        className="aria-busy:opacity-100"
+        className="aria-busy:opacity-100 sm:min-w-28"
       >
         {busy ? (
-          <Icon icon={Loading03Icon} aria-hidden="true" className="size-5 animate-spin" />
+          <Icon icon={Loading03Icon} aria-hidden="true" className="size-4 animate-spin" />
         ) : (
           saveIcon
         )}
@@ -224,7 +204,7 @@ export function ConfirmDialog({
         }}
       >
         {error ? (
-          <p role="alert" className="pt-2 text-sm text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
@@ -232,6 +212,7 @@ export function ConfirmDialog({
           busy={busy}
           saveLabel={confirmLabel}
           busyLabel={busyLabel}
+          tone={tone}
           onCancel={() => {
             onOpenChange(false);
           }}
