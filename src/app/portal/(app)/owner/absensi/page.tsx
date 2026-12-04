@@ -21,6 +21,7 @@ import { EmptyState } from "@/components/shared/state-message";
 import { APPROVAL_DECISION_LABEL, verificationPath } from "@/config/approvals";
 import { env } from "@/env";
 import {
+  ClockPlaces,
   ExceptionCard,
   getAttendanceOverview,
   todayWib,
@@ -157,9 +158,10 @@ function EmployeeRow({ employee }: { employee: OverviewEmployee }) {
                 <span className="lg:hidden">
                   {formatTimeWIB(day.clockInAt)} sampai{" "}
                   {day.clockOutAt ? formatTimeWIB(day.clockOutAt) : "belum clock out"}
-                  {day.clockInLocation ? ", " : ""}
                 </span>
-                {day.clockInLocation ?? ""}
+                <span className="hidden lg:inline">
+                  {day.clockInLocation ?? day.clockInArea ?? "Lokasi fleksibel"}
+                </span>
               </>
             ) : (
               "Belum ada catatan"
@@ -184,7 +186,17 @@ function EmployeeRow({ employee }: { employee: OverviewEmployee }) {
         ) : null}
         {day?.outside ? <Chip tone="primary">Di luar lokasi</Chip> : null}
         {day?.movedLocation ? <Chip tone="primary">Pindah lokasi</Chip> : null}
+        {day && (day.clockInFlexible || day.clockOutFlexible) ? (
+          <Chip tone="primary">Lokasi fleksibel</Chip>
+        ) : null}
+        {day?.delayed ? <Chip tone="warning">Terkirim tertunda</Chip> : null}
+        {day && !day.colorChecked ? <Chip tone="warning">Tanpa cek warna</Chip> : null}
       </div>
+      {day ? (
+        <div className="lg:col-span-4">
+          <ClockPlaces day={day} />
+        </div>
+      ) : null}
       {day ? (
         <div className="grid gap-2 sm:grid-cols-2 lg:col-span-4">
           <ReportBlock title="Rencana kegiatan" icon={Task01Icon} report={employee.rencana} />

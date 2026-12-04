@@ -32,6 +32,8 @@ export const env = createEnv({
     CHAT_THINKING: z.enum(["minimal", "low", "medium"]).default("low"),
     CHAT_DAILY_TOKEN_LIMIT: z.coerce.number().int().positive().default(2_000_000),
     CHAT_MOCK: z.enum(["0", "1"]).optional(),
+    GEOCODER_URL: z.url().default("https://nominatim.openstreetmap.org/reverse"),
+    GEOCODER_MOCK: z.enum(["0", "1"]).optional(),
   },
   client: {
     NEXT_PUBLIC_SITE_URL: z.url(),
@@ -62,6 +64,8 @@ export const env = createEnv({
     CHAT_THINKING: process.env.CHAT_THINKING,
     CHAT_DAILY_TOKEN_LIMIT: process.env.CHAT_DAILY_TOKEN_LIMIT,
     CHAT_MOCK: process.env.CHAT_MOCK,
+    GEOCODER_URL: process.env.GEOCODER_URL,
+    GEOCODER_MOCK: process.env.GEOCODER_MOCK,
     NEXT_PUBLIC_SITE_URL:
       process.env.NEXT_PUBLIC_SITE_URL ??
       (process.env.NEXT_PUBLIC_VERCEL_URL

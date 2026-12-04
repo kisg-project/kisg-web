@@ -44,6 +44,7 @@ Disusun di Fase 0, diimplementasikan sebagai migrasi di Fase 2 (dan fase fitur t
 | `approval_decision` | disetujui, ditolak |
 | `approval_doc_type` | absen_luar_lokasi (bertambah per modul: pengajuan dana, izin, gaji) |
 | `attendance_status` | valid, di_luar_radius, disetujui, ditolak, perlu_tinjau |
+| `attendance_liveness` | warna (kedip dan cek warna lolos), kedip (cek warna dua kali gagal, ditandai di laporan) |
 | `marketing_activity_type` | follow_up, survei, canvassing, open_table, konten, lainnya |
 | `kpi_period` | mingguan, bulanan |
 | `application_status` | baru, diproses, wawancara, diterima, ditolak |
@@ -202,7 +203,8 @@ erDiagram
 | `site_issues` | `project_id`, `report_id null`, `title`, `description`, `priority`, `status`, `reported_by`, `assigned_to`, `photo_path`, `resolved_at` | index (`project_id`, `status`) |
 | `work_locations` | `name`, `kind` (kantor, proyek), `project_id null`, `lat`, `lng`, `radius_m int`, `is_active` | titik geofence absensi: kantor pemasaran dan lokasi proyek |
 | `work_schedules` | `scope schedule_scope` (perusahaan, lokasi, karyawan), `work_location_id null`, `user_id null`, `start_time`, `end_time`, `workdays smallint[]` (1 Senin sampai 7 Minggu), `late_tolerance_min` | satu baris per lingkup dan target. Urutan berlaku: karyawan, lalu titik, lalu perusahaan (`private.effective_schedule`) |
-| `attendance_records` | `user_id`, `work_date` (tanggal WIB), `clock_in_at`, `clock_in_location_id`, `clock_in_lat/lng/accuracy_m/distance_m`, `clock_in_photo_path`, `late_minutes`, kolom `clock_out_*` yang sama, `early_minutes`, `clock_in_exception_id`, `clock_out_exception_id` | unique (`user_id`, `work_date`). Hanya ditulis lewat RPC `attendance_clock` (jarak dan waktu dihitung server) |
+| `attendance_records` | `user_id`, `work_date` (tanggal WIB), `clock_in_at`, `clock_in_location_id`, `clock_in_lat/lng/accuracy_m/distance_m`, `clock_in_photo_path`, `late_minutes`, kolom `clock_out_*` yang sama, `early_minutes`, `clock_in_exception_id`, `clock_out_exception_id`, `clock_*_liveness`, `clock_*_delayed`, `clock_*_client_id` (unique, idempotensi antrean HP), `clock_*_flexible`, `clock_*_area` (nama daerah dari GPS untuk lokasi fleksibel) | unique (`user_id`, `work_date`). Ditulis lewat RPC `clock_attendance` (jarak dihitung server, jam foto dipakai kalau sampai dalam 15 menit, lewat dari itu jam server). `attendance_clock` lama tidak dipakai lagi |
+| `attendance_user_settings` | `user_id` (pk), `flexible_location`, `updated_at`, `updated_by` | dibaca karyawan itu dan owner, ditulis owner. Lokasi fleksibel: absen di luar radius diterima tanpa titik |
 | `attendance_exceptions` | `user_id`, `work_date`, `kind attendance_kind`, `lat`, `lng`, `accuracy_m`, `nearest_location_id`, `nearest_distance_m`, `reason` (10 sampai 500 karakter), `photo_path`, `status request_status`, `decided_by`, `decided_at`, `decision_note` | satu pengajuan terbuka per user, tanggal, dan jenis. Ditulis lewat RPC `request_attendance_exception` |
 | `work_reports` | `user_id`, `work_date` (tanggal WIB), `kind work_report_kind`, `content` (10 sampai 4.000 karakter), `attachments jsonb` (maksimal 10: `path`, `name`, `type`, `size`) | unique (`user_id`, `work_date`, `kind`). Rencana butuh clock in hari itu, hasil butuh clock out. Hanya ditulis lewat RPC `submit_work_report` (lampiran harus milik user dan ada di bucket). Portal mengalihkan ke formulir yang belum diisi sebelum modul lain bisa dibuka |
 

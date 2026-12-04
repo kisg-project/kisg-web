@@ -16,6 +16,25 @@ const rpcCalls: { name: string; args: Record<string, unknown> }[] = [];
 const writes: { table: string; op: string; values?: unknown; filters: [string, unknown][] }[] = [];
 
 vi.mock("@/env", () => ({ env: {} }));
+const adminWrites = vi.hoisted(() => [] as { table: string; values: unknown; id: unknown }[]);
+vi.mock("next/server", () => ({
+  after: (task: () => Promise<void>) => task(),
+}));
+vi.mock("@/lib/geo/reverse-geocode", () => ({
+  areaName: () => Promise.resolve("Harapan Baru, Bekasi Utara, Kota Bekasi"),
+}));
+vi.mock("@/lib/supabase/admin", () => ({
+  createSupabaseAdminClient: () => ({
+    from: (table: string) => ({
+      update: (values: unknown) => ({
+        eq: (_column: string, id: unknown) => {
+          adminWrites.push({ table, values, id });
+          return Promise.resolve({ error: null });
+        },
+      }),
+    }),
+  }),
+}));
 
 const notifications = vi.hoisted(() => ({
   notify: vi.fn(() => Promise.resolve()),
@@ -52,6 +71,11 @@ function from(table: string) {
     },
     update: (values: unknown) => {
       Object.assign(write, { op: "update", values });
+      writes.push(write);
+      return query;
+    },
+    upsert: (values: unknown, options: unknown) => {
+      Object.assign(write, { op: "upsert", values, options });
       writes.push(write);
       return query;
     },
@@ -120,6 +144,7 @@ const {
   requestExceptionAction,
   saveScheduleAction,
   saveWorkLocationAction,
+  setFlexibleLocationAction,
 } = await import("./attendance");
 
 const clockInput = {
@@ -128,6 +153,21 @@ const clockInput = {
   lng: 106.8,
   accuracy: 12.345,
   photoPath: PHOTO,
+  clientId: "5d3f1c2b-8a7e-4f6d-9c0b-1a2b3c4d5e6f",
+  capturedAt: "2026-11-21T01:59:00.000Z",
+  liveness: "warna" as const,
+};
+
+const okResult = {
+  status: "ok",
+  record_id: RECORD,
+  location_id: LOCATION,
+  distance_m: 12,
+  late_minutes: 5,
+  early_minutes: 0,
+  clock_at: "2026-11-21T01:59:00.000Z",
+  delayed: false,
+  flexible: false,
 };
 
 beforeEach(() => {
@@ -138,28 +178,51 @@ beforeEach(() => {
   state.existingSchedule = null;
   rpcCalls.length = 0;
   writes.length = 0;
+  adminWrites.length = 0;
 });
 
 describe("clockAction", () => {
   it("mengirim lokasi ke database dan menambahkan nama titik", async () => {
-    state.rpcData = {
-      status: "ok",
-      record_id: RECORD,
-      location_id: LOCATION,
-      distance_m: 12,
-      late_minutes: 5,
-      early_minutes: 0,
-    };
+    state.rpcData = okResult;
     const result = await clockAction(clockInput);
     expect(rpcCalls[0]).toEqual({
-      name: "attendance_clock",
-      args: { p_kind: "masuk", p_lat: -6.2, p_lng: 106.8, p_accuracy: 12.3, p_photo_path: PHOTO },
+      name: "clock_attendance",
+      args: {
+        p_kind: "masuk",
+        p_lat: -6.2,
+        p_lng: 106.8,
+        p_accuracy: 12.3,
+        p_photo_path: PHOTO,
+        p_client_id: clockInput.clientId,
+        p_captured_at: clockInput.capturedAt,
+        p_liveness: "warna",
+      },
     });
     expect(result.data).toMatchObject({
       status: "ok",
       late_minutes: 5,
       locationName: "Kantor Bekasi",
     });
+    expect(adminWrites).toHaveLength(0);
+  });
+
+  it("lokasi fleksibel tanpa titik, nama daerah disimpan setelah respons", async () => {
+    state.rpcData = { ...okResult, location_id: null, flexible: true };
+    const result = await clockAction(clockInput);
+    expect(result.data).toMatchObject({ status: "ok", flexible: true, locationName: null });
+    expect(adminWrites).toEqual([
+      {
+        table: "attendance_records",
+        values: { clock_in_area: "Harapan Baru, Bekasi Utara, Kota Bekasi" },
+        id: RECORD,
+      },
+    ]);
+  });
+
+  it("jam foto dan kode absen wajib", async () => {
+    const result = await clockAction({ ...clockInput, capturedAt: "kemarin" });
+    expect(result.validationErrors).toBeDefined();
+    expect(rpcCalls).toHaveLength(0);
   });
 
   it("di luar radius dikembalikan dengan titik terdekat", async () => {
@@ -334,5 +397,39 @@ describe("pengaturan absensi (owner)", () => {
     state.roles = ["owner"];
     state.writeError = { message: "gagal" };
     expect((await deleteScheduleAction({ id: RECORD })).serverError).toBeDefined();
+  });
+});
+
+describe("lokasi fleksibel", () => {
+  it("karyawan biasa tidak bisa mengubah", async () => {
+    const result = await setFlexibleLocationAction({ userId: RECORD, flexible: true });
+    expect(result.serverError).toBeDefined();
+    expect(writes).toHaveLength(0);
+  });
+
+  it("owner menyalakan untuk satu akun, pengubah tercatat", async () => {
+    state.roles = ["owner"];
+    const result = await setFlexibleLocationAction({ userId: RECORD, flexible: true });
+    expect(result.data).toEqual({ flexible: true });
+    expect(writes[0]).toMatchObject({
+      table: "attendance_user_settings",
+      op: "upsert",
+      values: { user_id: RECORD, flexible_location: true, updated_by: USER },
+      options: { onConflict: "user_id" },
+    });
+  });
+
+  it("gagal menyimpan dilaporkan", async () => {
+    state.roles = ["owner"];
+    state.writeError = { message: "gagal" };
+    expect(
+      (await setFlexibleLocationAction({ userId: RECORD, flexible: false })).serverError,
+    ).toBeDefined();
+  });
+
+  it("kode akun wajib UUID", async () => {
+    state.roles = ["owner"];
+    const result = await setFlexibleLocationAction({ userId: "bukan", flexible: true });
+    expect(result.validationErrors).toBeDefined();
   });
 });
