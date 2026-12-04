@@ -1,5 +1,5 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as ort from "onnxruntime-web";
 import sharp from "sharp";
@@ -26,6 +26,19 @@ let sessions: Promise<{ detector: ort.InferenceSession; recognizer: ort.Inferenc
 function loadSessions() {
   sessions ??= (async () => {
     const dir = join(process.cwd(), "models", "face");
+    const bundled = join(dir, "ort-wasm-simd-threaded.wasm");
+    const wasm = await access(bundled).then(
+      () => bundled,
+      () =>
+        join(
+          process.cwd(),
+          "node_modules",
+          "onnxruntime-web",
+          "dist",
+          "ort-wasm-simd-threaded.wasm",
+        ),
+    );
+    ort.env.wasm.wasmBinary = new Uint8Array(await readFile(wasm));
     const [detector, recognizer] = await Promise.all([
       readFile(join(dir, "yunet.onnx")).then((model) =>
         ort.InferenceSession.create(model, SESSION_OPTIONS),
