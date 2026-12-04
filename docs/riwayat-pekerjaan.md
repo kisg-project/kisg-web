@@ -1,20 +1,24 @@
 # Riwayat pekerjaan
 
-Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terbaru di atas. Setiap PR menambah satu baris di sini di PR yang sama: tanggal merge, ringkasan dalam bahasa Indonesia, dan nomor PR. Sisa pekerjaan ada di [TODO.md](TODO.md). Catatan versi teknis dalam bahasa Inggris dibuat otomatis oleh release-please di `CHANGELOG.md` saat rilis.
+Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terbaru di atas. Diperbarui sekaligus setelah beberapa PR tayang (bukan di setiap PR, supaya PR yang berjalan bersamaan tidak saling konflik): tanggal merge, ringkasan dalam bahasa Indonesia, dan nomor PR. Sisa pekerjaan ada di [TODO.md](TODO.md). Catatan versi teknis dalam bahasa Inggris dibuat otomatis oleh release-please di `CHANGELOG.md` saat rilis.
 
-## Menunggu merge
+## 5 Desember 2026
 
-Sudah selesai dikerjakan, CI sedang berjalan atau menunggu giliran merge.
-
+- Persetujuan dengan verifikasi wajah selain sidik jari, cap mencatat metode wajah, semua akun termasuk owner bisa mendaftarkan wajah dari Akun saya (#79)
+- CRM: jadwal survei dan janji temu dengan pengingat dan hasil, tugas follow-up dengan tenggat, agenda 7 hari di halaman CRM (#74)
 - Perbaikan unggah foto Daftar wajah di alamat company.kisgroup.co.id (#78)
-- Pencocokan wajah sementara tidak wajib sampai mesin wajah terbukti jalan di production; absen tetap dengan foto, cek keaslian, dan GPS (#76)
-- Pengenal wajah absensi: daftar wajah sekali dengan persetujuan, pencocokan di server, sidik wajah terenkripsi, wajah unik per karyawan, absen ditolak kalau wajah tidak cocok lalu bisa diajukan ke atasan, owner bisa mereset (#73)
-- Daftar tugas otomatis (`docs/TODO.md`) dan riwayat pekerjaan ini (#68)
-- Hapus data uji coba sebelum 1 Desember 2026 (tanggal efektif platform): absensi, laporan harian, notifikasi, lead, dan chat, beserta foto dan lampirannya (#69)
-- Desain dialog dan sistem tombol yang konsisten: Batal bergaris netral, aksi utama hijau solid, merah hanya untuk aksi berbahaya; klik area blur tidak menutup dialog (#70)
+- Pencocokan wajah wajib lagi setelah mesin wajah terbukti jalan di production (#77)
+- Cek mesin wajah otomatis setelah setiap deploy, perbaikan paket sharp dan ONNX Runtime di build production (#75)
 
 ## 4 Desember 2026
 
+- Pencocokan wajah sementara tidak wajib selama perbaikan mesin wajah di production; absen tetap dengan foto, cek keaslian, dan GPS (#76)
+- Pengenal wajah absensi: daftar wajah sekali dengan persetujuan, pencocokan di server, sidik wajah terenkripsi, wajah unik per karyawan, absen ditolak kalau wajah tidak cocok lalu bisa diajukan ke atasan, owner bisa mereset (#73)
+- Sapaan header "Selamat ..., Nama!" tanpa emoji (#72)
+- Deploy aman: migrasi selalu diterapkan dulu, uji asap sebelum dan sesudah tayang dengan rollback otomatis, issue saat deploy gagal (#71)
+- Desain dialog dan sistem tombol yang konsisten: Batal bergaris netral, aksi utama hijau solid, merah hanya untuk aksi berbahaya; klik area blur tidak menutup dialog (#70)
+- Hapus data uji coba sebelum 1 Desember 2026 (tanggal efektif platform): absensi, laporan harian, notifikasi, lead, dan chat, beserta foto dan lampirannya (#69)
+- Daftar tugas otomatis (`docs/TODO.md`) dan riwayat pekerjaan ini (#68)
 - Rapikan file sisa (prompt setup dan file contoh env), aturan satu sumber kebenaran di `CLAUDE.md`, rincian checklist penggajian dan usulan aturan potongan absensi (#66)
 - Absensi: pengingat belum clock out, tanda lupa clock out tanpa jam karangan, koreksi jam pulang lewat rantai persetujuan dengan tanda tangan digital, chip di laporan owner (#65)
 - CRM: suhu lead (panas, hangat, dingin), tag, alasan batal terstandar, template WhatsApp dengan pencatatan aktivitas otomatis (#64)
