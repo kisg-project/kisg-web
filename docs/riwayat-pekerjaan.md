@@ -6,13 +6,13 @@ Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terba
 
 Sudah selesai dikerjakan, CI sedang berjalan atau menunggu giliran merge.
 
-- CRM: suhu lead (panas, hangat, dingin), tag, alasan batal terstandar, template WhatsApp dengan pencatatan aktivitas otomatis (#64)
 - Absensi: pengingat belum clock out, tanda lupa clock out tanpa jam karangan, pengajuan koreksi jam pulang lewat rantai persetujuan dengan tanda tangan digital, chip di laporan owner (#65)
 - Rapikan file sisa (prompt setup dan file contoh env), aturan satu sumber kebenaran di `CLAUDE.md`, rincian checklist penggajian (#66)
 - Daftar tugas otomatis (`docs/TODO.md`) dan riwayat pekerjaan ini
 
 ## 4 Desember 2026
 
+- CRM: suhu lead (panas, hangat, dingin), tag, alasan batal terstandar, template WhatsApp dengan pencatatan aktivitas otomatis (#64)
 - Absensi: kamera wajah layar penuh dengan cek warna, antrean offline saat sinyal putus (jam foto dipakai sampai 15 menit), lokasi fleksibel per akun, nama daerah dari GPS dan tautan peta di laporan (#63)
 - CI: E2E setiap PR dibagi ke 5 mesin paralel, waktu tunggu turun dari sekitar 9 menit ke sekitar 5 menit (#67)
 - Portal: tombol Keluar pindah ke rel kiri (desktop) dan menu Lainnya di bottom bar (HP), header hanya sapaan, lonceng, dan foto, tombol pasang aplikasi hanya di halaman login (#61)
