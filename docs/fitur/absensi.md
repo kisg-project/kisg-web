@@ -9,7 +9,7 @@ Kehadiran sah dengan wajah dan lokasi, plus rencana dan hasil kerja harian setia
 - Setelah clock in wajib mengisi rencana kegiatan sebelum memakai modul lain. Setelah clock out wajib mengisi hasil kerja.
 - Formulir menerima lampiran foto (dikompres otomatis) dan file (dibatasi ukuran dan jenis).
 - Foto hanya dari kamera saat itu. Harus terdeteksi tepat satu wajah cukup besar, karyawan diminta berkedip dulu.
-- Pengenal wajah (4 Desember 2026, menggantikan keputusan tanpa pencocokan wajah): setiap karyawan mendaftarkan wajah sekali dengan persetujuan tertulis (UU PDP, data biometrik). Setiap absen dicocokkan dengan sidik wajah di server. Kalau tidak cocok, absen ditolak dan bisa diajukan ke atasan. Sidik wajah disimpan terenkripsi, hanya dibaca server, dan dihapus saat akun nonaktif. Model dimuat hanya di halaman absen dan disajikan dari domain sendiri.
+- Pengenal wajah (4 Desember 2026, menggantikan keputusan tanpa pencocokan wajah): setiap karyawan mendaftarkan wajah sekali dengan persetujuan tertulis (UU PDP, data biometrik). Setiap absen dicocokkan dengan sidik wajah di server. Kalau tidak cocok, absen ditolak dan bisa diajukan ke atasan. Sidik wajah disimpan terenkripsi, hanya dibaca server, dan dihapus saat akun nonaktif. Pencocokan berjalan di server (keputusan owner, 4 Desember 2026), HP tidak mengunduh model. Pendaftaran diverifikasi sistem, bukan owner: cek keaslian di kamera dan wajah tidak boleh sama dengan wajah karyawan lain. Foto profil tidak dipakai sebagai acuan, dan data absen lama tidak dipakai maupun diperiksa ulang.
 - Titik absensi diatur owner, termasuk tombol "pakai lokasi saya sekarang".
 - Clock in dan clock out boleh di titik berbeda. Laporan owner memberi penanda "pindah lokasi".
 - Di luar radius: ditolak, tetapi bisa mengajukan "absen di luar lokasi" (alasan wajib, foto, lokasi), disetujui owner atau manajer karyawan itu, tercatat di audit.
@@ -25,7 +25,7 @@ Kehadiran sah dengan wajah dan lokasi, plus rencana dan hasil kerja harian setia
 - [x] Antrean di HP saat sinyal lemah: terkirim otomatis, jam foto dari jam server, tanda `terkirim tertunda`, tanpa dobel (kode absen unik)
 - [x] Lokasi fleksibel per akun (diatur owner di Titik absensi), nama daerah dari GPS dan tautan peta di laporan
 - [x] Laporan menampilkan jenis titik (kantor atau proyek), lokasi masuk dan pulang, dan tautan peta
-- [ ] Pengenal wajah: pendaftaran dengan persetujuan, pencocokan di server, tolak lalu ajukan ke atasan, hapus saat nonaktif
+- [x] Pengenal wajah: pendaftaran dengan persetujuan, pencocokan di server, tolak lalu ajukan ke atasan, hapus saat nonaktif (YuNet dan SFace int8 di server lewat ONNX Runtime Web, sidik wajah terenkripsi AES-256-GCM dengan kunci di Supabase Vault, cek wajah unik saat daftar, ambang 0,45, trigger database menolak absen tanpa cek wajah yang cocok, owner bisa mereset)
 - [x] Validasi radius, penanda terlambat dan pulang awal
 - [x] Pengajuan absen di luar lokasi, persetujuan dengan sidik jari, notifikasi ke owner dan karyawan
 - [x] Rencana kerja dan hasil kerja dengan lampiran

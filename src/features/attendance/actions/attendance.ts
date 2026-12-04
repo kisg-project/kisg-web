@@ -15,13 +15,16 @@ import { formatDateWIB } from "@/lib/format";
 import { areaName } from "@/lib/geo/reverse-geocode";
 import { ActionError, adminActionClient, authActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { enrollFace, forgetFace, verifyFace } from "../server";
 import {
   clockSchema,
   decideExceptionSchema,
   correctionInstant,
   correctionSchema,
   deleteScheduleSchema,
+  enrollFaceSchema,
   exceptionSchema,
+  resetFaceSchema,
   flexibleLocationSchema,
   scheduleSchema,
   workReportSchema,
@@ -57,6 +60,20 @@ const clockResult = z.discriminatedUnion("status", [
 export const clockAction = authActionClient
   .inputSchema(clockSchema)
   .action(async ({ parsedInput, ctx }) => {
+    const { data: faceSettings } = await ctx.supabase
+      .from("face_settings")
+      .select("required")
+      .maybeSingle();
+    if (faceSettings?.required) {
+      const face = await verifyFace(ctx.userId, parsedInput.photoPath);
+      if (face.kind === "perlu_daftar") return { status: "perlu_daftar_wajah" as const };
+      if (face.kind !== "cocok") {
+        return {
+          status: "wajah_tidak_cocok" as const,
+          reason: face.kind,
+        };
+      }
+    }
     const { data, error } = await ctx.supabase.rpc("clock_attendance", {
       p_kind: parsedInput.kind,
       p_lat: parsedInput.lat,
@@ -106,13 +123,33 @@ export const requestExceptionAction = authActionClient
       p_reason: parsedInput.reason,
     });
     if (error) throw rpcError(error);
+    const admin = createSupabaseAdminClient();
+    let faceMismatch = false;
+    if (parsedInput.cause === "wajah_tidak_cocok") {
+      const { data: check } = await admin
+        .from("face_checks")
+        .select("id")
+        .eq("user_id", ctx.userId)
+        .eq("photo_path", parsedInput.photoPath)
+        .eq("purpose", "absen")
+        .eq("matched", false)
+        .limit(1)
+        .maybeSingle();
+      if (check) {
+        faceMismatch = true;
+        await admin
+          .from("attendance_exceptions")
+          .update({ cause: "wajah_tidak_cocok" })
+          .eq("id", data);
+      }
+    }
     const [{ data: profile }, approvers] = await Promise.all([
       ctx.supabase.from("profiles").select("full_name").eq("id", ctx.userId).maybeSingle(),
       openApprovalAssignees("absen_luar_lokasi", data),
     ]);
     await notify(approvers, {
       kind: "absen_luar_lokasi_diajukan",
-      title: `${profile?.full_name || "Karyawan"} mengajukan absen ${parsedInput.kind} di luar lokasi`,
+      title: `${profile?.full_name || "Karyawan"} mengajukan absen ${parsedInput.kind} ${faceMismatch ? "dengan wajah tidak cocok" : "di luar lokasi"}`,
       body: parsedInput.reason,
       href: "/portal/persetujuan",
       dedupeKey: `absen-luar:${data}:diajukan`,
@@ -332,4 +369,29 @@ export const setFlexibleLocationAction = adminActionClient
     );
     if (error) throw new Error(`Lokasi fleksibel gagal disimpan: ${error.message}`);
     return { flexible: parsedInput.flexible };
+  });
+
+export const enrollFaceAction = authActionClient
+  .inputSchema(enrollFaceSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const result = await enrollFace(ctx.userId, parsedInput.photoPath);
+    if (result.kind === "tidak_ada_wajah") {
+      throw new ActionError(
+        "Wajah tidak terlihat jelas. Ulangi di tempat terang dan menghadap kamera.",
+      );
+    }
+    if (result.kind === "banyak_wajah") {
+      throw new ActionError("Terlihat lebih dari satu wajah. Ulangi sendirian di depan kamera.");
+    }
+    if (result.kind === "wajah_terdaftar") {
+      throw new ActionError("Wajah ini sudah terdaftar di akun lain. Hubungi owner.");
+    }
+    return { enrolled: true };
+  });
+
+export const resetFaceAction = adminActionClient
+  .inputSchema(resetFaceSchema)
+  .action(async ({ parsedInput }) => {
+    await forgetFace(parsedInput.userId);
+    return { reset: true };
   });

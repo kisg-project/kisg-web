@@ -65,6 +65,13 @@ const nextConfig: NextConfig = {
   },
   partialPrefetching: true,
   poweredByHeader: false,
+  serverExternalPackages: ["onnxruntime-web"],
+  outputFileTracingIncludes: {
+    "/portal/**": [
+      "./models/face/*.onnx",
+      "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}",
+    ],
+  },
   reactStrictMode: true,
   turbopack: {
     rules: {

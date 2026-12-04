@@ -7,12 +7,16 @@ Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terba
 Sudah selesai dikerjakan, CI sedang berjalan atau menunggu giliran merge.
 
 - CRM: jadwal survei dan janji temu dengan pengingat dan hasil, tugas follow-up dengan tenggat, agenda 7 hari di halaman CRM (#74)
-- Daftar tugas otomatis (`docs/TODO.md`) dan riwayat pekerjaan ini (#68)
-- Hapus data uji coba sebelum 1 Desember 2026 (tanggal efektif platform): absensi, laporan harian, notifikasi, lead, dan chat, beserta foto dan lampirannya (#69)
-- Desain dialog dan sistem tombol yang konsisten: Batal bergaris netral, aksi utama hijau solid, merah hanya untuk aksi berbahaya; klik area blur tidak menutup dialog (#70)
+- Cek mesin wajah otomatis setelah setiap deploy, versi production dikembalikan kalau mesin wajah gagal (#75)
 
 ## 4 Desember 2026
 
+- Pengenal wajah absensi: daftar wajah sekali dengan persetujuan, pencocokan di server, sidik wajah terenkripsi, wajah unik per karyawan, absen ditolak kalau wajah tidak cocok lalu bisa diajukan ke atasan, owner bisa mereset (#73)
+- Sapaan header "Selamat ..., Nama!" tanpa emoji (#72)
+- Deploy aman: migrasi selalu diterapkan dulu, uji asap sebelum dan sesudah tayang dengan rollback otomatis, issue saat deploy gagal (#71)
+- Desain dialog dan sistem tombol yang konsisten: Batal bergaris netral, aksi utama hijau solid, merah hanya untuk aksi berbahaya; klik area blur tidak menutup dialog (#70)
+- Hapus data uji coba sebelum 1 Desember 2026 (tanggal efektif platform): absensi, laporan harian, notifikasi, lead, dan chat, beserta foto dan lampirannya (#69)
+- Daftar tugas otomatis (`docs/TODO.md`) dan riwayat pekerjaan ini (#68)
 - Rapikan file sisa (prompt setup dan file contoh env), aturan satu sumber kebenaran di `CLAUDE.md`, rincian checklist penggajian dan usulan aturan potongan absensi (#66)
 - Absensi: pengingat belum clock out, tanda lupa clock out tanpa jam karangan, koreksi jam pulang lewat rantai persetujuan dengan tanda tangan digital, chip di laporan owner (#65)
 - CRM: suhu lead (panas, hangat, dingin), tag, alasan batal terstandar, template WhatsApp dengan pencatatan aktivitas otomatis (#64)

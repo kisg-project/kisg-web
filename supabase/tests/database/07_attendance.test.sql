@@ -2,6 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(20);
+update public.face_settings set required = false;
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000000701', 'owner-absen@kis.test'),

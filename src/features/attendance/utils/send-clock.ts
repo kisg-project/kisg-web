@@ -24,6 +24,12 @@ export type ClockOutcome =
       radius: number;
       photoPath: string;
     }
+  | {
+      kind: "wajah_tidak_cocok";
+      photoPath: string;
+      reason: "tidak_cocok" | "tidak_ada_wajah" | "banyak_wajah";
+    }
+  | { kind: "perlu_daftar_wajah" }
   | { kind: "ditolak"; message: string }
   | { kind: "tertunda" };
 
@@ -101,6 +107,10 @@ export async function sendClock(item: QueuedClock): Promise<ClockOutcome> {
       };
     }
     await removeQueued(item.clientId).catch(() => undefined);
+    if (data.status === "perlu_daftar_wajah") return { kind: "perlu_daftar_wajah" };
+    if (data.status === "wajah_tidak_cocok") {
+      return { kind: "wajah_tidak_cocok", photoPath, reason: data.reason };
+    }
     if (data.status === "di_luar_radius") {
       return {
         kind: "di_luar_radius",

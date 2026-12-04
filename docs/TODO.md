@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 93 butir selesai, 303 butir tersisa (23% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 94 butir selesai, 302 butir tersisa (24% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -16,7 +16,7 @@ Total: 93 butir selesai, 303 butir tersisa (23% selesai). Urutan kerja ada di [k
 | 6   | [Akun, role, dan jabatan](fitur/akun-keamanan.md)                                       | 12      | 8    | 60%     |
 | 7   | [Platform PWA (navigasi, realtime, notifikasi, offline, ekspor)](fitur/platform-pwa.md) | 9       | 10   | 47%     |
 | 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 10      | 9    | 53%     |
-| 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 11      | 8    | 58%     |
+| 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 12      | 7    | 63%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
 | 11  | [HR dan karyawan](fitur/hr.md)                                                          | 1       | 16   | 6%      |
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
@@ -133,7 +133,6 @@ Total: 93 butir selesai, 303 butir tersisa (23% selesai). Urutan kerja ada di [k
 
 ### 9. Absensi dan laporan harian
 
-- [ ] Pengenal wajah: pendaftaran dengan persetujuan, pencocokan di server, tolak lalu ajukan ke atasan, hapus saat nonaktif
 - [ ] Pasang laporan lengkap berupa cincin persen dan petak per hari (`ReportTrendCard` sudah ada, belum dipasang di halaman mana pun)
 - [ ] Laporan bulanan per karyawan dan per tim (hadir, alpa, terlambat, pulang awal, lembur, pindah lokasi), ekspor PDF dan Excel
 - [ ] Kalender hari libur nasional dan cuti bersama yang memengaruhi hari kerja
