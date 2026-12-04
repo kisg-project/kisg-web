@@ -387,3 +387,6 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 | `agent_finance` | `nik`, `npwp`, `bank_name`, `account_number`, `account_name` | satu baris per agen, dibaca owner, keuangan, atau agen sendiri |
 
 Role `agen` adalah role luar seperti `cms` (`private.is_external_role`): tidak bisa digabung dengan role lain, tidak dihitung staf (`private.is_staff`), tidak bisa menjadi role jabatan, dan tidak tampil di daftar karyawan.
+| `agent_claims` | `agent_id`, `lead_id`, `status agent_claim_status` (aktif, closing, kedaluwarsa, dibatalkan), `expires_at`, `reminded_at`, `closed_at`, `cancel_reason`, `note` | satu klaim terbuka per lead. Dibuat hanya lewat `agent_register_claim` (lead baru sumber `agen`, `leads.agent_id`). Dibaca owner, manajer marketing, keuangan, atau agen pemilik. Diubah lewat `extend_agent_claim`, `cancel_agent_claim`, trigger `sync_agent_claim` (tahap lead), dan `expire_agent_claims` (pg_cron) |
+
+Agen membaca konsumennya lewat `my_agent_claims()` dan unit siap jual lewat `agent_available_units()`, tanpa akses langsung ke tabel `leads` dan `units`.

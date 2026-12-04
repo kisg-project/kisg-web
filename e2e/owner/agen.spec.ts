@@ -288,3 +288,174 @@ test.describe("Portal agen", () => {
     await page.context().close();
   });
 });
+
+async function claimFor(phone: string) {
+  const { data } = await adminClient()
+    .from("leads")
+    .select("id, source_kind, source_detail, agent_id, agent_claims(status, expires_at)")
+    .eq("phone", phone)
+    .is("deleted_at", null)
+    .maybeSingle();
+  return data;
+}
+
+async function seedClaim(agentId: string, name: string, days: number) {
+  const phone = `+62813${String(randomInt(10_000_000, 99_999_999))}`;
+  const { data: lead, error } = await adminClient()
+    .from("leads")
+    .insert({ full_name: name, phone, source_kind: "agen", agent_id: agentId })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Gagal membuat lead: ${error.message}`);
+  const { data: claim } = await adminClient()
+    .from("agent_claims")
+    .insert({
+      agent_id: agentId,
+      lead_id: lead.id,
+      expires_at: new Date(Date.now() + days * 86_400_000).toISOString(),
+    })
+    .select("id, expires_at")
+    .single();
+  if (!claim) throw new Error("Gagal membuat klaim.");
+  return { leadId: lead.id, claimId: claim.id, expiresAt: claim.expires_at };
+}
+
+test.describe("Klaim konsumen agen", () => {
+  test("agen mendaftarkan konsumen ke CRM, nomor yang sudah ada ditolak", async ({ browser }) => {
+    await setPortal(true);
+    const { user, agentId } = await createAgent();
+    const page = await agentLogin(browser, user);
+    await page.goto("/agen/konsumen");
+    await expect(page.getByRole("heading", { level: 1, name: "Konsumen saya" })).toBeVisible();
+    await expect(page.getByText("Belum ada konsumen")).toBeVisible();
+    await expectNoA11yViolations(page);
+    await expectResponsive(page);
+
+    await page.getByRole("button", { name: "Daftarkan konsumen" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Daftarkan konsumen" });
+    await dialog.getByRole("button", { name: "Daftarkan" }).click();
+    await expect(dialog.getByText("Isi nama konsumen, minimal 2 huruf.")).toBeVisible();
+    await expect(dialog.getByText("Centang persetujuan konsumen dulu.")).toBeVisible();
+
+    const local = phone();
+    const e164 = `+62${local.slice(1)}`;
+    await dialog.getByLabel("Nama konsumen").fill("Budi Calon Pembeli");
+    await dialog.getByLabel("Nomor HP konsumen").fill(local);
+    await dialog
+      .getByLabel("Catatan untuk marketing (opsional)")
+      .fill("Minat tipe 36, rencana KPR.");
+    await dialog.getByLabel(/Konsumen sudah setuju/).check();
+    await dialog.getByRole("button", { name: "Daftarkan" }).click();
+    await expect(page.getByText("Konsumen terdaftar. Terlindungi 30 hari.")).toBeVisible();
+    const card = page.getByRole("listitem", { name: "Konsumen Budi Calon Pembeli" });
+    await expect(card.getByText("Terlindungi")).toBeVisible();
+
+    const lead = await claimFor(e164);
+    expect(lead).toMatchObject({ source_kind: "agen", agent_id: agentId });
+    expect(lead?.agent_claims).toHaveLength(1);
+    expect(lead?.agent_claims[0]?.status).toBe("aktif");
+    const days = (Date.parse(lead?.agent_claims[0]?.expires_at ?? "") - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(29);
+    expect(days).toBeLessThanOrEqual(30);
+
+    const taken = `0813${String(randomInt(10_000_000, 99_999_999))}`;
+    await adminClient()
+      .from("leads")
+      .insert({ full_name: "Lead Website", phone: `+62${taken.slice(1)}`, source_kind: "website" });
+    await page.getByRole("button", { name: "Daftarkan konsumen" }).first().click();
+    const again = page.getByRole("dialog", { name: "Daftarkan konsumen" });
+    await again.getByLabel("Nama konsumen").fill("Sudah Ada");
+    await again.getByLabel("Nomor HP konsumen").fill(taken);
+    await again.getByLabel(/Konsumen sudah setuju/).check();
+    await again.getByRole("button", { name: "Daftarkan" }).click();
+    await expect(
+      again.getByText("Nomor ini sudah terdaftar di KIS Group, jadi tidak bisa diklaim."),
+    ).toBeVisible();
+    await again.getByRole("button", { name: "Batal" }).click();
+
+    for (const path of ["/agen/unit", "/agen/materi", "/agen/notifikasi"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectNoA11yViolations(page);
+    }
+    await page.context().close();
+  });
+
+  test("manajer memperpanjang dan membatalkan klaim, booking mengunci klaim", async ({
+    browser,
+  }) => {
+    await setPortal(true);
+    const { user, agentId } = await createAgent();
+    const tag = String(randomInt(100, 999));
+    const kept = await seedClaim(agentId, `Klaim Perpanjang ${tag}`, 2);
+    await seedClaim(agentId, `Klaim Batal ${tag}`, 10);
+    const booked = await seedClaim(agentId, `Klaim Booking ${tag}`, 10);
+
+    const managerContext = await browser.newContext({
+      storageState: storageStateFor("marketing_manager"),
+    });
+    const manager = await managerContext.newPage();
+    await manager.goto("/portal/crm");
+    await manager.getByRole("link", { name: "Klaim agen" }).click();
+    await expect(manager).toHaveURL("/portal/crm/klaim-agen");
+    await expectNoA11yViolations(manager);
+    await expectResponsive(manager);
+
+    const keptCard = manager.getByRole("listitem", { name: `Klaim Klaim Perpanjang ${tag}` });
+    await keptCard
+      .getByRole("button", { name: `Perpanjang klaim Klaim Perpanjang ${tag}` })
+      .click();
+    const extend = manager.getByRole("dialog", {
+      name: `Perpanjang klaim Klaim Perpanjang ${tag}`,
+    });
+    await extend.getByLabel("Tambah masa klaim (hari)").fill("100");
+    await extend.getByRole("button", { name: "Perpanjang klaim" }).click();
+    await expect(extend.getByText("Perpanjangan maksimal 90 hari.")).toBeVisible();
+    await extend.getByLabel("Tambah masa klaim (hari)").fill("14");
+    await extend.getByRole("button", { name: "Perpanjang klaim" }).click();
+    await expect(manager.getByText("Klaim diperpanjang.")).toBeVisible();
+    const { data: extended } = await adminClient()
+      .from("agent_claims")
+      .select("expires_at")
+      .eq("id", kept.claimId)
+      .single();
+    expect(Date.parse(extended?.expires_at ?? "") - Date.parse(kept.expiresAt)).toBeGreaterThan(
+      13 * 86_400_000,
+    );
+
+    const cancelCard = manager.getByRole("listitem", { name: `Klaim Klaim Batal ${tag}` });
+    await cancelCard.getByRole("button", { name: `Batalkan klaim Klaim Batal ${tag}` }).click();
+    const cancel = manager.getByRole("dialog", { name: `Batalkan klaim Klaim Batal ${tag}?` });
+    await cancel.getByRole("button", { name: "Batalkan klaim" }).click();
+    await expect(cancel.getByText("Tulis alasan pembatalan, minimal 5 huruf.")).toBeVisible();
+    await cancel.getByLabel("Alasan").fill("Konsumen sudah ditangani marketing internal.");
+    await cancel.getByRole("button", { name: "Batalkan klaim" }).click();
+    await expect(manager.getByText("Klaim dibatalkan.")).toBeVisible();
+    await expect(cancelCard.getByText("Dibatalkan", { exact: true })).toBeVisible();
+
+    await adminClient().from("leads").update({ stage: "booking_fee" }).eq("id", booked.leadId);
+    const { data: locked } = await adminClient()
+      .from("agent_claims")
+      .select("status")
+      .eq("id", booked.claimId)
+      .single();
+    expect(locked?.status).toBe("closing");
+    const { data: notes } = await adminClient()
+      .from("notifications")
+      .select("kind, href")
+      .eq("user_id", user.id);
+    expect(notes).toContainEqual({ kind: "konsumen_agen_closing", href: "/agen/konsumen" });
+
+    const agentPage = await agentLogin(browser, user);
+    await agentPage.goto("/agen/konsumen");
+    await expect(
+      agentPage
+        .getByRole("listitem", { name: `Konsumen Klaim Booking ${tag}` })
+        .getByText("Closing", { exact: true }),
+    ).toBeVisible();
+    await agentPage.getByRole("link", { name: /Notifikasi, 1 belum dibaca/ }).click();
+    await expect(agentPage.getByText(`Klaim Booking ${tag} sudah booking`)).toBeVisible();
+    await agentPage.context().close();
+    await managerContext.close();
+  });
+});

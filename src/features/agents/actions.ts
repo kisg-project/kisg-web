@@ -12,10 +12,19 @@ import {
   agentIdSchema,
   agentSchema,
   agentSettingsSchema,
+  cancelClaimSchema,
+  extendClaimSchema,
+  registerClaimSchema,
 } from "./schemas";
 
 const ownerClient = roleActionClient(["owner"]);
 const agentClient = roleActionClient(["agen"]);
+const claimManagerClient = roleActionClient(["owner", "marketing_manager"]);
+
+function rpcError(error: { code?: string; message: string }, fallback: string): Error {
+  if (error.code === "22023" || error.code === "42501") return new ActionError(error.message);
+  return new Error(`${fallback}: ${error.message}`);
+}
 
 async function agentActivationLink(tokenHash: string, type: "invite" | "magiclink") {
   const params = new URLSearchParams({ token_hash: tokenHash, type, next: "/agen/aktivasi" });
@@ -254,4 +263,40 @@ export const activateAgentAction = agentClient
       .eq("id", ctx.userId);
     if (activateError) throw new Error(`Aktivasi gagal disimpan: ${activateError.message}`);
     redirect("/agen");
+  });
+
+export const registerClaimAction = agentClient
+  .inputSchema(registerClaimSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("agent_register_claim", {
+      p_full_name: parsedInput.fullName,
+      p_phone: parsedInput.phone,
+      ...(parsedInput.projectId ? { p_project: parsedInput.projectId } : {}),
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+      p_consent: parsedInput.consent,
+    });
+    if (error) throw rpcError(error, "Konsumen gagal didaftarkan");
+    return { claimId: data };
+  });
+
+export const extendClaimAction = claimManagerClient
+  .inputSchema(extendClaimSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("extend_agent_claim", {
+      p_claim: parsedInput.claimId,
+      p_days: parsedInput.days,
+    });
+    if (error) throw rpcError(error, "Klaim gagal diperpanjang");
+    return { until: data };
+  });
+
+export const cancelClaimAction = claimManagerClient
+  .inputSchema(cancelClaimSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("cancel_agent_claim", {
+      p_claim: parsedInput.claimId,
+      p_reason: parsedInput.reason,
+    });
+    if (error) throw rpcError(error, "Klaim gagal dibatalkan");
+    return { cancelled: true };
   });

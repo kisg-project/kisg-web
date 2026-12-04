@@ -1,10 +1,15 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { publicPortalPath, pushPayload, safePortalHref, unreadBadge } from "./utils";
 
 describe("safePortalHref", () => {
   it("menerima halaman portal", () => {
     expect(safePortalHref("/portal/absensi")).toBe("/portal/absensi");
     expect(safePortalHref("/portal")).toBe("/portal");
+  });
+
+  it("menerima halaman portal agen", () => {
+    expect(safePortalHref("/agen/konsumen")).toBe("/agen/konsumen");
+    expect(safePortalHref("/agen//contoh.test")).toBe("/agen");
   });
 
   it("menolak tautan keluar portal", () => {

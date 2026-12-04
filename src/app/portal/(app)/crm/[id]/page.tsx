@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Call02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { CRM_MANAGER_ROLES, LEAD_SOURCE_LABEL } from "@/config/crm";
+import { CLAIM_STATUS_META } from "@/features/agents";
+import { claimForLead } from "@/features/agents/server";
 import { requirePortalUser } from "@/features/auth";
 import {
   ActivityDialog,
@@ -35,9 +37,10 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
   const manager = user.roles.some((role) =>
     (CRM_MANAGER_ROLES as readonly string[]).includes(role),
   );
-  const [marketing, templates] = await Promise.all([
+  const [marketing, templates, claim] = await Promise.all([
     manager ? listAssignableMarketing() : Promise.resolve([]),
     listWaTemplates(),
+    lead.source === "agen" ? claimForLead(lead.id) : Promise.resolve(null),
   ]);
   const lostReason = lostReasonText(lead.lostReasonCode, lead.lostReason);
   const contact =
@@ -53,6 +56,16 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
         ? `${LEAD_SOURCE_LABEL[lead.source]}, ${lead.sourceDetail}`
         : LEAD_SOURCE_LABEL[lead.source],
     ],
+    ...(claim
+      ? ([
+          [
+            "Klaim agen",
+            `${claim.agentName} (${claim.agentCode}), ${CLAIM_STATUS_META[claim.status].label}${
+              claim.status === "aktif" ? ` sampai ${formatDateTimeWIB(claim.expiresAt)}` : ""
+            }`,
+          ],
+        ] satisfies [string, string][])
+      : []),
     ["Marketing", lead.ownerName ?? "Antrean manajer"],
     ["Masuk", formatDateTimeWIB(lead.createdAt)],
   ];

@@ -1,10 +1,17 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { Home04Icon, MessageEdit01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
+import {
+  Home04Icon,
+  MessageEdit01Icon,
+  UserStar01Icon,
+  UserSwitchIcon,
+} from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { CRM_MANAGER_ROLES } from "@/config/crm";
 import { PORTAL_AREAS, ROLE_HOME } from "@/config/portal";
+import { AGENT_CLAIM_VIEW_ROLES } from "@/features/agents";
+import { getAgentSettings } from "@/features/agents/server";
 import { requirePortalUser } from "@/features/auth";
 import {
   AddLeadDialog,
@@ -41,6 +48,9 @@ export default async function CrmPage() {
     (CRM_MANAGER_ROLES as readonly string[]).includes(role),
   );
   const canSetSla = user.roles.includes("owner") || user.roles.includes("admin");
+  const seesAgentClaims =
+    user.roles.some((role) => (AGENT_CLAIM_VIEW_ROLES as readonly string[]).includes(role)) &&
+    (await getAgentSettings()).enabled;
 
   const receivesLeads = user.roles.includes("marketing");
   const [leads, projects, slaMinutes, available, agenda] = worksLeads
@@ -64,6 +74,15 @@ export default async function CrmPage() {
         <Icon icon={Home04Icon} size={18} />
         Stok unit
       </Link>
+      {seesAgentClaims ? (
+        <Link
+          href="/portal/crm/klaim-agen"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        >
+          <Icon icon={UserStar01Icon} size={18} />
+          Klaim agen
+        </Link>
+      ) : null}
       {manager ? (
         <Link
           href="/portal/crm/distribusi"

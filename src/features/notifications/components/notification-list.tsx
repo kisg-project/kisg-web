@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useAction } from "next-safe-action/hooks";
 import {
@@ -40,6 +40,8 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   janji_temu_pengingat: { icon: Clock01Icon, tone: "bg-violet-100 text-violet-700" },
   tugas_jatuh_tempo: { icon: Task01Icon, tone: "bg-warning-100 text-warning-800" },
   hold_unit_berakhir: { icon: Clock01Icon, tone: "bg-info-100 text-info-800" },
+  klaim_agen_berakhir: { icon: Clock01Icon, tone: "bg-warning-100 text-warning-800" },
+  konsumen_agen_closing: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {

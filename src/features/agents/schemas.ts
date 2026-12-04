@@ -125,3 +125,50 @@ export const agentActivationSchema = z
 export type AgentActivationInput = z.input<typeof agentActivationSchema>;
 
 export const AGREEMENT_MAX_BYTES = 5 * 1024 * 1024;
+
+export const registerClaimSchema = z.object({
+  fullName: z
+    .string({ error: "Isi nama konsumen." })
+    .trim()
+    .min(2, "Isi nama konsumen, minimal 2 huruf.")
+    .max(80, "Nama maksimal 80 karakter."),
+  phone: phoneField,
+  projectId: z.uuid().nullable(),
+  note: optionalText(500, "Catatan maksimal 500 karakter."),
+  consent: z.boolean().refine((value) => value, "Centang persetujuan konsumen dulu."),
+});
+export type RegisterClaimInput = z.input<typeof registerClaimSchema>;
+export type RegisterClaimValues = z.output<typeof registerClaimSchema>;
+
+export const extendClaimSchema = z.object({
+  claimId: z.uuid(),
+  days: z.coerce
+    .number({ error: "Isi jumlah hari." })
+    .int("Jumlah hari tanpa koma.")
+    .min(1, "Perpanjangan minimal 1 hari.")
+    .max(90, "Perpanjangan maksimal 90 hari."),
+});
+export type ExtendClaimInput = z.input<typeof extendClaimSchema>;
+
+export const cancelClaimSchema = z.object({
+  claimId: z.uuid(),
+  reason: z
+    .string({ error: "Tulis alasan pembatalan." })
+    .trim()
+    .min(5, "Tulis alasan pembatalan, minimal 5 huruf.")
+    .max(300, "Alasan maksimal 300 karakter."),
+});
+export type CancelClaimInput = z.input<typeof cancelClaimSchema>;
+
+export const CLAIM_STATUSES = ["aktif", "closing", "kedaluwarsa", "dibatalkan"] as const;
+export type ClaimStatus = (typeof CLAIM_STATUSES)[number];
+
+export const CLAIM_STATUS_META: Record<ClaimStatus, { label: string; tone: string }> = {
+  aktif: { label: "Terlindungi", tone: "bg-success-100 text-success-800" },
+  closing: { label: "Closing", tone: "bg-info-100 text-info-800" },
+  kedaluwarsa: { label: "Kedaluwarsa", tone: "bg-neutral-100 text-neutral-700" },
+  dibatalkan: { label: "Dibatalkan", tone: "bg-danger-100 text-danger-700" },
+};
+
+export const AGENT_CLAIM_VIEW_ROLES = ["owner", "marketing_manager", "finance"] as const;
+export const AGENT_CLAIM_MANAGER_ROLES = ["owner", "marketing_manager"] as const;

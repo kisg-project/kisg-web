@@ -1,7 +1,7 @@
 ﻿import { Suspense } from "react";
 import { StickyHeader } from "@/components/shared/app-nav";
 import { AgentBottomNav, AgentSidebar } from "./_components/agent-nav";
-import { AgentGreeting } from "./_components/agent-greeting";
+import { AgentBell, AgentGreeting } from "./_components/agent-greeting";
 
 export default function AgentAppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +14,11 @@ export default function AgentAppLayout({ children }: { children: React.ReactNode
           <Suspense fallback={null}>
             <AgentGreeting />
           </Suspense>
+          <div className="ml-auto flex items-center">
+            <Suspense fallback={null}>
+              <AgentBell />
+            </Suspense>
+          </div>
         </div>
       </StickyHeader>
       <main
