@@ -28,7 +28,21 @@ jobs:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 3.2.0
-
+      - name: Nomor migrasi baru harus setelah migrasi terakhir di main
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          latest="$(git ls-tree --name-only "$BASE_SHA" supabase/migrations/ | xargs -n1 basename | sort | tail -1)"
+          added="$(git diff --name-only --diff-filter=A "$BASE_SHA" HEAD -- supabase/migrations | xargs -r -n1 basename | sort)"
+          bad=""
+          for file in $added; do
+            if [[ "$file" < "$latest" || "$file" == "$latest" ]]; then bad="$bad $file"; fi
+          done
+          if [ -n "$bad" ]; then
+            echo "::error::Migrasi baru harus bernomor setelah $latest. Ganti nomor file:$bad"
+            exit 1
+          fi
+          echo "Urutan migrasi aman (terakhir di main: $latest)."
       - name: Migrasi destruktif wajib berlabel
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
