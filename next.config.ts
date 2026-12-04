@@ -71,6 +71,10 @@ const nextConfig: NextConfig = {
       "./models/face/*.onnx",
       "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}",
     ],
+    "/api/health/face": [
+      "./models/face/*",
+      "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}",
+    ],
   },
   reactStrictMode: true,
   turbopack: {

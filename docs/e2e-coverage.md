@@ -309,3 +309,9 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Seluruh suite lolos 3 kali berturut-turut tanpa retry | CI | 9 | Belum |
 | Smoke test ke URL production setelah deploy | CI `preview.yml` | 9 | Belum |
 | Bundle client tidak berisi secret (`GEMINI_API_KEY`, service role, token Meta) | CI skrip | 9 | Belum |
+
+### Cek mesin wajah (`e2e/site/face-health.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| `/api/health/face` menjalankan model YuNet dan SFace asli di build production dan mengenali foto contoh, tanpa cache. Workflow deploy memanggilnya setelah tayang dan mengembalikan versi sebelumnya kalau gagal | `site/face-health.spec.ts` | PWA | Ditulis |

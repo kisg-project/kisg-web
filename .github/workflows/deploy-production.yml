@@ -96,7 +96,7 @@ jobs:
       - name: Uji asap setelah tayang
         id: live
         run: |
-          bash scripts/smoke-production.sh https://kisgroup.co.id / /proyek
+          bash scripts/smoke-production.sh https://kisgroup.co.id / /proyek /api/health/face
           bash scripts/smoke-production.sh https://company.kisgroup.co.id /login
           bash scripts/smoke-production.sh https://cms.kisgroup.co.id /login
       - name: Kembalikan versi sebelumnya kalau gagal
