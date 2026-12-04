@@ -351,3 +351,7 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 | `compute_kpi_scores` | pg_cron harian | Hitung skor KPI periode berjalan |
 | `rate_limit_hit` | RPC | Penghitung rate limit |
 | `match_cs_knowledge` | RPC | Pencarian vektor knowledge base |
+
+## Penghapusan data uji coba
+
+`private.purge_trial_data(batas timestamptz)` menghapus data operasional sebelum batas (absensi, pengajuan, koreksi, laporan harian, tugas dan cap persetujuan terkait, notifikasi, lead beserta aktivitas dan riwayat form, chat Jaka) beserta jejaknya di `audit_log`. Hanya bisa dijalankan pemilik database. Dipanggil sekali oleh migrasi `20261204000600` dengan batas 1 Desember 2026 00.00 WIB, tanggal efektif platform (keputusan owner, 4 Desember 2026). File foto absen dan lampiran sebelum batas dihapus lewat workflow manual `purge-trial-files.yml` (Storage API).

@@ -1,0 +1,51 @@
+name: Hapus file uji coba
+
+on:
+  workflow_dispatch:
+    inputs:
+      cutoff:
+        description: Hapus foto absen dan lampiran laporan sebelum tanggal ini (YYYY-MM-DD, WIB)
+        required: true
+        default: "2026-12-01"
+      confirm:
+        description: Ketik HAPUS untuk melanjutkan
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: purge-trial-files
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: inputs.confirm == 'HAPUS'
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.PRODUCTION_SUPABASE_PROJECT_REF }}
+      SUPABASE_URL: ${{ secrets.PRODUCTION_SUPABASE_URL }}
+      CUTOFF_DATE: ${{ inputs.cutoff }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Ambil kunci server production
+        run: |
+          key="$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys?reveal=true" \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const k=JSON.parse(s);const pick=k.find(x=>x.type==="secret")??k.find(x=>x.name==="service_role");process.stdout.write(pick?.api_key??"")})')"
+          if [ -z "$key" ]; then
+            echo "::error::Kunci server production tidak ditemukan."
+            exit 1
+          fi
+          echo "::add-mask::$key"
+          echo "SUPABASE_SECRET_KEY=$key" >> "$GITHUB_ENV"
+      - name: Hapus file sebelum tanggal batas
+        run: node scripts/purge-trial-files.mjs
