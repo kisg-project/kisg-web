@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Pengganti branch protection (GitHub Free, repo private).
-# Memastikan PR boleh di-merge, lalu squash merge.
-# Pemakaian: bash scripts/merge-pr.sh <nomor-pr> [--check-only]
 
 set -euo pipefail
 
@@ -20,25 +17,20 @@ bash "$ROOT/scripts/check-accounts.sh" --quick >/dev/null
 fail() { echo "GAGAL $1"; exit 1; }
 
 info="$(gh pr view "$pr" --json state,isDraft,baseRefName,headRefName,title,labels -q '[.state, (.isDraft|tostring), .baseRefName, .headRefName, .title, ([.labels[].name] | join(","))] | @tsv')"
-# labels paling akhir: kalau kosong, tab beruntun tidak menggeser kolom lain.
 IFS=$'\t' read -r state draft base head title labels <<< "$info"
 
 [ "$state" = "OPEN" ] || fail "PR #$pr berstatus $state"
 [ "$draft" = "false" ] || fail "PR #$pr masih draft"
-# Semua PR ke main (tanpa staging sejak Fase 2, keputusan owner).
 [ "$base" = "main" ] || fail "base PR harus main (sekarang $base)"
 [ "$head" != "main" ] || fail "head PR tidak boleh main"
 
-# Judul PR menjadi pesan squash commit, jadi harus Conventional Commits.
 printf '%s' "$title" | grep -Eq '^(feat|fix|chore|docs|refactor|test|perf|build|ci|style|revert)(\([a-z0-9-]+\))?!?: .+' \
   || fail "judul PR bukan Conventional Commits: $title"
 
-# Branch harus up to date dengan base.
 git fetch -q origin "$base" "$head"
 git merge-base --is-ancestor "origin/$base" "origin/$head" \
   || fail "branch $head tertinggal dari $base. Rebase atau merge $base dulu"
 
-# Semua check harus selesai dan hijau, dan check wajib harus ada.
 checks="$(gh pr checks "$pr" --json name,bucket -q '.[] | [.name, .bucket] | @tsv' || true)"
 [ -n "$checks" ] || fail "belum ada check yang berjalan di PR #$pr"
 
@@ -47,8 +39,6 @@ not_green="$(printf '%s\n' "$checks" | awk -F'\t' '$2 != "pass" && $2 != "skippi
 
 require_check() {
   local required="$1" template=""
-  # "skipping" diterima: job kode dilewati kalau PR hanya mengubah dokumen.
-  # Job matrix yang dilewati tampil dengan nama mentah, misal "e2e (${{ matrix.shard }}/...)".
   case "$required" in
     *"("[0-9]*"/"[0-9]*")") template="${required%%(*}(\${{" ;;
   esac
@@ -64,16 +54,14 @@ if [ -f "$REQUIRED_FILE" ]; then
   done < "$REQUIRED_FILE"
 fi
 
-# E2E: PR biasa cukup Chromium, e2e (1/1). PR akhir fase (label e2e:full) wajib
-# 3 browser x 3 shard. Kalau label dipasang setelah CI jalan, push ulang supaya suite penuh jalan.
 full_e2e=no
 case ",$labels," in
   *",e2e:full,"*) full_e2e=yes ;;
 esac
 if [ "$full_e2e" = "yes" ]; then
-  for shard in 1 2 3; do require_check "e2e ($shard/3)"; done
+  for shard in 1 2 3 4 5; do require_check "e2e ($shard/5)"; done
 else
-  require_check "e2e (1/1)"
+  for shard in 1 2 3 4 5; do require_check "e2e chromium ($shard/5)"; done
 fi
 
 echo "OK    PR #$pr ($head -> $base) siap di-merge"

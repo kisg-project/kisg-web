@@ -17,14 +17,9 @@ permissions:
 env:
   NEXT_TELEMETRY_DISABLED: "1"
   NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
-  # Halaman /dev/ui hanya aktif di build CI untuk E2E, tidak di Vercel.
   ENABLE_DEV_UI: "1"
-  # Email aplikasi di E2E dikirim ke Mailpit milik Supabase lokal, bukan Brevo.
   MAILPIT_URL: http://127.0.0.1:54324
-  # Kamera palsu di E2E tidak berisi wajah asli: deteksi wajah dan kedip diganti tombol uji.
-  # Hanya build CI. Build production (deploy-production.yml) tidak memakai variabel ini.
   NEXT_PUBLIC_E2E_FACE_STUB: "1"
-  # Chat Jaka memakai model tiruan di E2E: jawaban tetap, tanpa memanggil Gemini.
   CHAT_MOCK: "1"
 
 jobs:
@@ -113,16 +108,12 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Halaman website di-prerender dari database (Fase 3), jadi build butuh Supabase lokal. Data
-      # konten memakai ID tetap dari migrasi, sehingga sama dengan database di job E2E.
       - name: Supabase lokal
         uses: ./.github/actions/supabase-local
       - name: Cache build Next.js
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
-          # Hash migrasi ikut di kunci: cache data fetch saat prerender berisi konten database, jadi
-          # hanya boleh dipakai ulang kalau migrasi (isi database) sama persis.
           key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('supabase/migrations/**', 'supabase/seed.sql') }}-${{ hashFiles('src/**') }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('supabase/migrations/**', 'supabase/seed.sql') }}-
       - run: pnpm build
@@ -137,22 +128,16 @@ jobs:
           retention-days: 3
 
   e2e:
-    # Keputusan owner (opsi B, Fase 2): setiap PR cukup Chromium di 1 runner (termasuk cek responsif
-    # 320 sampai 1440 px). Tiga browser x 3 shard hanya untuk PR akhir fase berlabel e2e:full.
-    # Label dibaca saat event, jadi pasang label lalu push.
-    name: e2e (${{ matrix.shard }}/${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') && 3 || 1 }})
+    name: ${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') && 'e2e' || 'e2e chromium' }} (${{ matrix.shard }}/5)
     needs: [changes, build]
-    # E2E di setiap PR. Saat merge ke main cukup build, karena PR sudah menjalankan E2E.
     if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'e2e:full') && '[1, 2, 3]' || '[1]') }}
+        shard: [1, 2, 3, 4, 5]
     env:
-      # PR biasa hanya Chromium: dependency sistem WebKit (codec video) besar dan mirror apt runner
-      # kadang sangat lambat. WebKit dipasang hanya untuk e2e:full.
       BROWSERS: ${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') && 'chromium webkit' || 'chromium' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -177,19 +162,17 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ env.BROWSERS }}
       - name: Pasang browser
-        # apt di runner kadang macet. Gagal cepat lebih hemat menit daripada menunggu batas job.
         timeout-minutes: 12
         if: steps.browsers.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps $BROWSERS
       - name: Pasang dependency sistem browser
-        # apt di runner kadang macet. Gagal cepat lebih hemat menit daripada menunggu batas job.
         timeout-minutes: 12
         if: steps.browsers.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps $BROWSERS
       - name: Supabase lokal
         uses: ./.github/actions/supabase-local
       - name: E2E
-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') && 3 || 1 }} ${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') && ' ' || '--project=chromium' }}
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/5 ${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') && ' ' || '--project=chromium' }}
       - name: Unggah laporan Playwright
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
