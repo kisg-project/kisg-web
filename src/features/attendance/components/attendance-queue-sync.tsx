@@ -1,23 +1,23 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "@/components/shared/toast";
 import { ATTENDANCE_KIND_LABEL, CLOCK_RETRY_MS } from "@/config/attendance";
 import { formatTimeWIB } from "@/lib/format";
 import { listQueued, queueAvailable } from "../utils/clock-queue";
 import { sendClock, withQueueLock } from "../utils/send-clock";
 
+const CLOCK_PAGE = /\/absensi\/(masuk|pulang)$/;
+
 export function AttendanceQueueSync() {
   const router = useRouter();
-  const pathname = usePathname();
-  const onClockPage = /\/absensi\/(masuk|pulang)$/.test(pathname);
 
   useEffect(() => {
-    if (onClockPage || !queueAvailable()) return;
+    if (!queueAvailable()) return;
     let stopped = false;
     const flush = async () => {
-      if (!navigator.onLine) return;
+      if (!navigator.onLine || CLOCK_PAGE.test(window.location.pathname)) return;
       await withQueueLock(async () => {
         const items = await listQueued().catch(() => []);
         let changed = false;
@@ -53,7 +53,7 @@ export function AttendanceQueueSync() {
       window.removeEventListener("online", onOnline);
       window.clearInterval(timer);
     };
-  }, [onClockPage, router]);
+  }, [router]);
 
   return null;
 }
