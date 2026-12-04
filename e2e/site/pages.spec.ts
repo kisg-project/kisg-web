@@ -73,6 +73,7 @@ test.describe("Halaman publik", () => {
         .click();
     }
     await expect(page).toHaveURL("/proyek");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Proyek");
   });
 

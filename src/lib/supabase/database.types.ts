@@ -345,8 +345,7 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "crm_marketing_settings_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: true
