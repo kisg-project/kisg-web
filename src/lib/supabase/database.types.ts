@@ -201,14 +201,14 @@ isOneToOne: false
                   ]
                 },"attendance_records": {
                   Row: {
-                    "clock_in_accuracy_m": number | null,"clock_in_area": string | null,"clock_in_at": string,"clock_in_client_id": string | null,"clock_in_delayed": boolean,"clock_in_distance_m": number | null,"clock_in_exception_id": string | null,"clock_in_flexible": boolean,"clock_in_lat": number,"clock_in_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id": string | null,"clock_in_photo_path": string,"clock_out_accuracy_m": number | null,"clock_out_area": string | null,"clock_out_at": string | null,"clock_out_client_id": string | null,"clock_out_correction_id": string | null,"clock_out_delayed": boolean,"clock_out_distance_m": number | null,"clock_out_exception_id": string | null,"clock_out_flexible": boolean,"clock_out_lat": number | null,"clock_out_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng": number | null,"clock_out_location_id": string | null,"clock_out_photo_path": string | null,"clock_out_reminded_at": string | null,"created_at": string,"early_minutes": number,"forgot_clock_out": boolean,"id": string,"late_minutes": number,"updated_at": string,"user_id": string,"work_date": string
+                    "clock_in_accuracy_m": number | null,"clock_in_area": string | null,"clock_in_at": string,"clock_in_client_id": string | null,"clock_in_delayed": boolean,"clock_in_distance_m": number | null,"clock_in_exception_id": string | null,"clock_in_face_score": number | null,"clock_in_flexible": boolean,"clock_in_lat": number,"clock_in_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id": string | null,"clock_in_photo_path": string,"clock_out_accuracy_m": number | null,"clock_out_area": string | null,"clock_out_at": string | null,"clock_out_client_id": string | null,"clock_out_correction_id": string | null,"clock_out_delayed": boolean,"clock_out_distance_m": number | null,"clock_out_exception_id": string | null,"clock_out_face_score": number | null,"clock_out_flexible": boolean,"clock_out_lat": number | null,"clock_out_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng": number | null,"clock_out_location_id": string | null,"clock_out_photo_path": string | null,"clock_out_reminded_at": string | null,"created_at": string,"early_minutes": number,"forgot_clock_out": boolean,"id": string,"late_minutes": number,"updated_at": string,"user_id": string,"work_date": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at": string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat": number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id"?: string | null,"clock_in_photo_path": string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id": string,"work_date": string
+                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at": string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_face_score"?: number | null,"clock_in_flexible"?: boolean,"clock_in_lat": number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id"?: string | null,"clock_in_photo_path": string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_face_score"?: number | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id": string,"work_date": string
                   }
                   Update: {
-                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at"?: string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat"?: number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng"?: number,"clock_in_location_id"?: string | null,"clock_in_photo_path"?: string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id"?: string,"work_date"?: string
+                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at"?: string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_face_score"?: number | null,"clock_in_flexible"?: boolean,"clock_in_lat"?: number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng"?: number,"clock_in_location_id"?: string | null,"clock_in_photo_path"?: string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_face_score"?: number | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id"?: string,"work_date"?: string
                   }
                   Relationships: [
                     {
@@ -488,6 +488,60 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"face_checks": {
+                  Row: {
+                    "created_at": string,"id": string,"matched": boolean,"photo_path": string,"purpose": string,"reason": string | null,"score": number | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"matched": boolean,"photo_path": string,"purpose": string,"reason"?: string | null,"score"?: number | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"matched"?: boolean,"photo_path"?: string,"purpose"?: string,"reason"?: string | null,"score"?: number | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "face_checks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"face_settings": {
+                  Row: {
+                    "id": boolean,"required": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"required"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: boolean,"required"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"face_templates": {
+                  Row: {
+                    "consent_at": string,"created_at": string,"model": string,"photo_path": string,"template": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_at": string,"created_at"?: string,"model": string,"photo_path": string,"template": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "consent_at"?: string,"created_at"?: string,"model"?: string,"photo_path"?: string,"template"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "face_templates_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1233,6 +1287,12 @@ isOneToOne: false
                            },
 "document_hash":
 { Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string
+                           },
+"face_template_key":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_face_enrolled":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "my_inherited_duties":
 { Args: Record<PropertyKey, never>; Returns: {

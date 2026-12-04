@@ -34,6 +34,7 @@ export const env = createEnv({
     CHAT_MOCK: z.enum(["0", "1"]).optional(),
     GEOCODER_URL: z.url().default("https://nominatim.openstreetmap.org/reverse"),
     GEOCODER_MOCK: z.enum(["0", "1"]).optional(),
+    FACE_MATCH_MOCK: z.enum(["0", "1"]).optional(),
   },
   client: {
     NEXT_PUBLIC_SITE_URL: z.url(),
@@ -66,6 +67,7 @@ export const env = createEnv({
     CHAT_MOCK: process.env.CHAT_MOCK,
     GEOCODER_URL: process.env.GEOCODER_URL,
     GEOCODER_MOCK: process.env.GEOCODER_MOCK,
+    FACE_MATCH_MOCK: process.env.FACE_MATCH_MOCK,
     NEXT_PUBLIC_SITE_URL:
       process.env.NEXT_PUBLIC_SITE_URL ??
       (process.env.NEXT_PUBLIC_VERCEL_URL
