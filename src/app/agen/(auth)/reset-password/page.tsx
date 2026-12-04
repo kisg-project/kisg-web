@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { NewPasswordForm } from "@/features/auth";
 
 export const metadata: Metadata = { title: "Buat password baru" };

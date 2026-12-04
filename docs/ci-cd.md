@@ -1,4 +1,4 @@
-﻿# CI/CD
+# CI/CD
 
 Semua layanan memakai paket gratis (CLAUDE.md bagian 10). Dokumen ini menjelaskan alur, secret yang dibutuhkan, dan cara rollback.
 

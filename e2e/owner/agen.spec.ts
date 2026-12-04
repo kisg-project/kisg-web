@@ -1,4 +1,4 @@
-﻿import { randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import type { Browser, Page } from "@playwright/test";
 import { createPortalUser, E2E_PASSWORD, uniqueEmail, type TestUser } from "../factories/users";
 import { linkFrom, waitForEmail } from "../fixtures/mailpit";

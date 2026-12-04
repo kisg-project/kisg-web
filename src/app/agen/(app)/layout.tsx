@@ -1,4 +1,4 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import { StickyHeader } from "@/components/shared/app-nav";
 import { AgentBottomNav, AgentSidebar } from "./_components/agent-nav";
 import { AgentGreeting } from "./_components/agent-greeting";

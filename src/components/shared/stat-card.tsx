@@ -70,3 +70,29 @@ export function StatCard({
     </div>
   );
 }
+
+const STRIP_COLUMNS = {
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+} as const;
+
+export function StatStrip({
+  columns = 4,
+  className,
+  children,
+  ...rest
+}: React.ComponentProps<"div"> & { columns?: keyof typeof STRIP_COLUMNS }) {
+  return (
+    <div
+      {...rest}
+      className={cn(
+        "-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-1 *:w-[9.75rem] *:shrink-0 *:snap-start sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 sm:*:w-auto [&::-webkit-scrollbar]:hidden",
+        STRIP_COLUMNS[columns],
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}

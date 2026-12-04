@@ -1,4 +1,4 @@
-﻿import { requireAgentUser } from "@/features/agents/server";
+import { requireAgentUser } from "@/features/agents/server";
 import { greetingFor, greetingName } from "@/lib/format/greeting";
 
 export async function AgentGreeting() {

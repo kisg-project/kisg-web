@@ -9,7 +9,7 @@ import {
   TimeQuarterPassIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
-import { StatCard } from "@/components/shared/stat-card";
+import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { mustAttend } from "@/config/attendance";
 import type { AppRole } from "@/config/roles";
 import type { InheritedDuty } from "@/lib/auth/account-roles";
@@ -87,7 +87,7 @@ async function AttendanceStats({ userId }: { userId: string }) {
         <h2 id="status-hari-ini" className="text-sm font-semibold">
           Status hari ini
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatStrip>
           <StatCard
             icon={Login03Icon}
             tone="green"
@@ -120,7 +120,7 @@ async function AttendanceStats({ userId }: { userId: string }) {
             value={`${String(history.length)} hari`}
             href="/portal/absensi"
           />
-        </div>
+        </StatStrip>
       </section>
     </>
   );

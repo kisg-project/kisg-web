@@ -1,4 +1,4 @@
-﻿import { relativeRedirect } from "@/lib/http/redirect";
+import { relativeRedirect } from "@/lib/http/redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST() {

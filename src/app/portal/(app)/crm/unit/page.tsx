@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   CheckmarkCircle02Icon,
@@ -8,7 +8,7 @@ import {
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatCard } from "@/components/shared/stat-card";
+import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { EmptyState } from "@/components/shared/state-message";
 import {
   UNIT_MANAGER_ROLES,
@@ -81,7 +81,7 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
         <h2 id="ringkasan-stok" className="sr-only">
           Ringkasan stok
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <StatStrip columns={5}>
           <StatCard
             icon={CheckmarkCircle02Icon}
             tone="green"
@@ -117,7 +117,7 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
             value={formatRupiah(stock.summary.inventoryValue)}
             href={href({ status: null })}
           />
-        </div>
+        </StatStrip>
       </section>
 
       <nav aria-label="Saring status" className="flex flex-wrap gap-2">

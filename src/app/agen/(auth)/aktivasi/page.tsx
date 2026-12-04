@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AgentActivationForm } from "@/features/agents";
 import { requireAgentUser } from "@/features/agents/server";

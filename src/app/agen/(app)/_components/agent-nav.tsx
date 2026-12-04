@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { DashboardSquare01Icon, UserCircleIcon } from "@hugeicons/core-free-icons";
 import { AppBottomNav, AppSidebarNav, type ShellConfig } from "@/components/shared/app-nav";

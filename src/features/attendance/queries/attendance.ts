@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import { mustAttend } from "@/config/attendance";
 import { hasPortalRole, ROLE_LABELS, type AppRole } from "@/config/roles";
 import { workdaysFor, type ScheduleRule } from "../utils/schedule";

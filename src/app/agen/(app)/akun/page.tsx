@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { PageHeader } from "@/components/shared/page-header";
 import { ChangePasswordForm } from "@/features/account";
 import { requireAgentUser } from "@/features/agents/server";

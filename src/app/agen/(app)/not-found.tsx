@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AppErrorScene } from "@/components/shared/app-error-scene";
 import { Button } from "@/components/ui/button";
