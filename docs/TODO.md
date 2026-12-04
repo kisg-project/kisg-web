@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 95 butir selesai, 301 butir tersisa (24% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 98 butir selesai, 298 butir tersisa (25% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -22,7 +22,7 @@ Total: 95 butir selesai, 301 butir tersisa (24% selesai). Urutan kerja ada di [k
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
-| 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 2       | 7    | 22%     |
+| 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 5       | 4    | 56%     |
 | 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 10      | 20   | 33%     |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 0       | 8    | 0%      |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
@@ -220,12 +220,9 @@ Total: 95 butir selesai, 301 butir tersisa (24% selesai). Urutan kerja ada di [k
 
 ### 15. Produk, kavling, price list
 
-- [ ] Struktur proyek, cluster, blok, kavling: luas tanah dan bangunan, hadap, posisi (hook, standar, depan taman), kelebihan tanah
 - [ ] Spesifikasi teknis per tipe dan denah
 - [ ] Price list berversi per tipe dan per kavling (tambahan hook, kelebihan tanah), kenaikan harga terjadwal dengan persetujuan owner, riwayat harga
 - [ ] Siteplan interaktif SVG: warna per status, klik kavling untuk detail, dipakai di portal dan website
-- [ ] Hold unit dengan batas waktu dan pelepasan otomatis
-- [ ] Stok unit per proyek dan per tipe, laporan unit terjual, sisa, dan nilai persediaan
 - [ ] Kelola dari portal (owner, manajer marketing) dan CMS (konten publik)
 
 ### 16. CRM dan penjualan

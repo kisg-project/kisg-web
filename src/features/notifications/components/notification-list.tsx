@@ -39,6 +39,7 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   },
   janji_temu_pengingat: { icon: Clock01Icon, tone: "bg-violet-100 text-violet-700" },
   tugas_jatuh_tempo: { icon: Task01Icon, tone: "bg-warning-100 text-warning-800" },
+  hold_unit_berakhir: { icon: Clock01Icon, tone: "bg-info-100 text-info-800" },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {
