@@ -463,6 +463,14 @@ test.describe("Lokasi fleksibel", () => {
   });
 });
 test.describe("Pengenal wajah", () => {
+  test.beforeAll(async () => {
+    const { error } = await adminClient()
+      .from("face_settings")
+      .update({ required: true })
+      .eq("id", true);
+    if (error) throw new Error(`Gagal menyalakan pencocokan wajah: ${error.message}`);
+  });
+
   test("karyawan baru wajib daftar wajah dengan persetujuan sebelum absen", async ({
     page,
     context,
