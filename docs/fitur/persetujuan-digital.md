@@ -14,6 +14,7 @@ Setiap persetujuan di semua modul sah, tercatat permanen, dan bisa diverifikasi 
 - 23 November 2026: e-Meterai dibangun dengan dua jalur, unggah manual dan API distributor (lihat di bawah). Keputusan distributor menunggu owner.
 
 - 23 November 2026: persetujuan berjenjang mengikuti struktur jabatan. Kalau jabatan di tengah rantai belum terisi, dokumen langsung naik ke jabatan di atasnya. Persetujuan tidak boleh berhenti di jabatan yang kosong.
+- 4 Desember 2026: penyetuju memilih verifikasi dengan wajah atau sidik jari. Verifikasi wajah memakai kamera layar penuh yang sama dengan absensi (kedip dan cek warna), dicocokkan di server dengan sidik wajah yang didaftarkan untuk absensi. Metode tercatat di cap ("Disetujui dengan verifikasi wajah" atau "sidik jari"). Password akun tetap cadangan terakhir. Dibangun bersama pengenal wajah absensi.
 
 ## Aturan rantai persetujuan
 Setiap jenis dokumen punya daftar langkah, misalnya PRA: atasan langsung, manajer departemen, keuangan (verifikasi), Direktur Utama. Saat dokumen diajukan dan setiap kali satu langkah selesai, sistem mencari penyetuju langkah berikutnya:
@@ -47,6 +48,7 @@ Persetujuan
 - [x] Sidik jari WebAuthn wajib, reset oleh Direktur Utama, dialog arahan pendaftaran
 - [x] Cap KIS hanya untuk persetujuan atasan
 - [ ] Matriks per nominal, kategori, atau proyek di atas rantai jabatan (misal PR cukup sampai keuangan)
+- [ ] Verifikasi wajah sebagai pilihan selain sidik jari, dicocokkan dengan sidik wajah absensi di server, metode tercatat di cap
 - [ ] QR lintas perangkat (setujui dari HP terdaftar saat bekerja di laptop)
 - [ ] Stempel tinta basah di PDF resmi yang disetujui
 - [ ] Snapshot versi per tanda tangan (JSON dan hash), PDF hanya versi final

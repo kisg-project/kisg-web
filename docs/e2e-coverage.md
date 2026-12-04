@@ -156,6 +156,9 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Laporan harian: setelah clock in modul lain dialihkan ke rencana, isi kosong ditolak, file .txt ditolak di HP, foto kamera dikompres di bawah 300 KB di bucket `work-attachments`, rencana tersimpan lalu ke beranda role. Setelah clock out dialihkan ke hasil kerja, lampiran PDF tersimpan, lalu modul terbuka lagi | `absensi/absensi.spec.ts` | PWA | Ditulis |
 | Di luar radius: absen tidak tercatat, alasan pendek ditolak, pengajuan di luar lokasi tersimpan berstatus menunggu dan tampil di halaman absensi | `absensi/absensi.spec.ts` | PWA | Ditulis |
 | Izin lokasi ditolak: petunjuk tampil dan tombol kirim mati | `absensi/absensi.spec.ts` | PWA | Ditulis |
+| Kamera layar penuh: dialog `Kamera clock in`/`clock out` dengan daftar cek warna, foto diambil lalu kamera tertutup | `absensi/absensi.spec.ts` | PWA | Ditulis |
+| Sinyal putus: absen tersimpan di HP, terkirim otomatis saat online, satu baris dengan kode absen dan tanda `kedip` (mode uji), axe | `absensi/absensi.spec.ts` | PWA | Ditulis |
+| Lokasi fleksibel: owner menyalakan sakelar (tersimpan di database), karyawan absen 55 km dari titik diterima tanpa titik, nama daerah tersimpan setelah respons, laporan owner menampilkan chip, daerah, dan tautan peta, lalu sakelar dimatikan | `absensi/absensi.spec.ts` | PWA | Ditulis |
 | Owner tidak wajib absensi (akses ditolak), karyawan tidak bisa membuka pengaturan absensi | `absensi/absensi.spec.ts` | PWA | Ditulis |
 | Owner menambah titik absensi dengan "Pakai lokasi saya sekarang", validasi nama, data tersimpan | `absensi/absensi.spec.ts` | PWA | Ditulis |
 | Jam kerja: jam pulang sebelum jam masuk ditolak, jam khusus per titik disimpan lalu dihapus | `absensi/absensi.spec.ts` | PWA | Ditulis |

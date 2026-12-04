@@ -21,6 +21,8 @@ env:
   MAILPIT_URL: http://127.0.0.1:54324
   NEXT_PUBLIC_E2E_FACE_STUB: "1"
   CHAT_MOCK: "1"
+  # Nama daerah absen lokasi fleksibel memakai jawaban tiruan di E2E, tanpa memanggil OpenStreetMap.
+  GEOCODER_MOCK: "1"
 
 jobs:
   changes:
