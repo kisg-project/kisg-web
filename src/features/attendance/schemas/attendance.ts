@@ -25,6 +25,17 @@ export const clockSchema = z.object({
   liveness: z.enum(ATTENDANCE_LIVENESS),
 });
 
+export const enrollFaceSchema = z.object({
+  photoPath: z
+    .string()
+    .regex(/^[0-9a-f-]{36}\/wajah\/daftar-[\w-]+\.(webp|jpg)$/, "Foto wajah tidak valid."),
+  consent: z.literal(true, { error: "Setujui pemakaian data wajah dulu." }),
+});
+
+export const resetFaceSchema = z.object({ userId: z.uuid() });
+
+export const EXCEPTION_CAUSES = ["di_luar_lokasi", "wajah_tidak_cocok"] as const;
+
 export const flexibleLocationSchema = z.object({
   userId: z.uuid(),
   flexible: z.boolean(),
@@ -39,6 +50,7 @@ export const exceptionSchema = z.object({
     .trim()
     .min(10, "Alasan minimal 10 karakter. Contoh: survei lokasi calon pembeli di Cikarang.")
     .max(500, "Alasan maksimal 500 karakter."),
+  cause: z.enum(EXCEPTION_CAUSES).default("di_luar_lokasi"),
 });
 
 export const workLocationSchema = z

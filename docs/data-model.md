@@ -351,3 +351,11 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 | `compute_kpi_scores` | pg_cron harian | Hitung skor KPI periode berjalan |
 | `rate_limit_hit` | RPC | Penghitung rate limit |
 | `match_cs_knowledge` | RPC | Pencarian vektor knowledge base |
+
+## Pengenal wajah
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `face_templates` | `user_id` (pk), `template` (AES-256-GCM, kunci `face_template_key` di Supabase Vault), `model`, `photo_path`, `consent_at` | tidak pernah dibaca client (policy `false`), ditulis server, terhapus saat akun nonaktif (trigger `forget_face_on_deactivate`). Owner melihat siapa yang terdaftar lewat `face_enrolled_users()` |
+| `face_checks` | `user_id`, `photo_path`, `purpose` (daftar, absen), `score`, `matched`, `reason` | hanya ditulis server. Trigger `require_face_match` di `attendance_records` menolak clock in dan clock out dari akun karyawan tanpa cek `absen` yang cocok dalam 30 menit, dan menyimpan skornya di `clock_in_face_score`/`clock_out_face_score`. Dimatikan lewat `face_settings.required` |
+| `attendance_exceptions.cause` | `di_luar_lokasi` atau `wajah_tidak_cocok` | ditandai server hanya kalau ada cek wajah gagal untuk foto itu |

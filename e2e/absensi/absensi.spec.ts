@@ -462,6 +462,136 @@ test.describe("Lokasi fleksibel", () => {
     await employeeContext.close();
   });
 });
+test.describe("Pengenal wajah", () => {
+  test("karyawan baru wajib daftar wajah dengan persetujuan sebelum absen", async ({
+    page,
+    context,
+  }) => {
+    const user = await createPortalUser({ role: "marketing", prefix: "daftar-wajah", face: false });
+    const point = randomPoint();
+    await createWorkLocation(point);
+    await useFakeCamera(page);
+    await standAt(context, point);
+    await loginEmployee(page, user);
+
+    await page.goto("/portal/absensi/masuk");
+    await expect(page).toHaveURL(/\/portal\/absensi\/wajah\?next=/);
+    await expect(page.getByRole("heading", { level: 1, name: "Daftar wajah" })).toBeVisible();
+    const open = page.getByRole("button", { name: "Buka kamera" });
+    await expect(open).toBeDisabled();
+    await expectNoA11yViolations(page);
+    await expectResponsive(page);
+    await page.getByLabel(/Saya setuju foto wajah saya dipakai/).check();
+    await open.click();
+    const camera = page.getByRole("dialog", { name: "Kamera daftar wajah" });
+    await camera.getByRole("button", { name: "Ambil foto (mode uji)" }).click();
+    await expect(page.getByText("Wajah terdaftar", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL("/portal/absensi/masuk");
+
+    const [{ data: template }, { data: checks }] = await Promise.all([
+      adminClient()
+        .from("face_templates")
+        .select("model, photo_path, template")
+        .eq("user_id", user.id)
+        .single(),
+      adminClient().from("face_checks").select("purpose, matched").eq("user_id", user.id),
+    ]);
+    expect(template?.model).toBe("sface-2021dec-int8");
+    expect(template?.photo_path).toMatch(new RegExp(`^${user.id}/wajah/daftar-`));
+    expect(template?.template).toMatch(/^v1\./);
+    expect(checks).toContainEqual({ purpose: "daftar", matched: true });
+
+    await expect(page.getByText(/Lokasi ditemukan/)).toBeVisible();
+    await takeSelfie(page);
+    await page.getByRole("button", { name: "Kirim clock in" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: /Clock in tercatat pukul/ }),
+    ).toBeVisible();
+  });
+
+  test("wajah yang sudah terdaftar di akun lain ditolak", async ({ page, context }) => {
+    const owner = await createPortalUser({ role: "marketing", prefix: "wajah-asli" });
+    const user = await createPortalUser({ role: "marketing", prefix: "wajah-titip", face: false });
+    await useFakeCamera(page);
+    await context.addCookies([
+      { name: "e2e-wajah", value: owner.id, domain: "127.0.0.1", path: "/" },
+    ]);
+    await loginEmployee(page, user);
+    await page.goto("/portal/absensi/wajah");
+    await page.getByLabel(/Saya setuju foto wajah saya dipakai/).check();
+    await page.getByRole("button", { name: "Buka kamera" }).click();
+    await page
+      .getByRole("dialog", { name: "Kamera daftar wajah" })
+      .getByRole("button", { name: "Ambil foto (mode uji)" })
+      .click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "Wajah ini sudah terdaftar di akun lain. Hubungi owner.",
+    );
+    const { data } = await adminClient()
+      .from("face_templates")
+      .select("user_id")
+      .eq("user_id", user.id);
+    expect(data).toEqual([]);
+  });
+
+  test("wajah tidak cocok: absen ditolak, lalu diajukan ke atasan", async ({ page, context }) => {
+    const user = await createPortalUser({ role: "site_supervisor", prefix: "beda-wajah" });
+    const point = randomPoint();
+    await createWorkLocation(point);
+    await useFakeCamera(page);
+    await standAt(context, point);
+    await context.addCookies([
+      { name: "e2e-wajah", value: "orang-lain", domain: "127.0.0.1", path: "/" },
+    ]);
+    await loginEmployee(page, user);
+
+    await page.goto("/portal/absensi/masuk");
+    await expect(page.getByText(/Lokasi ditemukan/)).toBeVisible();
+    await takeSelfie(page);
+    await page.getByRole("button", { name: "Kirim clock in" }).click();
+    const mismatch = page.getByRole("region", { name: "Wajah tidak cocok" });
+    await expect(mismatch).toBeVisible();
+    await expectNoA11yViolations(page);
+    expect(await attendanceOf(user.id)).toEqual([]);
+    const { data: checks } = await adminClient()
+      .from("face_checks")
+      .select("purpose, matched")
+      .eq("user_id", user.id);
+    expect(checks).toContainEqual({ purpose: "absen", matched: false });
+
+    await mismatch
+      .getByLabel("Alasan pengajuan")
+      .fill("Kamera HP buram, wajah tidak terbaca jelas pagi ini.");
+    await mismatch.getByRole("button", { name: "Ajukan ke atasan" }).click();
+    await expect(page.getByText("Pengajuan terkirim")).toBeVisible();
+    const { data: request } = await adminClient()
+      .from("attendance_exceptions")
+      .select("cause, status")
+      .eq("user_id", user.id)
+      .single();
+    expect(request).toEqual({ cause: "wajah_tidak_cocok", status: "menunggu" });
+  });
+
+  test("owner mereset wajah karyawan dari daftar akun", async ({ browser }) => {
+    const user = await createPortalUser({ role: "marketing", prefix: "reset-wajah" });
+    const context = await browser.newContext({ storageState: storageStateFor("owner") });
+    const page = await context.newPage();
+    await page.goto("/portal/owner/karyawan");
+    await page.getByRole("searchbox", { name: "Cari karyawan" }).fill(user.email);
+    const card = page.getByRole("listitem", { name: user.fullName });
+    await card.getByRole("button", { name: "Reset wajah" }).click();
+    const dialog = page.getByRole("dialog", { name: `Reset wajah ${user.fullName}?` });
+    await dialog.getByRole("button", { name: "Ya, reset" }).click();
+    await expect(page.getByText("Wajah direset.")).toBeVisible();
+    const { data } = await adminClient()
+      .from("face_templates")
+      .select("user_id")
+      .eq("user_id", user.id);
+    expect(data).toEqual([]);
+    await expect(card.getByRole("button", { name: "Reset wajah" })).toHaveCount(0);
+    await context.close();
+  });
+});
 test.describe("Absensi: akses", () => {
   test.use({ storageState: storageStateFor("owner") });
 

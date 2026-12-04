@@ -1,5 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import type { AppRole } from "../../src/config/roles";
+import { stubEmbedding } from "../../src/lib/face/stub";
+import { sealTemplate } from "../../src/lib/face/template";
 import { adminClient } from "../fixtures/supabase";
 
 /** Memenuhi aturan password Supabase Auth (minimal 10, huruf besar, huruf kecil, angka). */
@@ -38,6 +40,7 @@ export async function createPortalUser(
     prefix?: string;
     password?: string;
     complete?: boolean;
+    face?: boolean;
   } = {},
 ): Promise<TestUser> {
   const roles = options.roles ?? (options.role === null ? [] : [options.role ?? "marketing"]);
@@ -56,6 +59,7 @@ export async function createPortalUser(
     if (roleError) throw new Error(`Gagal memberi role: ${roleError.message}`);
   }
   if (options.complete !== false) await completeProfile(id);
+  if (options.complete !== false && options.face !== false) await enrollTestFace(id);
   if (options.active === false) await setUserActive(id, false);
   return { id, email, password, fullName, role, roles };
 }
@@ -105,4 +109,24 @@ export async function completeProfile(userId: string): Promise<void> {
     })
     .eq("id", userId);
   if (error) throw new Error(`Gagal melengkapi profil test: ${error.message}`);
+}
+
+let faceKey: Promise<string> | null = null;
+
+export async function enrollTestFace(userId: string, seed = userId): Promise<void> {
+  faceKey ??= Promise.resolve(adminClient().rpc("face_template_key")).then(({ data, error }) => {
+    if (error || !data)
+      throw new Error(`Kunci sidik wajah tidak tersedia: ${error?.message ?? "kosong"}`);
+    return data;
+  });
+  const { error } = await adminClient()
+    .from("face_templates")
+    .upsert({
+      user_id: userId,
+      template: sealTemplate(stubEmbedding(seed), await faceKey),
+      model: "sface-2021dec-int8",
+      photo_path: `${userId}/wajah/daftar-uji.webp`,
+      consent_at: new Date().toISOString(),
+    });
+  if (error) throw new Error(`Gagal mendaftarkan wajah test: ${error.message}`);
 }

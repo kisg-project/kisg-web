@@ -9,6 +9,15 @@ export function serverTimeMs(): number {
   return Date.now();
 }
 
+export async function getFaceStatus(): Promise<{ required: boolean; enrolled: boolean }> {
+  const supabase = await createSupabaseServerClient();
+  const [settings, enrolled] = await Promise.all([
+    supabase.from("face_settings").select("required").maybeSingle(),
+    supabase.rpc("my_face_enrolled"),
+  ]);
+  return { required: settings.data?.required ?? false, enrolled: enrolled.data === true };
+}
+
 export function todayWib(at: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(at);
 }
@@ -35,6 +44,7 @@ export interface AttendanceDay {
   colorChecked: boolean;
   forgotClockOut: boolean;
   corrected: boolean;
+  faceScore: number | null;
 }
 
 export interface PendingException {
@@ -45,7 +55,7 @@ export interface PendingException {
 }
 
 const RECORD_SELECT =
-  "id, work_date, clock_in_at, late_minutes, clock_out_at, early_minutes, clock_in_location_id, clock_out_location_id, clock_in_lat, clock_in_lng, clock_out_lat, clock_out_lng, clock_in_flexible, clock_out_flexible, clock_in_area, clock_out_area, clock_in_delayed, clock_out_delayed, clock_in_liveness, clock_out_liveness, forgot_clock_out, clock_out_correction_id, clock_in:work_locations!attendance_records_clock_in_location_id_fkey(name, kind), clock_out:work_locations!attendance_records_clock_out_location_id_fkey(name, kind)";
+  "id, work_date, clock_in_at, late_minutes, clock_out_at, early_minutes, clock_in_location_id, clock_out_location_id, clock_in_lat, clock_in_lng, clock_out_lat, clock_out_lng, clock_in_flexible, clock_out_flexible, clock_in_area, clock_out_area, clock_in_delayed, clock_out_delayed, clock_in_liveness, clock_out_liveness, forgot_clock_out, clock_out_correction_id, clock_in_face_score, clock_out_face_score, clock_in:work_locations!attendance_records_clock_in_location_id_fkey(name, kind), clock_out:work_locations!attendance_records_clock_out_location_id_fkey(name, kind)";
 
 type RecordRow = {
   id: string;
@@ -70,6 +80,8 @@ type RecordRow = {
   clock_out_liveness: "warna" | "kedip" | null;
   forgot_clock_out: boolean;
   clock_out_correction_id: string | null;
+  clock_in_face_score: number | null;
+  clock_out_face_score: number | null;
   clock_in: { name: string; kind: "kantor" | "proyek" } | null;
   clock_out: { name: string; kind: "kantor" | "proyek" } | null;
 };
@@ -104,6 +116,10 @@ function toDay(row: RecordRow): AttendanceDay {
     colorChecked: row.clock_in_liveness !== "kedip" && row.clock_out_liveness !== "kedip",
     forgotClockOut: row.forgot_clock_out,
     corrected: row.clock_out_correction_id !== null,
+    faceScore:
+      row.clock_in_face_score === null && row.clock_out_face_score === null
+        ? null
+        : Math.min(row.clock_in_face_score ?? 1, row.clock_out_face_score ?? 1),
   };
 }
 
@@ -391,6 +407,7 @@ export interface OverviewException {
   nearestName: string | null;
   nearestDistanceM: number | null;
   reason: string;
+  cause: "di_luar_lokasi" | "wajah_tidak_cocok";
   photoUrl: string | null;
   status: "menunggu" | "disetujui" | "ditolak";
   decidedAt: string | null;
@@ -410,7 +427,7 @@ export interface AttendanceOverview {
 const SIGNED_URL_SECONDS = 10 * 60;
 
 const EXCEPTION_SELECT =
-  "id, user_id, kind, work_date, requested_at, nearest_distance_m, reason, photo_path, status, decided_at, decision_note, nearest:work_locations!attendance_exceptions_nearest_location_id_fkey(name)";
+  "id, user_id, kind, work_date, requested_at, nearest_distance_m, reason, cause, photo_path, status, decided_at, decision_note, nearest:work_locations!attendance_exceptions_nearest_location_id_fkey(name)";
 
 type ExceptionRow = {
   id: string;
@@ -420,6 +437,7 @@ type ExceptionRow = {
   requested_at: string;
   nearest_distance_m: number | null;
   reason: string;
+  cause: string;
   photo_path: string;
   status: "menunggu" | "disetujui" | "ditolak";
   decided_at: string | null;
@@ -543,6 +561,7 @@ export async function getAttendanceOverview(date: string): Promise<AttendanceOve
       nearestName: row.nearest?.name ?? null,
       nearestDistanceM: row.nearest_distance_m,
       reason: row.reason,
+      cause: row.cause === "wajah_tidak_cocok" ? "wajah_tidak_cocok" : "di_luar_lokasi",
       photoUrl: selfies.get(row.photo_path) ?? null,
       status: row.status,
       decidedAt: row.decided_at,
@@ -733,6 +752,7 @@ export async function getExceptionsByIds(ids: readonly string[]): Promise<Overvi
     nearestName: row.nearest?.name ?? null,
     nearestDistanceM: row.nearest_distance_m,
     reason: row.reason,
+    cause: row.cause === "wajah_tidak_cocok" ? "wajah_tidak_cocok" : "di_luar_lokasi",
     photoUrl: photoOf.get(row.photo_path) ?? null,
     status: row.status,
     decidedAt: row.decided_at,

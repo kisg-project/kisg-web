@@ -175,14 +175,14 @@ isOneToOne: false
                   ]
                 },"attendance_exceptions": {
                   Row: {
-                    "accuracy_m": number | null,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"kind": Database["public"]['Enums']["attendance_kind"],"lat": number,"lng": number,"nearest_distance_m": number | null,"nearest_location_id": string | null,"photo_path": string,"reason": string,"requested_at": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string,"user_id": string,"work_date": string
+                    "accuracy_m": number | null,"cause": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"kind": Database["public"]['Enums']["attendance_kind"],"lat": number,"lng": number,"nearest_distance_m": number | null,"nearest_location_id": string | null,"photo_path": string,"reason": string,"requested_at": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string,"user_id": string,"work_date": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy_m"?: number | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["attendance_kind"],"lat": number,"lng": number,"nearest_distance_m"?: number | null,"nearest_location_id"?: string | null,"photo_path": string,"reason": string,"requested_at"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string,"user_id": string,"work_date": string
+                    "accuracy_m"?: number | null,"cause"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["attendance_kind"],"lat": number,"lng": number,"nearest_distance_m"?: number | null,"nearest_location_id"?: string | null,"photo_path": string,"reason": string,"requested_at"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string,"user_id": string,"work_date": string
                   }
                   Update: {
-                    "accuracy_m"?: number | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["attendance_kind"],"lat"?: number,"lng"?: number,"nearest_distance_m"?: number | null,"nearest_location_id"?: string | null,"photo_path"?: string,"reason"?: string,"requested_at"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string,"user_id"?: string,"work_date"?: string
+                    "accuracy_m"?: number | null,"cause"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["attendance_kind"],"lat"?: number,"lng"?: number,"nearest_distance_m"?: number | null,"nearest_location_id"?: string | null,"photo_path"?: string,"reason"?: string,"requested_at"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string,"user_id"?: string,"work_date"?: string
                   }
                   Relationships: [
                     {
@@ -1290,6 +1290,9 @@ isOneToOne: false
                            },
 "face_template_key":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"face_enrolled_users":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "my_face_enrolled":
 { Args: Record<PropertyKey, never>; Returns: boolean

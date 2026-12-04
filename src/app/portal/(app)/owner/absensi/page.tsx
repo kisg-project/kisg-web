@@ -192,6 +192,9 @@ function EmployeeRow({ employee }: { employee: OverviewEmployee }) {
         {day?.delayed ? <Chip tone="warning">Terkirim tertunda</Chip> : null}
         {day && !day.colorChecked ? <Chip tone="warning">Tanpa cek warna</Chip> : null}
         {day?.corrected ? <Chip tone="primary">Jam pulang dikoreksi</Chip> : null}
+        {day && day.faceScore !== null ? (
+          <Chip tone="primary">{`Wajah cocok ${String(Math.round(day.faceScore * 100))}%`}</Chip>
+        ) : null}
         {day?.forgotClockOut && !day.clockOutAt ? <Chip tone="warning">Lupa clock out</Chip> : null}
       </div>
       {day ? (

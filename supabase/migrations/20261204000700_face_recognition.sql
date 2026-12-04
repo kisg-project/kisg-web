@@ -156,3 +156,19 @@ begin
   end if;
 end;
 $$;
+
+alter table public.attendance_exceptions
+  add column cause text not null default 'di_luar_lokasi'
+  check (cause in ('di_luar_lokasi', 'wajah_tidak_cocok'));
+
+create or replace function public.face_enrolled_users()
+returns setof uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select user_id from public.face_templates where private.has_role('owner', 'admin')
+$$;
+revoke all on function public.face_enrolled_users() from public, anon;
+grant execute on function public.face_enrolled_users() to authenticated;

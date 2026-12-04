@@ -78,6 +78,7 @@ Dependency tambahan yang sudah disetujui owner:
 - Absensi: `@mediapipe/tasks-vision` (Google, Apache 2.0) untuk deteksi wajah dan kedip di browser, dimuat hanya di halaman absensi. Model dan file WASM disajikan dari domain sendiri, bukan CDN (keputusan owner, 20 November 2026).
 - Tanda tangan: `@simplewebauthn/browser` dan `@simplewebauthn/server` untuk sidik jari WebAuthn (keputusan owner, 22 November 2026).
 - Notifikasi: `web-push` untuk Web Push (persetujuan owner, 23 November 2026).
+- Pengenal wajah: `onnxruntime-web` (Microsoft, MIT) dan `sharp` (Apache 2.0) untuk mencocokkan wajah di server, dengan model YuNet (MIT) dan SFace int8 (Apache 2.0) dari OpenCV Zoo di `models/face/` (persetujuan owner, 4 Desember 2026). `onnxruntime-node` tidak dipakai karena binarinya crash di laptop pengembang.
 - Animasi: `lottie-web` (Airbnb, MIT) versi ringan `lottie_light` (SVG, tanpa eval dan WASM) untuk layar memuat dan keadaan kosong (keputusan owner, 22 November 2026). File animasi dibuat sendiri oleh `scripts/build-lottie.mjs` dengan warna brand, dimuat lewat dynamic import dan di-cache.
 
 ---

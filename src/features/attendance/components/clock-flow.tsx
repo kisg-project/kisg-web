@@ -105,11 +105,13 @@ export function ClockFlow({
   kind,
   homeHref,
   nextHref,
+  enrollHref,
   serverNow,
 }: {
   kind: AttendanceKind;
   homeHref: string;
   nextHref: string;
+  enrollHref: string;
   serverNow: number;
 }) {
   const geo = useGeolocation();
@@ -192,7 +194,11 @@ export function ClockFlow({
         <PauseLiveRefresh />
         <p className="text-lg font-bold">Pengajuan terkirim</p>
         <p className="text-sm text-subtle-foreground">
-          {label} di luar lokasi menunggu persetujuan atasan Anda.
+          {label}{" "}
+          {exception.input.cause === "wajah_tidak_cocok"
+            ? "dengan wajah tidak cocok"
+            : "di luar lokasi"}{" "}
+          menunggu persetujuan atasan Anda.
         </p>
         <Button asChild>
           <Link href={homeHref}>Kembali ke absensi</Link>
@@ -235,6 +241,8 @@ export function ClockFlow({
   }
 
   const outside = phase.kind === "di_luar_radius" ? phase : null;
+  const face = phase.kind === "wajah_tidak_cocok" ? phase : null;
+  const needsEnroll = phase.kind === "perlu_daftar_wajah";
   const busy = phase.kind === "mengirim";
 
   return (
@@ -388,13 +396,100 @@ export function ClockFlow({
         </section>
       ) : null}
 
+      {face ? (
+        <section
+          aria-labelledby="wajah-tidak-cocok"
+          className="grid gap-3 rounded-3xl border border-danger-300 bg-danger-50 p-4 sm:p-5 dark:bg-danger-950"
+        >
+          <h2 id="wajah-tidak-cocok" className="font-bold">
+            Wajah tidak cocok
+          </h2>
+          <p className="text-sm">
+            {face.reason === "tidak_cocok"
+              ? "Wajah di foto tidak cocok dengan wajah terdaftar."
+              : face.reason === "banyak_wajah"
+                ? "Terlihat lebih dari satu wajah."
+                : "Wajah tidak terlihat jelas."}{" "}
+            Ambil ulang menghadap kamera di tempat terang, atau ajukan ke atasan.
+          </p>
+          <Button
+            type="button"
+            onClick={() => {
+              setShot(null);
+              setPhase({ kind: "isi" });
+              setCamera(true);
+            }}
+          >
+            <Icon icon={RotateLeft01Icon} aria-hidden="true" />
+            Ambil ulang foto
+          </Button>
+          <div className="grid gap-1.5">
+            <Label htmlFor="alasan-wajah">Alasan pengajuan</Label>
+            <Textarea
+              id="alasan-wajah"
+              rows={3}
+              value={reason}
+              onChange={(event) => {
+                setReason(event.target.value);
+              }}
+            />
+            {exception.result.validationErrors?.reason?._errors?.[0] ? (
+              <p className="text-sm text-destructive">
+                {exception.result.validationErrors.reason._errors[0]}
+              </p>
+            ) : null}
+          </div>
+          {exception.result.serverError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {exception.result.serverError}
+            </p>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={exception.isExecuting || !position}
+            onClick={() => {
+              if (position) {
+                exception.execute({
+                  kind,
+                  ...position,
+                  photoPath: face.photoPath,
+                  reason,
+                  cause: "wajah_tidak_cocok",
+                });
+              }
+            }}
+          >
+            <Icon icon={SentIcon} aria-hidden="true" />
+            {exception.isExecuting ? "Mengirim" : "Ajukan ke atasan"}
+          </Button>
+        </section>
+      ) : null}
+
+      {needsEnroll ? (
+        <section
+          aria-labelledby="perlu-daftar-wajah"
+          className="grid gap-3 rounded-3xl border border-info-300 bg-info-50 p-4 sm:p-5 dark:bg-info-950"
+        >
+          <h2 id="perlu-daftar-wajah" className="font-bold">
+            Daftarkan wajah dulu
+          </h2>
+          <p className="text-sm">
+            Sekali saja, sekitar satu menit. Setelah itu absen seperti biasa.
+          </p>
+          <Button asChild>
+            <Link href={enrollHref}>Daftarkan wajah</Link>
+          </Button>
+        </section>
+      ) : null}
+
       {phase.kind === "ditolak" ? (
         <p role="alert" className="text-sm text-destructive">
           {phase.message}
         </p>
       ) : null}
 
-      {outside || waiting ? null : (
+      {outside || waiting || face || needsEnroll ? null : (
         <Button
           type="button"
           size="lg"

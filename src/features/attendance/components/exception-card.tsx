@@ -11,9 +11,11 @@ export function ExceptionSummary({ item }: { item: OverviewException }) {
         {formatTimeWIB(item.requestedAt)}
       </span>
       <span>
-        {item.nearestDistanceM !== null
-          ? `${String(item.nearestDistanceM)} m dari ${item.nearestName ?? "titik terdekat"}`
-          : "Jarak tidak diketahui"}
+        {item.cause === "wajah_tidak_cocok"
+          ? "Wajah tidak cocok dengan wajah terdaftar"
+          : item.nearestDistanceM !== null
+            ? `${String(item.nearestDistanceM)} m dari ${item.nearestName ?? "titik terdekat"}`
+            : "Jarak tidak diketahui"}
       </span>
       <span>Alasan: {item.reason}</span>
     </>
