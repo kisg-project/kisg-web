@@ -6,6 +6,7 @@ Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terba
 
 Sudah selesai dikerjakan, CI sedang berjalan atau menunggu giliran merge.
 
+- Perbaikan unggah foto Daftar wajah di alamat company.kisgroup.co.id (#78)
 - Pencocokan wajah sementara tidak wajib sampai mesin wajah terbukti jalan di production; absen tetap dengan foto, cek keaslian, dan GPS (#76)
 - Pengenal wajah absensi: daftar wajah sekali dengan persetujuan, pencocokan di server, sidik wajah terenkripsi, wajah unik per karyawan, absen ditolak kalau wajah tidak cocok lalu bisa diajukan ke atasan, owner bisa mereset (#73)
 - Daftar tugas otomatis (`docs/TODO.md`) dan riwayat pekerjaan ini (#68)
