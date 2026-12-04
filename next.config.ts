@@ -68,7 +68,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["onnxruntime-web"],
   outputFileTracingIncludes: {
     "/portal/**": [
-      "./models/face/*.onnx",
+      "./models/face/*.{onnx,wasm}",
+      "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}",
+    ],
+    "/api/health/face": [
+      "./models/face/*",
       "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}",
     ],
   },
