@@ -1,11 +1,16 @@
-import { createServerClient } from "@supabase/ssr";
+﻿import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import type { Database } from "@/lib/supabase/database.types";
+import { agentAccess } from "@/config/agen";
 import { cmsAccess } from "@/config/cms";
 import { hasPortalRole, isAppRole, type AppRole } from "@/config/roles";
 import { portalAccess, ROLE_HOME, type PortalAccess } from "@/config/portal";
 import {
+  AGENT_PREFIX,
   CMS_PREFIX,
   PORTAL_PREFIX,
+  resolveAgentRoute,
   resolveCmsRoute,
   resolvePortalRoute,
   toPublicPath,
@@ -28,6 +33,26 @@ export async function proxy(request: NextRequest) {
       loginPath: "/cms/login",
       deniedPath: "/cms/ditolak",
       home: (roles) => (roles.includes("cms") ? "/cms" : null),
+    });
+  }
+
+  const agent = resolveAgentRoute({ host, pathname, agentHost: process.env.AGENT_HOST });
+  if (agent.kind !== "passthrough") {
+    const early = earlyResponse(agent, request);
+    if (early) return early;
+    if (agent.kind !== "agen") return NextResponse.next();
+    return guard(request, {
+      internalPath: agent.internalPath,
+      onAppHost: agent.onAgentHost,
+      prefix: AGENT_PREFIX,
+      access: (roles, signedIn) => agentAccess(agent.internalPath, roles, signedIn),
+      loginPath: "/agen/login",
+      deniedPath: "/agen/ditolak",
+      home: (roles) => (roles.includes("agen") ? "/agen" : null),
+      gate: async (supabase) => {
+        const { data } = await supabase.rpc("agent_portal_enabled");
+        return data === true;
+      },
     });
   }
 
@@ -75,6 +100,7 @@ interface GuardOptions {
   deniedPath: string;
   hiddenPath?: string;
   home: (roles: AppRole[]) => string | null;
+  gate?: (supabase: SupabaseClient<Database>) => Promise<boolean>;
 }
 
 async function guard(request: NextRequest, options: GuardOptions): Promise<NextResponse> {
@@ -94,7 +120,7 @@ async function guard(request: NextRequest, options: GuardOptions): Promise<NextR
     onAppHost ? NextResponse.rewrite(rewriteUrl, { request }) : NextResponse.next({ request });
 
   let response = pass();
-  const supabase = createServerClient(url, key, {
+  const supabase = createServerClient<Database>(url, key, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -110,6 +136,9 @@ async function guard(request: NextRequest, options: GuardOptions): Promise<NextR
     },
   });
 
+  if (options.gate && !(await options.gate(supabase))) {
+    return NextResponse.rewrite(new URL("/_portal-tidak-di-sini", request.url));
+  }
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   const roles = claimRoles(claims);
@@ -154,6 +183,7 @@ export const config = {
   matcher: [
     "/portal/:path*",
     "/cms/:path*",
+    "/agen/:path*",
     {
       source:
         "/((?!_next/static|_next/image|images/|brand/|vendor/|favicon.ico|robots.txt|sitemap.xml).*)",
@@ -163,6 +193,11 @@ export const config = {
       source:
         "/((?!_next/static|_next/image|images/|brand/|vendor/|favicon.ico|robots.txt|sitemap.xml).*)",
       has: [{ type: "host", value: "cms\\..*" }],
+    },
+    {
+      source:
+        "/((?!_next/static|_next/image|images/|brand/|vendor/|favicon.ico|robots.txt|sitemap.xml).*)",
+      has: [{ type: "host", value: "agen\\..*" }],
     },
   ],
 };

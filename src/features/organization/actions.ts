@@ -1,5 +1,6 @@
-"use server";
+﻿"use server";
 
+import { hasPortalRole } from "@/config/roles";
 import { ActionError, adminActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { assignHolderSchema, delegateSchema, endHolderSchema } from "./schemas";
@@ -29,7 +30,7 @@ export const assignHolderAction = adminActionClient
     if (!profile?.is_active || profile.deleted_at)
       throw new ActionError("Karyawan ini sudah nonaktif.");
     const owned = (roles ?? []).map((row) => row.role);
-    if (owned.length === 0 || owned.every((role) => role === "cms")) {
+    if (!hasPortalRole(owned)) {
       throw new ActionError("Akun ini bukan akun karyawan.");
     }
     if (position.default_role === "owner" && !ctx.roles.includes("owner")) {

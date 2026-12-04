@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { resolveCmsRoute, resolvePortalRoute, toPublicPath } from "./portal-host";
+﻿import { describe, expect, it } from "vitest";
+import {
+  resolveAgentRoute,
+  resolveCmsRoute,
+  resolvePortalRoute,
+  toPublicPath,
+} from "./portal-host";
 
 const PORTAL = "company.kisgroup.co.id";
 
@@ -118,5 +123,34 @@ describe("resolveCmsRoute", () => {
     expect(toPublicPath("/cms/lowongan", true, "/cms")).toBe("/lowongan");
     expect(toPublicPath("/cms", true, "/cms")).toBe("/");
     expect(toPublicPath("/cms/lowongan", false, "/cms")).toBe("/cms/lowongan");
+  });
+});
+
+describe("resolveAgentRoute", () => {
+  it("tanpa AGENT_HOST: /agen di domain mana pun", () => {
+    expect(
+      resolveAgentRoute({ host: "kisgroup.co.id", pathname: "/agen/login", agentHost: undefined }),
+    ).toEqual({ kind: "agen", internalPath: "/agen/login", onAgentHost: false });
+    expect(
+      resolveAgentRoute({ host: "kisgroup.co.id", pathname: "/agenda", agentHost: undefined }),
+    ).toEqual({ kind: "passthrough" });
+  });
+
+  it("dengan AGENT_HOST: path bersih di host agen, /agen di host lain 404", () => {
+    const agentHost = "agen.kisgroup.co.id";
+    expect(resolveAgentRoute({ host: agentHost, pathname: "/", agentHost })).toEqual({
+      kind: "agen",
+      internalPath: "/agen",
+      onAgentHost: true,
+    });
+    expect(resolveAgentRoute({ host: agentHost, pathname: "/agen/login", agentHost })).toEqual({
+      kind: "redirect",
+      location: "/login",
+    });
+    expect(
+      resolveAgentRoute({ host: "company.kisgroup.co.id", pathname: "/agen", agentHost }),
+    ).toEqual({
+      kind: "not-found",
+    });
   });
 });

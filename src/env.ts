@@ -1,4 +1,4 @@
-import { createEnv } from "@t3-oss/env-nextjs";
+﻿import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
 export const env = createEnv({
@@ -18,6 +18,10 @@ export const env = createEnv({
     CMS_HOST: z
       .string()
       .regex(/^cms\.[a-z0-9.-]+(:\d+)?$/, "CMS_HOST harus berawalan cms.")
+      .optional(),
+    AGENT_HOST: z
+      .string()
+      .regex(/^agen\.[a-z0-9.-]+(:\d+)?$/, "AGENT_HOST harus berawalan agen.")
       .optional(),
     BREVO_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.email().default("notifikasi@kisgroup.co.id"),
@@ -52,6 +56,7 @@ export const env = createEnv({
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     PORTAL_HOST: process.env.PORTAL_HOST,
     CMS_HOST: process.env.CMS_HOST,
+    AGENT_HOST: process.env.AGENT_HOST,
     BREVO_API_KEY: process.env.BREVO_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
     EMAIL_FROM_NAME: process.env.EMAIL_FROM_NAME,

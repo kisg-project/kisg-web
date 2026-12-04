@@ -1,4 +1,4 @@
-name: Deploy production
+﻿name: Deploy production
 
 on:
   push:
@@ -51,7 +51,7 @@ jobs:
       - name: Pengaturan Auth production
         env:
           SITE_URL: https://kisgroup.co.id
-          ADDITIONAL_REDIRECT_URLS: https://company.kisgroup.co.id/**,https://cms.kisgroup.co.id/**,https://www.kisgroup.co.id/**
+          ADDITIONAL_REDIRECT_URLS: https://company.kisgroup.co.id/**,https://cms.kisgroup.co.id/**,https://agen.kisgroup.co.id/**,https://www.kisgroup.co.id/**
           BREVO_SMTP_LOGIN: ${{ secrets.BREVO_SMTP_LOGIN }}
           BREVO_SMTP_KEY: ${{ secrets.BREVO_SMTP_KEY }}
         run: node scripts/supabase-auth-config.mjs

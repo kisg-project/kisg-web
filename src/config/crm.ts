@@ -1,4 +1,4 @@
-export const LEAD_STAGES = [
+﻿export const LEAD_STAGES = [
   "baru",
   "dihubungi",
   "prospek",
@@ -48,6 +48,7 @@ export const LEAD_SOURCES = [
   "instagram",
   "whatsapp",
   "referral",
+  "agen",
 ] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
@@ -61,6 +62,7 @@ export const LEAD_SOURCE_LABEL: Record<LeadSource, string> = {
   instagram: "Instagram",
   whatsapp: "WhatsApp",
   referral: "Referensi",
+  agen: "Agen mitra",
 };
 
 export const MANUAL_LEAD_SOURCES = [

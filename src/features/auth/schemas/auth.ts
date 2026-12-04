@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import { OTP_LENGTH, OTP_MESSAGE } from "@/config/auth";
 
 const email = z
@@ -9,9 +9,20 @@ const email = z
   .max(254, "Email terlalu panjang.")
   .pipe(z.email("Format email tidak valid. Contoh: nama@kisgroup.co.id."));
 
-/** Aplikasi tujuan: portal karyawan atau panel CMS (akun terpisah, keputusan owner). */
-export const authApp = z.enum(["portal", "cms"]).default("portal");
+export const authApp = z.enum(["portal", "cms", "agen"]).default("portal");
 export type AuthApp = z.infer<typeof authApp>;
+
+export const AUTH_APP_PREFIX: Record<AuthApp, string> = {
+  portal: "/portal",
+  cms: "/cms",
+  agen: "/agen",
+};
+
+export const AUTH_APP_EMAIL_LABEL: Record<AuthApp, string> = {
+  portal: "Email akun portal",
+  cms: "Email akun CMS",
+  agen: "Email akun agen",
+};
 
 export const loginSchema = z.object({
   app: authApp,
@@ -25,7 +36,6 @@ export const loginSchema = z.object({
 
 export const forgotPasswordSchema = z.object({ app: authApp, email });
 
-/** Sama dengan aturan Supabase Auth (scripts/supabase-auth-config.mjs dan config.toml). */
 export const newPasswordSchema = z
   .object({
     password: z
@@ -47,7 +57,6 @@ export const otpCode = z
   .trim()
   .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), OTP_MESSAGE);
 
-/** Lupa password langkah kedua: kode dari email dan password baru (keputusan owner, OTP). */
 export const resetWithCodeSchema = z
   .object({
     app: authApp,

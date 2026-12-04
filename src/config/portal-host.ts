@@ -1,36 +1,30 @@
-// Aplikasi di subdomain sendiri (keputusan owner, 20 dan 21 November 2026):
-// - portal karyawan: company.kisgroup.co.id, route src/app/portal/ (env PORTAL_HOST)
-// - panel CMS: cms.kisgroup.co.id, route src/app/cms/ (env CMS_HOST)
-// Di host aplikasi, path bersih (/login, /crm) di-rewrite ke /<prefix>/..., dan /<prefix> di host lain
-// menjadi 404. Aktif hanya kalau env host diisi; sebelum itu aplikasi tetap di /<prefix> pada domain
-// mana pun (masa transisi sebelum DNS siap).
-
 export const PORTAL_PREFIX = "/portal";
 export const CMS_PREFIX = "/cms";
+export const AGENT_PREFIX = "/agen";
 
 type HostedRoute =
-  /** Bukan urusan aplikasi ini. */
   | { kind: "passthrough" }
-  /** /<prefix> di host lain setelah aplikasi pindah ke subdomain. */
   | { kind: "not-found" }
-  /** Alamat lama /<prefix>/... di host aplikasi dialihkan ke alamat bersih. */
   | { kind: "redirect"; location: string }
-  /** Halaman aplikasi. internalPath selalu berawalan prefix. */
   | { kind: "app"; internalPath: string; onAppHost: boolean };
 
 export type PortalRoute =
   | { kind: "passthrough" }
   | { kind: "not-found" }
   | { kind: "redirect"; location: string }
-  /** Halaman portal. internalPath selalu berawalan /portal. */
   | { kind: "portal"; internalPath: string; onPortalHost: boolean };
 
 export type CmsRoute =
   | { kind: "passthrough" }
   | { kind: "not-found" }
   | { kind: "redirect"; location: string }
-  /** Halaman CMS. internalPath selalu berawalan /cms. */
   | { kind: "cms"; internalPath: string; onCmsHost: boolean };
+
+export type AgentRoute =
+  | { kind: "passthrough" }
+  | { kind: "not-found" }
+  | { kind: "redirect"; location: string }
+  | { kind: "agen"; internalPath: string; onAgentHost: boolean };
 
 function hostname(value: string): string {
   return value.split(":")[0]?.toLowerCase() ?? "";
@@ -86,7 +80,17 @@ export function resolveCmsRoute(input: {
     : route;
 }
 
-/** Path yang dilihat pengguna: tanpa awalan prefix di host aplikasi itu. */
+export function resolveAgentRoute(input: {
+  host: string;
+  pathname: string;
+  agentHost: string | undefined;
+}): AgentRoute {
+  const route = resolveHosted(AGENT_PREFIX, { ...input, appHost: input.agentHost });
+  return route.kind === "app"
+    ? { kind: "agen", internalPath: route.internalPath, onAgentHost: route.onAppHost }
+    : route;
+}
+
 export function toPublicPath(
   internalPath: string,
   onAppHost: boolean,

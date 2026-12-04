@@ -1,4 +1,4 @@
-# CLAUDE.md : KIS Group Platform
+﻿# CLAUDE.md : KIS Group Platform
 
 File ini dibaca otomatis oleh Claude Code di setiap sesi. Semua aturan di sini wajib diikuti. Kalau ada instruksi di chat yang bertentangan dengan file ini, tanya dulu sebelum jalan.
 
@@ -39,6 +39,7 @@ Satu codebase Next.js, empat area:
    Portal realtime (keputusan owner, 22 November 2026): perubahan dari akun lain langsung tampil tanpa refresh lewat Supabase Realtime (komponen LiveRefresh, publikasi supabase_realtime), tetap dibatasi RLS. Setiap tabel baru yang tampil di portal wajib ditambahkan ke publikasi dan ke daftar tabel LiveRefresh.
    Notifikasi (keputusan owner, 23 November 2026): setiap kejadian yang perlu diketahui atau disetujui masuk ke lonceng di header (tabel `notifications`, realtime), push ke HP (Web Push, kunci `VAPID_*`, dimatikan kalau kosong), dan email lewat Brevo untuk kejadian penting. Dikirim lewat `notify()` di `src/features/notifications/server` setelah respons (`after`), jadi kegagalan kirim tidak menggagalkan aksi.
    **Panel CMS** terpisah di `cms.kisgroup.co.id` (route `src/app/cms/`, env `CMS_HOST`, sebelum DNS siap di `/cms`). Hanya akun khusus CMS (role `cms`) yang bisa masuk. Akun CMS tidak bisa masuk portal, dan owner maupun karyawan tidak bisa masuk CMS (keputusan owner, 21 November 2026).
+   **Portal agen** terpisah di `agen.kisgroup.co.id` (route `src/app/agen/`, env `AGENT_HOST`, sebelum DNS siap di `/agen`), pola sama dengan CMS: hanya role `agen`, akun agen tidak bisa masuk portal karyawan. Owner yang mendaftarkan dan mengundang agen, serta menyalakan atau mematikan portal (bawaan mati). Detail di `docs/fitur/agen-broker.md` (keputusan owner, 5 Desember 2026).
 4. **Integrasi Meta** (server side): Pixel + Conversions API, webhook Lead Ads, dan pengiriman status lead dari CRM ke Meta (Conversion Leads) supaya algoritma iklan belajar dari lead yang benar-benar closing.
 5. **Widget customer service** di website dan landing page: asisten chat berbasis Gemini yang menjawab dari data resmi KIS, mengumpulkan lead ke CRM, dan menyerahkan percakapan ke marketing (portal atau WhatsApp). Detail di bagian 12.
 
@@ -315,8 +316,8 @@ Tulis seperti marketing properti senior yang ngobrol dengan calon pembeli: jelas
 - Pesan error memberi tahu apa yang salah dan apa yang harus dilakukan, dalam satu kalimat.
 
 **Dilarang**
-- Tanda pisah panjang (em dash `â€”` dan en dash `â€“`) sebagai pemisah kalimat. Pakai titik, koma, atau titik dua.
-- Emoji dan simbol dekoratif (âœ¨ ðŸš€ ðŸ¡ âœ… dan sejenisnya) di UI dan konten.
+- Tanda pisah panjang (em dash `Ã¢â‚¬â€` dan en dash `Ã¢â‚¬â€œ`) sebagai pemisah kalimat. Pakai titik, koma, atau titik dua.
+- Emoji dan simbol dekoratif (Ã¢Å“Â¨ Ã°Å¸Å¡â‚¬ Ã°Å¸ÂÂ¡ Ã¢Å“â€¦ dan sejenisnya) di UI dan konten.
 - Ikon sparkles dan variannya.
 - Kalimat bergaya tutorial atau penjelasan panjang di UI. Pengecualian: definisi yang memang perlu (misal penjelasan singkat istilah KPR, SHM, PBG), kebijakan privasi, dan syarat ketentuan.
 - Frasa klise berikut dan variasinya:
@@ -325,17 +326,17 @@ Tulis seperti marketing properti senior yang ngobrol dengan calon pembeli: jelas
 - Pertanyaan retoris pembuka ("Mencari rumah impian?") dan tanda seru beruntun.
 
 **Contoh arah**
-- Kurang tepat: "Wujudkan hunian impian Anda bersama kami â€” nyaman, asri, dan strategis! âœ¨"
+- Kurang tepat: "Wujudkan hunian impian Anda bersama kami Ã¢â‚¬â€ nyaman, asri, dan strategis! Ã¢Å“Â¨"
 - Lebih baik: "Rumah siap huni di Tambun Selatan. [x] menit ke Stasiun Tambun, [x] menit ke Gerbang Tol [nama]."
 
-Sebelum menyelesaikan tugas yang berisi teks, jalankan `pnpm check:copy` (skrip yang kamu buat di fase fondasi: grep `â€”`, `â€“`, emoji, ikon terlarang, dan daftar frasa di atas di `src/`, `supabase/seed.sql`, dan `content/`). Hasil harus bersih.
+Sebelum menyelesaikan tugas yang berisi teks, jalankan `pnpm check:copy` (skrip yang kamu buat di fase fondasi: grep `Ã¢â‚¬â€`, `Ã¢â‚¬â€œ`, emoji, ikon terlarang, dan daftar frasa di atas di `src/`, `supabase/seed.sql`, dan `content/`). Hasil harus bersih.
 
 ---
 
 ## 8. Data, keamanan, dan akses
 
 - Semua tabel di schema `public` wajib RLS aktif dan punya policy eksplisit. Tidak ada tabel tanpa policy.
-- Role: `owner`, `admin` (tidak dipakai lagi), `marketing_manager`, `marketing`, `site_manager`, `site_supervisor`, `finance`, dan `cms` (akun khusus panel CMS, tidak bisa digabung role lain, tidak bisa masuk portal). Disimpan di tabel `user_roles`, disuntikkan ke JWT lewat Supabase Custom Access Token Hook, dicek di RLS dan di server action.
+- Role: `owner`, `admin` (tidak dipakai lagi), `marketing_manager`, `marketing`, `site_manager`, `site_supervisor`, `finance`, `cms` (akun khusus panel CMS, tidak bisa digabung role lain, tidak bisa masuk portal), dan `agen` (agen mitra luar, aturan sama dengan `cms`, hanya masuk portal agen). Disimpan di tabel `user_roles`, disuntikkan ke JWT lewat Supabase Custom Access Token Hook, dicek di RLS dan di server action.
 - Multi role (keputusan owner, 20 November 2026, karena ada rangkap jabatan): satu akun boleh memegang beberapa role sekaligus. Satu baris `user_roles` per role, salah satunya ditandai role utama (`is_primary`). Hak akses adalah gabungan semua role (RLS `private.has_role` dan server action memeriksa irisan). Role utama menentukan beranda dan urutan menu. Beranda menampilkan semua role sebagai badge. Akun yang memegang `owner` tidak wajib absensi.
 - Marketing hanya melihat lead miliknya. Manager melihat timnya dan antrean (lead tanpa marketing). Owner dan admin melihat semua.
 - Distribusi lead hybrid (keputusan owner, 23 November 2026): lead baru dibagi bergiliran (trigger `assign_new_lead`) ke marketing yang sedang clock in dan berada di jam kerjanya. Kalau proyek punya marketing terdaftar (`project_assignments`), hanya mereka yang ikut giliran. Tanpa marketing bertugas, lead masuk antrean manajer. Lead yang belum direspons sampai batas respons (`crm_settings.sla_minutes`, bawaan 30 menit, diatur owner) kembali ke antrean lewat `crm_sla_sweep` (pg_cron tiap menit). Respons pertama tercatat otomatis saat pemilik lead mencatat aktivitas atau mengubah tahap. Pemindahan lead hanya lewat `reassign_lead` oleh manajer marketing atau Direktur Utama, tercatat di `lead_assignments`.

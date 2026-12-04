@@ -1,5 +1,5 @@
-import "server-only";
-import { isAppRole } from "@/config/roles";
+﻿import "server-only";
+import { isAppRole, isExternalRole } from "@/config/roles";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { OrgChart, OrgPerson, OrgPosition } from "./types";
 
@@ -34,9 +34,9 @@ export async function getOrgChart(): Promise<OrgChart> {
   const roleRows = roles.data ?? [];
   const cmsOnly = new Set(
     roleRows
-      .filter((row) => row.role === "cms")
+      .filter((row) => isExternalRole(row.role))
       .map((row) => row.user_id)
-      .filter((id) => !roleRows.some((row) => row.user_id === id && row.role !== "cms")),
+      .filter((id) => !roleRows.some((row) => row.user_id === id && !isExternalRole(row.role))),
   );
   const owners = [
     ...new Set(roleRows.filter((row) => row.role === "owner").map((row) => row.user_id)),

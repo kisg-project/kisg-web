@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -8,7 +8,7 @@ import { PasswordField } from "@/components/shared/password-field";
 import { TextField } from "@/components/shared/text-field";
 import { Button } from "@/components/ui/button";
 import { loginAction } from "../actions/auth";
-import { loginSchema, type AuthApp, type LoginInput } from "../schemas/auth";
+import { AUTH_APP_PREFIX, loginSchema, type AuthApp, type LoginInput } from "../schemas/auth";
 import { Loading03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 
@@ -82,7 +82,7 @@ export function LoginForm({
         {hasNavigated ? "Membuka beranda" : isPending ? "Sedang masuk" : "Masuk"}
       </Button>
       <Link
-        href={app === "cms" ? "/cms/lupa-password" : "/portal/lupa-password"}
+        href={`${AUTH_APP_PREFIX[app]}/lupa-password`}
         className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
       >
         Lupa password

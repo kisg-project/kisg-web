@@ -1,4 +1,4 @@
-import { Button, Heading, Link, Section, Text } from "@react-email/components";
+﻿import { Button, Heading, Link, Section, Text } from "@react-email/components";
 import { BrandLayout, EMAIL_COLORS } from "./brand-layout";
 
 export interface InviteEmailProps {
@@ -6,22 +6,48 @@ export interface InviteEmailProps {
   inviterName: string;
   roleLabels: string[];
   link: string;
-  /** Masa berlaku tautan dalam jam. */
   validHours: number;
+  variant?: InviteVariant;
   siteUrl: string;
   legalName: string;
   address: string;
 }
 
-export const INVITE_EMAIL_SUBJECT = "Undangan akun KIS Operasional";
+export type InviteVariant = "karyawan" | "agen";
+
+const VARIANTS: Record<
+  InviteVariant,
+  { app: string; subject: string; purpose: string; steps: string[]; resend: string }
+> = {
+  karyawan: {
+    app: "KIS Operasional",
+    subject: "Undangan akun KIS Operasional",
+    purpose: "aplikasi kerja",
+    steps: ["Buat password.", "Ambil foto profil.", "Isi nomor HP."],
+    resend: "minta owner mengirim ulang undangan",
+  },
+  agen: {
+    app: "Portal Agen KIS Group",
+    subject: "Undangan akun Portal Agen KIS Group",
+    purpose: "portal untuk agen mitra",
+    steps: ["Isi nomor HP.", "Buat password."],
+    resend: "hubungi marketing KIS Group untuk undangan baru",
+  },
+};
+
+export function inviteSubject(variant: InviteVariant = "karyawan"): string {
+  return VARIANTS[variant].subject;
+}
+
+const STEP_COUNT = ["", "satu", "dua", "tiga", "empat"];
 
 const paragraph = { fontSize: "15px", lineHeight: "24px", margin: "0 0 16px" } as const;
 
-/** Email undangan karyawan: satu tombol aktivasi, langkah singkat, dan tautan cadangan. */
 export function InviteEmail(props: InviteEmailProps) {
+  const copy = VARIANTS[props.variant ?? "karyawan"];
   return (
     <BrandLayout
-      preview={`${props.inviterName} mengundang Anda ke KIS Operasional. Aktifkan akun dalam ${String(props.validHours)} jam.`}
+      preview={`${props.inviterName} mengundang Anda ke ${copy.app}. Aktifkan akun dalam ${String(props.validHours)} jam.`}
       siteUrl={props.siteUrl}
       legalName={props.legalName}
       address={props.address}
@@ -30,7 +56,7 @@ export function InviteEmail(props: InviteEmailProps) {
         Halo, {props.name}
       </Heading>
       <Text style={paragraph}>
-        {props.inviterName} mengundang Anda ke KIS Operasional, aplikasi kerja {props.legalName}.
+        {props.inviterName} mengundang Anda ke {copy.app}, {copy.purpose} {props.legalName}.
       </Text>
       <Section
         style={{
@@ -49,13 +75,17 @@ export function InviteEmail(props: InviteEmailProps) {
           {props.roleLabels.join(", ")}
         </Text>
       </Section>
-      <Text style={paragraph}>Aktivasi akun hanya butuh tiga langkah:</Text>
+      <Text style={paragraph}>
+        Aktivasi akun hanya butuh {STEP_COUNT[copy.steps.length] ?? String(copy.steps.length)}{" "}
+        langkah:
+      </Text>
       <Text style={{ ...paragraph, margin: "0 0 24px" }}>
-        1. Buat password.
-        <br />
-        2. Ambil foto profil.
-        <br />
-        3. Isi nomor HP.
+        {copy.steps.map((step, index) => (
+          <span key={step}>
+            {index > 0 ? <br /> : null}
+            {String(index + 1)}. {step}
+          </span>
+        ))}
       </Text>
       <Button
         href={props.link}
@@ -76,7 +106,7 @@ export function InviteEmail(props: InviteEmailProps) {
         style={{ ...paragraph, margin: "24px 0 8px", fontSize: "13px", color: EMAIL_COLORS.muted }}
       >
         Tautan berlaku {props.validHours} jam dan hanya bisa dipakai sekali. Kalau sudah
-        kedaluwarsa, minta owner mengirim ulang undangan.
+        kedaluwarsa, {copy.resend}.
       </Text>
       <Text
         style={{

@@ -1,6 +1,6 @@
-import "server-only";
+﻿import "server-only";
 import { mustAttend } from "@/config/attendance";
-import { ROLE_LABELS, type AppRole } from "@/config/roles";
+import { hasPortalRole, ROLE_LABELS, type AppRole } from "@/config/roles";
 import { workdaysFor, type ScheduleRule } from "../utils/schedule";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -342,7 +342,7 @@ export async function listEmployeeOptions(): Promise<EmployeeOption[]> {
   return (data ?? [])
     .filter((row) => {
       const roles = row.user_roles.map((item) => item.role);
-      return !roles.includes("owner") && !roles.includes("cms") && roles.length > 0;
+      return !roles.includes("owner") && hasPortalRole(roles);
     })
     .map((row) => ({ id: row.id, name: row.full_name || row.email }));
 }
