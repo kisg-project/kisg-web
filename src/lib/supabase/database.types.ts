@@ -1,4 +1,4 @@
-﻿
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -16,7 +16,8 @@ export type Database = {
                   Update: {
                     "account_name"?: string | null,"account_number"?: string | null,"agent_id"?: string,"bank_name"?: string | null,"nik"?: string | null,"npwp"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "agent_finance_agent_id_fkey"
       columns: ["agent_id"]
 isOneToOne: true
@@ -28,7 +29,8 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"agent_settings": {
                   Row: {
                     "claim_days": number,"enabled": boolean,"id": boolean,"updated_at": string,"updated_by": string | null
@@ -40,13 +42,15 @@ isOneToOne: false
                   Update: {
                     "claim_days"?: number,"enabled"?: boolean,"id"?: boolean,"updated_at"?: string,"updated_by"?: string | null
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "agent_settings_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"agents": {
                   Row: {
                     "address": string | null,"agreement_end": string | null,"agreement_number": string | null,"agreement_path": string | null,"agreement_start": string | null,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"email": string,"id": string,"is_active": boolean,"kind": Database["public"]['Enums']["agent_kind"],"name": string,"note": string | null,"office_name": string | null,"phone": string,"updated_at": string,"user_id": string | null
@@ -58,7 +62,8 @@ isOneToOne: false
                   Update: {
                     "address"?: string | null,"agreement_end"?: string | null,"agreement_number"?: string | null,"agreement_path"?: string | null,"agreement_start"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"email"?: string,"id"?: string,"is_active"?: boolean,"kind"?: Database["public"]['Enums']["agent_kind"],"name"?: string,"note"?: string | null,"office_name"?: string | null,"phone"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "agents_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -70,7 +75,8 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"approval_delegations": {
                   Row: {
                     "created_at": string,"delegate_id": string | null,"ends_on": string,"id": string,"starts_on": string,"user_id": string
@@ -1411,7 +1417,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "approval_escalate":
+            "agent_portal_enabled":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"approval_escalate":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "attendance_clock":
@@ -1457,9 +1466,6 @@ isOneToOne: false
 { Args: { "p_lead"?: string,"p_note"?: string,"p_unit": string }; Returns: string
                            },
 "my_face_enrolled":
-{ Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"agent_portal_enabled":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "my_inherited_duties":

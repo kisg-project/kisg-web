@@ -138,9 +138,7 @@ test.describe("Portal agen", () => {
     );
 
     await card.getByRole("button", { name: `Undang ${name}` }).click();
-    await expect(
-      owner.getByRole("status").filter({ hasText: `Undangan terkirim ke ${email}` }),
-    ).toBeVisible();
+    await expect(owner.getByText(`Undangan terkirim ke ${email}.`)).toBeVisible();
     await expect(card.getByText("Menunggu aktivasi")).toBeVisible();
     const { data: linked } = await adminClient()
       .from("agents")
