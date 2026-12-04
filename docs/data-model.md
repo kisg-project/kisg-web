@@ -133,6 +133,7 @@ Distribusi lead hybrid (keputusan owner, 23 November 2026): trigger `assign_new_
 | `deals` | `lead_id`, `unit_id`, `status deal_status`, `agreed_price bigint`, `booking_fee bigint`, `payment_method`, `booked_at`, `akad_at`, `cancelled_at`, `cancel_reason` | partial unique (`unit_id`) `where status <> 'batal'` |
 | `lead_documents` | `lead_id`, `kind lead_document_kind`, `path` (bucket `customer-docs`), `uploaded_by` | index `lead_id` |
 | `lead_assignments` | `lead_id`, `from_user_id`, `to_user_id` (null = antrean manajer), `reason lead_assignment_reason` (giliran, manual, sla_lewat, tanpa_marketing, dibuat_sendiri), `actor_id`, `created_at` | index (`lead_id`, `created_at desc`). Ditulis trigger dan fungsi server saja, dibaca mengikuti akses lead |
+| `wa_templates` | `stage lead_stage` (null = semua tahap), `title`, `body` (penanda `{nama}`, `{proyek}`, `{marketing}`), `sort_order`, `created_by`, `deleted_at` | Dibaca tim marketing, ditulis manajer marketing dan owner. Kolom baru di `leads`: `temperature lead_temperature` (panas, hangat, dingin), `tags text[]` (maks 10, index GIN), `lost_reason_code lead_lost_reason` (hanya saat tahap batal) |
 | `lead_rotation` | `user_id` PK, `last_assigned_at` | urutan giliran (yang paling lama tidak mendapat lead lebih dulu). Tidak bisa diakses client |
 | `crm_settings` | satu baris: `sla_minutes` (5 sampai 1440, bawaan 30), `updated_by` | diubah owner lewat server action, tercatat di audit |
 

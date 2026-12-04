@@ -17,14 +17,26 @@ import {
   LEAD_STAGE_LABEL,
   LEAD_STAGE_TONE,
   LEAD_STAGES,
+  LEAD_TEMPERATURE_LABEL,
+  LEAD_TEMPERATURES,
   type LeadStage,
+  type LeadTemperature,
 } from "@/config/crm";
 import { formatPhoneDisplay, formatTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { LeadSummary } from "../types";
-import { leadsForView, matchesLead, slaState, type LeadView } from "../utils";
+import { leadsForView, matchesLead, matchesTemperature, slaState, type LeadView } from "../utils";
+import { TemperatureBadge } from "./lead-quality";
 
 const TICK_MS = 30_000;
+
+type TemperatureFilter = LeadTemperature | "semua" | "tanpa";
+const TEMPERATURE_FILTERS: readonly TemperatureFilter[] = ["semua", ...LEAD_TEMPERATURES, "tanpa"];
+const TEMPERATURE_FILTER_LABEL: Record<TemperatureFilter, string> = {
+  semua: "Semua suhu",
+  ...LEAD_TEMPERATURE_LABEL,
+  tanpa: "Belum dinilai",
+};
 
 function subscribe(onChange: () => void) {
   const timer = window.setInterval(onChange, TICK_MS);
@@ -86,6 +98,7 @@ function LeadRow({ lead, showOwner }: { lead: LeadSummary; showOwner: boolean })
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span className="min-w-0 truncate text-[0.8125rem] font-semibold">{lead.fullName}</span>
             <StageBadge stage={lead.stage} />
+            <TemperatureBadge temperature={lead.temperature} />
             <SlaChip lead={lead} />
           </span>
           <span className="truncate text-xs text-muted-foreground tabular-nums">
@@ -126,10 +139,14 @@ export function LeadBoard({
   const [view, setView] = useState<LeadView>(manager ? "antrean" : "saya");
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<LeadStage | "semua">("semua");
+  const [temperature, setTemperature] = useState<TemperatureFilter>("semua");
 
   const filtered = (key: LeadView) =>
     leadsForView(leads, key, userId).filter(
-      (lead) => (stage === "semua" || lead.stage === stage) && matchesLead(lead, query),
+      (lead) =>
+        (stage === "semua" || lead.stage === stage) &&
+        matchesTemperature(lead, temperature) &&
+        matchesLead(lead, query),
     );
   const shown = filtered(view);
 
@@ -188,34 +205,61 @@ export function LeadBoard({
             onChange={(event) => {
               setQuery(event.target.value);
             }}
-            placeholder="Cari nama, nomor HP, atau proyek"
+            placeholder="Cari nama, nomor HP, proyek, atau tag"
             className="h-10 w-full rounded-lg border border-(--line-strong) bg-card pr-3 pl-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary-600 sm:h-9 sm:text-xs"
           />
         </label>
-        <label htmlFor="filter-tahap" className="sr-only">
-          Filter tahap
-        </label>
-        <Select
-          value={stage}
-          onValueChange={(value) => {
-            setStage(value as LeadStage | "semua");
-          }}
-        >
-          <SelectTrigger
-            id="filter-tahap"
-            className="h-10 w-full rounded-lg border-(--line-strong) bg-(--band-soft) px-3 text-xs sm:h-9 sm:w-48"
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <label htmlFor="filter-suhu" className="sr-only">
+            Filter suhu
+          </label>
+          <Select
+            value={temperature}
+            onValueChange={(value) => {
+              setTemperature(value as TemperatureFilter);
+            }}
           >
-            <SelectValue>{stage === "semua" ? "Semua tahap" : LEAD_STAGE_LABEL[stage]}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="semua">Semua tahap</SelectItem>
-            {LEAD_STAGES.map((item) => (
-              <SelectItem key={item} value={item}>
-                {LEAD_STAGE_LABEL[item]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            <SelectTrigger
+              id="filter-suhu"
+              className="h-10 min-w-0 flex-1 rounded-lg border-(--line-strong) bg-(--band-soft) px-3 text-xs sm:h-9 sm:w-40 sm:flex-none"
+            >
+              <SelectValue>{TEMPERATURE_FILTER_LABEL[temperature]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {TEMPERATURE_FILTERS.map((item) => (
+                <SelectItem key={item} value={item}>
+                  {TEMPERATURE_FILTER_LABEL[item]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <label htmlFor="filter-tahap" className="sr-only">
+            Filter tahap
+          </label>
+          <Select
+            value={stage}
+            onValueChange={(value) => {
+              setStage(value as LeadStage | "semua");
+            }}
+          >
+            <SelectTrigger
+              id="filter-tahap"
+              className="h-10 min-w-0 flex-1 rounded-lg border-(--line-strong) bg-(--band-soft) px-3 text-xs sm:h-9 sm:w-48 sm:flex-none"
+            >
+              <SelectValue>
+                {stage === "semua" ? "Semua tahap" : LEAD_STAGE_LABEL[stage]}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="semua">Semua tahap</SelectItem>
+              {LEAD_STAGES.map((item) => (
+                <SelectItem key={item} value={item}>
+                  {LEAD_STAGE_LABEL[item]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {shown.length > 0 ? (
@@ -232,7 +276,7 @@ export function LeadBoard({
           icon={UserMultiple02Icon}
           title={view === "antrean" ? "Antrean kosong" : "Belum ada lead"}
           description={
-            query || stage !== "semua"
+            query || stage !== "semua" || temperature !== "semua"
               ? "Tidak ada lead yang cocok dengan pencarian."
               : view === "antrean"
                 ? "Lead yang belum punya marketing muncul di sini."

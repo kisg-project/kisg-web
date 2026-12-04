@@ -20,8 +20,8 @@ Lead
 - [ ] Gabung lead duplikat dan riwayat penggabungan
 - [ ] Kanban tahap: seret di desktop, menu di HP, riwayat tahap
 - [ ] Lead dari sumber lain: input manual, walk-in (buku tamu show unit dengan QR), Instagram, WhatsApp, referral, Meta Lead Ads, agen
-- [ ] Tag, skor lead (panas, hangat, dingin), alasan batal terstandar
-- [ ] Template pesan WhatsApp per tahap (tautan `wa.me` berisi pesan), aktivitas tercatat otomatis saat diklik
+- [x] Tag, skor lead (panas, hangat, dingin), alasan batal terstandar (dialog Label lead, filter suhu dan cari tag di daftar, delapan alasan batal dengan keterangan wajib untuk Lainnya)
+- [x] Template pesan WhatsApp per tahap (tautan `wa.me` berisi pesan), aktivitas tercatat otomatis saat diklik (`/portal/crm/template-wa` dikelola manajer, penanda `{nama}`, `{proyek}`, `{marketing}`)
 - [ ] Jadwal survei dan janji temu dengan pengingat, hasil survei
 - [ ] Tugas follow-up dengan tenggat dan pengingat
 - [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](chat-jaka.md))
@@ -49,10 +49,10 @@ Komisi dan laporan
 - [ ] Ekspor PDF dan Excel
 
 ## Data
-`leads`, `lead_activities`, `lead_assignments`, `lead_rotation`, `crm_settings`, `crm_marketing_settings` (terima lead, bobot 1 sampai 5, kuota harian), `utm_touchpoints`. Giliran memilih marketing bertugas dengan beban hari ini dibagi bobot terkecil, lalu yang paling lama tidak menerima lead. Tabel baru (rencana): `appointments`, `tasks`, `deals`, `payment_schedules`, `lead_documents`, `kpr_applications`, `commissions`, `discount_rules`.
+`leads`, `lead_activities`, `lead_assignments`, `lead_rotation`, `crm_settings`, `crm_marketing_settings` (terima lead, bobot 1 sampai 5, kuota harian), `wa_templates` (template pesan per tahap, kosong berarti semua tahap), `utm_touchpoints`. Kolom `leads.temperature`, `leads.tags` (maks 10), `leads.lost_reason_code` (hanya untuk lead batal, `lost_reason` menjadi keterangan). Giliran memilih marketing bertugas dengan beban hari ini dibagi bobot terkecil, lalu yang paling lama tidak menerima lead. Tabel baru (rencana): `appointments`, `tasks`, `deals`, `payment_schedules`, `lead_documents`, `kpr_applications`, `commissions`, `discount_rules`.
 
 ## Test
-pgTAP `15_crm_distribution`, `18_crm_distribution_controls`. E2E `e2e/crm/`. Skenario di [`../e2e-coverage.md`](../e2e-coverage.md) bagian CRM.
+pgTAP `15_crm_distribution`, `18_crm_distribution_controls`, `19_crm_lead_quality`. E2E `e2e/crm/`. Skenario di [`../e2e-coverage.md`](../e2e-coverage.md) bagian CRM.
 
 ## Risiko teknis
 - Booking bersamaan: diuji dengan dua browser paralel, penguncian baris di `book_unit()`.
