@@ -1,17 +1,22 @@
 "use server";
 
-import { CRM_MANAGER_ROLES } from "@/config/crm";
+import { APPOINTMENT_KIND_LABEL, APPOINTMENT_STATUS_LABEL, CRM_MANAGER_ROLES } from "@/config/crm";
 import { PRIVACY_POLICY_VERSION } from "@/config/legal";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { normalizePhoneID } from "@/lib/format";
+import { formatDateTimeWIB, normalizePhoneID } from "@/lib/format";
 import {
+  agendaInstant,
+  appointmentOutcomeSchema,
+  appointmentSchema,
   availabilitySchema,
   changeStageSchema,
   createLeadSchema,
   crmSettingsSchema,
   distributionSchema,
   leadLabelsSchema,
+  leadTaskDoneSchema,
+  leadTaskSchema,
   logActivitySchema,
   logWhatsappSchema,
   reassignLeadSchema,
@@ -291,5 +296,136 @@ export const removeWaTemplateAction = managerClient
       .select("id");
     if (error) throw new Error(`Template gagal dihapus: ${error.message}`);
     if (data.length === 0) throw new ActionError("Template tidak ditemukan.");
+    return { ok: true as const };
+  });
+
+async function visibleLead(
+  supabase: Parameters<Parameters<typeof crmClient.action>[0]>[0]["ctx"]["supabase"],
+  leadId: string,
+) {
+  const { data } = await supabase
+    .from("leads")
+    .select("id, owner_id")
+    .eq("id", leadId)
+    .maybeSingle();
+  if (!data) throw new ActionError("Lead tidak ditemukan atau bukan milik Anda.");
+  return data;
+}
+
+export const createAppointmentAction = crmClient
+  .inputSchema(appointmentSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const lead = await visibleLead(ctx.supabase, parsedInput.leadId);
+    const startsAt = agendaInstant(parsedInput.date, parsedInput.time);
+    if (Date.parse(startsAt) < Date.now() - 60 * 60 * 1000) {
+      throw new ActionError("Jadwal tidak boleh di masa lalu.");
+    }
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin
+      .from("lead_appointments")
+      .upsert(
+        {
+          lead_id: lead.id,
+          kind: parsedInput.kind,
+          starts_at: startsAt,
+          location: parsedInput.location ?? null,
+          note: parsedInput.note ?? null,
+          assigned_to: lead.owner_id ?? ctx.userId,
+          client_id: parsedInput.clientId,
+          created_by: ctx.userId,
+        },
+        { onConflict: "client_id", ignoreDuplicates: true },
+      )
+      .select("id");
+    if (error) throw new Error(`Jadwal gagal disimpan: ${error.message}`);
+    if (data.length > 0) {
+      await admin.from("lead_activities").insert({
+        lead_id: lead.id,
+        actor_id: ctx.userId,
+        type: parsedInput.kind === "survei" ? "survei" : "pertemuan",
+        body: `${APPOINTMENT_KIND_LABEL[parsedInput.kind]} dijadwalkan ${formatDateTimeWIB(startsAt)}${parsedInput.location ? `, ${parsedInput.location}` : ""}`,
+        meta: { appointment: data[0]?.id ?? null },
+      });
+    }
+    return { ok: true as const };
+  });
+
+export const completeAppointmentAction = crmClient
+  .inputSchema(appointmentOutcomeSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data: appointment } = await ctx.supabase
+      .from("lead_appointments")
+      .select("id, lead_id, kind, status")
+      .eq("id", parsedInput.id)
+      .maybeSingle();
+    if (!appointment) throw new ActionError("Jadwal tidak ditemukan atau bukan milik Anda.");
+    if (appointment.status !== "terjadwal")
+      throw new ActionError("Hasil jadwal ini sudah dicatat.");
+    const admin = createSupabaseAdminClient();
+    const { error } = await admin
+      .from("lead_appointments")
+      .update({
+        status: parsedInput.status,
+        outcome: parsedInput.outcome ?? null,
+        completed_at: new Date().toISOString(),
+      })
+      .eq("id", appointment.id)
+      .eq("status", "terjadwal");
+    if (error) throw new Error(`Hasil jadwal gagal disimpan: ${error.message}`);
+    await admin.from("lead_activities").insert({
+      lead_id: appointment.lead_id,
+      actor_id: ctx.userId,
+      type: appointment.kind === "survei" ? "survei" : "pertemuan",
+      body: `${APPOINTMENT_KIND_LABEL[appointment.kind]} ${APPOINTMENT_STATUS_LABEL[parsedInput.status].toLowerCase()}${parsedInput.outcome ? `: ${parsedInput.outcome}` : ""}`,
+      meta: { appointment: appointment.id, status: parsedInput.status },
+    });
+    return { ok: true as const };
+  });
+
+export const createLeadTaskAction = crmClient
+  .inputSchema(leadTaskSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const lead = await visibleLead(ctx.supabase, parsedInput.leadId);
+    const { error } = await createSupabaseAdminClient()
+      .from("lead_tasks")
+      .upsert(
+        {
+          lead_id: lead.id,
+          title: parsedInput.title,
+          due_at: agendaInstant(parsedInput.date, parsedInput.time),
+          assigned_to: lead.owner_id ?? ctx.userId,
+          client_id: parsedInput.clientId,
+          created_by: ctx.userId,
+        },
+        { onConflict: "client_id", ignoreDuplicates: true },
+      );
+    if (error) throw new Error(`Tugas gagal disimpan: ${error.message}`);
+    return { ok: true as const };
+  });
+
+export const completeLeadTaskAction = crmClient
+  .inputSchema(leadTaskDoneSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data: task } = await ctx.supabase
+      .from("lead_tasks")
+      .select("id, lead_id, title, done_at")
+      .eq("id", parsedInput.id)
+      .maybeSingle();
+    if (!task) throw new ActionError("Tugas tidak ditemukan atau bukan milik Anda.");
+    if (task.done_at) return { ok: true as const };
+    const admin = createSupabaseAdminClient();
+    const { error } = await admin
+      .from("lead_tasks")
+      .update({ done_at: new Date().toISOString() })
+      .eq("id", task.id)
+      .is("done_at", null);
+    if (error) throw new Error(`Tugas gagal ditandai selesai: ${error.message}`);
+    await admin.from("lead_activities").insert({
+      lead_id: task.lead_id,
+      actor_id: ctx.userId,
+      type: "catatan",
+      body: `Tugas selesai: ${task.title}`,
+      meta: { task: task.id },
+    });
     return { ok: true as const };
   });

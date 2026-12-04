@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 92 butir selesai, 304 butir tersisa (23% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 94 butir selesai, 302 butir tersisa (24% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -23,7 +23,7 @@ Total: 92 butir selesai, 304 butir tersisa (23% selesai). Urutan kerja ada di [k
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 2       | 7    | 22%     |
-| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 8       | 22   | 27%     |
+| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 10      | 20   | 33%     |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 0       | 8    | 0%      |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
@@ -234,8 +234,6 @@ Total: 92 butir selesai, 304 butir tersisa (23% selesai). Urutan kerja ada di [k
 - [ ] Gabung lead duplikat dan riwayat penggabungan
 - [ ] Kanban tahap: seret di desktop, menu di HP, riwayat tahap
 - [ ] Lead dari sumber lain: input manual, walk-in (buku tamu show unit dengan QR), Instagram, WhatsApp, referral, Meta Lead Ads, agen
-- [ ] Jadwal survei dan janji temu dengan pengingat, hasil survei
-- [ ] Tugas follow-up dengan tenggat dan pengingat
 - [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](fitur/chat-jaka.md))
 - [ ] Form Analisa Konsumen: data diri, pekerjaan, penghasilan, cicilan berjalan, rasio cicilan, kemampuan DP, rekomendasi skema, PDF, persetujuan marketing lalu manajer lalu owner
 - [ ] Simulasi pembayaran per unit (cash keras, cash bertahap, KPR, inhouse) dan penawaran PDF untuk konsumen

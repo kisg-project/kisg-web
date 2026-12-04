@@ -1,5 +1,7 @@
 import { z } from "zod";
 import {
+  APPOINTMENT_KINDS,
+  APPOINTMENT_OUTCOMES,
   LEAD_LOST_REASONS,
   LEAD_STAGES,
   LEAD_TEMPERATURES,
@@ -147,3 +149,52 @@ export const logWhatsappSchema = z.object({
   templateId: z.uuid().nullable(),
 });
 export type LogWhatsappInput = z.input<typeof logWhatsappSchema>;
+
+const agendaTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Isi jam, contoh 10:00.");
+
+export const appointmentSchema = z.object({
+  leadId: z.uuid(),
+  kind: z.enum(APPOINTMENT_KINDS, "Pilih jenis jadwal."),
+  date: z.iso.date("Pilih tanggal."),
+  time: agendaTime,
+  location: optionalText(200, "Lokasi maksimal 200 karakter."),
+  note: optionalText(500, "Catatan maksimal 500 karakter."),
+  clientId: z.uuid(),
+});
+export type AppointmentInput = z.input<typeof appointmentSchema>;
+
+export const appointmentOutcomeSchema = z
+  .object({
+    id: z.uuid(),
+    status: z.enum(APPOINTMENT_OUTCOMES, "Pilih hasil."),
+    outcome: optionalText(1000, "Hasil maksimal 1.000 karakter."),
+  })
+  .superRefine((value, ctx) => {
+    if (value.status === "selesai" && (value.outcome?.length ?? 0) < 5) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["outcome"],
+        message: "Tulis hasil minimal 5 karakter.",
+      });
+    }
+  });
+export type AppointmentOutcomeInput = z.input<typeof appointmentOutcomeSchema>;
+
+export const leadTaskSchema = z.object({
+  leadId: z.uuid(),
+  title: z
+    .string()
+    .trim()
+    .min(3, "Tulis tugas minimal 3 karakter.")
+    .max(160, "Tugas maksimal 160 karakter."),
+  date: z.iso.date("Pilih tanggal."),
+  time: agendaTime,
+  clientId: z.uuid(),
+});
+export type LeadTaskInput = z.input<typeof leadTaskSchema>;
+
+export const leadTaskDoneSchema = z.object({ id: z.uuid() });
+
+export function agendaInstant(date: string, time: string): string {
+  return `${date}T${time}:00+07:00`;
+}

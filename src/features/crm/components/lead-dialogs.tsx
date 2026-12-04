@@ -59,7 +59,7 @@ import {
 } from "../schemas";
 import type { MarketingChoice } from "../types";
 
-function ServerError({ message }: { message: string | undefined }) {
+export function ServerError({ message }: { message: string | undefined }) {
   if (!message) return null;
   return (
     <p role="alert" className="text-sm text-destructive">
@@ -68,12 +68,12 @@ function ServerError({ message }: { message: string | undefined }) {
   );
 }
 
-function FieldError({ message }: { message: string | undefined }) {
+export function FieldError({ message }: { message: string | undefined }) {
   if (!message) return null;
   return <p className="text-sm text-destructive">{message}</p>;
 }
 
-function SelectField({
+export function SelectField({
   id,
   label,
   value,
