@@ -40,3 +40,10 @@ export async function loginViaForm(page: Page, user: Pick<TestUser, "email" | "p
   await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Masuk", exact: true }).click();
 }
+
+export async function logoutViaMenu(page: Page) {
+  if ((page.viewportSize()?.width ?? 0) < 1024) {
+    await page.getByRole("button", { name: "Lainnya" }).click();
+  }
+  await page.getByRole("button", { name: "Keluar" }).click();
+}
