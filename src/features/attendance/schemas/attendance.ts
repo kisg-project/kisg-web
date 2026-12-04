@@ -137,6 +137,7 @@ export type WorkReportInput = z.input<typeof workReportSchema>;
 export const decideExceptionSchema = z
   .object({
     ...signatureFields,
+    docType: z.enum(["absen_luar_lokasi", "koreksi_absen"]).default("absen_luar_lokasi"),
     id: z.uuid(),
     decision: z.enum(APPROVAL_DECISIONS),
     note: z.string().trim().max(500, "Catatan maksimal 500 karakter.").optional(),
@@ -151,3 +152,20 @@ export const decideExceptionSchema = z
       });
     }
   });
+
+export const correctionSchema = z.object({
+  recordId: z.uuid(),
+  workDate: z.iso.date(),
+  clockOutTime: z.string().min(1, "Isi jam pulang.").pipe(time),
+  reason: z
+    .string({ error: "Tulis alasan lupa clock out." })
+    .trim()
+    .min(10, "Alasan minimal 10 karakter.")
+    .max(500, "Alasan maksimal 500 karakter."),
+});
+
+export type CorrectionInput = z.input<typeof correctionSchema>;
+
+export function correctionInstant(workDate: string, clockOutTime: string): string {
+  return `${workDate}T${clockOutTime}:00+07:00`;
+}

@@ -18,6 +18,8 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   clockSchema,
   decideExceptionSchema,
+  correctionInstant,
+  correctionSchema,
   deleteScheduleSchema,
   exceptionSchema,
   flexibleLocationSchema,
@@ -196,16 +198,33 @@ export const submitWorkReportAction = authActionClient
     redirect(parsedInput.kind === "rencana" ? safeNextPath(null, ctx.roles) : "/portal/absensi");
   });
 
+const DECISION = {
+  absen_luar_lokasi: {
+    rpc: "decide_attendance_exception",
+    label: "Absen di luar lokasi",
+    key: "absen-luar",
+    table: "attendance_exceptions",
+  },
+  koreksi_absen: {
+    rpc: "decide_attendance_correction",
+    label: "Koreksi jam pulang",
+    key: "koreksi-absen",
+    table: "attendance_corrections",
+  },
+} as const;
+
 export const decideExceptionAction = authActionClient
   .inputSchema(decideExceptionSchema)
   .action(async ({ parsedInput, ctx }) => {
+    const docType = parsedInput.docType;
+    const spec = DECISION[docType];
     const signature = await confirmSignature(
       { userId: ctx.userId, email: ctx.email },
       parsedInput,
-      { docType: "absen_luar_lokasi", docId: parsedInput.id, decision: parsedInput.decision },
+      { docType, docId: parsedInput.id, decision: parsedInput.decision },
     );
     const userAgent = await signerUserAgent();
-    const { data, error } = await createSupabaseAdminClient().rpc("decide_attendance_exception", {
+    const { data, error } = await createSupabaseAdminClient().rpc(spec.rpc, {
       p_actor: ctx.userId,
       p_id: parsedInput.id,
       p_decision: parsedInput.decision,
@@ -226,16 +245,36 @@ export const decideExceptionAction = authActionClient
       .safeParse(data);
     if (!parsed.success) throw new Error("Respons keputusan tidak dikenal.");
     if (!parsed.data.final) {
-      const next = await openApprovalAssignees("absen_luar_lokasi", parsedInput.id);
+      const next = await openApprovalAssignees(docType, parsedInput.id);
       await notify(next, {
         kind: "persetujuan_baru",
-        title: "Absen di luar lokasi menunggu persetujuan Anda",
+        title: `${spec.label} menunggu persetujuan Anda`,
         body: "Langkah sebelumnya sudah disetujui.",
         href: "/portal/persetujuan",
-        dedupeKey: `absen-luar:${parsedInput.id}:langkah:${parsed.data.verify_code.slice(0, 12)}`,
+        dedupeKey: `${spec.key}:${parsedInput.id}:langkah:${parsed.data.verify_code.slice(0, 12)}`,
         email: true,
       });
       return { verifyCode: parsed.data.verify_code, final: false };
+    }
+    const approved = parsedInput.decision === "disetujui";
+    const verdict = approved ? "disetujui" : "ditolak";
+    if (docType === "koreksi_absen") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("attendance_corrections")
+        .select("user_id, work_date")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.user_id], {
+          kind: "koreksi_absen_diputuskan",
+          title: `Koreksi jam pulang ${verdict}`,
+          body: parsedInput.note ?? `Tanggal ${formatDateWIB(request.work_date)}.`,
+          href: "/portal/absensi",
+          dedupeKey: `koreksi-absen:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
     }
     const { data: request } = await createSupabaseAdminClient()
       .from("attendance_exceptions")
@@ -243,10 +282,9 @@ export const decideExceptionAction = authActionClient
       .eq("id", parsedInput.id)
       .maybeSingle();
     if (request) {
-      const approved = parsedInput.decision === "disetujui";
       await notify([request.user_id], {
         kind: "absen_luar_lokasi_diputuskan",
-        title: `Absen ${request.kind} di luar lokasi ${approved ? "disetujui" : "ditolak"}`,
+        title: `Absen ${request.kind} di luar lokasi ${verdict}`,
         body: parsedInput.note ?? `Tanggal ${formatDateWIB(request.work_date)}.`,
         href: "/portal/absensi",
         dedupeKey: `absen-luar:${parsedInput.id}:diputuskan`,
@@ -254,6 +292,30 @@ export const decideExceptionAction = authActionClient
       });
     }
     return { verifyCode: parsed.data.verify_code, final: true };
+  });
+
+export const requestCorrectionAction = authActionClient
+  .inputSchema(correctionSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("request_clock_out_correction", {
+      p_record: parsedInput.recordId,
+      p_clock_out_at: correctionInstant(parsedInput.workDate, parsedInput.clockOutTime),
+      p_reason: parsedInput.reason,
+    });
+    if (error) throw rpcError(error);
+    const [{ data: profile }, approvers] = await Promise.all([
+      ctx.supabase.from("profiles").select("full_name").eq("id", ctx.userId).maybeSingle(),
+      openApprovalAssignees("koreksi_absen", data),
+    ]);
+    await notify(approvers, {
+      kind: "koreksi_absen_diajukan",
+      title: `${profile?.full_name || "Karyawan"} mengajukan koreksi jam pulang`,
+      body: `${formatDateWIB(parsedInput.workDate)}, pulang ${parsedInput.clockOutTime}. ${parsedInput.reason}`,
+      href: "/portal/persetujuan",
+      dedupeKey: `koreksi-absen:${data}:diajukan`,
+      email: true,
+    });
+    return { id: data };
   });
 
 export const setFlexibleLocationAction = adminActionClient

@@ -13,7 +13,12 @@ import {
   APPROVAL_TASK_STATUS_LABEL,
   type ApprovalTaskStatus,
 } from "@/config/approvals";
-import { ExceptionCard, getExceptionsByIds, type OverviewException } from "@/features/attendance";
+import {
+  CorrectionCard,
+  ExceptionCard,
+  getCorrectionsByIds,
+  getExceptionsByIds,
+} from "@/features/attendance";
 import {
   activeCredential,
   getApprovalInbox,
@@ -90,17 +95,37 @@ export default async function ApprovalInboxPage() {
     activeCredential(user.id),
   ]);
   const open = [...inbox.waiting, ...inbox.others];
-  const exceptions = await getExceptionsByIds(open.map((task) => task.docId));
-  const docOf = new Map<string, OverviewException>(exceptions.map((item) => [item.id, item]));
+  const idsOf = (docType: ApprovalTaskView["docType"]) =>
+    open.filter((task) => task.docType === docType).map((task) => task.docId);
+  const [exceptions, corrections] = await Promise.all([
+    getExceptionsByIds(idsOf("absen_luar_lokasi")),
+    getCorrectionsByIds(idsOf("koreksi_absen")),
+  ]);
+  const exceptionOf = new Map(exceptions.map((item) => [item.id, item]));
+  const correctionOf = new Map(corrections.map((item) => [item.id, item]));
+  const fingerprint = Boolean(credential);
   const cards = (tasks: readonly ApprovalTaskView[], context: (task: ApprovalTaskView) => string) =>
     tasks.flatMap((task) => {
-      const item = docOf.get(task.docId);
+      if (task.docType === "koreksi_absen") {
+        const item = correctionOf.get(task.docId);
+        return item
+          ? [
+              <CorrectionCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      const item = exceptionOf.get(task.docId);
       return item
         ? [
             <ExceptionCard
               key={task.id}
               item={item}
-              fingerprint={Boolean(credential)}
+              fingerprint={fingerprint}
               context={context(task)}
             />,
           ]

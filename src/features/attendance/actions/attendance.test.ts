@@ -17,6 +17,16 @@ const writes: { table: string; op: string; values?: unknown; filters: [string, u
 
 vi.mock("@/env", () => ({ env: {} }));
 const adminWrites = vi.hoisted(() => [] as { table: string; values: unknown; id: unknown }[]);
+interface AdminMock {
+  rpc: { data: unknown; error: { code?: string; message: string } | null };
+  rpcCalls: { name: string; args: Record<string, unknown> }[];
+  request: Record<string, unknown> | null;
+}
+const admin = vi.hoisted((): AdminMock => ({
+  rpc: { data: null, error: null },
+  rpcCalls: [],
+  request: null,
+}));
 vi.mock("next/server", () => ({
   after: (task: () => Promise<void>) => task(),
 }));
@@ -25,7 +35,14 @@ vi.mock("@/lib/geo/reverse-geocode", () => ({
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createSupabaseAdminClient: () => ({
+    rpc: (name: string, args: Record<string, unknown>) => {
+      admin.rpcCalls.push({ name, args });
+      return Promise.resolve(admin.rpc);
+    },
     from: (table: string) => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: () => Promise.resolve({ data: admin.request, error: null }) }),
+      }),
       update: (values: unknown) => ({
         eq: (_column: string, id: unknown) => {
           adminWrites.push({ table, values, id });
@@ -42,7 +59,7 @@ const notifications = vi.hoisted(() => ({
 vi.mock("@/features/notifications/server", () => notifications);
 const approvals = vi.hoisted(() => ({
   openApprovalAssignees: vi.fn(() => Promise.resolve(["atasan-1"])),
-  confirmSignature: vi.fn(),
+  confirmSignature: vi.fn(() => Promise.resolve({ method: "cadangan", credentialId: null })),
   signerUserAgent: vi.fn(),
 }));
 vi.mock("@/features/approvals/server", () => approvals);
@@ -140,7 +157,9 @@ vi.mock("@/lib/supabase/server", () => ({
 
 const {
   clockAction,
+  decideExceptionAction,
   deleteScheduleAction,
+  requestCorrectionAction,
   requestExceptionAction,
   saveScheduleAction,
   saveWorkLocationAction,
@@ -179,6 +198,11 @@ beforeEach(() => {
   rpcCalls.length = 0;
   writes.length = 0;
   adminWrites.length = 0;
+  admin.rpc = { data: null, error: null };
+  admin.rpcCalls.length = 0;
+  admin.request = null;
+  notifications.notify.mockClear();
+  approvals.openApprovalAssignees.mockClear();
 });
 
 describe("clockAction", () => {
@@ -431,5 +455,136 @@ describe("lokasi fleksibel", () => {
     state.roles = ["owner"];
     const result = await setFlexibleLocationAction({ userId: "bukan", flexible: true });
     expect(result.validationErrors).toBeDefined();
+  });
+});
+
+describe("koreksi jam pulang", () => {
+  const correction = {
+    recordId: RECORD,
+    workDate: "2026-12-03",
+    clockOutTime: "17:10",
+    reason: "  Lupa clock out karena buru-buru ke proyek.  ",
+  };
+
+  it("jam pulang dikirim dalam WIB dan penyetuju diberi tahu", async () => {
+    state.rpcData = LOCATION;
+    const result = await requestCorrectionAction(correction);
+    expect(result.data).toEqual({ id: LOCATION });
+    expect(rpcCalls[0]).toEqual({
+      name: "request_clock_out_correction",
+      args: {
+        p_record: RECORD,
+        p_clock_out_at: "2026-12-03T17:10:00+07:00",
+        p_reason: "Lupa clock out karena buru-buru ke proyek.",
+      },
+    });
+    expect(approvals.openApprovalAssignees).toHaveBeenCalledWith("koreksi_absen", LOCATION);
+    expect(notifications.notify).toHaveBeenCalledWith(
+      ["atasan-1"],
+      expect.objectContaining({
+        kind: "koreksi_absen_diajukan",
+        title: "Karyawan Uji mengajukan koreksi jam pulang",
+        dedupeKey: `koreksi-absen:${LOCATION}:diajukan`,
+      }),
+    );
+  });
+
+  it("jam pulang kosong dan alasan pendek ditolak sebelum ke database", async () => {
+    const result = await requestCorrectionAction({
+      ...correction,
+      clockOutTime: "",
+      reason: "Lupa",
+    });
+    expect(result.validationErrors?.clockOutTime?._errors?.[0]).toBe("Isi jam pulang.");
+    expect(result.validationErrors?.reason?._errors?.[0]).toMatch(/minimal 10 karakter/);
+    expect(rpcCalls).toHaveLength(0);
+  });
+
+  it("pesan database untuk karyawan ditampilkan apa adanya", async () => {
+    state.rpcError = { code: "22023", message: "Jam pulang harus setelah jam masuk." };
+    expect((await requestCorrectionAction(correction)).serverError).toBe(
+      "Jam pulang harus setelah jam masuk.",
+    );
+  });
+});
+
+describe("keputusan persetujuan absensi", () => {
+  const decision = {
+    id: RECORD,
+    decision: "disetujui" as const,
+    method: "cadangan" as const,
+    password: "RahasiaUji123",
+  };
+
+  it("koreksi disetujui memakai fungsi koreksi dan memberi tahu karyawan", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = { user_id: USER, work_date: "2026-12-03" };
+    const result = await decideExceptionAction({ ...decision, docType: "koreksi_absen" });
+    expect(result.data).toEqual({ verifyCode: "abc123def456ghi", final: true });
+    expect(admin.rpcCalls[0]?.name).toBe("decide_attendance_correction");
+    expect(admin.rpcCalls[0]?.args).toMatchObject({
+      p_actor: USER,
+      p_id: RECORD,
+      p_method: "cadangan",
+    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        kind: "koreksi_absen_diputuskan",
+        title: "Koreksi jam pulang disetujui",
+        dedupeKey: `koreksi-absen:${RECORD}:diputuskan`,
+      }),
+    );
+  });
+
+  it("langkah belum final diteruskan ke penyetuju berikutnya", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: false }, error: null };
+    const result = await decideExceptionAction({ ...decision, docType: "koreksi_absen" });
+    expect(result.data).toEqual({ verifyCode: "abc123def456ghi", final: false });
+    expect(approvals.openApprovalAssignees).toHaveBeenCalledWith("koreksi_absen", RECORD);
+    expect(notifications.notify).toHaveBeenCalledWith(
+      ["atasan-1"],
+      expect.objectContaining({
+        kind: "persetujuan_baru",
+        title: "Koreksi jam pulang menunggu persetujuan Anda",
+      }),
+    );
+  });
+
+  it("absen di luar lokasi tetap memakai fungsinya sendiri", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi" }, error: null };
+    admin.request = { user_id: USER, kind: "masuk", work_date: "2026-12-03" };
+    const result = await decideExceptionAction({
+      ...decision,
+      decision: "ditolak",
+      note: "Tidak sesuai jadwal survei.",
+    });
+    expect(result.data?.final).toBe(true);
+    expect(admin.rpcCalls[0]?.name).toBe("decide_attendance_exception");
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        kind: "absen_luar_lokasi_diputuskan",
+        title: "Absen masuk di luar lokasi ditolak",
+        body: "Tidak sesuai jadwal survei.",
+      }),
+    );
+  });
+
+  it("menyetujui pengajuan sendiri ditolak dengan pesan dari database", async () => {
+    admin.rpc = {
+      data: null,
+      error: { code: "42501", message: "Pengajuan sendiri tidak bisa diputuskan sendiri." },
+    };
+    const result = await decideExceptionAction({ ...decision, docType: "koreksi_absen" });
+    expect(result.serverError).toBe("Pengajuan sendiri tidak bisa diputuskan sendiri.");
+    expect(notifications.notify).not.toHaveBeenCalled();
+  });
+
+  it("respons tidak dikenal tidak dianggap berhasil", async () => {
+    admin.rpc = { data: { aneh: true }, error: null };
+    const result = await decideExceptionAction({ ...decision, docType: "koreksi_absen" });
+    expect(result.data).toBeUndefined();
+    expect(result.serverError).toBeDefined();
   });
 });
