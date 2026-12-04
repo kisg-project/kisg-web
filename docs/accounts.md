@@ -38,17 +38,16 @@ Tanpa project staging sejak Fase 2 (keputusan owner, project staging sudah dihap
 ## Menyiapkan perangkat baru
 
 1. Login akun GitHub KIS ke gh tanpa mengeluarkan akun lain: `gh auth login -h github.com --web`. Setelah itu kembalikan akun aktif ke akun semula dengan `gh auth switch -u <akun-semula>`. Git KIS tetap memakai `kisg-project` lewat helper per folder.
-2. Salin `docs/accounts.env.example` ke `~/.config/kis/accounts.env`. Batasi aksesnya ke akun Anda sendiri. Di macOS/Linux: `chmod 600 ~/.config/kis/accounts.env`. Di Windows (PowerShell): `icacls "$env:USERPROFILE\.config\kis\accounts.env" /inheritance:r /grant:r "${env:USERNAME}:(R,W)"`.
+2. Buat `~/.config/kis/accounts.env` berisi variabel yang disebut di tabel layanan di atas dan regex `ALLOWED` di `.claude/hooks/kis-accounts.sh` (format `NAMA=nilai`). Batasi aksesnya ke akun Anda sendiri. Di macOS/Linux: `chmod 600 ~/.config/kis/accounts.env`. Di Windows (PowerShell): `icacls "$env:USERPROFILE\.config\kis\accounts.env" /inheritance:r /grant:r "${env:USERNAME}:(R,W)"`.
 3. Isi token di file itu. Jangan menempelkan token di chat, issue, atau file di dalam proyek.
 4. Buka sesi Claude Code baru, lalu jalankan `bash scripts/check-accounts.sh`.
 
 ## Menambah layanan baru
 
-1. Tambahkan nama variabel ke `docs/accounts.env.example`.
-2. Tambahkan nama variabel ke regex `ALLOWED` di `.claude/hooks/kis-accounts.sh`.
-3. Kalau layanan punya perintah login global, tambahkan perintah itu ke daftar `deny` di `.claude/settings.json`.
-4. Tambahkan pemeriksaan di `scripts/check-accounts.sh` dan identitas yang benar di `scripts/accounts.expected.env`.
-5. Perbarui tabel di dokumen ini.
+1. Tambahkan nama variabel ke regex `ALLOWED` di `.claude/hooks/kis-accounts.sh`.
+2. Kalau layanan punya perintah login global, tambahkan perintah itu ke daftar `deny` di `.claude/settings.json`.
+3. Tambahkan pemeriksaan di `scripts/check-accounts.sh` dan identitas yang benar di `scripts/accounts.expected.env`.
+4. Perbarui tabel di dokumen ini.
 
 ## Rotasi token
 
