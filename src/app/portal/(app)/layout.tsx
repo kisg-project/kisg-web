@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { NavigationProgress } from "@/components/shared/navigation-progress";
-import { InstallButton } from "@/features/pwa";
 import { StickyHeader } from "./_components/portal-nav";
 import {
   BottomNavForUser,
@@ -26,14 +25,11 @@ export default function PortalAppLayout({ children }: { children: React.ReactNod
               <HeaderGreeting />
             </Suspense>
           </div>
-          <div className="flex items-center gap-2">
-            <InstallButton />
-            <Suspense
-              fallback={<span aria-hidden="true" className="size-9 rounded-lg bg-neutral-100" />}
-            >
-              <UserMenu />
-            </Suspense>
-          </div>
+          <Suspense
+            fallback={<span aria-hidden="true" className="size-9 rounded-lg bg-neutral-100" />}
+          >
+            <UserMenu />
+          </Suspense>
         </div>
       </StickyHeader>
       <main

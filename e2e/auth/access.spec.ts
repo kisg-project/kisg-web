@@ -58,18 +58,35 @@ for (const role of ROLES_UNDER_TEST) {
         exact: true,
       });
       const items = desktop ? railItems([role], role) : bottomItems([role], role);
-      await expect(nav.getByRole("link")).toHaveCount(items.length + (desktop ? 0 : 1));
+      await expect(nav.getByRole("link")).toHaveCount(items.length);
       for (const item of items) {
         await expect(nav.getByRole("link", { name: item.label, exact: true })).toHaveAttribute(
           "href",
           item.href,
         );
       }
-      if (!desktop) {
-        await expect(nav.getByRole("link", { name: "Akun", exact: true })).toHaveAttribute(
+      await expect(page.getByRole("banner").getByRole("button")).toHaveCount(0);
+      if (desktop) {
+        await expect(page.getByRole("button", { name: "Keluar" })).toBeVisible();
+      } else {
+        await nav.getByRole("button", { name: "Lainnya" }).click();
+        const sheet = page.getByRole("dialog", { name: "Lainnya" });
+        const shown = new Set(items.map((item) => item.href));
+        const more = railItems([role], role).filter((item) => !shown.has(item.href));
+        const moreNav = sheet.getByRole("navigation", { name: "Menu lainnya" });
+        await expect(moreNav.getByRole("link")).toHaveCount(more.length);
+        for (const item of more) {
+          await expect(
+            moreNav.getByRole("link", { name: item.label, exact: true }),
+          ).toHaveAttribute("href", item.href);
+        }
+        await expect(sheet.getByRole("link", { name: "Akun saya" })).toHaveAttribute(
           "href",
           "/portal/akun",
         );
+        await expect(sheet.getByRole("switch", { name: "Mode gelap" })).toBeVisible();
+        await expect(sheet.getByRole("button", { name: "Keluar" })).toBeVisible();
+        await expectNoA11yViolations(page);
       }
       await expect(page.getByRole("button", { name: "Buka semua menu" })).toHaveCount(0);
       await expect(

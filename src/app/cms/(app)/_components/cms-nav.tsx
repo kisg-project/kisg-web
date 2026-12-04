@@ -10,6 +10,7 @@ const CMS: ShellConfig = {
   navLabel: "Menu CMS",
   bottomLabel: "Menu CMS",
   account: null,
+  logoutAction: "/cms/auth/keluar",
 };
 
 const ITEMS: PortalNavItem[] = [

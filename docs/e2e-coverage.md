@@ -80,7 +80,8 @@ Akun test dibuat lewat API admin Supabase lokal (`e2e/factories/users.ts`). Sesi
 | Penguncian 15 menit setelah 5 kali gagal, walau password berikutnya benar | `login.spec.ts` | 2b-1 | Ditulis |
 | Kembali ke halaman tujuan (`next`) setelah login. `next` ke situs lain diabaikan | `login.spec.ts` | 2b-1 | Ditulis |
 | Akun dinonaktifkan saat sesi aktif: request berikutnya langsung keluar dengan pesan | `login.spec.ts` | 2b-1 | Ditulis |
-| Logout menghapus sesi, tombol back tidak membuka halaman portal | `login.spec.ts` | 2b-1 | Ditulis |
+| Logout menghapus sesi, tombol back tidak membuka halaman portal. Header tanpa tombol: Keluar di rel kiri (desktop) atau lembar Lainnya (HP) | `login.spec.ts` | 2b-1 | Ditulis |
+| Lembar Lainnya di HP: fitur di luar bottom bar, Akun saya, mode gelap, Keluar, lolos axe | `auth/access.spec.ts` | PWA | Ditulis |
 | Lupa password: email dibaca dari Mailpit, tautan dibuka, aturan password dicek, password lama ditolak, password baru diterima | `password.spec.ts` | 2b-1 | Ditulis |
 | Lupa password untuk email tidak terdaftar: jawaban sama, tanpa email | `password.spec.ts` | 2b-1 | Ditulis |
 | Tautan email rusak atau kedaluwarsa: kembali ke halaman masuk dengan pesan | `password.spec.ts` | 2b-1 | Ditulis |

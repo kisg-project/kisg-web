@@ -11,10 +11,17 @@ const PORTAL: ShellConfig = {
   navLabel: "Menu portal",
   bottomLabel: "Menu portal bawah",
   account: { href: "/portal/akun", label: "Akun", railLabel: "Pengaturan akun" },
+  logoutAction: "/portal/auth/keluar",
 };
 
-export function PortalBottomNav({ items }: { items: readonly PortalNavItem[] }) {
-  return <AppBottomNav items={items} config={PORTAL} />;
+export function PortalBottomNav({
+  items,
+  more,
+}: {
+  items: readonly PortalNavItem[];
+  more: readonly PortalNavItem[];
+}) {
+  return <AppBottomNav items={items} more={more} config={PORTAL} />;
 }
 
 export function PortalSidebarNav({ items }: { items: readonly PortalNavItem[] }) {
