@@ -7,6 +7,7 @@ import { CRM_MANAGER_ROLES, LEAD_SOURCE_LABEL } from "@/config/crm";
 import { requirePortalUser } from "@/features/auth";
 import {
   ActivityDialog,
+  LeadAgenda,
   LeadLabelsDialog,
   LeadTimeline,
   ReassignDialog,
@@ -141,18 +142,21 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
           </div>
         </section>
 
-        <section
-          aria-labelledby="lead-riwayat"
-          className="grid content-start gap-3 rounded-xl border border-(--line-strong) bg-card p-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="lead-riwayat" className="text-sm font-semibold">
-              Riwayat
-            </h2>
-            <ActivityDialog leadId={lead.id} />
-          </div>
-          <LeadTimeline items={lead.timeline} />
-        </section>
+        <div className="grid content-start gap-4">
+          <LeadAgenda leadId={lead.id} appointments={lead.appointments} tasks={lead.tasks} />
+          <section
+            aria-labelledby="lead-riwayat"
+            className="grid content-start gap-3 rounded-xl border border-(--line-strong) bg-card p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="lead-riwayat" className="text-sm font-semibold">
+                Riwayat
+              </h2>
+              <ActivityDialog leadId={lead.id} />
+            </div>
+            <LeadTimeline items={lead.timeline} />
+          </section>
+        </div>
       </div>
     </div>
   );

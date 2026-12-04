@@ -6,8 +6,14 @@ import { PageHeader } from "@/components/shared/page-header";
 import { CRM_MANAGER_ROLES } from "@/config/crm";
 import { PORTAL_AREAS, ROLE_HOME } from "@/config/portal";
 import { requirePortalUser } from "@/features/auth";
-import { AddLeadDialog, AvailabilitySwitch, LeadBoard, SlaDialog } from "@/features/crm";
-import { getMyAvailability, getSlaMinutes, listLeads } from "@/features/crm/server";
+import {
+  AddLeadDialog,
+  AgendaList,
+  AvailabilitySwitch,
+  LeadBoard,
+  SlaDialog,
+} from "@/features/crm";
+import { getMyAvailability, getSlaMinutes, listLeads, listMyAgenda } from "@/features/crm/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { HomeIntro } from "../_components/module-placeholder";
 import { ShortcutSection } from "../_components/shortcut-section";
@@ -37,14 +43,16 @@ export default async function CrmPage() {
   const canSetSla = user.roles.includes("owner") || user.roles.includes("admin");
 
   const receivesLeads = user.roles.includes("marketing");
-  const [leads, projects, slaMinutes, available] = worksLeads
+  const [leads, projects, slaMinutes, available, agenda] = worksLeads
     ? await Promise.all([
         listLeads(),
         projectChoices(),
         getSlaMinutes(),
         receivesLeads ? getMyAvailability(user.id) : Promise.resolve(true),
+        listMyAgenda(user.id),
       ])
-    : [[], [], 0, true];
+    : [[], [], 0, true, []];
+  const agendaList = worksLeads ? <AgendaList items={agenda} /> : null;
 
   const actions = worksLeads ? (
     <>
@@ -78,6 +86,7 @@ export default async function CrmPage() {
     return (
       <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-5">
         <HomeIntro roles={user.ownRoles} duties={user.duties} userId={user.id} label="CRM" />
+        {agendaList}
         {board ? (
           <section aria-labelledby="crm-lead" className="grid gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -101,6 +110,7 @@ export default async function CrmPage() {
         description="Lead, tahap, dan aktivitas marketing."
         actions={actions}
       />
+      {agendaList}
       {board}
     </div>
   );

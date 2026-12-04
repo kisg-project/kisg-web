@@ -7,6 +7,8 @@ export {
   StageDialog,
 } from "./components/lead-dialogs";
 export { LeadTimeline } from "./components/lead-timeline";
+export { LeadAgenda } from "./components/lead-agenda";
+export { AgendaList } from "./components/agenda-list";
 export {
   LeadLabelsDialog,
   TagList,
@@ -16,6 +18,7 @@ export {
 export { WaTemplateDialog, WaTemplateList } from "./components/wa-templates";
 export { AvailabilitySwitch, DistributionList } from "./components/distribution";
 export type {
+  AgendaItem,
   DistributionRow,
   LeadDetail,
   LeadSummary,

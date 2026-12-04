@@ -186,3 +186,20 @@ export const LEAD_LOST_REASON_LABEL: Record<LeadLostReason, string> = {
 export const MAX_LEAD_TAGS = 10;
 export const MAX_TAG_LENGTH = 30;
 export const WA_PLACEHOLDERS = ["{nama}", "{proyek}", "{marketing}"] as const;
+
+export const APPOINTMENT_KINDS = ["survei", "pertemuan"] as const;
+export type AppointmentKind = (typeof APPOINTMENT_KINDS)[number];
+export const APPOINTMENT_KIND_LABEL: Record<AppointmentKind, string> = {
+  survei: "Survei lokasi",
+  pertemuan: "Janji temu",
+};
+
+export const APPOINTMENT_OUTCOMES = ["selesai", "tidak_datang", "batal"] as const;
+export type AppointmentOutcome = (typeof APPOINTMENT_OUTCOMES)[number];
+export type AppointmentStatus = "terjadwal" | AppointmentOutcome;
+export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
+  terjadwal: "Terjadwal",
+  selesai: "Selesai",
+  tidak_datang: "Tidak datang",
+  batal: "Dibatalkan",
+};
