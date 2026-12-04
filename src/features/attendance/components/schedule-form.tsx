@@ -255,7 +255,7 @@ export function ScheduleForm({
         <FormDialogFooter busy={isExecuting} onCancel={onCancel} />
       ) : (
         <div>
-          <Button type="submit" variant="save" disabled={isExecuting}>
+          <Button type="submit" variant="default" disabled={isExecuting}>
             {isExecuting ? "Menyimpan" : "Simpan jam kerja"}
           </Button>
         </div>

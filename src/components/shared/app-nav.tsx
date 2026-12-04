@@ -152,12 +152,18 @@ function MoreSheet({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-neutral-950/45 supports-backdrop-filter:backdrop-blur-[2px] lg:hidden data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Content
           ref={sheet}
-          className="app-feel portal-layer fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-[1.75rem] bg-popover pb-[calc(env(safe-area-inset-bottom)+1rem)] text-popover-foreground shadow-2xl outline-none lg:hidden data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom"
+          onPointerDownOutside={(event) => {
+            event.preventDefault();
+          }}
+          onInteractOutside={(event) => {
+            event.preventDefault();
+          }}
+          className="app-feel portal-layer fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-popover pb-[calc(env(safe-area-inset-bottom)+1rem)] text-popover-foreground shadow-xl outline-none lg:hidden data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom"
         >
           <div className="shrink-0 touch-none px-5 pt-3 pb-3" {...swipe}>
             <span
               aria-hidden="true"
-              className="mx-auto mb-3 block h-1.5 w-11 rounded-full bg-neutral-400/60"
+              className="mx-auto mb-3 block h-1 w-10 rounded-full bg-neutral-300 dark:bg-neutral-700"
             />
             <DialogPrimitive.Title className="text-base font-semibold">
               Lainnya

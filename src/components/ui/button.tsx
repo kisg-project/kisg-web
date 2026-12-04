@@ -11,13 +11,12 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary-hover",
         highlight: "bg-highlight text-highlight-foreground hover:bg-highlight-hover",
         outline:
-          "border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent",
+          "border-neutral-300 bg-background text-foreground hover:border-neutral-400 hover:bg-neutral-50 aria-expanded:bg-neutral-50 dark:border-neutral-700 dark:hover:border-neutral-600 dark:hover:bg-neutral-900",
+        "danger-outline":
+          "border-danger-300 bg-background text-danger-700 hover:border-danger-400 hover:bg-danger-50 dark:border-danger-800 dark:text-danger-300 dark:hover:bg-danger-950",
         secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
         ghost: "hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent",
         destructive: "bg-destructive text-destructive-foreground hover:bg-danger-700",
-        save: "bg-success-100 text-success-800 hover:bg-success-200 dark:bg-success-900/60 dark:text-success-100 dark:hover:bg-success-900",
-        cancel:
-          "bg-danger-100 text-danger-700 hover:bg-danger-200 dark:bg-danger-900/60 dark:text-danger-100 dark:hover:bg-danger-900",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
