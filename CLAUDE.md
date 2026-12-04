@@ -221,10 +221,10 @@ Professional corporate. Bersih, tegas, banyak ruang putih, foto proyek sebagai e
 - Layar memuat dan keadaan kosong (keputusan owner, 22 November 2026): layar memuat memakai `LoadingScene` (animasi Lottie rumah KIS di tengah layar), keadaan kosong memakai `EmptyState` (animasi Lottie kotak kosong). Versi CSS tampil selama Lottie dimuat dan saat `prefers-reduced-motion` aktif. Tidak ada teks kosong polos tanpa animasi.
 - Dialog (keputusan owner, 22 November 2026): tombol tambah atau ubah membuka `FormDialog`, bukan form yang muncul di bawah tombol. Aksi penting (hapus, nonaktifkan, batalkan) memakai `ConfirmDialog`. Aturannya:
   - tanpa tombol X;
-  - klik di luar dialog tidak menutup;
-  - footer Batal (merah pastel, varian `cancel`) dan Simpan (hijau pastel, varian `save`), warna muda bukan pekat (keputusan owner, 22 November 2026);
-  - di HP tampil sebagai lembar dari bawah yang bisa ditutup dengan swipe ke bawah;
-  - header berwarna dengan ikon (hijau untuk tambah dan simpan, merah untuk hapus dan nonaktifkan), tidak polos.
+  - klik di area blur tidak menutup, berlaku untuk semua dialog dan sheet (keputusan owner, 4 Desember 2026);
+  - di HP tampil sebagai lembar dari bawah yang bisa ditutup dengan swipe ke bawah atau tombol Batal/Simpan kalau ada;
+  - desain dialog dan tombol (keputusan owner, 4 Desember 2026, menggantikan tombol pastel dan header bergradasi): header putih bergaris bawah dengan ikon dalam kotak berwarna lembut (hijau untuk tambah dan ubah, merah untuk hapus dan nonaktifkan), judul, dan keterangan singkat; footer Batal bergaris netral (`outline`) dan aksi utama solid (`default` hijau KIS, `destructive` merah hanya untuk aksi berbahaya); di HP dua tombol selebar layar, di desktop rata kanan.
+- Sistem tombol (keputusan owner, 4 Desember 2026): `default` untuk aksi utama, `outline` untuk aksi kedua dan Batal, `destructive` untuk konfirmasi berbahaya, `danger-outline` untuk pemicu aksi berbahaya yang berdampingan dengan aksi utama (misal Tolak di samping Setujui), `ghost` untuk tombol ikon dan aksi ringan, `highlight` untuk ajakan utama website. Tidak ada varian pastel.
 - Toast (keputusan owner, 22 November 2026): hanya lewat `@/components/shared/toast` (kartu custom dengan ikon per jenis). Semua pesan disaring `friendlyMessage`, jadi bahasa sistem, kode error, atau istilah teknis tidak pernah tampil. Import `toast` langsung dari `sonner` dilarang ESLint.
 - Dropdown selalu memakai komponen custom `src/components/ui/select.tsx` (Radix), tidak memakai `<select>` bawaan browser, supaya tampilannya seragam (keputusan owner, Fase 3). Dipaksa aturan ESLint `no-restricted-syntax`.
 - Harga ringkas (keputusan owner, 22 November 2026): judul, hero, kartu proyek, dan brosur memakai label "Rp 570 jutaan" (`formatRupiahRange`, dibulatkan ke bawah ke puluhan juta). Detail unit, simulasi KPR, dan JSON-LD memakai harga lengkap.

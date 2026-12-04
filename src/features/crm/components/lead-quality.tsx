@@ -258,18 +258,18 @@ export function WhatsAppDialog({
         ) : (
           <p className="text-xs text-muted-foreground">Belum ada template untuk tahap ini.</p>
         )}
-        <div className="sticky bottom-0 -mx-5 mt-2 grid grid-cols-2 gap-3 border-t border-border bg-popover px-5 pt-4 pb-4 sm:-mx-6 sm:px-6 sm:pb-5">
+        <div className="sticky bottom-0 -mx-5 mt-5 grid grid-cols-2 gap-2.5 border-t border-border bg-popover px-5 py-3.5 sm:-mx-6 sm:flex sm:justify-end sm:px-6 sm:py-4">
           <Button
             type="button"
-            variant="cancel"
-            size="lg"
+            variant="outline"
+            className="sm:min-w-28"
             onClick={() => {
               setOpen(false);
             }}
           >
             Tutup
           </Button>
-          <Button asChild variant="outline" size="lg">
+          <Button asChild variant="outline" className="sm:min-w-28">
             <a
               href={whatsAppLink(phone)}
               target="_blank"

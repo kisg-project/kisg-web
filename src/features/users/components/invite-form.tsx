@@ -86,7 +86,7 @@ export function InviteResultCard({
           </Button>
         ) : null}
         {onClose ? (
-          <Button type="button" variant="save" onClick={onClose}>
+          <Button type="button" variant="default" onClick={onClose}>
             Selesai
           </Button>
         ) : null}
