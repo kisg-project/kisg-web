@@ -12,7 +12,7 @@ const verificationSchema = z.object({
   signer_name: z.string(),
   signer_role: z.enum(APP_ROLES),
   signed_at: z.string(),
-  method: z.enum(["password", "biometrik", "cadangan"]).catch("password"),
+  method: z.enum(["password", "biometrik", "cadangan", "wajah"]).catch("password"),
   matches: z.boolean(),
 });
 

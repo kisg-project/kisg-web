@@ -323,3 +323,10 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Skenario | Spec | Fase | Status |
 |---|---|---|---|
 | `/api/health/face` menjalankan model YuNet dan SFace asli di build production dan mengenali foto contoh, tanpa cache. Workflow deploy memanggilnya setelah tayang dan mengembalikan versi sebelumnya kalau gagal | `site/face-health.spec.ts` | PWA | Ditulis |
+
+### Persetujuan dengan wajah (`e2e/owner/persetujuan-wajah.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Owner tanpa sidik jari menyetujui dengan foto wajah: cap bermetode `wajah` dan cek wajah `tanda_tangan` tercatat, axe | `owner/persetujuan-wajah.spec.ts` | PWA | Ditulis |
+| Owner tanpa sidik jari dan wajah diarahkan ke Akun saya, mendaftarkan wajah (akun yang tidak wajib absen), status Wajah terdaftar tampil | `owner/persetujuan-wajah.spec.ts` | PWA | Ditulis |

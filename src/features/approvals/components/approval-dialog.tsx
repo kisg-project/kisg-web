@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useCallback, useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
 import {
@@ -14,9 +14,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ApprovalDecision, ApprovalDocType } from "@/config/approvals";
+import { FaceCapture, type CapturedFace } from "@/features/attendance/client";
 import { signatureOptionsAction } from "../actions/signature";
 import {
   Cancel01Icon,
+  FaceIdIcon,
   FingerPrintIcon,
   Key01Icon,
   SecurityBlockIcon,
@@ -26,12 +28,48 @@ import {
 import { Icon } from "@/components/shared/icon";
 
 export interface SignedDecision {
-  method: "biometrik" | "cadangan";
+  method: "biometrik" | "cadangan" | "wajah";
   password?: string;
+  photoPath?: string;
   response?: AuthenticationResponseJSON;
   note?: string;
   lat?: number;
   lng?: number;
+}
+
+type Mode = "sidik" | "wajah" | "password";
+
+const MODE_COPY: Record<Mode, { description: string; busy: string; switchLabel: string }> = {
+  sidik: {
+    description: "Konfirmasi dengan sidik jari.",
+    busy: "Menunggu sidik jari",
+    switchLabel: "Pakai sidik jari",
+  },
+  wajah: {
+    description: "Konfirmasi dengan foto wajah.",
+    busy: "Mencocokkan wajah",
+    switchLabel: "Pakai wajah",
+  },
+  password: {
+    description: "Konfirmasi dengan password.",
+    busy: "Menyimpan",
+    switchLabel: "Pakai password",
+  },
+};
+
+async function uploadSignaturePhoto(file: File): Promise<string> {
+  const body = new FormData();
+  body.set("foto", new File([file], "wajah.webp", { type: file.type || "image/webp" }));
+  body.set("jenis", "tanda_tangan");
+  const url = window.location.pathname.startsWith("/portal")
+    ? "/portal/akun/foto-wajah"
+    : "/akun/foto-wajah";
+  const response = await fetch(url, { method: "POST", body });
+  const result = (await response.json().catch(() => null)) as
+    { ok: true; path: string } | { ok: false; message: string } | null;
+  if (!result) throw new Error("Foto gagal diunggah. Periksa sinyal, lalu coba lagi.");
+  if (!result.ok) throw new Error(result.message);
+  return result.path;
 }
 
 async function grantedPosition(): Promise<{ lat: number; lng: number } | null> {
@@ -64,6 +102,7 @@ export function ApprovalDialog({
   docType,
   docId,
   fingerprint,
+  face = false,
   summary,
   pending,
   serverError,
@@ -76,6 +115,7 @@ export function ApprovalDialog({
   docType: ApprovalDocType;
   docId: string;
   fingerprint: boolean;
+  face?: boolean;
   summary: ReactNode;
   pending: boolean;
   serverError?: string;
@@ -90,7 +130,10 @@ export function ApprovalDialog({
   const [note, setNote] = useState("");
   const [working, setWorking] = useState(false);
   const [deviceError, setDeviceError] = useState<string>();
-  const [backup, setBackup] = useState(false);
+  const initialMode: Mode = fingerprint ? "sidik" : face ? "wajah" : "password";
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [camera, setCamera] = useState(false);
+  const backup = mode === "password";
   const options = useAction(signatureOptionsAction);
   const busy = pending || working;
   const noteError = fieldErrors?.note;
@@ -103,6 +146,10 @@ export function ApprovalDialog({
       const base = { note: note.trim() || undefined, ...(position ?? {}) };
       if (backup) {
         onSign({ method: "cadangan", password, ...base });
+        return;
+      }
+      if (mode === "wajah") {
+        setCamera(true);
         return;
       }
       if (!browserSupportsWebAuthn()) {
@@ -127,15 +174,45 @@ export function ApprovalDialog({
     }
   }
 
-  if (!fingerprint) {
+  const onCaptured = useCallback(
+    (shot: CapturedFace) => {
+      setCamera(false);
+      setDeviceError(undefined);
+      setWorking(true);
+      void (async () => {
+        try {
+          const [photoPath, position] = await Promise.all([
+            uploadSignaturePhoto(shot.file),
+            grantedPosition(),
+          ]);
+          onSign({
+            method: "wajah",
+            photoPath,
+            note: note.trim() || undefined,
+            ...(position ?? {}),
+          });
+        } catch (caught) {
+          setDeviceError(caught instanceof Error ? caught.message : "Foto wajah gagal diunggah.");
+        } finally {
+          setWorking(false);
+        }
+      })();
+    },
+    [note, onSign],
+  );
+  const closeCamera = useCallback(() => {
+    setCamera(false);
+  }, []);
+
+  if (!fingerprint && !face) {
     return (
       <FormDialog
         open={open}
         onOpenChange={onOpenChange}
         icon={FingerPrintIcon}
         tone="primary"
-        title="Daftarkan sidik jari dulu"
-        description="Persetujuan wajib memakai sidik jari yang terdaftar."
+        title="Daftarkan sidik jari atau wajah dulu"
+        description="Persetujuan wajib memakai sidik jari atau wajah yang terdaftar."
         trigger={
           <Button
             type="button"
@@ -150,7 +227,7 @@ export function ApprovalDialog({
       >
         <div className="grid gap-3">
           <p className="text-sm text-muted-foreground">
-            Sidik jari didaftarkan sekali di Akun saya, lalu dipakai untuk setiap persetujuan.
+            Daftarkan sekali di Akun saya, lalu dipakai untuk setiap persetujuan.
           </p>
           <div className="sticky bottom-0 -mx-5 mt-1 grid grid-cols-2 gap-2.5 border-t border-border bg-popover px-5 py-3.5 sm:-mx-6 sm:flex sm:justify-end sm:px-6 sm:py-4">
             <Button
@@ -164,7 +241,7 @@ export function ApprovalDialog({
               Batal
             </Button>
             <Button asChild variant="default" className="sm:min-w-28">
-              <Link href="/portal/akun#akun-sidik-jari">
+              <Link href="/portal/akun">
                 <Icon icon={FingerPrintIcon} />
                 Daftar sekarang
               </Link>
@@ -182,7 +259,8 @@ export function ApprovalDialog({
         if (!next) {
           setPassword("");
           setDeviceError(undefined);
-          setBackup(false);
+          setMode(initialMode);
+          setCamera(false);
         }
         onOpenChange(next);
       }}
@@ -190,7 +268,7 @@ export function ApprovalDialog({
       icon={decision === "disetujui" ? SecurityCheckIcon : SecurityBlockIcon}
       tone={decision === "disetujui" ? "primary" : "danger"}
       title={copy.title}
-      description={backup ? "Konfirmasi dengan password." : "Konfirmasi dengan sidik jari."}
+      description={MODE_COPY[mode].description}
       trigger={
         <Button
           type="button"
@@ -207,6 +285,9 @@ export function ApprovalDialog({
         </Button>
       }
     >
+      {camera ? (
+        <FaceCapture title="Tanda tangan wajah" onCaptured={onCaptured} onClose={closeCamera} />
+      ) : null}
       <form
         noValidate
         className="grid gap-4"
@@ -248,24 +329,34 @@ export function ApprovalDialog({
             }}
           />
         ) : null}
-        {
-          <button
-            type="button"
-            disabled={busy}
-            className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-2 text-sm font-semibold text-primary hover:bg-primary-50 disabled:opacity-50"
-            onClick={() => {
-              setDeviceError(undefined);
-              setBackup((value) => !value);
-            }}
-          >
-            {backup ? (
-              <Icon icon={FingerPrintIcon} aria-hidden="true" className="size-4" />
-            ) : (
-              <Icon icon={Key01Icon} aria-hidden="true" className="size-4" />
-            )}
-            {backup ? "Pakai sidik jari" : "Pakai password"}
-          </button>
-        }
+        <div className="flex flex-wrap gap-1">
+          {(["sidik", "wajah", "password"] as const)
+            .filter(
+              (item) =>
+                item !== mode && (item === "password" || (item === "sidik" ? fingerprint : face)),
+            )
+            .map((item) => (
+              <button
+                key={item}
+                type="button"
+                disabled={busy}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm font-semibold text-primary hover:bg-primary-50 disabled:opacity-50"
+                onClick={() => {
+                  setDeviceError(undefined);
+                  setMode(item);
+                }}
+              >
+                <Icon
+                  icon={
+                    item === "sidik" ? FingerPrintIcon : item === "wajah" ? FaceIdIcon : Key01Icon
+                  }
+                  aria-hidden="true"
+                  className="size-4"
+                />
+                {MODE_COPY[item].switchLabel}
+              </button>
+            ))}
+        </div>
         {(deviceError ?? serverError) ? (
           <p role="alert" className="text-sm text-destructive">
             {deviceError ?? serverError}
@@ -275,13 +366,14 @@ export function ApprovalDialog({
           busy={busy}
           tone={decision === "disetujui" ? "primary" : "danger"}
           saveLabel={copy.submit}
-          busyLabel={backup ? "Menyimpan" : "Menunggu sidik jari"}
+          busyLabel={MODE_COPY[mode].busy}
           saveIcon={
-            backup ? (
-              <Icon icon={Key01Icon} aria-hidden="true" />
-            ) : (
-              <Icon icon={FingerPrintIcon} aria-hidden="true" />
-            )
+            <Icon
+              icon={
+                mode === "password" ? Key01Icon : mode === "wajah" ? FaceIdIcon : FingerPrintIcon
+              }
+              aria-hidden="true"
+            />
           }
           disabled={backup && !password}
           onCancel={() => {

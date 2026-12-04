@@ -48,7 +48,7 @@ Persetujuan
 - [x] Sidik jari WebAuthn wajib, reset oleh Direktur Utama, dialog arahan pendaftaran
 - [x] Cap KIS hanya untuk persetujuan atasan
 - [ ] Matriks per nominal, kategori, atau proyek di atas rantai jabatan (misal PR cukup sampai keuangan)
-- [ ] Verifikasi wajah sebagai pilihan selain sidik jari, dicocokkan dengan sidik wajah absensi di server, metode tercatat di cap
+- [x] Verifikasi wajah sebagai pilihan selain sidik jari, dicocokkan dengan sidik wajah absensi di server, metode tercatat di cap (cap `wajah`, halaman verifikasi menulis "Verifikasi wajah terdaftar", semua akun portal termasuk owner bisa mendaftarkan wajah dari Akun saya)
 - [ ] QR lintas perangkat (setujui dari HP terdaftar saat bekerja di laptop)
 - [ ] Stempel tinta basah di PDF resmi yang disetujui
 - [ ] Snapshot versi per tanda tangan (JSON dan hash), PDF hanya versi final

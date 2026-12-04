@@ -43,7 +43,7 @@ function ownPhoto(userId: string, photoPath: string): boolean {
 async function recordCheck(row: {
   userId: string;
   photoPath: string;
-  purpose: "daftar" | "absen";
+  purpose: "daftar" | "absen" | "tanda_tangan";
   score: number | null;
   matched: boolean;
   reason?: string;
@@ -125,7 +125,11 @@ export type VerifyResult =
   | { kind: "banyak_wajah" }
   | { kind: "perlu_daftar" };
 
-export async function verifyFace(userId: string, photoPath: string): Promise<VerifyResult> {
+export async function verifyFace(
+  userId: string,
+  photoPath: string,
+  purpose: "absen" | "tanda_tangan" = "absen",
+): Promise<VerifyResult> {
   if (!ownPhoto(userId, photoPath)) throw new Error("Foto bukan milik akun ini.");
   const { data: template, error } = await createSupabaseAdminClient()
     .from("face_templates")
@@ -139,7 +143,7 @@ export async function verifyFace(userId: string, photoPath: string): Promise<Ver
     await recordCheck({
       userId,
       photoPath,
-      purpose: "absen",
+      purpose,
       score: null,
       matched: false,
       reason: result.kind,
@@ -148,7 +152,7 @@ export async function verifyFace(userId: string, photoPath: string): Promise<Ver
   }
   const score = cosine(openTemplate(template.template, await faceKey()), result.embedding);
   const matched = score >= MATCH_THRESHOLD;
-  await recordCheck({ userId, photoPath, purpose: "absen", score, matched });
+  await recordCheck({ userId, photoPath, purpose, score, matched });
   return matched ? { kind: "cocok", score } : { kind: "tidak_cocok", score };
 }
 

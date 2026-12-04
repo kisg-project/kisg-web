@@ -12,11 +12,13 @@ export function ExceptionDecision({
   id,
   summary,
   fingerprint,
+  face = false,
   docType = "absen_luar_lokasi",
 }: {
   id: string;
   summary: ReactNode;
   fingerprint: boolean;
+  face?: boolean;
   docType?: "absen_luar_lokasi" | "koreksi_absen";
 }) {
   const router = useRouter();
@@ -48,6 +50,7 @@ export function ExceptionDecision({
           docType={docType}
           docId={id}
           fingerprint={fingerprint}
+          face={face}
           summary={summary}
           pending={isPending}
           open={open === decision}

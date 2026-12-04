@@ -24,6 +24,7 @@ import {
   ClockPlaces,
   ExceptionCard,
   getAttendanceOverview,
+  getFaceStatus,
   todayWib,
   type OverviewEmployee,
 } from "@/features/attendance";
@@ -218,9 +219,10 @@ export default async function OwnerAttendancePage({
   const user = await requirePortalUser(["owner", "admin"]);
   const today = todayWib();
   const date = pickDate((await searchParams).tanggal, today);
-  const [overview, credential] = await Promise.all([
+  const [overview, credential, faceStatus] = await Promise.all([
     getAttendanceOverview(date),
     activeCredential(user.id),
+    getFaceStatus(),
   ]);
   const { summary } = overview;
   const shortDate = new Intl.DateTimeFormat("id-ID", {
@@ -322,7 +324,12 @@ export default async function OwnerAttendancePage({
         ) : (
           <ul aria-label="Pengajuan menunggu" className="grid gap-3 lg:grid-cols-2">
             {overview.pending.map((item) => (
-              <ExceptionCard key={item.id} item={item} fingerprint={Boolean(credential)} />
+              <ExceptionCard
+                key={item.id}
+                item={item}
+                fingerprint={Boolean(credential)}
+                face={faceStatus.enrolled}
+              />
             ))}
           </ul>
         )}

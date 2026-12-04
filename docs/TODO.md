@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 94 butir selesai, 302 butir tersisa (24% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 95 butir selesai, 301 butir tersisa (24% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -15,7 +15,7 @@ Total: 94 butir selesai, 302 butir tersisa (24% selesai). Urutan kerja ada di [k
 | 5   | [Panel CMS](fitur/cms.md)                                                               | 6       | 13   | 32%     |
 | 6   | [Akun, role, dan jabatan](fitur/akun-keamanan.md)                                       | 12      | 8    | 60%     |
 | 7   | [Platform PWA (navigasi, realtime, notifikasi, offline, ekspor)](fitur/platform-pwa.md) | 9       | 10   | 47%     |
-| 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 10      | 9    | 53%     |
+| 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 11      | 8    | 58%     |
 | 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 12      | 7    | 63%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
 | 11  | [HR dan karyawan](fitur/hr.md)                                                          | 1       | 16   | 6%      |
@@ -123,7 +123,6 @@ Total: 94 butir selesai, 302 butir tersisa (24% selesai). Urutan kerja ada di [k
 
 - [ ] Riwayat langkah yang dilewati di halaman dokumen dan PDF
 - [ ] Matriks per nominal, kategori, atau proyek di atas rantai jabatan (misal PR cukup sampai keuangan)
-- [ ] Verifikasi wajah sebagai pilihan selain sidik jari, dicocokkan dengan sidik wajah absensi di server, metode tercatat di cap
 - [ ] QR lintas perangkat (setujui dari HP terdaftar saat bekerja di laptop)
 - [ ] Stempel tinta basah di PDF resmi yang disetujui
 - [ ] Snapshot versi per tanda tangan (JSON dan hash), PDF hanya versi final

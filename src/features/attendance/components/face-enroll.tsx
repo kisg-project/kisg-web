@@ -17,8 +17,8 @@ async function uploadEnrollPhoto(file: File): Promise<string> {
   body.set("foto", new File([file], "wajah.webp", { type: file.type || "image/webp" }));
   body.set("jenis", "daftar");
   const url = window.location.pathname.startsWith("/portal")
-    ? "/portal/absensi/foto"
-    : "/absensi/foto";
+    ? "/portal/akun/foto-wajah"
+    : "/akun/foto-wajah";
   const response = await fetch(url, { method: "POST", body });
   const result = (await response.json().catch(() => null)) as
     { ok: true; path: string } | { ok: false; message: string } | null;

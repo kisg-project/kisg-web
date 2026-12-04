@@ -25,10 +25,12 @@ export function ExceptionSummary({ item }: { item: OverviewException }) {
 export function ExceptionCard({
   item,
   fingerprint,
+  face = false,
   context,
 }: {
   item: OverviewException;
   fingerprint: boolean;
+  face?: boolean;
   context?: string;
 }) {
   return (
@@ -53,6 +55,7 @@ export function ExceptionCard({
       <ExceptionDecision
         id={item.id}
         fingerprint={fingerprint}
+        face={face}
         summary={<ExceptionSummary item={item} />}
       />
     </li>
