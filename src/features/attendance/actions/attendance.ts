@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { safeNextPath } from "@/config/portal";
 import type { Json } from "@/lib/supabase/database.types";
@@ -11,6 +12,7 @@ import {
 } from "@/features/approvals/server";
 import { notify } from "@/features/notifications/server";
 import { formatDateWIB } from "@/lib/format";
+import { areaName } from "@/lib/geo/reverse-geocode";
 import { ActionError, adminActionClient, authActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
@@ -18,6 +20,7 @@ import {
   decideExceptionSchema,
   deleteScheduleSchema,
   exceptionSchema,
+  flexibleLocationSchema,
   scheduleSchema,
   workReportSchema,
   workLocationSchema,
@@ -33,10 +36,13 @@ const clockResult = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("ok"),
     record_id: z.uuid(),
-    location_id: z.uuid(),
-    distance_m: z.number(),
+    location_id: z.uuid().nullable(),
+    distance_m: z.number().nullable(),
     late_minutes: z.number(),
     early_minutes: z.number(),
+    clock_at: z.string(),
+    delayed: z.boolean(),
+    flexible: z.boolean(),
   }),
   z.object({
     status: z.literal("di_luar_radius"),
@@ -49,26 +55,41 @@ const clockResult = z.discriminatedUnion("status", [
 export const clockAction = authActionClient
   .inputSchema(clockSchema)
   .action(async ({ parsedInput, ctx }) => {
-    const { data, error } = await ctx.supabase.rpc("attendance_clock", {
+    const { data, error } = await ctx.supabase.rpc("clock_attendance", {
       p_kind: parsedInput.kind,
       p_lat: parsedInput.lat,
       p_lng: parsedInput.lng,
       p_accuracy: Math.round(parsedInput.accuracy * 10) / 10,
       p_photo_path: parsedInput.photoPath,
+      p_client_id: parsedInput.clientId,
+      p_captured_at: parsedInput.capturedAt,
+      p_liveness: parsedInput.liveness,
     });
     if (error) throw rpcError(error);
     const parsed = clockResult.safeParse(data);
     if (!parsed.success) throw new Error("Respons absensi tidak dikenal.");
     const result = parsed.data;
-    let locationName: string | null = null;
+    if (result.status === "ok" && result.flexible) {
+      const recordId = result.record_id;
+      const kind = parsedInput.kind;
+      after(async () => {
+        const area = await areaName(parsedInput.lat, parsedInput.lng);
+        if (area) {
+          await createSupabaseAdminClient()
+            .from("attendance_records")
+            .update(kind === "masuk" ? { clock_in_area: area } : { clock_out_area: area })
+            .eq("id", recordId);
+        }
+      });
+    }
     const locationId = result.status === "ok" ? result.location_id : result.nearest_location_id;
+    if (!locationId) return { ...result, locationName: null };
     const { data: location } = await ctx.supabase
       .from("work_locations")
       .select("name")
       .eq("id", locationId)
       .maybeSingle();
-    locationName = location?.name ?? null;
-    return { ...result, locationName };
+    return { ...result, locationName: location?.name ?? null };
   });
 
 export const requestExceptionAction = authActionClient
@@ -233,4 +254,20 @@ export const decideExceptionAction = authActionClient
       });
     }
     return { verifyCode: parsed.data.verify_code, final: true };
+  });
+
+export const setFlexibleLocationAction = adminActionClient
+  .inputSchema(flexibleLocationSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.from("attendance_user_settings").upsert(
+      {
+        user_id: parsedInput.userId,
+        flexible_location: parsedInput.flexible,
+        updated_at: new Date().toISOString(),
+        updated_by: ctx.userId,
+      },
+      { onConflict: "user_id" },
+    );
+    if (error) throw new Error(`Lokasi fleksibel gagal disimpan: ${error.message}`);
+    return { flexible: parsedInput.flexible };
   });

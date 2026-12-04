@@ -8,14 +8,24 @@ Kehadiran sah dengan wajah dan lokasi, plus rencana dan hasil kerja harian setia
 - Semua karyawan selain `owner` wajib clock in dan clock out dengan selfie dan GPS. Sah hanya dalam radius 100 meter dari titik absensi aktif (`work_locations`).
 - Setelah clock in wajib mengisi rencana kegiatan sebelum memakai modul lain. Setelah clock out wajib mengisi hasil kerja.
 - Formulir menerima lampiran foto (dikompres otomatis) dan file (dibatasi ukuran dan jenis).
-- Foto hanya dari kamera saat itu. Harus terdeteksi tepat satu wajah cukup besar, karyawan diminta berkedip dulu. Deteksi di HP, tanpa pencocokan wajah dan tanpa data biometrik disimpan.
+- Foto hanya dari kamera saat itu. Harus terdeteksi tepat satu wajah cukup besar, karyawan diminta berkedip dulu.
+- Pengenal wajah (4 Desember 2026, menggantikan keputusan tanpa pencocokan wajah): setiap karyawan mendaftarkan wajah sekali dengan persetujuan tertulis (UU PDP, data biometrik). Setiap absen dicocokkan dengan sidik wajah di server. Kalau tidak cocok, absen ditolak dan bisa diajukan ke atasan. Sidik wajah disimpan terenkripsi, hanya dibaca server, dan dihapus saat akun nonaktif. Model dimuat hanya di halaman absen dan disajikan dari domain sendiri.
 - Titik absensi diatur owner, termasuk tombol "pakai lokasi saya sekarang".
 - Clock in dan clock out boleh di titik berbeda. Laporan owner memberi penanda "pindah lokasi".
 - Di luar radius: ditolak, tetapi bisa mengajukan "absen di luar lokasi" (alasan wajib, foto, lokasi), disetujui owner atau manajer karyawan itu, tercatat di audit.
 - Owner melihat semua absensi, rencana, hasil kerja, dan laporan.
+- Kamera absen layar penuh dengan bingkai pemindai wajah (4 Desember 2026). Cek keaslian wajah: kedip, lalu layar berkedip merah, kuning, hijau, biru dalam urutan acak dan pantulan warnanya di wajah diperiksa. Kalau dua kali gagal (misal di bawah matahari terik), foto tetap bisa dikirim dengan tanda "tanpa cek warna" di laporan owner.
+- Sinyal lemah atau putus (4 Desember 2026): absen disimpan di HP dan terkirim otomatis saat sinyal kembali. Jam yang dicatat adalah jam foto diambil (dihitung dari jam server saat halaman dibuka, bukan jam HP), asal sampai di server dalam 15 menit. Lewat dari itu dipakai jam server. Absen yang terkirim lebih dari 1 menit setelah foto ditandai "terkirim tertunda" di laporan owner.
+- Lokasi fleksibel (4 Desember 2026): owner bisa mengizinkan akun tertentu absen dari mana saja. Foto wajah dan GPS tetap wajib, lokasi dan jarak ke titik terdekat tetap dicatat, laporan owner memberi tanda "Lokasi fleksibel". Jam kerja mengikuti jadwal karyawan, role, atau perusahaan.
+- Lupa clock out (4 Desember 2026): pengingat setelah jam pulang. Kalau sampai akhir hari belum clock out, hari itu ditandai "Lupa clock out" tanpa jam pulang karangan. Karyawan mengajukan koreksi jam pulang dengan alasan, disetujui lewat rantai persetujuan. Besok pagi tetap bisa clock in, dengan kartu pengingat koreksi di beranda. Sampai dikoreksi, hari itu dihitung hadir tanpa lembur dan ditandai di laporan owner.
 
 ## Cakupan
 - [x] Clock in dan clock out dengan deteksi wajah dan kedip (MediaPipe, file model dari domain sendiri)
+- [x] Kamera layar penuh dengan bingkai pemindai, cek warna merah, kuning, hijau, biru, tanda `tanpa cek warna`. Model di-cache service worker
+- [x] Antrean di HP saat sinyal lemah: terkirim otomatis, jam foto dari jam server, tanda `terkirim tertunda`, tanpa dobel (kode absen unik)
+- [x] Lokasi fleksibel per akun (diatur owner di Titik absensi), nama daerah dari GPS dan tautan peta di laporan
+- [x] Laporan menampilkan jenis titik (kantor atau proyek), lokasi masuk dan pulang, dan tautan peta
+- [ ] Pengenal wajah: pendaftaran dengan persetujuan, pencocokan di server, tolak lalu ajukan ke atasan, hapus saat nonaktif
 - [x] Validasi radius, penanda terlambat dan pulang awal
 - [x] Pengajuan absen di luar lokasi, persetujuan dengan sidik jari, notifikasi ke owner dan karyawan
 - [x] Rencana kerja dan hasil kerja dengan lampiran
@@ -31,11 +41,12 @@ Kehadiran sah dengan wajah dan lokasi, plus rencana dan hasil kerja harian setia
 - [ ] Data absensi ke penggajian (lihat [penggajian.md](penggajian.md))
 
 ## Data
-`work_locations`, `work_schedules`, `attendance_records`, `attendance_exceptions`, `work_reports`, bucket `attendance-photos`, `work-attachments`.
+`work_locations`, `work_schedules`, `attendance_records`, `attendance_exceptions`, `attendance_user_settings`, `work_reports`, bucket `attendance-photos`, `work-attachments`.
 
 ## Test
-pgTAP `07_attendance`, `09_work_reports`, `13_role_schedules`. E2E `e2e/absensi/`, `e2e/owner/kehadiran.spec.ts`, `jam-kerja.spec.ts`.
+pgTAP `07_attendance`, `09_work_reports`, `13_role_schedules`, `20_attendance_capture`. E2E `e2e/absensi/`, `e2e/owner/kehadiran.spec.ts`, `jam-kerja.spec.ts`.
 
 ## Risiko teknis
+- Nama daerah lokasi fleksibel diambil dari Nominatim (OpenStreetMap). Yang dikirim hanya koordinat, tanpa nama atau akun. Kalau layanan gagal, laporan menampilkan koordinat.
 - Akurasi GPS di lapangan bisa 50 sampai 100 m. Geofence memperhitungkan `accuracy_m`, dan di luar radius bisa diajukan.
 - Kuota Storage 1 GB. Selfie dikompres ke 150 KB. Batas foto laporan lapangan masih terbuka (usulan: 150 KB per foto, maksimal 6 foto, foto yang tidak dipakai website dihapus 3 bulan setelah laporan disetujui).

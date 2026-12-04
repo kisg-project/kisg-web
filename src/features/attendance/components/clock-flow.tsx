@@ -1,28 +1,37 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
+import {
+  Camera01Icon,
+  CheckmarkCircle02Icon,
+  CloudUploadIcon,
+  Loading03Icon,
+  Location01Icon,
+  LocationOffline01Icon,
+  RotateLeft01Icon,
+  SentIcon,
+  WifiDisconnected01Icon,
+} from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/shared/icon";
+import { PauseLiveRefresh } from "@/components/shared/live-refresh";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ATTENDANCE_KIND_LABEL,
+  CLOCK_RETRY_MS,
+  MAX_CLOCK_DELAY_MIN,
   MAX_GPS_ACCURACY_M,
   type AttendanceKind,
+  type AttendanceLiveness,
 } from "@/config/attendance";
-import { cn } from "@/lib/utils";
-import { clockAction, requestExceptionAction } from "../actions/attendance";
-import { FaceCapture } from "./face-capture";
-import {
-  CheckmarkCircle02Icon,
-  Loading03Icon,
-  Location01Icon,
-  LocationOffline01Icon,
-  SentIcon,
-} from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/shared/icon";
-import { PauseLiveRefresh } from "@/components/shared/live-refresh";
+import { requestExceptionAction } from "../actions/attendance";
+import { queueAvailable, saveQueued, type QueuedClock } from "../utils/clock-queue";
+import { capturedAtIso } from "../utils/liveness";
+import { sendClock, withQueueLock, type ClockOutcome } from "../utils/send-clock";
+import { FaceCapture, warmFaceModel, type CapturedFace } from "./face-capture";
 
 interface Position {
   lat: number;
@@ -70,80 +79,120 @@ function useGeolocation(): GeoState {
   return supported ? state : { status: "tidak_didukung" };
 }
 
-function photoUploadUrl(): string {
-  return window.location.pathname.startsWith("/portal") ? "/portal/absensi/foto" : "/absensi/foto";
-}
-
-async function uploadSelfie(file: File, kind: AttendanceKind): Promise<string> {
-  const body = new FormData();
-  body.set("foto", file);
-  body.set("jenis", kind);
-  const response = await fetch(photoUploadUrl(), { method: "POST", body });
-  const result = (await response.json().catch(() => null)) as
-    { ok: true; path: string } | { ok: false; message: string } | null;
-  if (!result?.ok) throw new Error(result?.message ?? "Foto gagal diunggah. Coba lagi.");
-  return result.path;
-}
-
-function timeWib(date: Date): string {
+function timeWib(iso: string): string {
   return new Intl.DateTimeFormat("id-ID", {
     timeZone: "Asia/Jakarta",
     hour: "2-digit",
     minute: "2-digit",
-  }).format(date);
+  }).format(new Date(iso));
 }
+
+interface Shot {
+  clientId: string;
+  file: File;
+  preview: string;
+  liveness: AttendanceLiveness;
+  capturedAt: string;
+}
+
+type Phase =
+  | { kind: "isi" }
+  | { kind: "mengirim" }
+  | { kind: "tertunda"; item: QueuedClock }
+  | Exclude<ClockOutcome, { kind: "tertunda" }>;
 
 export function ClockFlow({
   kind,
   homeHref,
   nextHref,
+  serverNow,
 }: {
   kind: AttendanceKind;
   homeHref: string;
   nextHref: string;
+  serverNow: number;
 }) {
   const geo = useGeolocation();
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoPath, setPhotoPath] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const anchor = useRef<number | null>(null);
+  const [camera, setCamera] = useState(false);
+  const [shot, setShot] = useState<Shot | null>(null);
+  const [phase, setPhase] = useState<Phase>({ kind: "isi" });
   const [reason, setReason] = useState("");
-  const clock = useAction(clockAction);
   const exception = useAction(requestExceptionAction);
   const label = ATTENDANCE_KIND_LABEL[kind];
+
+  useEffect(() => {
+    anchor.current = performance.now();
+    if (process.env.NEXT_PUBLIC_E2E_FACE_STUB !== "1") void warmFaceModel().catch(() => undefined);
+  }, []);
 
   const position = geo.status === "siap" ? geo.position : null;
   const accurate = position ? position.accuracy <= MAX_GPS_ACCURACY_M : false;
 
-  const onCaptured = useCallback((file: File) => {
-    setPhoto(file);
-    setPhotoPath(null);
-    setUploadError(null);
+  const onCaptured = useCallback(
+    (face: CapturedFace) => {
+      setCamera(false);
+      setPhase({ kind: "isi" });
+      setShot({
+        clientId: crypto.randomUUID(),
+        file: face.file,
+        preview: face.preview,
+        liveness: face.liveness,
+        capturedAt: capturedAtIso(
+          serverNow,
+          anchor.current ?? face.capturedPerf,
+          face.capturedPerf,
+        ),
+      });
+    },
+    [serverNow],
+  );
+  const closeCamera = useCallback(() => {
+    setCamera(false);
+  }, []);
+
+  const attempt = useCallback(async (item: QueuedClock) => {
+    setPhase({ kind: "mengirim" });
+    const outcome = (await withQueueLock(() => sendClock(item))) ?? { kind: "tertunda" as const };
+    setPhase(outcome.kind === "tertunda" ? { kind: "tertunda", item } : outcome);
   }, []);
 
   async function submit() {
-    if (!position || !photo) return;
-    setUploading(true);
-    setUploadError(null);
-    try {
-      const path = photoPath ?? (await uploadSelfie(photo, kind));
-      setPhotoPath(path);
-      clock.execute({ kind, ...position, photoPath: path });
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : "Foto gagal diunggah.");
-    } finally {
-      setUploading(false);
-    }
+    if (!position || !shot) return;
+    const item: QueuedClock = {
+      clientId: shot.clientId,
+      kind,
+      ...position,
+      capturedAt: shot.capturedAt,
+      liveness: shot.liveness,
+      photo: shot.file,
+      photoPath: null,
+    };
+    if (queueAvailable()) await saveQueued(item).catch(() => undefined);
+    await attempt(item);
   }
 
-  const result = clock.result.data;
+  const waiting = phase.kind === "tertunda" ? phase.item : null;
+  useEffect(() => {
+    if (!waiting) return;
+    const retry = () => {
+      void attempt(waiting);
+    };
+    window.addEventListener("online", retry);
+    const timer = window.setInterval(retry, CLOCK_RETRY_MS);
+    return () => {
+      window.removeEventListener("online", retry);
+      window.clearInterval(timer);
+    };
+  }, [waiting, attempt]);
+
   if (exception.result.data) {
     return (
       <div role="status" className="grid gap-4 rounded-3xl bg-warning-50 p-5 text-center">
         <PauseLiveRefresh />
         <p className="text-lg font-bold">Pengajuan terkirim</p>
         <p className="text-sm text-subtle-foreground">
-          {label} di luar lokasi menunggu persetujuan owner atau manajer Anda.
+          {label} di luar lokasi menunggu persetujuan atasan Anda.
         </p>
         <Button asChild>
           <Link href={homeHref}>Kembali ke absensi</Link>
@@ -151,8 +200,13 @@ export function ClockFlow({
       </div>
     );
   }
-  if (result?.status === "ok") {
+
+  if (phase.kind === "ok") {
+    const result = phase.result;
     const late = kind === "masuk" ? result.late_minutes : result.early_minutes;
+    const where = result.flexible
+      ? "Lokasi fleksibel."
+      : `${result.locationName ?? "Titik absensi"}, ${String(result.distance_m ?? 0)} m dari titik.`;
     return (
       <div role="status" className="grid gap-4 rounded-3xl bg-success-50 p-5 text-center">
         <PauseLiveRefresh />
@@ -162,15 +216,16 @@ export function ClockFlow({
           className="mx-auto size-12 text-success-600"
         />
         <p className="text-lg font-bold">
-          {label} tercatat pukul {timeWib(new Date())}
+          {label} tercatat pukul {timeWib(result.clock_at)}
         </p>
         <p className="text-sm text-subtle-foreground">
-          {result.locationName ?? "Titik absensi"}, {String(result.distance_m)} m dari titik.
+          {where}
           {late > 0
             ? kind === "masuk"
               ? ` Terlambat ${String(late)} menit.`
               : ` Pulang ${String(late)} menit lebih awal.`
             : ""}
+          {result.delayed ? " Terkirim tertunda karena sinyal." : ""}
         </p>
         <Button asChild size="lg">
           <Link href={nextHref}>Lanjut</Link>
@@ -179,12 +234,14 @@ export function ClockFlow({
     );
   }
 
-  const outside = result?.status === "di_luar_radius" ? result : null;
-  const busy = uploading || clock.isExecuting;
+  const outside = phase.kind === "di_luar_radius" ? phase : null;
+  const busy = phase.kind === "mengirim";
 
   return (
     <div className="grid gap-6">
       <PauseLiveRefresh />
+      {camera ? <FaceCapture title={label} onCaptured={onCaptured} onClose={closeCamera} /> : null}
+
       <section aria-labelledby="langkah-lokasi" className="grid gap-2 app-card p-4 sm:p-5">
         <h2 id="langkah-lokasi" className="flex items-center gap-2 font-bold">
           {position && accurate ? (
@@ -216,8 +273,72 @@ export function ClockFlow({
         <h2 id="langkah-wajah" className="font-bold">
           2. Foto wajah
         </h2>
-        <FaceCapture onCaptured={onCaptured} />
+        {shot ? (
+          <div className="flex items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- pratinjau foto lokal (blob URL) */}
+            <img
+              src={shot.preview}
+              alt="Foto absensi yang diambil"
+              className="size-24 shrink-0 rounded-2xl object-cover"
+            />
+            <div className="grid gap-2">
+              <p className="text-sm">
+                {shot.liveness === "warna" ? "Wajah terverifikasi." : "Foto siap."}
+              </p>
+              {phase.kind === "isi" || phase.kind === "ditolak" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setCamera(true);
+                  }}
+                >
+                  <Icon icon={RotateLeft01Icon} aria-hidden="true" />
+                  Ambil ulang
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <Button
+            type="button"
+            size="lg"
+            className="w-full"
+            onClick={() => {
+              setCamera(true);
+            }}
+          >
+            <Icon icon={Camera01Icon} aria-hidden="true" />
+            Buka kamera
+          </Button>
+        )}
       </section>
+
+      {waiting ? (
+        <section
+          aria-labelledby="absen-tertunda"
+          className="grid gap-3 rounded-3xl border border-info-300 bg-info-50 p-4 sm:p-5"
+        >
+          <h2 id="absen-tertunda" className="flex items-center gap-2 font-bold">
+            <Icon icon={WifiDisconnected01Icon} aria-hidden="true" className="size-5" />
+            Tersimpan di HP
+          </h2>
+          <p role="status" className="text-sm">
+            {`${label} terkirim otomatis saat sinyal kembali. Jam foto ${timeWib(waiting.capturedAt)} dipakai kalau terkirim dalam ${String(MAX_CLOCK_DELAY_MIN)} menit.`}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void attempt(waiting);
+            }}
+          >
+            <Icon icon={CloudUploadIcon} aria-hidden="true" />
+            Kirim sekarang
+          </Button>
+        </section>
+      ) : null}
 
       {outside ? (
         <section
@@ -228,9 +349,8 @@ export function ClockFlow({
             Anda di luar radius absensi
           </h2>
           <p className="text-sm">
-            Titik terdekat {result?.locationName ?? ""} berjarak {String(outside.distance_m)} m.
-            Batas {String(outside.radius_m)} m. Kalau sedang bertugas di luar, ajukan absen di luar
-            lokasi.
+            Titik terdekat {outside.locationName ?? ""} berjarak {String(outside.distance)} m. Batas{" "}
+            {String(outside.radius)} m. Kalau sedang bertugas di luar, ajukan absen di luar lokasi.
           </p>
           <div className="grid gap-1.5">
             <Label htmlFor="alasan-luar-lokasi">Alasan</Label>
@@ -255,10 +375,10 @@ export function ClockFlow({
           ) : null}
           <Button
             type="button"
-            disabled={exception.isExecuting || !position || !photoPath}
+            disabled={exception.isExecuting || !position}
             onClick={() => {
-              if (position && photoPath) {
-                exception.execute({ kind, ...position, photoPath, reason });
+              if (position) {
+                exception.execute({ kind, ...position, photoPath: outside.photoPath, reason });
               }
             }}
           >
@@ -268,18 +388,18 @@ export function ClockFlow({
         </section>
       ) : null}
 
-      {(uploadError ?? clock.result.serverError) ? (
+      {phase.kind === "ditolak" ? (
         <p role="alert" className="text-sm text-destructive">
-          {uploadError ?? clock.result.serverError}
+          {phase.message}
         </p>
       ) : null}
 
-      {outside ? null : (
+      {outside || waiting ? null : (
         <Button
           type="button"
           size="lg"
-          className={cn("w-full")}
-          disabled={!position || !accurate || !photo || busy}
+          className="w-full"
+          disabled={!position || !accurate || !shot || busy}
           onClick={() => {
             void submit();
           }}

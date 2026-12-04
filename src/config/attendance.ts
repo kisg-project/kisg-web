@@ -11,6 +11,36 @@ export const BLINK_OPEN = 0.25;
 
 export const BLINK_TIMEOUT_MS = 20_000;
 
+export const ATTENDANCE_LIVENESS = ["warna", "kedip"] as const;
+export type AttendanceLiveness = (typeof ATTENDANCE_LIVENESS)[number];
+
+export const FLASH_COLORS = ["merah", "kuning", "hijau", "biru"] as const;
+export type FlashColor = (typeof FLASH_COLORS)[number];
+
+export const FLASH_LABEL: Record<FlashColor, string> = {
+  merah: "Merah",
+  kuning: "Kuning",
+  hijau: "Hijau",
+  biru: "Biru",
+};
+
+export const FLASH_RGB: Record<FlashColor, readonly [number, number, number]> = {
+  merah: [255, 0, 0],
+  kuning: [255, 214, 0],
+  hijau: [0, 230, 64],
+  biru: [0, 72, 255],
+};
+
+export const FLASH_SETTLE_MS = 380;
+export const FLASH_SAMPLE_MS = 260;
+export const FLASH_MIN_SHIFT = 0.004;
+export const FLASH_MIN_PASS = 3;
+export const FLASH_MAX_ATTEMPTS = 2;
+
+export const MAX_CLOCK_DELAY_MIN = 15;
+export const CLOCK_REQUEST_TIMEOUT_MS = 20_000;
+export const CLOCK_RETRY_MS = 15_000;
+
 export const ATTENDANCE_KIND_LABEL = { masuk: "Clock in", pulang: "Clock out" } as const;
 export type AttendanceKind = keyof typeof ATTENDANCE_KIND_LABEL;
 

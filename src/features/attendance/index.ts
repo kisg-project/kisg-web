@@ -1,4 +1,7 @@
+export { AttendanceQueueSync } from "./components/attendance-queue-sync";
 export { ClockFlow } from "./components/clock-flow";
+export { ClockPlaces } from "./components/clock-places";
+export { FlexibleLocationList } from "./components/flexible-location-list";
 export { WorkReportForm } from "./components/work-report-form";
 export {
   getAttendanceOverview,
@@ -7,13 +10,16 @@ export {
   getMyAttendance,
   getMyWorkReports,
   listEmployeeOptions,
+  listFlexibleLocation,
   listProjectOptions,
   listWorkLocations,
   listWorkSchedules,
+  serverTimeMs,
   todayWib,
   type AttendanceDay,
   type AttendanceOverview,
   type AttendanceTrendDay,
+  type FlexibleLocationRow,
   type OverviewEmployee,
   type OverviewException,
   type WorkLocation,

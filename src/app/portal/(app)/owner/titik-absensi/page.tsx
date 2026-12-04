@@ -4,7 +4,13 @@ import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/state-message";
 import { DEFAULT_RADIUS_M } from "@/config/attendance";
-import { WorkLocationDialog, listProjectOptions, listWorkLocations } from "@/features/attendance";
+import {
+  FlexibleLocationList,
+  WorkLocationDialog,
+  listFlexibleLocation,
+  listProjectOptions,
+  listWorkLocations,
+} from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +18,11 @@ export const metadata: Metadata = { title: "Titik absensi" };
 
 export default async function WorkLocationsPage() {
   await requirePortalUser(["owner", "admin"]);
-  const [locations, projects] = await Promise.all([listWorkLocations(), listProjectOptions()]);
+  const [locations, projects, people] = await Promise.all([
+    listWorkLocations(),
+    listProjectOptions(),
+    listFlexibleLocation(),
+  ]);
   return (
     <div className="tone-blue grid gap-4">
       <PageHeader
@@ -112,6 +122,21 @@ export default async function WorkLocationsPage() {
               ))}
             </ul>
           </div>
+        )}
+      </section>
+      <section aria-labelledby="lokasi-fleksibel" className="grid gap-3">
+        <div>
+          <h2 id="lokasi-fleksibel" className="text-sm font-semibold">
+            Lokasi fleksibel
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Boleh absen dari mana saja. Foto wajah dan GPS tetap wajib.
+          </p>
+        </div>
+        {people.length === 0 ? (
+          <EmptyState title="Belum ada karyawan yang wajib absen" />
+        ) : (
+          <FlexibleLocationList people={people} />
         )}
       </section>
     </div>

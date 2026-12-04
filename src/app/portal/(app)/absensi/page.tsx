@@ -16,7 +16,12 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
 import { PORTAL_AREAS } from "@/config/portal";
-import { getMyAttendance, getMyWorkReports, type AttendanceDay } from "@/features/attendance";
+import {
+  ClockPlaces,
+  getMyAttendance,
+  getMyWorkReports,
+  type AttendanceDay,
+} from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
 import { formatDateWIB, formatTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -223,15 +228,7 @@ export default async function AttendancePage() {
             editHref={reports.hasil ? "/portal/absensi/hasil" : undefined}
           />
         </ol>
-        {today ? (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Icon icon={Location01Icon} className="size-3.5" />
-            {today.clockInLocation ?? "Titik absensi"}
-            {today.clockOutLocation && today.movedLocation
-              ? `, pulang di ${today.clockOutLocation}`
-              : ""}
-          </p>
-        ) : null}
+        {today ? <ClockPlaces day={today} /> : null}
         {next ? (
           <Button asChild size="lg" className="h-12 w-full rounded-xl text-sm">
             <Link href={`/portal/absensi/${next}`}>

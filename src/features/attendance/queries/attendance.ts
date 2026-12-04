@@ -5,6 +5,10 @@ import { workdaysFor, type ScheduleRule } from "../utils/schedule";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+export function serverTimeMs(): number {
+  return Date.now();
+}
+
 export function todayWib(at: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(at);
 }
@@ -15,10 +19,20 @@ export interface AttendanceDay {
   clockInAt: string;
   clockInLocation: string | null;
   lateMinutes: number;
+  clockInKind: "kantor" | "proyek" | null;
+  clockInFlexible: boolean;
+  clockInArea: string | null;
+  clockInPoint: { lat: number; lng: number };
   clockOutAt: string | null;
   clockOutLocation: string | null;
+  clockOutKind: "kantor" | "proyek" | null;
+  clockOutFlexible: boolean;
+  clockOutArea: string | null;
+  clockOutPoint: { lat: number; lng: number } | null;
   earlyMinutes: number;
   movedLocation: boolean;
+  delayed: boolean;
+  colorChecked: boolean;
 }
 
 export interface PendingException {
@@ -29,7 +43,7 @@ export interface PendingException {
 }
 
 const RECORD_SELECT =
-  "id, work_date, clock_in_at, late_minutes, clock_out_at, early_minutes, clock_in_location_id, clock_out_location_id, clock_in:work_locations!attendance_records_clock_in_location_id_fkey(name), clock_out:work_locations!attendance_records_clock_out_location_id_fkey(name)";
+  "id, work_date, clock_in_at, late_minutes, clock_out_at, early_minutes, clock_in_location_id, clock_out_location_id, clock_in_lat, clock_in_lng, clock_out_lat, clock_out_lng, clock_in_flexible, clock_out_flexible, clock_in_area, clock_out_area, clock_in_delayed, clock_out_delayed, clock_in_liveness, clock_out_liveness, clock_in:work_locations!attendance_records_clock_in_location_id_fkey(name, kind), clock_out:work_locations!attendance_records_clock_out_location_id_fkey(name, kind)";
 
 type RecordRow = {
   id: string;
@@ -40,8 +54,20 @@ type RecordRow = {
   early_minutes: number;
   clock_in_location_id: string | null;
   clock_out_location_id: string | null;
-  clock_in: { name: string } | null;
-  clock_out: { name: string } | null;
+  clock_in_lat: number;
+  clock_in_lng: number;
+  clock_out_lat: number | null;
+  clock_out_lng: number | null;
+  clock_in_flexible: boolean;
+  clock_out_flexible: boolean;
+  clock_in_area: string | null;
+  clock_out_area: string | null;
+  clock_in_delayed: boolean;
+  clock_out_delayed: boolean;
+  clock_in_liveness: "warna" | "kedip" | null;
+  clock_out_liveness: "warna" | "kedip" | null;
+  clock_in: { name: string; kind: "kantor" | "proyek" } | null;
+  clock_out: { name: string; kind: "kantor" | "proyek" } | null;
 };
 
 function toDay(row: RecordRow): AttendanceDay {
@@ -50,13 +76,28 @@ function toDay(row: RecordRow): AttendanceDay {
     workDate: row.work_date,
     clockInAt: row.clock_in_at,
     clockInLocation: row.clock_in?.name ?? null,
+    clockInKind: row.clock_in?.kind ?? null,
+    clockInFlexible: row.clock_in_flexible,
+    clockInArea: row.clock_in_area,
+    clockInPoint: { lat: row.clock_in_lat, lng: row.clock_in_lng },
     lateMinutes: row.late_minutes,
     clockOutAt: row.clock_out_at,
     clockOutLocation: row.clock_out?.name ?? null,
+    clockOutKind: row.clock_out?.kind ?? null,
+    clockOutFlexible: row.clock_out_flexible,
+    clockOutArea: row.clock_out_area,
+    clockOutPoint:
+      row.clock_out_lat === null || row.clock_out_lng === null
+        ? null
+        : { lat: row.clock_out_lat, lng: row.clock_out_lng },
     earlyMinutes: row.early_minutes,
     movedLocation: Boolean(
-      row.clock_out_location_id && row.clock_out_location_id !== row.clock_in_location_id,
+      row.clock_out_location_id &&
+      row.clock_in_location_id &&
+      row.clock_out_location_id !== row.clock_in_location_id,
     ),
+    delayed: row.clock_in_delayed || row.clock_out_delayed,
+    colorChecked: row.clock_in_liveness !== "kedip" && row.clock_out_liveness !== "kedip",
   };
 }
 
@@ -611,4 +652,36 @@ export async function getExceptionsByIds(ids: readonly string[]): Promise<Overvi
     signerName: null,
     verifyCode: null,
   }));
+}
+
+export interface FlexibleLocationRow {
+  id: string;
+  name: string;
+  roles: string;
+  flexible: boolean;
+}
+
+export async function listFlexibleLocation(): Promise<FlexibleLocationRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const [people, settings] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, full_name, email, user_roles(role)")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("full_name"),
+    supabase.from("attendance_user_settings").select("user_id, flexible_location"),
+  ]);
+  if (people.error) throw new Error(`Gagal memuat karyawan: ${people.error.message}`);
+  const flexibleOf = new Map(
+    (settings.data ?? []).map((row) => [row.user_id, row.flexible_location]),
+  );
+  return people.data
+    .filter((row) => mustAttend(row.user_roles.map((item) => item.role)))
+    .map((row) => ({
+      id: row.id,
+      name: row.full_name || row.email,
+      roles: row.user_roles.map((item) => ROLE_LABELS[item.role]).join(", "),
+      flexible: flexibleOf.get(row.id) ?? false,
+    }));
 }

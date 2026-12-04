@@ -3,14 +3,13 @@ import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { ATTENDANCE_KIND_LABEL } from "@/config/attendance";
 import { PORTAL_AREAS } from "@/config/portal";
-import { ClockFlow, getMyAttendance } from "@/features/attendance";
+import { ClockFlow, getMyAttendance, serverTimeMs } from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
 
 export const metadata: Metadata = { title: "Clock in atau clock out" };
 
 const ROLES = PORTAL_AREAS.find((area) => area.prefix === "/portal/absensi")?.roles ?? [];
 
-/** /portal/absensi/masuk atau /portal/absensi/pulang. Langkah yang sudah selesai kembali ke absensi. */
 export default async function ClockPage({ params }: PageProps<"/portal/absensi/[jenis]">) {
   const { jenis } = await params;
   if (jenis !== "masuk" && jenis !== "pulang") notFound();
@@ -32,6 +31,7 @@ export default async function ClockPage({ params }: PageProps<"/portal/absensi/[
           kind={jenis}
           homeHref="/portal/absensi"
           nextHref={jenis === "masuk" ? "/portal/absensi/rencana" : "/portal/absensi/hasil"}
+          serverNow={serverTimeMs()}
         />
       </div>
     </div>
