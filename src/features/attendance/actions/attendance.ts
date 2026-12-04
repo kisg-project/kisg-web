@@ -4,15 +4,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeNextPath } from "@/config/portal";
 import type { Json } from "@/lib/supabase/database.types";
-import { confirmSignature, signerUserAgent } from "@/features/approvals/server";
-import { approversOf, notify } from "@/features/notifications/server";
-import { formatDateWIB } from "@/lib/format";
 import {
-  ActionError,
-  adminActionClient,
-  authActionClient,
-  roleActionClient,
-} from "@/lib/safe-action";
+  confirmSignature,
+  openApprovalAssignees,
+  signerUserAgent,
+} from "@/features/approvals/server";
+import { notify } from "@/features/notifications/server";
+import { formatDateWIB } from "@/lib/format";
+import { ActionError, adminActionClient, authActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   clockSchema,
@@ -86,13 +85,13 @@ export const requestExceptionAction = authActionClient
     if (error) throw rpcError(error);
     const [{ data: profile }, approvers] = await Promise.all([
       ctx.supabase.from("profiles").select("full_name").eq("id", ctx.userId).maybeSingle(),
-      approversOf(ctx.userId, ["owner", "admin"]),
+      openApprovalAssignees("absen_luar_lokasi", data),
     ]);
     await notify(approvers, {
       kind: "absen_luar_lokasi_diajukan",
       title: `${profile?.full_name || "Karyawan"} mengajukan absen ${parsedInput.kind} di luar lokasi`,
       body: parsedInput.reason,
-      href: "/portal/owner/absensi",
+      href: "/portal/persetujuan",
       dedupeKey: `absen-luar:${data}:diajukan`,
       email: true,
     });
@@ -176,12 +175,7 @@ export const submitWorkReportAction = authActionClient
     redirect(parsedInput.kind === "rencana" ? safeNextPath(null, ctx.roles) : "/portal/absensi");
   });
 
-export const decideExceptionAction = roleActionClient([
-  "owner",
-  "admin",
-  "marketing_manager",
-  "site_manager",
-])
+export const decideExceptionAction = authActionClient
   .inputSchema(decideExceptionSchema)
   .action(async ({ parsedInput, ctx }) => {
     const signature = await confirmSignature(
@@ -206,8 +200,22 @@ export const decideExceptionAction = roleActionClient([
       if (error.code === "22023" || error.code === "42501") throw new ActionError(error.message);
       throw new Error(`Keputusan gagal disimpan: ${error.message}`);
     }
-    const parsed = z.object({ verify_code: z.string() }).safeParse(data);
+    const parsed = z
+      .object({ verify_code: z.string(), final: z.boolean().default(true) })
+      .safeParse(data);
     if (!parsed.success) throw new Error("Respons keputusan tidak dikenal.");
+    if (!parsed.data.final) {
+      const next = await openApprovalAssignees("absen_luar_lokasi", parsedInput.id);
+      await notify(next, {
+        kind: "persetujuan_baru",
+        title: "Absen di luar lokasi menunggu persetujuan Anda",
+        body: "Langkah sebelumnya sudah disetujui.",
+        href: "/portal/persetujuan",
+        dedupeKey: `absen-luar:${parsedInput.id}:langkah:${parsed.data.verify_code.slice(0, 12)}`,
+        email: true,
+      });
+      return { verifyCode: parsed.data.verify_code, final: false };
+    }
     const { data: request } = await createSupabaseAdminClient()
       .from("attendance_exceptions")
       .select("user_id, kind, work_date")
@@ -224,5 +232,5 @@ export const decideExceptionAction = roleActionClient([
         email: true,
       });
     }
-    return { verifyCode: parsed.data.verify_code };
+    return { verifyCode: parsed.data.verify_code, final: true };
   });

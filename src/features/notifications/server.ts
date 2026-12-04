@@ -1,7 +1,6 @@
 import "server-only";
 
 export {
-  approversOf,
   deliverNotification,
   notify,
   pushConfigured,

@@ -4,6 +4,7 @@ import {
   HierarchyIcon,
   CalendarCheckIn01Icon,
   CalendarRemove01Icon,
+  CheckmarkBadge01Icon,
   ClipboardCheckIcon,
   Clock01Icon,
   Contact01Icon,
@@ -23,6 +24,7 @@ import {
   UserGroupIcon,
   UserMultiple02Icon,
   UserSearch01Icon,
+  WorkflowSquare01Icon,
   Wrench01Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement as AppIcon } from "@hugeicons/react";
@@ -101,6 +103,15 @@ export const FEATURES: readonly NavFeature[] = [
     rail: true,
   },
   {
+    href: "/portal/owner/alur-persetujuan",
+    label: "Alur persetujuan",
+    icon: WorkflowSquare01Icon,
+    tone: "violet",
+    roles: ["owner"],
+    ready: true,
+    rail: true,
+  },
+  {
     href: "/portal/owner/titik-absensi",
     label: "Titik absensi",
     icon: Location01Icon,
@@ -146,6 +157,15 @@ export const FEATURES: readonly NavFeature[] = [
     roles: ATTEND,
     excludes: ["owner"],
     ready: true,
+  },
+  {
+    href: "/portal/persetujuan",
+    label: "Persetujuan",
+    icon: CheckmarkBadge01Icon,
+    tone: "amber",
+    roles: [...OWNER, ...STAFF],
+    ready: true,
+    rail: true,
   },
   {
     href: "/portal/crm",

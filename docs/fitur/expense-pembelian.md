@@ -87,7 +87,7 @@ Pengajuan
 - [ ] Alokasi ke proyek, unit, atau kantor (pusat biaya)
 - [ ] Lampiran nota dari kamera atau galeri (dikompres), cek duplikat (hash file, nominal, tanggal)
 - [ ] Pindai nota dengan Gemini: nominal, tanggal, dan toko terisi otomatis, karyawan tetap memeriksa
-- [ ] Alur persetujuan dengan matriks, delegasi saat penyetuju berhalangan, eskalasi kalau terlalu lama
+- [ ] Alur persetujuan dengan matriks (mesin rantai, delegasi, dan eskalasi sudah ada di `persetujuan-digital.md`; tinggal jenis dokumen PRA, PR, RMBS, ADV, SETT)
 - [ ] Pencairan per batch dengan rekening karyawan dan bukti transfer
 - [ ] PDF arsip, notifikasi setiap langkah, pengingat uang muka belum dipertanggungjawabkan
 - [ ] Draf offline di HP

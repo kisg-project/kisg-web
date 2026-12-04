@@ -170,19 +170,3 @@ export async function notify(userIds: readonly string[], input: NotificationInpu
     }
   });
 }
-
-export async function approversOf(
-  userId: string,
-  roles: readonly Database["public"]["Enums"]["app_role"][],
-): Promise<string[]> {
-  const admin = createSupabaseAdminClient();
-  const { data, error } = await admin.rpc("notification_approvers", { p_user: userId });
-  if (error) throw new Error(`Penyetuju gagal dibaca: ${error.message}`);
-  if (data.length === 0) return [];
-  const { data: rows } = await admin
-    .from("user_roles")
-    .select("user_id")
-    .in("user_id", data)
-    .in("role", [...roles]);
-  return [...new Set((rows ?? []).map((row) => row.user_id))];
-}

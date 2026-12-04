@@ -21,11 +21,10 @@ import { EmptyState } from "@/components/shared/state-message";
 import { APPROVAL_DECISION_LABEL, verificationPath } from "@/config/approvals";
 import { env } from "@/env";
 import {
-  ExceptionDecision,
+  ExceptionCard,
   getAttendanceOverview,
   todayWib,
   type OverviewEmployee,
-  type OverviewException,
 } from "@/features/attendance";
 import { activeCredential } from "@/features/approvals/server";
 import { requirePortalUser } from "@/features/auth";
@@ -196,49 +195,6 @@ function EmployeeRow({ employee }: { employee: OverviewEmployee }) {
   );
 }
 
-function ExceptionSummary({ item }: { item: OverviewException }) {
-  return (
-    <>
-      <span className="font-semibold">{item.userName}</span>
-      <span>
-        {item.kind === "masuk" ? "Clock in" : "Clock out"} {formatDateWIB(item.requestedAt)} pukul{" "}
-        {formatTimeWIB(item.requestedAt)}
-      </span>
-      <span>
-        {item.nearestDistanceM !== null
-          ? `${String(item.nearestDistanceM)} m dari ${item.nearestName ?? "titik terdekat"}`
-          : "Jarak tidak diketahui"}
-      </span>
-      <span>Alasan: {item.reason}</span>
-    </>
-  );
-}
-
-function PendingCard({ item, fingerprint }: { item: OverviewException; fingerprint: boolean }) {
-  return (
-    <li className="grid gap-3 rounded-xl border border-(--line-strong) bg-card p-3.5">
-      <div className="flex items-start gap-3">
-        {item.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- signed URL privat berumur pendek, tidak lewat optimasi gambar
-          <img
-            src={item.photoUrl}
-            alt={`Foto pengajuan ${item.userName}`}
-            className="size-14 shrink-0 rounded-xl object-cover"
-          />
-        ) : null}
-        <div className="grid min-w-0 flex-1 gap-0.5 text-sm">
-          <ExceptionSummary item={item} />
-        </div>
-      </div>
-      <ExceptionDecision
-        id={item.id}
-        fingerprint={fingerprint}
-        summary={<ExceptionSummary item={item} />}
-      />
-    </li>
-  );
-}
-
 export default async function OwnerAttendancePage({
   searchParams,
 }: PageProps<"/portal/owner/absensi">) {
@@ -349,7 +305,7 @@ export default async function OwnerAttendancePage({
         ) : (
           <ul aria-label="Pengajuan menunggu" className="grid gap-3 lg:grid-cols-2">
             {overview.pending.map((item) => (
-              <PendingCard key={item.id} item={item} fingerprint={Boolean(credential)} />
+              <ExceptionCard key={item.id} item={item} fingerprint={Boolean(credential)} />
             ))}
           </ul>
         )}

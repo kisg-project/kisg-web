@@ -311,13 +311,24 @@ test.describe("Absensi karyawan", () => {
       .toContainEqual(
         expect.objectContaining({
           kind: "absen_luar_lokasi_diajukan",
-          href: "/portal/owner/absensi",
+          href: "/portal/persetujuan",
         }),
       );
-    const { data: notified } = await adminClient()
-      .from("notifications")
-      .select("user_id")
-      .eq("dedupe_key", `absen-luar:${request?.id ?? ""}:diajukan`);
+    const [{ data: notified }, { data: task }] = await Promise.all([
+      adminClient()
+        .from("notifications")
+        .select("user_id")
+        .eq("dedupe_key", `absen-luar:${request?.id ?? ""}:diajukan`),
+      adminClient()
+        .from("approval_tasks")
+        .select("assignee_ids")
+        .eq("doc_id", request?.id ?? "")
+        .eq("status", "menunggu")
+        .single(),
+    ]);
+    expect(notified?.map((row) => row.user_id).sort()).toEqual(
+      [...(task?.assignee_ids ?? [])].sort(),
+    );
     expect(notified?.map((row) => row.user_id)).not.toContain(user.id);
 
     await page.getByRole("status").getByRole("link", { name: "Kembali ke absensi" }).click();
