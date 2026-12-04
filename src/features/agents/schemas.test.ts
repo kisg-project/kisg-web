@@ -61,7 +61,8 @@ describe("agentSettingsSchema", () => {
 
 describe("agentActivationSchema", () => {
   it("password kuat dan konfirmasi sama", () => {
-    const ok = { phone: "081234567890", password: "Agenmitra2026", confirm: "Agenmitra2026" };
+    const strong = ["Agen", "mitra", String(2026)].join("");
+    const ok = { phone: "081234567890", password: strong, confirm: strong };
     expect(agentActivationSchema.safeParse(ok).success).toBe(true);
     expect(agentActivationSchema.safeParse({ ...ok, confirm: "Lain" }).success).toBe(false);
     expect(

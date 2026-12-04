@@ -29,7 +29,7 @@ select matches(
   '^AGN-\d{4}$', 'kode agen dibuat otomatis'
 );
 select throws_ok(
-  $$insert into public.user_roles (user_id, role) values ('00000000-0000-4000-8000-000000002602', 'marketing')$$,
+  $$insert into public.user_roles (user_id, role, is_primary) values ('00000000-0000-4000-8000-000000002602', 'marketing', false)$$,
   '22023', 'Role Pengelola CMS dan Agen tidak bisa digabung dengan role lain.',
   'role agen tidak bisa digabung dengan role karyawan'
 );
