@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 90 butir selesai, 298 butir tersisa (23% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 91 butir selesai, 305 butir tersisa (23% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -16,11 +16,11 @@ Total: 90 butir selesai, 298 butir tersisa (23% selesai). Urutan kerja ada di [k
 | 6   | [Akun, role, dan jabatan](fitur/akun-keamanan.md)                                       | 12      | 8    | 60%     |
 | 7   | [Platform PWA (navigasi, realtime, notifikasi, offline, ekspor)](fitur/platform-pwa.md) | 9       | 10   | 47%     |
 | 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 10      | 9    | 53%     |
-| 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 10      | 9    | 53%     |
+| 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 11      | 8    | 58%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
 | 11  | [HR dan karyawan](fitur/hr.md)                                                          | 1       | 16   | 6%      |
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
-| 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 10   | 0%      |
+| 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 2       | 7    | 22%     |
 | 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 8       | 22   | 27%     |
@@ -138,7 +138,6 @@ Total: 90 butir selesai, 298 butir tersisa (23% selesai). Urutan kerja ada di [k
 - [ ] Laporan bulanan per karyawan dan per tim (hadir, alpa, terlambat, pulang awal, lembur, pindah lokasi), ekspor PDF dan Excel
 - [ ] Kalender hari libur nasional dan cuti bersama yang memengaruhi hari kerja
 - [ ] Jadwal shift (untuk satpam, tim lapangan, marketing pameran)
-- [ ] Koreksi absensi lewat pengajuan (lupa clock out) dengan persetujuan atasan
 - [ ] Kunjungan lapangan marketing: check-in di lokasi konsumen atau pameran dengan foto dan GPS, terhubung ke aktivitas lead
 - [ ] Integrasi izin, cuti, dan lembur (lihat [izin-cuti-lembur.md](fitur/izin-cuti-lembur.md))
 - [ ] Data absensi ke penggajian (lihat [penggajian.md](fitur/penggajian.md))
@@ -187,7 +186,15 @@ Total: 90 butir selesai, 298 butir tersisa (23% selesai). Urutan kerja ada di [k
 
 ### 13. Penggajian
 
-- [ ] Komponen gaji per karyawan: gaji pokok, tunjangan tetap dan tidak tetap, potongan tetap
+- [ ] Master komponen gaji (diatur owner/keuangan): nama, tambahan atau potongan, cara hitung (tetap, per hari hadir, rumus), kena pajak, ikut dasar BPJS, ikut dasar lembur
+- [ ] Komponen gaji per karyawan dengan tanggal berlaku dan riwayat (naik gaji tanpa menimpa data lama): gaji pokok, tunjangan tetap (jabatan), tunjangan per hadir (uang makan, transport), potongan tetap, status PTKP, ikut BPJS, rekening
+- [ ] Kebijakan potongan absensi di pengaturan: pembagi upah harian (hari kerja aktual sesuai jadwal karyawan), toleransi terlambat, potong per menit atau per kejadian, batas potongan per bulan, alpa = upah harian × hari alpa, pulang awal, lupa clock out yang belum dikoreksi dihitung hadir tanpa lembur
+- [ ] Periode dengan tanggal cut-off (misal 21 sampai 20), data absensi dikunci saat draf dibuat, koreksi setelah kunci masuk ke periode berikutnya sebagai penyesuaian
+- [ ] Izin, sakit, dan cuti dibayar atau tidak per jenis; hari libur nasional tidak dihitung alpa
+- [ ] Prorata karyawan masuk atau keluar di tengah periode, dan kenaikan gaji di tengah periode
+- [ ] Lembur dari pengajuan yang disetujui: upah per jam 1/173 × (gaji pokok + tunjangan tetap), pengali sesuai aturan ketenagakerjaan untuk hari kerja dan hari libur
+- [ ] Batas total potongan dan syarat denda sesuai PP 36/2021 (dicek ulang ke sumber resmi saat dibangun), pembulatan rupiah konsisten
+- [ ] Slip menampilkan rincian setiap baris beserta sumbernya (misal "Terlambat 3 kali, total 47 menit"), bruto, potongan, dan take home pay
 - [ ] Pengaturan tarif BPJS (Kesehatan, JHT, JP, JKK, JKM) dan PPh 21 TER (PMK 168/2023) di tabel, bisa diubah tanpa deploy
 - [ ] Draf periode bulanan terisi otomatis, edit per baris dengan catatan
 - [ ] Persetujuan owner, periode terkunci, revisi dengan persetujuan ulang
@@ -443,6 +450,7 @@ Total: 90 butir selesai, 298 butir tersisa (23% selesai). Urutan kerja ada di [k
 ### Penggajian
 
 - Struktur gaji, apakah KIS memakai BPJS dan memotong PPh 21, tanggal gajian.
+- Aturan potongan terlambat dan alpa yang berlaku sekarang, tanggal cut-off, uang makan dan transport per hadir atau tetap, jenis izin yang dibayar.
 
 ### Produk, kavling, price list
 
