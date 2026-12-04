@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import { createElement } from "react";
 import { ROLE_LABELS, type AppRole } from "@/config/roles";
 import { formatOfficeAddress, siteConfig } from "@/config/site";

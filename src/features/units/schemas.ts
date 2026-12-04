@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { UNIT_POSITIONS } from "@/config/units";
 
 const area = (label: string) =>

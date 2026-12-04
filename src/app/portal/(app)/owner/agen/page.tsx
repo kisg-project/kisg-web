@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import {
   Agreement01Icon,
   Clock01Icon,
@@ -6,7 +6,7 @@ import {
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatCard } from "@/components/shared/stat-card";
+import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { EmptyState } from "@/components/shared/state-message";
 import {
   AGENT_KIND_LABEL,
@@ -73,7 +73,7 @@ export default async function AgentAdminPage() {
         <h2 id="ringkasan-agen" className="sr-only">
           Ringkasan agen
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatStrip>
           <StatCard
             icon={UserGroupIcon}
             tone="amber"
@@ -98,7 +98,7 @@ export default async function AgentAdminPage() {
             label="Perjanjian habis 30 hari"
             value={String(summary.agreementEnding)}
           />
-        </div>
+        </StatStrip>
       </section>
 
       {agents.length === 0 ? (

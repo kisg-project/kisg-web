@@ -1,4 +1,4 @@
-﻿import type { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { relativeRedirect } from "@/lib/http/redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";

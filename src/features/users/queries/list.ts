@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import { isAppRole, orderRoles, type AppRole } from "@/config/roles";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { avatarUrls } from "./avatar";

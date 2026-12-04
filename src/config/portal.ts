@@ -1,4 +1,4 @@
-﻿import { STAFF_ROLES, type AppRole } from "./roles";
+import { STAFF_ROLES, type AppRole } from "./roles";
 
 export const PORTAL_PUBLIC_PATHS = [
   "/portal/login",

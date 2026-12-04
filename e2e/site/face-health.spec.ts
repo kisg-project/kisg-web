@@ -1,4 +1,4 @@
-﻿import { expect, test } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
 test.describe("Cek mesin wajah", () => {
   test("model wajah termuat di build production dan mengenali foto contoh", async ({ request }) => {

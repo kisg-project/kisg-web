@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import { isAppRole, isExternalRole } from "@/config/roles";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { OrgChart, OrgPerson, OrgPosition } from "./types";

@@ -1,4 +1,4 @@
-﻿export const APP_ROLES = [
+export const APP_ROLES = [
   "owner",
   "admin",
   "marketing_manager",

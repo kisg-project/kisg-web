@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";

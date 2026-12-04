@@ -9,7 +9,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatCard } from "@/components/shared/stat-card";
+import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { ROLE_HOME } from "@/config/portal";
 import {
   AttendanceTrendCard,
@@ -94,7 +94,7 @@ export default async function OwnerPage() {
         <h2 id="dashboard-utama" className="text-sm font-semibold">
           Dashboard direktur utama
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatStrip>
           <StatCard
             icon={UserCheck01Icon}
             tone="green"
@@ -123,7 +123,7 @@ export default async function OwnerPage() {
             value={reports === null ? "-" : `${String(reports)}%`}
             href="/portal/owner/absensi"
           />
-        </div>
+        </StatStrip>
       </section>
       <ShortcutSection roles={user.roles} primary={user.role} label="Modul owner" />
       <section aria-labelledby="ringkasan-kehadiran" className="grid gap-3">

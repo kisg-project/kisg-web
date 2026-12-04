@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { OTP_LENGTH, OTP_MESSAGE } from "@/config/auth";
 
 const email = z

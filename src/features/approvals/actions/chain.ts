@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { hasPortalRole } from "@/config/roles";
 import { ActionError, authActionClient, roleActionClient } from "@/lib/safe-action";

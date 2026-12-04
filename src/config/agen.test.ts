@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { agentAccess, safeAgentPath } from "./agen";
 
 describe("agentAccess", () => {
