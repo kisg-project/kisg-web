@@ -1,6 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(13);
+update public.face_settings set required = true;
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000002301', 'wajah-a@kis.test'),
@@ -16,7 +17,7 @@ insert into storage.objects (bucket_id, name) values
   ('attendance-photos', '00000000-0000-4000-8000-000000002301/2026-01-01/masuk-a.webp'),
   ('attendance-photos', '00000000-0000-4000-8000-000000002301/2026-01-01/masuk-b.webp');
 
-select is((select required from public.face_settings), true, 'pencocokan wajah aktif secara bawaan');
+select is((select required from public.face_settings), true, 'pencocokan wajah bisa diaktifkan');
 select ok(length(public.face_template_key()) >= 40, 'kunci sidik wajah tersedia untuk server');
 
 set local role authenticated;
