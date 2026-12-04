@@ -9,6 +9,7 @@ import {
   Location01Icon,
   Login03Icon,
   Logout03Icon,
+  TimeQuarterPassIcon,
   TaskDaily01Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type AppIcon } from "@/components/shared/icon";
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { PORTAL_AREAS } from "@/config/portal";
 import {
   ClockPlaces,
+  CorrectionDialog,
   getMyAttendance,
   getMyWorkReports,
   type AttendanceDay,
@@ -162,6 +164,15 @@ function HistoryRow({ day }: { day: AttendanceDay }) {
             Tepat waktu
           </span>
         )}
+        {day.corrected ? (
+          <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-violet-700">
+            Jam pulang dikoreksi
+          </span>
+        ) : day.forgotClockOut && !day.clockOutAt ? (
+          <span className="rounded-full bg-danger-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-danger-700">
+            Lupa clock out
+          </span>
+        ) : null}
         {day.movedLocation ? (
           <span className="rounded-full bg-info-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-info-800">
             Pindah lokasi
@@ -174,10 +185,9 @@ function HistoryRow({ day }: { day: AttendanceDay }) {
 
 export default async function AttendancePage() {
   const user = await requirePortalUser(ROLES, { skipWorkReport: true });
-  const [{ today, history, exceptions }, reports] = await Promise.all([
-    getMyAttendance(user.id),
-    getMyWorkReports(user.id),
-  ]);
+  const [{ today, history, exceptions, needsCorrection, corrections }, reports] = await Promise.all(
+    [getMyAttendance(user.id), getMyWorkReports(user.id)],
+  );
   const next = nextStep(today, reports);
 
   return (
@@ -260,6 +270,55 @@ export default async function AttendancePage() {
                   {item.kind === "masuk" ? "Clock in" : "Clock out"}
                   <span className="block text-xs font-normal text-muted-foreground tabular-nums">
                     {formatTimeWIB(item.requestedAt)}
+                  </span>
+                </span>
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                    EXCEPTION[item.status].tone,
+                  )}
+                >
+                  {EXCEPTION[item.status].label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {needsCorrection.length > 0 || corrections.length > 0 ? (
+        <section aria-labelledby="koreksi-pulang" className="grid gap-2">
+          <h2 id="koreksi-pulang" className="px-1 text-sm font-semibold">
+            Koreksi jam pulang
+          </h2>
+          <ul aria-label="Koreksi jam pulang" className="divide-y divide-(--line-soft) app-card">
+            {needsCorrection.map((day) => (
+              <li key={day.id} className="flex flex-wrap items-center gap-3 px-3.5 py-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-danger-100 text-danger-700">
+                  <Icon icon={TimeQuarterPassIcon} className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1 text-[0.8125rem] font-semibold">
+                  Lupa clock out {formatDateWIB(day.workDate)}
+                  <span className="block text-xs font-normal text-muted-foreground tabular-nums">
+                    Masuk {formatTimeWIB(day.clockInAt)}
+                  </span>
+                </span>
+                <CorrectionDialog
+                  recordId={day.id}
+                  workDate={day.workDate}
+                  clockInAt={day.clockInAt}
+                />
+              </li>
+            ))}
+            {corrections.map((item) => (
+              <li key={item.id} className="flex items-center gap-3 px-3.5 py-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700">
+                  <Icon icon={Clock01Icon} className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1 text-[0.8125rem] font-semibold">
+                  {formatDateWIB(item.workDate)}, pulang {formatTimeWIB(item.clockOutAt)}
+                  <span className="block truncate text-xs font-normal text-muted-foreground">
+                    {item.decisionNote ?? item.reason}
                   </span>
                 </span>
                 <span

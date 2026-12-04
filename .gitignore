@@ -9,10 +9,9 @@ build/
 next-env.d.ts
 *.tsbuildinfo
 
-# env: semua file env diabaikan kecuali contoh
+# env
 .env
 .env*
-!.env.example
 
 # akun dan link layanan
 .vercel/

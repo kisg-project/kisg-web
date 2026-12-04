@@ -1,11 +1,14 @@
 export { AttendanceQueueSync } from "./components/attendance-queue-sync";
 export { ClockFlow } from "./components/clock-flow";
 export { ClockPlaces } from "./components/clock-places";
+export { CorrectionCard } from "./components/correction-card";
+export { CorrectionDialog } from "./components/correction-dialog";
 export { FlexibleLocationList } from "./components/flexible-location-list";
 export { WorkReportForm } from "./components/work-report-form";
 export {
   getAttendanceOverview,
   getAttendanceTrend,
+  getCorrectionsByIds,
   getExceptionsByIds,
   getMyAttendance,
   getMyWorkReports,
@@ -19,6 +22,8 @@ export {
   type AttendanceDay,
   type AttendanceOverview,
   type AttendanceTrendDay,
+  type CorrectionRequest,
+  type MyCorrection,
   type FlexibleLocationRow,
   type OverviewEmployee,
   type OverviewException,

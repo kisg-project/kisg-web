@@ -31,6 +31,12 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   lead_sla_lewat: { icon: Clock01Icon, tone: "bg-danger-100 text-danger-700" },
   persetujuan_baru: { icon: Task01Icon, tone: "bg-violet-100 text-violet-700" },
   persetujuan_pengingat: { icon: Clock01Icon, tone: "bg-warning-100 text-warning-800" },
+  absen_belum_pulang: { icon: Clock01Icon, tone: "bg-orange-100 text-orange-700" },
+  koreksi_absen_diajukan: { icon: Task01Icon, tone: "bg-orange-100 text-orange-700" },
+  koreksi_absen_diputuskan: {
+    icon: CheckmarkCircle02Icon,
+    tone: "bg-primary-100 text-primary-700",
+  },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {

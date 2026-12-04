@@ -191,6 +191,8 @@ function EmployeeRow({ employee }: { employee: OverviewEmployee }) {
         ) : null}
         {day?.delayed ? <Chip tone="warning">Terkirim tertunda</Chip> : null}
         {day && !day.colorChecked ? <Chip tone="warning">Tanpa cek warna</Chip> : null}
+        {day?.corrected ? <Chip tone="primary">Jam pulang dikoreksi</Chip> : null}
+        {day?.forgotClockOut && !day.clockOutAt ? <Chip tone="warning">Lupa clock out</Chip> : null}
       </div>
       {day ? (
         <div className="lg:col-span-4">

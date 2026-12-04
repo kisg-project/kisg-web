@@ -33,6 +33,8 @@ export interface AttendanceDay {
   movedLocation: boolean;
   delayed: boolean;
   colorChecked: boolean;
+  forgotClockOut: boolean;
+  corrected: boolean;
 }
 
 export interface PendingException {
@@ -43,7 +45,7 @@ export interface PendingException {
 }
 
 const RECORD_SELECT =
-  "id, work_date, clock_in_at, late_minutes, clock_out_at, early_minutes, clock_in_location_id, clock_out_location_id, clock_in_lat, clock_in_lng, clock_out_lat, clock_out_lng, clock_in_flexible, clock_out_flexible, clock_in_area, clock_out_area, clock_in_delayed, clock_out_delayed, clock_in_liveness, clock_out_liveness, clock_in:work_locations!attendance_records_clock_in_location_id_fkey(name, kind), clock_out:work_locations!attendance_records_clock_out_location_id_fkey(name, kind)";
+  "id, work_date, clock_in_at, late_minutes, clock_out_at, early_minutes, clock_in_location_id, clock_out_location_id, clock_in_lat, clock_in_lng, clock_out_lat, clock_out_lng, clock_in_flexible, clock_out_flexible, clock_in_area, clock_out_area, clock_in_delayed, clock_out_delayed, clock_in_liveness, clock_out_liveness, forgot_clock_out, clock_out_correction_id, clock_in:work_locations!attendance_records_clock_in_location_id_fkey(name, kind), clock_out:work_locations!attendance_records_clock_out_location_id_fkey(name, kind)";
 
 type RecordRow = {
   id: string;
@@ -66,6 +68,8 @@ type RecordRow = {
   clock_out_delayed: boolean;
   clock_in_liveness: "warna" | "kedip" | null;
   clock_out_liveness: "warna" | "kedip" | null;
+  forgot_clock_out: boolean;
+  clock_out_correction_id: string | null;
   clock_in: { name: string; kind: "kantor" | "proyek" } | null;
   clock_out: { name: string; kind: "kantor" | "proyek" } | null;
 };
@@ -98,17 +102,34 @@ function toDay(row: RecordRow): AttendanceDay {
     ),
     delayed: row.clock_in_delayed || row.clock_out_delayed,
     colorChecked: row.clock_in_liveness !== "kedip" && row.clock_out_liveness !== "kedip",
+    forgotClockOut: row.forgot_clock_out,
+    corrected: row.clock_out_correction_id !== null,
   };
 }
+
+export interface MyCorrection {
+  id: string;
+  recordId: string;
+  workDate: string;
+  clockOutAt: string;
+  reason: string;
+  status: "menunggu" | "disetujui" | "ditolak";
+  decisionNote: string | null;
+}
+
+export const CORRECTION_WINDOW_DAYS = 30;
 
 export async function getMyAttendance(userId: string): Promise<{
   today: AttendanceDay | null;
   history: AttendanceDay[];
   exceptions: PendingException[];
+  needsCorrection: AttendanceDay[];
+  corrections: MyCorrection[];
 }> {
   const supabase = await createSupabaseServerClient();
   const today = todayWib();
-  const [records, exceptions] = await Promise.all([
+  const since = addDays(today, -CORRECTION_WINDOW_DAYS);
+  const [records, exceptions, open, corrections] = await Promise.all([
     supabase
       .from("attendance_records")
       .select(RECORD_SELECT)
@@ -121,9 +142,35 @@ export async function getMyAttendance(userId: string): Promise<{
       .eq("user_id", userId)
       .eq("work_date", today)
       .order("requested_at", { ascending: false }),
+    supabase
+      .from("attendance_records")
+      .select(RECORD_SELECT)
+      .eq("user_id", userId)
+      .is("clock_out_at", null)
+      .lt("work_date", today)
+      .gte("work_date", since)
+      .order("work_date", { ascending: false }),
+    supabase
+      .from("attendance_corrections")
+      .select("id, record_id, work_date, clock_out_at, reason, status, decision_note")
+      .eq("user_id", userId)
+      .gte("work_date", since)
+      .order("created_at", { ascending: false }),
   ]);
   if (records.error) throw new Error(`Gagal memuat absensi: ${records.error.message}`);
   const days = (records.data as unknown as RecordRow[]).map(toDay);
+  const myCorrections: MyCorrection[] = (corrections.data ?? []).map((row) => ({
+    id: row.id,
+    recordId: row.record_id,
+    workDate: row.work_date,
+    clockOutAt: row.clock_out_at,
+    reason: row.reason,
+    status: row.status,
+    decisionNote: row.decision_note,
+  }));
+  const waiting = new Set(
+    myCorrections.filter((row) => row.status === "menunggu").map((row) => row.recordId),
+  );
   return {
     today: days.find((day) => day.workDate === today) ?? null,
     history: days.filter((day) => day.workDate !== today).slice(0, 7),
@@ -133,7 +180,48 @@ export async function getMyAttendance(userId: string): Promise<{
       requestedAt: row.requested_at,
       status: row.status,
     })),
+    needsCorrection: ((open.data ?? []) as unknown as RecordRow[])
+      .map(toDay)
+      .filter((day) => !waiting.has(day.id)),
+    corrections: myCorrections,
   };
+}
+
+export interface CorrectionRequest {
+  id: string;
+  userName: string;
+  workDate: string;
+  clockInAt: string;
+  clockOutAt: string;
+  reason: string;
+  status: "menunggu" | "disetujui" | "ditolak";
+}
+
+export async function getCorrectionsByIds(ids: readonly string[]): Promise<CorrectionRequest[]> {
+  if (ids.length === 0) return [];
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("attendance_corrections")
+    .select(
+      "id, user_id, work_date, clock_out_at, reason, status, record:attendance_records!attendance_corrections_record_id_fkey(clock_in_at)",
+    )
+    .in("id", [...ids])
+    .order("created_at");
+  if (error) throw new Error(`Koreksi gagal dimuat: ${error.message}`);
+  const { data: people } = await admin
+    .from("profiles")
+    .select("id, full_name, email")
+    .in("id", [...new Set(data.map((row) => row.user_id))]);
+  const nameOf = new Map((people ?? []).map((row) => [row.id, row.full_name || row.email]));
+  return data.map((row) => ({
+    id: row.id,
+    userName: nameOf.get(row.user_id) ?? "Karyawan",
+    workDate: row.work_date,
+    clockInAt: row.record.clock_in_at,
+    clockOutAt: row.clock_out_at,
+    reason: row.reason,
+    status: row.status,
+  }));
 }
 
 export interface WorkLocation {
