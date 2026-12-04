@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { UserSwitchIcon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { CRM_MANAGER_ROLES } from "@/config/crm";
 import { PORTAL_AREAS, ROLE_HOME } from "@/config/portal";
 import { requirePortalUser } from "@/features/auth";
-import { AddLeadDialog, LeadBoard, SlaDialog } from "@/features/crm";
-import { getSlaMinutes, listLeads } from "@/features/crm/server";
+import { AddLeadDialog, AvailabilitySwitch, LeadBoard, SlaDialog } from "@/features/crm";
+import { getMyAvailability, getSlaMinutes, listLeads } from "@/features/crm/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { HomeIntro } from "../_components/module-placeholder";
 import { ShortcutSection } from "../_components/shortcut-section";
@@ -33,12 +36,28 @@ export default async function CrmPage() {
   );
   const canSetSla = user.roles.includes("owner") || user.roles.includes("admin");
 
-  const [leads, projects, slaMinutes] = worksLeads
-    ? await Promise.all([listLeads(), projectChoices(), getSlaMinutes()])
-    : [[], [], 0];
+  const receivesLeads = user.roles.includes("marketing");
+  const [leads, projects, slaMinutes, available] = worksLeads
+    ? await Promise.all([
+        listLeads(),
+        projectChoices(),
+        getSlaMinutes(),
+        receivesLeads ? getMyAvailability(user.id) : Promise.resolve(true),
+      ])
+    : [[], [], 0, true];
 
   const actions = worksLeads ? (
     <>
+      {receivesLeads ? <AvailabilitySwitch acceptsLeads={available} /> : null}
+      {manager ? (
+        <Link
+          href="/portal/crm/distribusi"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        >
+          <Icon icon={UserSwitchIcon} size={18} />
+          Pembagian lead
+        </Link>
+      ) : null}
       {canSetSla ? <SlaDialog minutes={slaMinutes} /> : null}
       <AddLeadDialog projects={projects} />
     </>

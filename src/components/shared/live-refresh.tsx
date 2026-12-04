@@ -25,6 +25,7 @@ const TABLES = [
   "approval_tasks",
   "approval_delegations",
   "approval_flow_steps",
+  "crm_marketing_settings",
 ] as const;
 
 const PAUSE_ATTRIBUTE = "data-tahan-langsung";

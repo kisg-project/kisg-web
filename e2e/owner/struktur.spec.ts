@@ -20,7 +20,7 @@ async function activeHolders(code: string, userId: string) {
   return data ?? [];
 }
 
-test.describe("Struktur organisasi", () => {
+test.describe("Struktur perusahaan", () => {
   test.use({ storageState: storageStateFor("owner") });
 
   test("lepas, pasang, dan atur pelimpahan jabatan", async ({ page }) => {
@@ -29,7 +29,7 @@ test.describe("Struktur organisasi", () => {
 
     await page.goto("/portal/owner/struktur");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Struktur organisasi" }),
+      page.getByRole("heading", { level: 1, name: "Struktur perusahaan" }),
     ).toBeVisible();
     const finance = page.getByRole("region", { name: "Keuangan dan akuntansi" });
     const row = finance.getByRole("listitem", { name: "Staf Pajak", exact: true });

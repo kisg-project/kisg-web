@@ -58,6 +58,13 @@ export async function expectNoA11yViolations(page: Page, options: { exclude?: st
       element.getAnimations().every((animation) => animation.playState !== "running"),
     ),
   );
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("[data-sonner-toast]")].every((toast) =>
+      toast
+        .getAnimations({ subtree: true })
+        .every((animation) => animation.playState !== "running"),
+    ),
+  );
   const results = await builder.analyze();
   const summary = results.violations.map(
     (violation) =>

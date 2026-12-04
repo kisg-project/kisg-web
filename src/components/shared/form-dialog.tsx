@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Alert02Icon, Loading03Icon, PencilEdit01Icon } from "@hugeicons/core-free-icons";
 import { Icon, type AppIcon } from "@/components/shared/icon";
+import { useSwipeClose } from "@/components/shared/use-swipe-close";
 
 export type DialogTone = "primary" | "danger";
 const TONE: Record<DialogTone, { band: string; chip: string; ring: string }> = {
@@ -20,9 +21,6 @@ const TONE: Record<DialogTone, { band: string; chip: string; ring: string }> = {
     ring: "border-danger-200/70 dark:border-danger-800/50",
   },
 };
-
-const CLOSE_DISTANCE = 110;
-const CLOSE_VELOCITY = 0.6;
 
 export function FormDialog({
   open,
@@ -47,40 +45,13 @@ export function FormDialog({
 }) {
   const style = TONE[tone];
   const sheet = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ startY: number; startTime: number; offset: number } | null>(null);
-
-  const setOffset = (offset: number, animate: boolean) => {
-    const element = sheet.current;
-    if (!element) return;
-    element.style.transition = animate ? "transform 200ms cubic-bezier(0.32, 0.72, 0, 1)" : "none";
-    element.style.transform = offset > 0 ? `translateY(${String(offset)}px)` : "";
-  };
-
-  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (busy || !window.matchMedia("(max-width: 639px)").matches) return;
-    drag.current = { startY: event.clientY, startTime: performance.now(), offset: 0 };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    drag.current.offset = Math.max(0, event.clientY - drag.current.startY);
-    setOffset(drag.current.offset, false);
-  };
-  const onPointerEnd = () => {
-    const current = drag.current;
-    drag.current = null;
-    if (!current) return;
-    const velocity = current.offset / Math.max(1, performance.now() - current.startTime);
-    if (current.offset > CLOSE_DISTANCE || velocity > CLOSE_VELOCITY) {
-      setOffset(window.innerHeight, true);
-      window.setTimeout(() => {
-        onOpenChange(false);
-        setOffset(0, false);
-      }, 180);
-    } else {
-      setOffset(0, true);
-    }
-  };
+  const swipe = useSwipeClose(
+    sheet,
+    () => {
+      onOpenChange(false);
+    },
+    busy,
+  );
 
   return (
     <DialogPrimitive.Root
@@ -112,10 +83,7 @@ export function FormDialog({
               "relative isolate shrink-0 touch-none overflow-hidden rounded-t-[1.75rem] px-5 pt-3 pb-5 sm:px-6 sm:pt-6",
               style.band,
             )}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerEnd}
-            onPointerCancel={onPointerEnd}
+            {...swipe}
           >
             <span
               aria-hidden="true"
