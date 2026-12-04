@@ -370,3 +370,10 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 |---|---|---|
 | `lead_appointments` | `lead_id`, `kind lead_appointment_kind` (survei, pertemuan), `starts_at`, `location`, `note`, `status lead_appointment_status`, `outcome`, `assigned_to`, `client_id` (idempotensi), `completed_at`, `reminded_at` | dibaca mengikuti akses lead, ditulis server. `crm_agenda_sweep` (pg_cron tiap 5 menit) mengirim pengingat `janji_temu_pengingat` 60 menit sebelumnya |
 | `lead_tasks` | `lead_id`, `title` (3 sampai 160 karakter), `due_at`, `done_at`, `assigned_to`, `client_id`, `reminded_at` | dibaca mengikuti akses lead, ditulis server. Pengingat `tugas_jatuh_tempo` saat tenggat lewat |
+
+## Stok dan hold unit
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `units` (tambahan) | `cluster`, `position unit_position` (standar, hook, depan_taman), `excess_land_area`, `hold_lead_id`, `hold_note` | hold hanya lewat `hold_unit` (kunci baris, batas per orang) dan `release_unit_hold` (penahan atau manajer). `release_expired_holds` (pg_cron tiap 5 menit) mengembalikan unit ke tersedia dan memberi tahu penahan |
+| `unit_settings` | `hold_hours` (1 sampai 168), `max_holds_per_person` (1 sampai 20) | satu baris, dibaca staf, diubah owner |

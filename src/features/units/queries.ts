@@ -1,0 +1,110 @@
+﻿import "server-only";
+import type { UnitPosition, UnitStatus } from "@/config/units";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export interface StockUnit {
+  id: string;
+  projectId: string;
+  projectName: string;
+  code: string;
+  cluster: string | null;
+  block: string;
+  number: string;
+  unitTypeId: string | null;
+  typeName: string | null;
+  landArea: number | null;
+  buildingArea: number | null;
+  excessLandArea: number;
+  position: UnitPosition;
+  facing: string | null;
+  price: number | null;
+  status: UnitStatus;
+  holdExpiresAt: string | null;
+  heldBy: string | null;
+  heldByName: string | null;
+  holdNote: string | null;
+}
+
+export interface UnitStock {
+  units: StockUnit[];
+  summary: Record<UnitStatus, number> & { inventoryValue: number };
+  projects: { id: string; name: string }[];
+  types: { id: string; projectId: string; name: string }[];
+  settings: { holdHours: number; maxHoldsPerPerson: number };
+}
+
+export async function getUnitStock(filter: {
+  projectId?: string;
+  status?: UnitStatus;
+}): Promise<UnitStock> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from("units")
+    .select(
+      "id, project_id, code, cluster, block, number, unit_type_id, land_area, building_area, excess_land_area, position, facing, price, status, hold_expires_at, held_by, hold_note",
+    )
+    .is("deleted_at", null)
+    .order("block")
+    .order("number");
+  if (filter.projectId) query = query.eq("project_id", filter.projectId);
+  const [units, projects, types, settings] = await Promise.all([
+    query,
+    supabase.from("projects").select("id, name").is("deleted_at", null).order("sort_order"),
+    supabase
+      .from("unit_types")
+      .select("id, project_id, name")
+      .is("deleted_at", null)
+      .order("sort_order"),
+    supabase.from("unit_settings").select("hold_hours, max_holds_per_person").maybeSingle(),
+  ]);
+  if (units.error) throw new Error(`Stok unit gagal dimuat: ${units.error.message}`);
+  const holders = [...new Set(units.data.flatMap((row) => (row.held_by ? [row.held_by] : [])))];
+  const { data: people } = holders.length
+    ? await supabase.from("profiles").select("id, full_name, email").in("id", holders)
+    : { data: [] };
+  const nameOf = new Map((people ?? []).map((row) => [row.id, row.full_name || row.email]));
+  const projectName = new Map((projects.data ?? []).map((row) => [row.id, row.name]));
+  const typeName = new Map((types.data ?? []).map((row) => [row.id, row.name]));
+  const all: StockUnit[] = units.data.map((row) => ({
+    id: row.id,
+    projectId: row.project_id,
+    projectName: projectName.get(row.project_id) ?? "Proyek",
+    code: row.code,
+    cluster: row.cluster,
+    block: row.block,
+    number: row.number,
+    unitTypeId: row.unit_type_id,
+    typeName: row.unit_type_id ? (typeName.get(row.unit_type_id) ?? null) : null,
+    landArea: row.land_area,
+    buildingArea: row.building_area,
+    excessLandArea: row.excess_land_area,
+    position: row.position,
+    facing: row.facing,
+    price: row.price,
+    status: row.status,
+    holdExpiresAt: row.hold_expires_at,
+    heldBy: row.held_by,
+    heldByName: row.held_by ? (nameOf.get(row.held_by) ?? null) : null,
+    holdNote: row.hold_note,
+  }));
+  const summary = { tersedia: 0, hold: 0, booking: 0, terjual: 0, inventoryValue: 0 };
+  for (const unit of all) {
+    summary[unit.status] += 1;
+    if (unit.status === "tersedia" || unit.status === "hold")
+      summary.inventoryValue += unit.price ?? 0;
+  }
+  return {
+    units: filter.status ? all.filter((unit) => unit.status === filter.status) : all,
+    summary,
+    projects: projects.data ?? [],
+    types: (types.data ?? []).map((row) => ({
+      id: row.id,
+      projectId: row.project_id,
+      name: row.name,
+    })),
+    settings: {
+      holdHours: settings.data?.hold_hours ?? 24,
+      maxHoldsPerPerson: settings.data?.max_holds_per_person ?? 3,
+    },
+  };
+}

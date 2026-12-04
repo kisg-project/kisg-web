@@ -20,6 +20,8 @@ const TABLES = [
   "lead_assignments",
   "lead_appointments",
   "lead_tasks",
+  "units",
+  "unit_settings",
   "crm_settings",
   "departments",
   "positions",

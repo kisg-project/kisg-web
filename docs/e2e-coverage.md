@@ -330,3 +330,11 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 |---|---|---|---|
 | Owner tanpa sidik jari menyetujui dengan foto wajah: cap bermetode `wajah` dan cek wajah `tanda_tangan` tercatat, axe | `owner/persetujuan-wajah.spec.ts` | PWA | Ditulis |
 | Owner tanpa sidik jari dan wajah diarahkan ke Akun saya, mendaftarkan wajah (akun yang tidak wajib absen), status Wajah terdaftar tampil | `owner/persetujuan-wajah.spec.ts` | PWA | Ditulis |
+
+### Stok unit (`e2e/crm/unit.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Manajer menambah unit (validasi, tersimpan di database), marketing menahan unit dengan catatan, marketing lain tidak bisa menahan atau melepas, penahan melepas hold, axe dan responsif | `crm/unit.spec.ts` | PWA | Ditulis |
+| Marketing tidak melihat tombol tambah unit dan aturan hold, owner mengubah aturan hold dengan validasi | `crm/unit.spec.ts` | PWA | Ditulis |
+| Database stok unit: hold 24 jam, batas hold per orang, unit yang sudah di-hold tidak bisa di-hold lagi, hanya penahan atau manajer yang melepas, pelepasan otomatis dengan notifikasi, aturan hanya diubah owner | `supabase/tests/database/25_unit_stock.test.sql` | PWA | Ditulis |
