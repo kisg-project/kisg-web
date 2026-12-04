@@ -59,9 +59,9 @@ case ",$labels," in
   *",e2e:full,"*) full_e2e=yes ;;
 esac
 if [ "$full_e2e" = "yes" ]; then
-  for shard in 1 2 3; do require_check "e2e ($shard/3)"; done
+  for shard in 1 2 3 4 5; do require_check "e2e ($shard/5)"; done
 else
-  for shard in 1 2 3; do require_check "e2e chromium ($shard/3)"; done
+  for shard in 1 2 3 4 5; do require_check "e2e chromium ($shard/5)"; done
 fi
 
 echo "OK    PR #$pr ($head -> $base) siap di-merge"
