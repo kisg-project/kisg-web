@@ -1,4 +1,4 @@
-﻿begin;
+begin;
 create extension if not exists pgtap with schema extensions;
 select plan(13);
 
@@ -43,7 +43,9 @@ insert into public.face_templates (user_id, template, model, photo_path, consent
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000002301', true);
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000002301", "role": "authenticated"}', true);
-select is((select count(*)::integer from public.face_templates), 0, 'sidik wajah tidak pernah terbaca client');
+select throws_ok(
+  $$select count(*) from public.face_templates$$, '42501', null, 'sidik wajah tidak pernah terbaca client'
+);
 select throws_ok(
   $$insert into public.face_checks (user_id, photo_path, purpose, score, matched)
     values ('00000000-0000-4000-8000-000000002301',

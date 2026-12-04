@@ -6,7 +6,7 @@ import { useAction } from "next-safe-action/hooks";
 import { Avatar } from "@/components/shared/avatar";
 import { ConfirmDialog, FormDialog, FormDialogFooter } from "@/components/shared/form-dialog";
 import { ResetFingerprintButton } from "@/features/approvals";
-import { ResetFaceButton } from "@/features/attendance";
+import { ResetFaceButton } from "@/features/attendance/client";
 import { isInvitableRole, ROLE_LABELS, type AppRole } from "@/config/roles";
 import { formatDateWIB } from "@/lib/format";
 import {

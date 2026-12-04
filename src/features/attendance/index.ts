@@ -2,7 +2,6 @@ export { AttendanceQueueSync } from "./components/attendance-queue-sync";
 export { ClockFlow } from "./components/clock-flow";
 export { ClockPlaces } from "./components/clock-places";
 export { FaceEnroll } from "./components/face-enroll";
-export { ResetFaceButton } from "./components/reset-face-button";
 export { CorrectionCard } from "./components/correction-card";
 export { CorrectionDialog } from "./components/correction-dialog";
 export { FlexibleLocationList } from "./components/flexible-location-list";
