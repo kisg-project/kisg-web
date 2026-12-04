@@ -1,9 +1,9 @@
-import { randomInt } from "node:crypto";
+﻿import { randomInt } from "node:crypto";
 import type { Browser, Page } from "@playwright/test";
 import { createPortalUser, E2E_PASSWORD, uniqueEmail, type TestUser } from "../factories/users";
 import { linkFrom, waitForEmail } from "../fixtures/mailpit";
 import { adminClient } from "../fixtures/supabase";
-import { expectNoA11yViolations, expectResponsive } from "../fixtures/test";
+import { expectNoA11yViolations, expectNotFound, expectResponsive } from "../fixtures/test";
 import { expect, loginViaForm, storageStateFor, test } from "../fixtures/portal";
 
 const INVITE_SUBJECT = "Undangan akun Portal Agen KIS Group";
@@ -54,10 +54,13 @@ async function agentLogin(browser: Browser, user: TestUser): Promise<Page> {
 }
 
 test.describe("Portal agen", () => {
-  test("portal nonaktif: alamat agen 404 dan agen tidak bisa masuk", async ({ page }) => {
+  test("portal nonaktif: alamat agen 404 dan agen tidak bisa masuk", async ({
+    page,
+    consoleErrors,
+  }) => {
     await setPortal(false);
     await page.goto("/agen/login");
-    await expect(page.getByRole("heading", { name: "Halaman tidak ditemukan" })).toBeVisible();
+    await expectNotFound(page, consoleErrors);
     await expect(page.getByLabel("Email")).toHaveCount(0);
   });
 
