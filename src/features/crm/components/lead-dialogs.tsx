@@ -29,6 +29,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import {
   LEAD_ACTIVITY_LABEL,
+  LEAD_LOST_REASON_LABEL,
+  LEAD_LOST_REASONS,
   LEAD_SOURCE_LABEL,
   LEAD_STAGE_LABEL,
   LEAD_STAGES,
@@ -257,9 +259,10 @@ export function StageDialog({ leadId, stage }: { leadId: string; stage: LeadStag
   const [open, setOpen] = useState(false);
   const form = useForm<ChangeStageInput>({
     resolver: zodResolver(changeStageSchema),
-    defaultValues: { leadId, stage, lostReason: "" },
+    defaultValues: { leadId, stage, lostReasonCode: null, lostReason: "" },
   });
   const chosen = useWatch({ control: form.control, name: "stage" });
+  const reason = useWatch({ control: form.control, name: "lostReasonCode" });
   const { execute, result, isExecuting, reset } = useAction(changeStageAction, {
     onSuccess() {
       toast.success("Tahap tersimpan.");
@@ -270,7 +273,7 @@ export function StageDialog({ leadId, stage }: { leadId: string; stage: LeadStag
   const close = () => {
     setOpen(false);
     reset();
-    form.reset({ leadId, stage, lostReason: "" });
+    form.reset({ leadId, stage, lostReasonCode: null, lostReason: "" });
   };
   return (
     <FormDialog
@@ -317,16 +320,40 @@ export function StageDialog({ leadId, stage }: { leadId: string; stage: LeadStag
           )}
         />
         {chosen === "batal" ? (
-          <div className="grid gap-1.5">
-            <Label htmlFor="lead-alasan-batal">Alasan batal</Label>
-            <Textarea
-              id="lead-alasan-batal"
-              rows={3}
-              aria-invalid={form.formState.errors.lostReason ? true : undefined}
-              {...form.register("lostReason")}
+          <>
+            <Controller
+              control={form.control}
+              name="lostReasonCode"
+              render={({ field, fieldState }) => (
+                <SelectField
+                  id="lead-alasan-batal"
+                  label="Alasan batal"
+                  value={field.value ?? undefined}
+                  onChange={field.onChange}
+                  placeholder="Pilih alasan"
+                  error={fieldState.error?.message}
+                >
+                  {LEAD_LOST_REASONS.map((item) => (
+                    <SelectItem key={item} value={item} className="min-h-10">
+                      {LEAD_LOST_REASON_LABEL[item]}
+                    </SelectItem>
+                  ))}
+                </SelectField>
+              )}
             />
-            <FieldError message={form.formState.errors.lostReason?.message} />
-          </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="lead-keterangan-batal">
+                {reason === "lainnya" ? "Keterangan" : "Keterangan (opsional)"}
+              </Label>
+              <Textarea
+                id="lead-keterangan-batal"
+                rows={3}
+                aria-invalid={form.formState.errors.lostReason ? true : undefined}
+                {...form.register("lostReason")}
+              />
+              <FieldError message={form.formState.errors.lostReason?.message} />
+            </div>
+          </>
         ) : null}
         <ServerError message={result.serverError} />
         <FormDialogFooter busy={isExecuting} onCancel={close} saveLabel="Simpan tahap" />

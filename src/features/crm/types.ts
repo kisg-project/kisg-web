@@ -2,8 +2,10 @@ import type {
   DistributionStatus,
   LeadActivityType,
   LeadAssignmentReason,
+  LeadLostReason,
   LeadSource,
   LeadStage,
+  LeadTemperature,
 } from "@/config/crm";
 
 export interface LeadSummary {
@@ -13,6 +15,8 @@ export interface LeadSummary {
   projectName: string | null;
   source: LeadSource;
   stage: LeadStage;
+  temperature: LeadTemperature | null;
+  tags: string[];
   ownerId: string | null;
   ownerName: string | null;
   slaDueAt: string | null;
@@ -37,6 +41,7 @@ export interface LeadDetail extends LeadSummary {
   sourceDetail: string | null;
   note: string | null;
   lostReason: string | null;
+  lostReasonCode: LeadLostReason | null;
   timeline: LeadTimelineItem[];
 }
 
@@ -54,4 +59,12 @@ export interface DistributionRow {
   todayCount: number;
   status: DistributionStatus;
   awayUntil: string | null;
+}
+
+export interface WaTemplate {
+  id: string;
+  stage: LeadStage | null;
+  title: string;
+  body: string;
+  sortOrder: number;
 }

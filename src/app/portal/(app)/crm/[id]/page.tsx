@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Call02Icon, MessageMultiple01Icon } from "@hugeicons/core-free-icons";
+import { Call02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { CRM_MANAGER_ROLES, LEAD_SOURCE_LABEL } from "@/config/crm";
 import { requirePortalUser } from "@/features/auth";
 import {
   ActivityDialog,
+  LeadLabelsDialog,
   LeadTimeline,
   ReassignDialog,
   SlaChip,
   StageBadge,
   StageDialog,
+  TagList,
+  TemperatureBadge,
+  WhatsAppDialog,
+  lostReasonText,
 } from "@/features/crm";
-import { getLead, listAssignableMarketing } from "@/features/crm/server";
-import { formatDateTimeWIB, formatPhoneDisplay, toWhatsAppNumber } from "@/lib/format";
+import { getLead, listAssignableMarketing, listWaTemplates } from "@/features/crm/server";
+import { formatDateTimeWIB, formatPhoneDisplay } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Detail lead" };
 
@@ -29,7 +34,11 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
   const manager = user.roles.some((role) =>
     (CRM_MANAGER_ROLES as readonly string[]).includes(role),
   );
-  const marketing = manager ? await listAssignableMarketing() : [];
+  const [marketing, templates] = await Promise.all([
+    manager ? listAssignableMarketing() : Promise.resolve([]),
+    listWaTemplates(),
+  ]);
+  const lostReason = lostReasonText(lead.lostReasonCode, lead.lostReason);
   const contact =
     "hit-44 flex h-9 items-center gap-1.5 rounded-full border border-(--line-strong) bg-card px-3 text-xs font-medium transition-colors hover:bg-(--band-soft) motion-safe:active:scale-95";
 
@@ -60,15 +69,18 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
               <Icon icon={Call02Icon} size={16} />
               Telepon
             </a>
-            <a
-              href={`https://wa.me/${toWhatsAppNumber(lead.phone)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <WhatsAppDialog
+              leadId={lead.id}
+              phone={lead.phone}
+              stage={lead.stage}
+              templates={templates}
+              values={{
+                nama: lead.fullName,
+                proyek: lead.projectName ?? "proyek KIS Group",
+                marketing: user.fullName,
+              }}
               className={contact}
-            >
-              <Icon icon={MessageMultiple01Icon} size={16} />
-              WhatsApp
-            </a>
+            />
           </>
         }
       />
@@ -84,6 +96,7 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
             </h2>
             <div className="flex flex-wrap items-center gap-1.5">
               <StageBadge stage={lead.stage} />
+              <TemperatureBadge temperature={lead.temperature} />
               <SlaChip lead={lead} />
             </div>
           </div>
@@ -94,10 +107,18 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
                 <dd className="break-words">{value}</dd>
               </div>
             ))}
-            {lead.lostReason ? (
+            {lead.tags.length > 0 ? (
+              <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
+                <dt className="text-muted-foreground">Tag</dt>
+                <dd>
+                  <TagList tags={lead.tags} label="Tag lead" />
+                </dd>
+              </div>
+            ) : null}
+            {lostReason ? (
               <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
                 <dt className="text-muted-foreground">Alasan batal</dt>
-                <dd className="break-words">{lead.lostReason}</dd>
+                <dd className="break-words">{lostReason}</dd>
               </div>
             ) : null}
             {lead.note ? (
@@ -109,6 +130,7 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
           </dl>
           <div className="flex flex-wrap gap-2 border-t border-(--line-strong) pt-3">
             <StageDialog leadId={lead.id} stage={lead.stage} />
+            <LeadLabelsDialog leadId={lead.id} temperature={lead.temperature} tags={lead.tags} />
             {manager ? (
               <ReassignDialog
                 leadId={lead.id}
