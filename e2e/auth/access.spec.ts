@@ -71,6 +71,9 @@ for (const role of ROLES_UNDER_TEST) {
       } else {
         await nav.getByRole("button", { name: "Lainnya" }).click();
         const sheet = page.getByRole("dialog", { name: "Lainnya" });
+        await expect(sheet).toBeVisible();
+        await page.mouse.click(5, 5);
+        await expect(sheet).toBeVisible();
         const shown = new Set(items.map((item) => item.href));
         const more = railItems([role], role).filter((item) => !shown.has(item.href));
         const moreNav = sheet.getByRole("navigation", { name: "Menu lainnya" });
@@ -87,6 +90,13 @@ for (const role of ROLES_UNDER_TEST) {
         await expect(sheet.getByRole("switch", { name: "Mode gelap" })).toBeVisible();
         await expect(sheet.getByRole("button", { name: "Keluar" })).toBeVisible();
         await expectNoA11yViolations(page);
+        const grip = await sheet.getByRole("heading", { name: "Lainnya" }).boundingBox();
+        if (!grip) throw new Error("Judul sheet Lainnya tidak terlihat.");
+        await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(grip.x + grip.width / 2, grip.y + 260, { steps: 8 });
+        await page.mouse.up();
+        await expect(sheet).toBeHidden();
       }
       await expect(page.getByRole("button", { name: "Buka semua menu" })).toHaveCount(0);
       await expect(
