@@ -79,12 +79,17 @@ declare
   v_photo text;
   v_score real;
 begin
-  if (select auth.uid()) is null
+  if current_setting('role', true) is distinct from 'authenticated'
      or not coalesce((select required from public.face_settings where id), false) then
     return new;
   end if;
   if tg_op = 'INSERT' then
+    if new.clock_in_exception_id is not null then
+      return new;
+    end if;
     v_photo := new.clock_in_photo_path;
+  elsif new.clock_out_exception_id is not null then
+    return new;
   elsif new.clock_out_photo_path is distinct from old.clock_out_photo_path
         and new.clock_out_photo_path is not null then
     v_photo := new.clock_out_photo_path;
