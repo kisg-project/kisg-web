@@ -7,10 +7,11 @@ Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terba
 Sudah selesai dikerjakan, CI sedang berjalan atau menunggu giliran merge.
 
 - CRM: jadwal survei dan janji temu dengan pengingat dan hasil, tugas follow-up dengan tenggat, agenda 7 hari di halaman CRM (#74)
-- Cek mesin wajah otomatis setelah setiap deploy, versi production dikembalikan kalau mesin wajah gagal (#75)
+- Cek mesin wajah otomatis setelah setiap deploy dan perbaikan paket sharp serta ONNX Runtime di build production (#75)
 
 ## 4 Desember 2026
 
+- Pencocokan wajah sementara tidak wajib sampai mesin wajah terbukti jalan di production; absen tetap dengan foto, cek keaslian, dan GPS (#76)
 - Pengenal wajah absensi: daftar wajah sekali dengan persetujuan, pencocokan di server, sidik wajah terenkripsi, wajah unik per karyawan, absen ditolak kalau wajah tidak cocok lalu bisa diajukan ke atasan, owner bisa mereset (#73)
 - Sapaan header "Selamat ..., Nama!" tanpa emoji (#72)
 - Deploy aman: migrasi selalu diterapkan dulu, uji asap sebelum dan sesudah tayang dengan rollback otomatis, issue saat deploy gagal (#71)
