@@ -38,7 +38,7 @@ Saat repo privat, kuota 2.000 menit per bulan. Perkiraan dan pengamannya:
 | Lainnya | | | 200 |
 | **Total** | | | **sekitar 1.710** |
 
-Pengaman: `concurrency`, filter `paths`, push digabung, E2E per PR cukup Chromium, tiga browser hanya di PR berlabel `e2e:full` dan run mingguan.
+Pengaman: `concurrency`, filter `paths`, push digabung, E2E per PR cukup Chromium (5 shard paralel selama repo publik; saat repo kembali privat, evaluasi ulang karena setiap shard menyalakan Supabase sendiri), tiga browser hanya di PR berlabel `e2e:full` dan run mingguan.
 
 ## Risiko teknis
 - Vercel Hobby melarang pemakaian komersial. Kalau ditegur, project bisa dinonaktifkan.
