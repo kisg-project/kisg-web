@@ -153,7 +153,7 @@ returns table (
   type_name text,
   land_area numeric,
   building_area numeric,
-  position public.unit_position,
+  "position" public.unit_position,
   facing text,
   price bigint
 )
