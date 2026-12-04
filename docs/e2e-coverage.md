@@ -317,3 +317,9 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Jadwalkan survei (tersimpan di database dengan jam WIB benar), tampil di agenda 7 hari halaman CRM, hasil wajib ditulis lalu selesai dan tercatat di riwayat, tugas follow-up dibuat lalu ditandai selesai, axe dan responsif | `crm/agenda.spec.ts` | PWA | Ditulis |
 | Pengingat survei 20 menit lagi masuk lonceng marketing pemilik lead | `crm/agenda.spec.ts` | PWA | Ditulis |
 | Database agenda: pengingat survei dan tugas lewat tenggat sekali saja, akses mengikuti lead, client tidak bisa menulis langsung, pengingat tertutup untuk akun portal | `supabase/tests/database/24_crm_agenda.test.sql` | PWA | Ditulis |
+
+### Cek mesin wajah (`e2e/site/face-health.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| `/api/health/face` menjalankan model YuNet dan SFace asli di build production dan mengenali foto contoh, tanpa cache. Workflow deploy memanggilnya setelah tayang dan mengembalikan versi sebelumnya kalau gagal | `site/face-health.spec.ts` | PWA | Ditulis |
