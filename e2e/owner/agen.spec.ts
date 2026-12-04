@@ -1,4 +1,4 @@
-﻿import { randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import type { Browser, Page } from "@playwright/test";
 import { createPortalUser, E2E_PASSWORD, uniqueEmail, type TestUser } from "../factories/users";
 import { linkFrom, waitForEmail } from "../fixtures/mailpit";
@@ -45,11 +45,12 @@ async function createAgent(input: { complete?: boolean } = {}) {
   return { user, agentId: data.id };
 }
 
-async function agentLogin(browser: Browser, user: TestUser): Promise<Page> {
+async function agentLogin(browser: Browser, user: TestUser, signedIn = true): Promise<Page> {
   const context = await browser.newContext({ storageState: undefined });
   const page = await context.newPage();
   await page.goto("/agen/login");
   await loginViaForm(page, user);
+  if (signedIn) await expect(page).not.toHaveURL(/\/agen\/login/);
   return page;
 }
 
@@ -270,7 +271,7 @@ test.describe("Portal agen", () => {
     expect(agent?.is_active).toBe(false);
     expect(profile?.is_active).toBe(false);
 
-    const agentPage = await agentLogin(browser, user);
+    const agentPage = await agentLogin(browser, user, false);
     await expect(
       agentPage.getByRole("alert").filter({ hasText: /tidak aktif|salah/ }),
     ).toBeVisible();

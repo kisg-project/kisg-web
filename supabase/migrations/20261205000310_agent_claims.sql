@@ -1,4 +1,9 @@
-﻿alter table public.leads add column agent_id uuid references public.agents (id);
+alter table public.notifications drop constraint notifications_href_portal;
+alter table public.notifications add constraint notifications_href_app check (
+  href in ('/portal', '/agen') or href like '/portal/%' or href like '/agen/%'
+);
+
+alter table public.leads add column agent_id uuid references public.agents (id);
 create index leads_agent_idx on public.leads (agent_id) where agent_id is not null;
 
 create table public.agent_claims (
