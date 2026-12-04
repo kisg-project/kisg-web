@@ -1,9 +1,5 @@
 name: Deploy production
 
-# Setiap merge ke main langsung tayang (keputusan owner, tanpa staging). Urutannya dijaga di sini:
-# migrasi dan pengaturan Auth ke Supabase production dulu, baru build dan deploy Vercel production.
-# Halaman website di-prerender dari database, jadi build harus melihat skema yang sudah termigrasi.
-# Deploy Git otomatis Vercel untuk main dimatikan di vercel.json supaya tidak balapan dengan migrasi.
 on:
   push:
     branches: [main]
@@ -30,45 +26,30 @@ jobs:
       SUPABASE_PROJECT_REF: ${{ secrets.PRODUCTION_SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
-      - name: Ada perubahan database atau Auth?
-        id: changes
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          if [ "${{ github.event_name }}" != "push" ] || [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then
-            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if git diff --name-only "$BEFORE" HEAD | grep -Eq '^(supabase/migrations/|supabase/templates/|scripts/supabase-auth-config.mjs|\.github/workflows/deploy-production.yml)'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Tidak ada perubahan database. Migrasi dilewati."
-          fi
       - name: Cek konfigurasi
-        if: steps.changes.outputs.run == 'true'
         run: |
           for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
             if [ -z "${!name}" ]; then echo "::error::Secret $name belum diisi."; exit 1; fi
           done
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
-        if: steps.changes.outputs.run == 'true'
         with:
           version: 3.2.0
       - name: supabase db push ke production
-        if: steps.changes.outputs.run == 'true'
         run: |
-          supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
+          supabase db push --include-all --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
+      - name: Pastikan semua migrasi sudah diterapkan
+        run: |
+          pending="$(supabase migration list --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" \
+            | awk -F'|' 'NR>2 { gsub(/ /, "", $1); gsub(/ /, "", $2); if ($1 != "" && $2 == "") print $1 }')"
+          if [ -n "$pending" ]; then
+            echo "::error::Migrasi belum diterapkan di production: $pending"
+            exit 1
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: steps.changes.outputs.run == 'true'
         with:
           node-version: 24
       - name: Pengaturan Auth production
-        if: steps.changes.outputs.run == 'true'
         env:
-          # Domain asli terhubung ke Vercel sejak 21 November 2026. Tautan Auth (undangan, lupa password)
-          # kembali ke portal company.* dan CMS cms.*, jadi keduanya masuk daftar redirect.
           SITE_URL: https://kisgroup.co.id
           ADDITIONAL_REDIRECT_URLS: https://company.kisgroup.co.id/**,https://cms.kisgroup.co.id/**,https://www.kisgroup.co.id/**
           BREVO_SMTP_LOGIN: ${{ secrets.BREVO_SMTP_LOGIN }}
@@ -79,11 +60,12 @@ jobs:
     name: deploy
     needs: migrate
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -96,9 +78,46 @@ jobs:
           for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
             if [ -z "${!name}" ]; then echo "::error::Secret $name belum diisi."; exit 1; fi
           done
-      - name: Build dan deploy Vercel production
+      - name: Build Vercel production
         run: |
           npx --yes vercel@66.2.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel@66.2.0 build --prod --token="$VERCEL_TOKEN"
-          # Satu arsip tgz, bukan ribuan file: paket Hobby membatasi 5.000 unggahan file per hari.
-          npx --yes vercel@66.2.0 deploy --prebuilt --prod --archive=tgz --token="$VERCEL_TOKEN"
+      - name: Unggah tanpa menayangkan
+        id: upload
+        run: |
+          url="$(npx --yes vercel@66.2.0 deploy --prebuilt --prod --skip-domain --archive=tgz --token="$VERCEL_TOKEN")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Uji asap sebelum tayang
+        env:
+          TARGET: ${{ steps.upload.outputs.url }}
+        run: bash scripts/smoke-production.sh "$TARGET" / /proyek /berita /kontak
+      - name: Tayangkan
+        run: npx --yes vercel@66.2.0 promote "${{ steps.upload.outputs.url }}" --yes --token="$VERCEL_TOKEN"
+      - name: Uji asap setelah tayang
+        id: live
+        run: |
+          bash scripts/smoke-production.sh https://kisgroup.co.id / /proyek
+          bash scripts/smoke-production.sh https://company.kisgroup.co.id /login
+          bash scripts/smoke-production.sh https://cms.kisgroup.co.id /login
+      - name: Kembalikan versi sebelumnya kalau gagal
+        if: failure() && steps.live.outcome == 'failure'
+        run: |
+          npx --yes vercel@66.2.0 rollback --yes --token="$VERCEL_TOKEN"
+          echo "::error::Uji asap production gagal. Versi sebelumnya dikembalikan."
+
+  alert:
+    name: alert
+    needs: [migrate, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Buat issue deploy gagal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Deploy production gagal: ${GITHUB_SHA::7}" \
+            --body "Deploy production gagal. Production tetap memakai versi sebelumnya. Log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
