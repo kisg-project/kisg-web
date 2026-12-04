@@ -1,10 +1,14 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  ArrowRight01Icon,
   CalendarCheckIn01Icon,
   Login03Icon,
   Logout03Icon,
   TaskDaily01Icon,
+  TimeQuarterPassIcon,
 } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/shared/icon";
 import { StatCard } from "@/components/shared/stat-card";
 import { mustAttend } from "@/config/attendance";
 import type { AppRole } from "@/config/roles";
@@ -20,7 +24,7 @@ import { ShortcutSection } from "./shortcut-section";
 const clock = (value: string) => formatTimeWIB(value).replace(" WIB", "");
 
 async function AttendanceStats({ userId }: { userId: string }) {
-  const [{ today, history }, reports] = await Promise.all([
+  const [{ today, history, needsCorrection }, reports] = await Promise.all([
     getMyAttendance(userId),
     getMyWorkReports(userId),
   ]);
@@ -66,6 +70,19 @@ async function AttendanceStats({ userId }: { userId: string }) {
   return (
     <>
       <NextStepCard step={step} />
+      {needsCorrection.length > 0 ? (
+        <Link
+          href="/portal/absensi#koreksi-pulang"
+          className="group flex min-h-14 items-center gap-3 rounded-xl border border-danger-200 bg-danger-50 px-3.5 py-3 text-danger-800 transition-colors hover:bg-danger-100 dark:border-danger-900 dark:bg-danger-950 dark:text-danger-200"
+        >
+          <Icon icon={TimeQuarterPassIcon} className="size-5 shrink-0" />
+          <span className="min-w-0 flex-1 text-[0.8125rem] font-semibold">
+            Lupa clock out {needsCorrection.length} hari
+            <span className="block text-xs font-normal">Ajukan koreksi jam pulang</span>
+          </span>
+          <Icon icon={ArrowRight01Icon} className="arrow-nudge size-4 shrink-0" />
+        </Link>
+      ) : null}
       <section aria-labelledby="status-hari-ini" className="grid gap-3">
         <h2 id="status-hari-ini" className="text-sm font-semibold">
           Status hari ini

@@ -141,6 +141,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"attendance_corrections": {
+                  Row: {
+                    "clock_out_at": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"reason": string,"record_id": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string,"user_id": string,"work_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clock_out_at": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"reason": string,"record_id": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string,"user_id": string,"work_date": string
+                  }
+                  Update: {
+                    "clock_out_at"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"reason"?: string,"record_id"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string,"user_id"?: string,"work_date"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_corrections_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_corrections_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: false
+      referencedRelation: "attendance_records"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_corrections_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"attendance_exceptions": {
                   Row: {
                     "accuracy_m": number | null,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"kind": Database["public"]['Enums']["attendance_kind"],"lat": number,"lng": number,"nearest_distance_m": number | null,"nearest_location_id": string | null,"photo_path": string,"reason": string,"requested_at": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string,"user_id": string,"work_date": string
@@ -169,14 +201,14 @@ isOneToOne: false
                   ]
                 },"attendance_records": {
                   Row: {
-                    "clock_in_accuracy_m": number | null,"clock_in_area": string | null,"clock_in_at": string,"clock_in_client_id": string | null,"clock_in_delayed": boolean,"clock_in_distance_m": number | null,"clock_in_exception_id": string | null,"clock_in_flexible": boolean,"clock_in_lat": number,"clock_in_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id": string | null,"clock_in_photo_path": string,"clock_out_accuracy_m": number | null,"clock_out_area": string | null,"clock_out_at": string | null,"clock_out_client_id": string | null,"clock_out_delayed": boolean,"clock_out_distance_m": number | null,"clock_out_exception_id": string | null,"clock_out_flexible": boolean,"clock_out_lat": number | null,"clock_out_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng": number | null,"clock_out_location_id": string | null,"clock_out_photo_path": string | null,"created_at": string,"early_minutes": number,"id": string,"late_minutes": number,"updated_at": string,"user_id": string,"work_date": string
+                    "clock_in_accuracy_m": number | null,"clock_in_area": string | null,"clock_in_at": string,"clock_in_client_id": string | null,"clock_in_delayed": boolean,"clock_in_distance_m": number | null,"clock_in_exception_id": string | null,"clock_in_flexible": boolean,"clock_in_lat": number,"clock_in_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id": string | null,"clock_in_photo_path": string,"clock_out_accuracy_m": number | null,"clock_out_area": string | null,"clock_out_at": string | null,"clock_out_client_id": string | null,"clock_out_correction_id": string | null,"clock_out_delayed": boolean,"clock_out_distance_m": number | null,"clock_out_exception_id": string | null,"clock_out_flexible": boolean,"clock_out_lat": number | null,"clock_out_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng": number | null,"clock_out_location_id": string | null,"clock_out_photo_path": string | null,"clock_out_reminded_at": string | null,"created_at": string,"early_minutes": number,"forgot_clock_out": boolean,"id": string,"late_minutes": number,"updated_at": string,"user_id": string,"work_date": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at": string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat": number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id"?: string | null,"clock_in_photo_path": string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"created_at"?: string,"early_minutes"?: number,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id": string,"work_date": string
+                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at": string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat": number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id"?: string | null,"clock_in_photo_path": string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id": string,"work_date": string
                   }
                   Update: {
-                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at"?: string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat"?: number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng"?: number,"clock_in_location_id"?: string | null,"clock_in_photo_path"?: string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"created_at"?: string,"early_minutes"?: number,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id"?: string,"work_date"?: string
+                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at"?: string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat"?: number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng"?: number,"clock_in_location_id"?: string | null,"clock_in_photo_path"?: string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id"?: string,"work_date"?: string
                   }
                   Relationships: [
                     {
@@ -190,6 +222,12 @@ isOneToOne: false
       columns: ["clock_out_location_id"]
 isOneToOne: false
       referencedRelation: "work_locations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_records_correction_fk"
+      columns: ["clock_out_correction_id"]
+isOneToOne: false
+      referencedRelation: "attendance_corrections"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "attendance_records_in_exception"
@@ -1169,6 +1207,9 @@ isOneToOne: false
 "attendance_clock":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string }; Returns: Json
                            },
+"attendance_clock_out_sweep":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "chat_record_usage":
 { Args: { "p_input_tokens": number,"p_output_tokens": number }; Returns: undefined
                            },
@@ -1183,6 +1224,9 @@ isOneToOne: false
                            },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
+                           },
+"decide_attendance_correction":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_attendance_exception":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
@@ -1213,6 +1257,9 @@ isOneToOne: false
 "request_attendance_exception":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string,"p_reason": string }; Returns: string
                            },
+"request_clock_out_correction":
+{ Args: { "p_clock_out_at": string,"p_reason": string,"p_record": string }; Returns: string
+                           },
 "save_approval_flow":
 { Args: { "p_doc_type": Database["public"]['Enums']["approval_doc_type"],"p_escalate_hours": number,"p_reminder_hours": number,"p_steps": Json }; Returns: undefined
                            },
@@ -1241,7 +1288,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor","application_status": "baru"|"diproses"|"wawancara"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","attendance_kind": "masuk"|"pulang","attendance_liveness": "warna"|"kedip","audit_action": "insert"|"update"|"delete"|"soft_delete","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","content_status": "draft"|"terjadwal"|"terbit"|"arsip","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_lost_reason": "harga"|"lokasi"|"kpr_ditolak"|"dana_belum_siap"|"beli_di_tempat_lain"|"tidak_bisa_dihubungi"|"batal_rencana"|"lainnya","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","lead_temperature": "panas"|"hangat"|"dingin","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
+            "app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor","application_status": "baru"|"diproses"|"wawancara"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi"|"koreksi_absen","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","attendance_kind": "masuk"|"pulang","attendance_liveness": "warna"|"kedip","audit_action": "insert"|"update"|"delete"|"soft_delete","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","content_status": "draft"|"terjadwal"|"terbit"|"arsip","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_lost_reason": "harga"|"lokasi"|"kpr_ditolak"|"dana_belum_siap"|"beli_di_tempat_lain"|"tidak_bisa_dihubungi"|"batal_rencana"|"lainnya","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","lead_temperature": "panas"|"hangat"|"dingin","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat"|"absen_belum_pulang"|"koreksi_absen_diajukan"|"koreksi_absen_diputuskan","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1357,7 +1404,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["owner", "admin", "marketing_manager", "marketing", "site_manager", "site_supervisor", "finance", "cms", "direktur", "general_manager", "marketing_supervisor", "marketing_admin", "kpr_officer", "finance_manager", "cashier", "collection_staff", "tax_staff", "purchasing_staff", "warehouse_staff", "project_manager", "quantity_surveyor", "drafter", "qc_staff", "legal_manager", "legal_staff", "hr_manager", "hr_staff", "ga_staff", "customer_service", "estate_manager", "auditor"],"application_status": ["baru", "diproses", "wawancara", "diterima", "ditolak"],"approval_decision": ["disetujui", "ditolak"],"approval_doc_type": ["absen_luar_lokasi"],"approval_step_kind": ["atasan", "jabatan"],"approval_task_status": ["menunggu", "disetujui", "ditolak", "dilewati", "dieskalasi", "dibatalkan"],"attendance_kind": ["masuk", "pulang"],"attendance_liveness": ["warna", "kedip"],"audit_action": ["insert", "update", "delete", "soft_delete"],"career_level": ["berpengalaman", "lulusan_baru", "lapangan", "magang"],"content_status": ["draft", "terjadwal", "terbit", "arsip"],"form_kind": ["minat", "kontak", "brosur", "landing_page", "karir", "chat"],"lead_activity_type": ["telepon", "whatsapp", "email", "survei", "pertemuan", "catatan", "perubahan_tahap", "dokumen", "sistem"],"lead_assignment_reason": ["giliran", "manual", "sla_lewat", "tanpa_marketing", "dibuat_sendiri"],"lead_lost_reason": ["harga", "lokasi", "kpr_ditolak", "dana_belum_siap", "beli_di_tempat_lain", "tidak_bisa_dihubungi", "batal_rencana", "lainnya"],"lead_source_kind": ["website", "landing_page", "meta_lead_ads", "chat", "manual", "walk_in", "instagram", "whatsapp", "referral"],"lead_stage": ["baru", "dihubungi", "prospek", "jadwal_survei", "sudah_survei", "negosiasi", "booking_fee", "proses_berkas", "akad", "batal"],"lead_temperature": ["panas", "hangat", "dingin"],"media_kind": ["foto", "video", "siteplan", "denah", "brosur"],"notification_kind": ["absen_luar_lokasi_diajukan", "absen_luar_lokasi_diputuskan", "sidik_jari_direset", "lead_baru", "lead_antrean", "lead_sla_lewat", "persetujuan_baru", "persetujuan_pengingat"],"project_role": ["supervisor", "manager", "marketing"],"project_status": ["segera", "tersedia", "sold_out"],"request_status": ["menunggu", "disetujui", "ditolak"],"schedule_scope": ["perusahaan", "lokasi", "karyawan", "role"],"signature_method": ["password", "biometrik", "cadangan"],"submission_status": ["diterima", "ditolak_validasi", "ditolak_honeypot", "ditolak_rate_limit", "ditolak_turnstile"],"team_kind": ["marketing", "lapangan"],"unit_status": ["tersedia", "hold", "booking", "terjual"],"work_location_kind": ["kantor", "proyek"],"work_report_kind": ["rencana", "hasil"]
+            "app_role": ["owner", "admin", "marketing_manager", "marketing", "site_manager", "site_supervisor", "finance", "cms", "direktur", "general_manager", "marketing_supervisor", "marketing_admin", "kpr_officer", "finance_manager", "cashier", "collection_staff", "tax_staff", "purchasing_staff", "warehouse_staff", "project_manager", "quantity_surveyor", "drafter", "qc_staff", "legal_manager", "legal_staff", "hr_manager", "hr_staff", "ga_staff", "customer_service", "estate_manager", "auditor"],"application_status": ["baru", "diproses", "wawancara", "diterima", "ditolak"],"approval_decision": ["disetujui", "ditolak"],"approval_doc_type": ["absen_luar_lokasi", "koreksi_absen"],"approval_step_kind": ["atasan", "jabatan"],"approval_task_status": ["menunggu", "disetujui", "ditolak", "dilewati", "dieskalasi", "dibatalkan"],"attendance_kind": ["masuk", "pulang"],"attendance_liveness": ["warna", "kedip"],"audit_action": ["insert", "update", "delete", "soft_delete"],"career_level": ["berpengalaman", "lulusan_baru", "lapangan", "magang"],"content_status": ["draft", "terjadwal", "terbit", "arsip"],"form_kind": ["minat", "kontak", "brosur", "landing_page", "karir", "chat"],"lead_activity_type": ["telepon", "whatsapp", "email", "survei", "pertemuan", "catatan", "perubahan_tahap", "dokumen", "sistem"],"lead_assignment_reason": ["giliran", "manual", "sla_lewat", "tanpa_marketing", "dibuat_sendiri"],"lead_lost_reason": ["harga", "lokasi", "kpr_ditolak", "dana_belum_siap", "beli_di_tempat_lain", "tidak_bisa_dihubungi", "batal_rencana", "lainnya"],"lead_source_kind": ["website", "landing_page", "meta_lead_ads", "chat", "manual", "walk_in", "instagram", "whatsapp", "referral"],"lead_stage": ["baru", "dihubungi", "prospek", "jadwal_survei", "sudah_survei", "negosiasi", "booking_fee", "proses_berkas", "akad", "batal"],"lead_temperature": ["panas", "hangat", "dingin"],"media_kind": ["foto", "video", "siteplan", "denah", "brosur"],"notification_kind": ["absen_luar_lokasi_diajukan", "absen_luar_lokasi_diputuskan", "sidik_jari_direset", "lead_baru", "lead_antrean", "lead_sla_lewat", "persetujuan_baru", "persetujuan_pengingat", "absen_belum_pulang", "koreksi_absen_diajukan", "koreksi_absen_diputuskan"],"project_role": ["supervisor", "manager", "marketing"],"project_status": ["segera", "tersedia", "sold_out"],"request_status": ["menunggu", "disetujui", "ditolak"],"schedule_scope": ["perusahaan", "lokasi", "karyawan", "role"],"signature_method": ["password", "biometrik", "cadangan"],"submission_status": ["diterima", "ditolak_validasi", "ditolak_honeypot", "ditolak_rate_limit", "ditolak_turnstile"],"team_kind": ["marketing", "lapangan"],"unit_status": ["tersedia", "hold", "booking", "terjual"],"work_location_kind": ["kantor", "proyek"],"work_report_kind": ["rencana", "hasil"]
           }
         }
 } as const
