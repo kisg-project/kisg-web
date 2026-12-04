@@ -66,6 +66,12 @@ for (const role of ROLES_UNDER_TEST) {
         );
       }
       await expect(page.getByRole("banner").getByRole("button")).toHaveCount(0);
+      await expect(page.getByRole("banner")).toContainText(
+        /Selamat (pagi|siang|sore|malam), [^!\s][^!]*!/,
+      );
+      await expect(page.getByRole("banner")).not.toContainText(
+        /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u,
+      );
       if (desktop) {
         await expect(page.getByRole("button", { name: "Keluar" })).toBeVisible();
       } else {
