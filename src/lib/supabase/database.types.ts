@@ -201,23 +201,17 @@ isOneToOne: false
                   ]
                 },"attendance_records": {
                   Row: {
-                    "clock_in_accuracy_m": number | null,"clock_in_area": string | null,"clock_in_at": string,"clock_in_client_id": string | null,"clock_in_delayed": boolean,"clock_in_distance_m": number | null,"clock_in_exception_id": string | null,"clock_in_flexible": boolean,"clock_in_lat": number,"clock_in_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id": string | null,"clock_in_photo_path": string,"clock_out_accuracy_m": number | null,"clock_out_area": string | null,"clock_out_at": string | null,"clock_out_correction_id": string | null,"clock_out_client_id": string | null,"clock_out_delayed": boolean,"clock_out_distance_m": number | null,"clock_out_exception_id": string | null,"clock_out_flexible": boolean,"clock_out_lat": number | null,"clock_out_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng": number | null,"clock_out_location_id": string | null,"clock_out_photo_path": string | null,"clock_out_reminded_at": string | null,"created_at": string,"early_minutes": number,"forgot_clock_out": boolean,"id": string,"late_minutes": number,"updated_at": string,"user_id": string,"work_date": string
+                    "clock_in_accuracy_m": number | null,"clock_in_area": string | null,"clock_in_at": string,"clock_in_client_id": string | null,"clock_in_delayed": boolean,"clock_in_distance_m": number | null,"clock_in_exception_id": string | null,"clock_in_flexible": boolean,"clock_in_lat": number,"clock_in_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id": string | null,"clock_in_photo_path": string,"clock_out_accuracy_m": number | null,"clock_out_area": string | null,"clock_out_at": string | null,"clock_out_client_id": string | null,"clock_out_correction_id": string | null,"clock_out_delayed": boolean,"clock_out_distance_m": number | null,"clock_out_exception_id": string | null,"clock_out_flexible": boolean,"clock_out_lat": number | null,"clock_out_liveness": Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng": number | null,"clock_out_location_id": string | null,"clock_out_photo_path": string | null,"clock_out_reminded_at": string | null,"created_at": string,"early_minutes": number,"forgot_clock_out": boolean,"id": string,"late_minutes": number,"updated_at": string,"user_id": string,"work_date": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at": string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat": number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id"?: string | null,"clock_in_photo_path": string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_client_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id": string,"work_date": string
+                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at": string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat": number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng": number,"clock_in_location_id"?: string | null,"clock_in_photo_path": string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id": string,"work_date": string
                   }
                   Update: {
-                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at"?: string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat"?: number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng"?: number,"clock_in_location_id"?: string | null,"clock_in_photo_path"?: string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_client_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id"?: string,"work_date"?: string
+                    "clock_in_accuracy_m"?: number | null,"clock_in_area"?: string | null,"clock_in_at"?: string,"clock_in_client_id"?: string | null,"clock_in_delayed"?: boolean,"clock_in_distance_m"?: number | null,"clock_in_exception_id"?: string | null,"clock_in_flexible"?: boolean,"clock_in_lat"?: number,"clock_in_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_in_lng"?: number,"clock_in_location_id"?: string | null,"clock_in_photo_path"?: string,"clock_out_accuracy_m"?: number | null,"clock_out_area"?: string | null,"clock_out_at"?: string | null,"clock_out_client_id"?: string | null,"clock_out_correction_id"?: string | null,"clock_out_delayed"?: boolean,"clock_out_distance_m"?: number | null,"clock_out_exception_id"?: string | null,"clock_out_flexible"?: boolean,"clock_out_lat"?: number | null,"clock_out_liveness"?: Database["public"]['Enums']["attendance_liveness"] | null,"clock_out_lng"?: number | null,"clock_out_location_id"?: string | null,"clock_out_photo_path"?: string | null,"clock_out_reminded_at"?: string | null,"created_at"?: string,"early_minutes"?: number,"forgot_clock_out"?: boolean,"id"?: string,"late_minutes"?: number,"updated_at"?: string,"user_id"?: string,"work_date"?: string
                   }
                   Relationships: [
                     {
-      foreignKeyName: "attendance_records_correction_fk"
-      columns: ["clock_out_correction_id"]
-isOneToOne: false
-      referencedRelation: "attendance_corrections"
-      referencedColumns: ["id"]
-    },{
       foreignKeyName: "attendance_records_clock_in_location_id_fkey"
       columns: ["clock_in_location_id"]
 isOneToOne: false
@@ -228,6 +222,12 @@ isOneToOne: false
       columns: ["clock_out_location_id"]
 isOneToOne: false
       referencedRelation: "work_locations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_records_correction_fk"
+      columns: ["clock_out_correction_id"]
+isOneToOne: false
+      referencedRelation: "attendance_corrections"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "attendance_records_in_exception"
@@ -1161,6 +1161,9 @@ isOneToOne: false
 "attendance_clock":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string }; Returns: Json
                            },
+"attendance_clock_out_sweep":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "chat_record_usage":
 { Args: { "p_input_tokens": number,"p_output_tokens": number }; Returns: undefined
                            },
@@ -1169,9 +1172,6 @@ isOneToOne: false
                            },
 "crm_managers":
 { Args: Record<PropertyKey, never>; Returns: string[]
-                           },
-"attendance_clock_out_sweep":
-{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "crm_sla_sweep":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -1208,11 +1208,11 @@ isOneToOne: false
 "reassign_lead":
 { Args: { "p_lead": string,"p_to"?: string }; Returns: undefined
                            },
-"request_clock_out_correction":
-{ Args: { "p_clock_out_at": string,"p_reason": string,"p_record": string }; Returns: string
-                           },
 "request_attendance_exception":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string,"p_reason": string }; Returns: string
+                           },
+"request_clock_out_correction":
+{ Args: { "p_clock_out_at": string,"p_reason": string,"p_record": string }; Returns: string
                            },
 "save_approval_flow":
 { Args: { "p_doc_type": Database["public"]['Enums']["approval_doc_type"],"p_escalate_hours": number,"p_reminder_hours": number,"p_steps": Json }; Returns: undefined
