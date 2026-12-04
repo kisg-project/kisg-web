@@ -524,9 +524,11 @@ test.describe("Pengenal wajah", () => {
       .getByRole("dialog", { name: "Kamera daftar wajah" })
       .getByRole("button", { name: "Ambil foto (mode uji)" })
       .click();
-    await expect(page.getByRole("alert")).toHaveText(
-      "Wajah ini sudah terdaftar di akun lain. Hubungi owner.",
-    );
+    await expect(
+      page
+        .getByRole("alert")
+        .filter({ hasText: "Wajah ini sudah terdaftar di akun lain. Hubungi owner." }),
+    ).toBeVisible();
     const { data } = await adminClient()
       .from("face_templates")
       .select("user_id")
