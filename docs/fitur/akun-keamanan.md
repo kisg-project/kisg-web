@@ -17,7 +17,7 @@ Hanya karyawan undangan yang bisa masuk, dengan akun yang aman dan mudah dikelol
 
 ## Struktur jabatan dan role
 Dua hal dipisah supaya fleksibel:
-- **Jabatan** (struktur organisasi, untuk rantai persetujuan): setiap jabatan punya tingkat, departemen, dan atasan. Satu orang bisa memegang beberapa jabatan (rangkap), dan satu jabatan bisa kosong.
+- **Jabatan** (struktur perusahaan, untuk rantai persetujuan): setiap jabatan punya tingkat, departemen, dan atasan. Satu orang bisa memegang beberapa jabatan (rangkap), dan satu jabatan bisa kosong.
 - **Role** (hak akses menu dan aksi): menentukan modul apa yang bisa dibuka dan aksi apa yang bisa dilakukan. Role bawaan bisa ditambah role kustom oleh owner.
 
 Tingkat jabatan
@@ -66,7 +66,7 @@ Role yang sudah ada dipetakan ke role baru: `marketing_manager` ke Manajer Marke
 - [x] Nonaktifkan akun mencabut sesi
 - [ ] Penonaktifan akun admin bootstrap (menunggu konfirmasi owner bahwa login owner sudah lancar)
 - [x] Role lengkap per departemen (enum Postgres dan `src/config/roles.ts` sinkron), pemilih role dikelompokkan per departemen, beranda umum `/portal/beranda` untuk role yang modulnya belum ada
-- [x] Jabatan, departemen, tingkat, dan atasan (struktur organisasi standar KIS, 28 jabatan), rangkap jabatan, jabatan kosong, halaman Struktur organisasi untuk owner (pasang, lepas, pelimpahan)
+- [x] Jabatan, departemen, tingkat, dan atasan (struktur perusahaan standar KIS, 28 jabatan), rangkap jabatan, jabatan kosong, halaman Struktur perusahaan untuk owner (pasang, lepas, pelimpahan; Direksi di atas, departemen bertingkat)
 - [ ] Role kustom: hak akses per menu dan aksi diatur owner (seperti Odoo), di atas role bawaan
 - [ ] Undangan memilih role dan jabatan sekaligus
 - [x] Pelimpahan tugas dan hak akses jabatan kosong ke jabatan terdekat di atasnya (`private.role_inheritance`, dipakai RLS, JWT, dan menu), pelimpahan khusus per jabatan, penanda di beranda

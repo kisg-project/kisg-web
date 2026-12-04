@@ -4,7 +4,7 @@ import { requirePortalUser } from "@/features/auth";
 import { OrgChart, vacantCount } from "@/features/organization";
 import { getOrgChart } from "@/features/organization/server";
 
-export const metadata: Metadata = { title: "Struktur organisasi" };
+export const metadata: Metadata = { title: "Struktur perusahaan" };
 
 export default async function StructurePage() {
   await requirePortalUser(["owner", "admin"]);
@@ -13,7 +13,9 @@ export default async function StructurePage() {
   return (
     <div className="tone-blue grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        title="Struktur organisasi"
+        backHref="/portal/owner"
+        backLabel="Kembali ke dashboard"
+        title="Struktur perusahaan"
         description={`${String(chart.positions.length)} jabatan, ${String(vacant)} belum terisi`}
       />
       <OrgChart chart={chart} />

@@ -23,7 +23,7 @@ export async function getOrgChart(): Promise<OrgChart> {
     admin.from("profiles").select("id, full_name, is_active, deleted_at"),
   ]);
   if (positions.error)
-    throw new Error(`Struktur organisasi gagal dimuat: ${positions.error.message}`);
+    throw new Error(`Struktur perusahaan gagal dimuat: ${positions.error.message}`);
 
   const activePeople = new Map<string, OrgPerson>();
   for (const profile of profiles.data ?? []) {
