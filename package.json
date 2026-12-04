@@ -23,7 +23,9 @@
     "db:types": "echo \"db:types aktif di Fase 2\"",
     "verify:quick": "node scripts/verify-quick.mjs",
     "verify:full": "pnpm typecheck && pnpm lint && pnpm check:copy && pnpm test:coverage && pnpm build && pnpm test:e2e",
-    "prepare": "husky"
+    "prepare": "husky",
+    "todos": "node scripts/build-todos.mjs",
+    "check:todos": "node scripts/build-todos.mjs --check"
   },
   "dependencies": {
     "@ai-sdk/google": "4.0.113",
