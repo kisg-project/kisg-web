@@ -17,6 +17,7 @@ export interface PortalAccount {
   invitedAt: string | null;
   createdAt: string;
   hasFingerprint: boolean;
+  hasFace: boolean;
 }
 
 export async function listPortalAccounts(): Promise<PortalAccount[]> {
@@ -29,11 +30,13 @@ export async function listPortalAccounts(): Promise<PortalAccount[]> {
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Gagal memuat karyawan: ${error.message}`);
-  const [urls, fingerprints] = await Promise.all([
+  const [urls, fingerprints, faces] = await Promise.all([
     avatarUrls(data.map((row) => row.avatar_path)),
     supabase.from("webauthn_credentials").select("user_id").is("revoked_at", null),
+    supabase.rpc("face_enrolled_users"),
   ]);
   const withFingerprint = new Set((fingerprints.data ?? []).map((row) => row.user_id));
+  const withFace = new Set(faces.data ?? []);
   return data.map((row) => {
     const primary = row.user_roles.find((item) => item.is_primary)?.role;
     const primaryRole = primary && isAppRole(primary) ? primary : null;
@@ -58,6 +61,7 @@ export async function listPortalAccounts(): Promise<PortalAccount[]> {
       invitedAt: row.invited_at,
       createdAt: row.created_at,
       hasFingerprint: withFingerprint.has(row.id),
+      hasFace: withFace.has(row.id),
     };
   });
 }

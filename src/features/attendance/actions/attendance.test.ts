@@ -11,6 +11,7 @@ const state = {
   rpcError: null as { code?: string; message: string } | null,
   writeError: null as { message: string } | null,
   existingSchedule: null as { id: string } | null,
+  faceRequired: false,
 };
 const rpcCalls: { name: string; args: Record<string, unknown> }[] = [];
 const writes: { table: string; op: string; values?: unknown; filters: [string, unknown][] }[] = [];
@@ -21,12 +22,20 @@ interface AdminMock {
   rpc: { data: unknown; error: { code?: string; message: string } | null };
   rpcCalls: { name: string; args: Record<string, unknown> }[];
   request: Record<string, unknown> | null;
+  faceCheck: { id: string } | null;
 }
 const admin = vi.hoisted((): AdminMock => ({
   rpc: { data: null, error: null },
   rpcCalls: [],
   request: null,
+  faceCheck: null,
 }));
+const face = vi.hoisted(() => ({
+  verifyFace: vi.fn(),
+  enrollFace: vi.fn(),
+  forgetFace: vi.fn(() => Promise.resolve()),
+}));
+vi.mock("../server", () => face);
 vi.mock("next/server", () => ({
   after: (task: () => Promise<void>) => task(),
 }));
@@ -40,9 +49,18 @@ vi.mock("@/lib/supabase/admin", () => ({
       return Promise.resolve(admin.rpc);
     },
     from: (table: string) => ({
-      select: () => ({
-        eq: () => ({ maybeSingle: () => Promise.resolve({ data: admin.request, error: null }) }),
-      }),
+      select: () => {
+        const chain = {
+          eq: () => chain,
+          limit: () => chain,
+          maybeSingle: () =>
+            Promise.resolve({
+              data: table === "face_checks" ? admin.faceCheck : admin.request,
+              error: null,
+            }),
+        };
+        return chain;
+      },
       update: (values: unknown) => ({
         eq: (_column: string, id: unknown) => {
           adminWrites.push({ table, values, id });
@@ -123,6 +141,12 @@ function from(table: string) {
           error: null,
         });
       }
+      if (table === "face_settings") {
+        return Promise.resolve({
+          data: state.faceRequired ? { required: true } : null,
+          error: null,
+        });
+      }
       if (table === "work_locations") {
         return Promise.resolve({ data: { name: "Kantor Bekasi" }, error: null });
       }
@@ -159,6 +183,8 @@ const {
   clockAction,
   decideExceptionAction,
   deleteScheduleAction,
+  enrollFaceAction,
+  resetFaceAction,
   requestCorrectionAction,
   requestExceptionAction,
   saveScheduleAction,
@@ -195,6 +221,11 @@ beforeEach(() => {
   state.rpcError = null;
   state.writeError = null;
   state.existingSchedule = null;
+  state.faceRequired = false;
+  admin.faceCheck = null;
+  face.verifyFace.mockReset();
+  face.enrollFace.mockReset();
+  face.forgetFace.mockClear();
   rpcCalls.length = 0;
   writes.length = 0;
   adminWrites.length = 0;
@@ -586,5 +617,98 @@ describe("keputusan persetujuan absensi", () => {
     const result = await decideExceptionAction({ ...decision, docType: "koreksi_absen" });
     expect(result.data).toBeUndefined();
     expect(result.serverError).toBeDefined();
+  });
+});
+
+describe("pengenal wajah", () => {
+  it("tanpa wajah terdaftar, absen tidak dikirim ke database", async () => {
+    state.faceRequired = true;
+    face.verifyFace.mockResolvedValue({ kind: "perlu_daftar" });
+    const result = await clockAction(clockInput);
+    expect(result.data).toEqual({ status: "perlu_daftar_wajah" });
+    expect(face.verifyFace).toHaveBeenCalledWith(USER, PHOTO);
+    expect(rpcCalls).toHaveLength(0);
+  });
+
+  it("wajah tidak cocok ditolak dengan sebabnya", async () => {
+    state.faceRequired = true;
+    face.verifyFace.mockResolvedValue({ kind: "tidak_cocok", score: 0.1 });
+    expect((await clockAction(clockInput)).data).toEqual({
+      status: "wajah_tidak_cocok",
+      reason: "tidak_cocok",
+    });
+    expect(rpcCalls).toHaveLength(0);
+  });
+
+  it("wajah cocok lanjut dicatat", async () => {
+    state.faceRequired = true;
+    state.rpcData = okResult;
+    face.verifyFace.mockResolvedValue({ kind: "cocok", score: 0.8 });
+    expect((await clockAction(clockInput)).data).toMatchObject({ status: "ok" });
+    expect(rpcCalls[0]?.name).toBe("clock_attendance");
+  });
+
+  it("pendaftaran wajah berhasil dan pesan gagal mudah dipahami", async () => {
+    const photoPath = `${USER}/wajah/daftar-1.webp`;
+    face.enrollFace.mockResolvedValueOnce({ kind: "ok" });
+    expect((await enrollFaceAction({ photoPath, consent: true })).data).toEqual({ enrolled: true });
+    expect(face.enrollFace).toHaveBeenCalledWith(USER, photoPath);
+    face.enrollFace.mockResolvedValueOnce({ kind: "tidak_ada_wajah" });
+    expect((await enrollFaceAction({ photoPath, consent: true })).serverError).toMatch(
+      /tidak terlihat jelas/,
+    );
+    face.enrollFace.mockResolvedValueOnce({ kind: "banyak_wajah" });
+    expect((await enrollFaceAction({ photoPath, consent: true })).serverError).toMatch(
+      /lebih dari satu wajah/,
+    );
+    face.enrollFace.mockResolvedValueOnce({ kind: "wajah_terdaftar" });
+    expect((await enrollFaceAction({ photoPath, consent: true })).serverError).toMatch(/akun lain/);
+  });
+
+  it("pendaftaran wajib persetujuan dan foto dari folder wajah", async () => {
+    const result = await enrollFaceAction({
+      photoPath: `${USER}/2026-12-04/masuk-1.webp`,
+      consent: false as unknown as true,
+    });
+    expect(result.validationErrors?.consent?._errors?.[0]).toMatch(/Setujui/);
+    expect(result.validationErrors?.photoPath?._errors?.[0]).toMatch(/tidak valid/);
+    expect(face.enrollFace).not.toHaveBeenCalled();
+  });
+
+  it("hanya owner yang bisa mereset wajah", async () => {
+    expect((await resetFaceAction({ userId: RECORD })).serverError).toBeDefined();
+    expect(face.forgetFace).not.toHaveBeenCalled();
+    state.roles = ["owner"];
+    expect((await resetFaceAction({ userId: RECORD })).data).toEqual({ reset: true });
+    expect(face.forgetFace).toHaveBeenCalledWith(RECORD);
+  });
+
+  it("pengajuan wajah tidak cocok ditandai kalau ada cek wajah yang gagal", async () => {
+    state.rpcData = RECORD;
+    admin.faceCheck = { id: LOCATION };
+    await requestExceptionAction({
+      ...clockInput,
+      reason: "Wajah tidak terbaca karena cahaya.",
+      cause: "wajah_tidak_cocok",
+    });
+    expect(adminWrites).toContainEqual({
+      table: "attendance_exceptions",
+      values: { cause: "wajah_tidak_cocok" },
+      id: RECORD,
+    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      ["atasan-1"],
+      expect.objectContaining({ title: expect.stringContaining("wajah tidak cocok") as string }),
+    );
+  });
+
+  it("tanda wajah tidak cocok tidak dipasang tanpa bukti cek wajah", async () => {
+    state.rpcData = RECORD;
+    await requestExceptionAction({
+      ...clockInput,
+      reason: "Wajah tidak terbaca karena cahaya.",
+      cause: "wajah_tidak_cocok",
+    });
+    expect(adminWrites).toHaveLength(0);
   });
 });
