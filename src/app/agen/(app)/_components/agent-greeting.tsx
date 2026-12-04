@@ -1,4 +1,4 @@
-﻿import { requireAgentUser } from "@/features/agents/server";
+import { requireAgentUser } from "@/features/agents/server";
 import { NotificationBell } from "@/features/notifications";
 import { greetingFor, greetingName } from "@/lib/format/greeting";
 

@@ -885,32 +885,34 @@
   transform: scale(0.96);
 }
 
-:is(.portal-canvas, .portal-layer)
-  :is(button, a[href])[class*="border"]:not(:disabled, [aria-disabled="true"]):hover {
-  box-shadow: 0 2px 0 0 var(--line-strong, var(--color-neutral-800));
-}
-
-:is(.portal-canvas, .portal-layer) nav :is(a[href]):hover,
-:is(.portal-canvas, .portal-layer) :is(a[href], button):where([aria-current="page"]):hover {
-  box-shadow: none;
-}
-
 .arrow-nudge,
 .arrow-nudge-up,
 .arrow-nudge-back {
   transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-:is(a, button):hover .arrow-nudge {
-  transform: translateX(3px);
-}
+@media (hover: hover) and (pointer: fine) {
+  :is(.portal-canvas, .portal-layer)
+    :is(button, a[href])[class*="border"]:not(:disabled, [aria-disabled="true"]):hover {
+    box-shadow: 0 2px 0 0 var(--line-strong, var(--color-neutral-800));
+  }
 
-:is(a, button):hover .arrow-nudge-up {
-  transform: translate(2px, -2px);
-}
+  :is(.portal-canvas, .portal-layer) nav :is(a[href]):hover,
+  :is(.portal-canvas, .portal-layer) :is(a[href], button):where([aria-current="page"]):hover {
+    box-shadow: none;
+  }
 
-:is(a, button):hover .arrow-nudge-back {
-  transform: translateX(-3px);
+  :is(a, button):hover .arrow-nudge {
+    transform: translateX(3px);
+  }
+
+  :is(a, button):hover .arrow-nudge-up {
+    transform: translate(2px, -2px);
+  }
+
+  :is(a, button):hover .arrow-nudge-back {
+    transform: translateX(-3px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

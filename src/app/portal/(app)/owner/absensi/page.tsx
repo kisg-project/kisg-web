@@ -16,7 +16,7 @@ import {
 import { Avatar } from "@/components/shared/avatar";
 import { Icon, type AppIcon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatCard } from "@/components/shared/stat-card";
+import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { EmptyState } from "@/components/shared/state-message";
 import { APPROVAL_DECISION_LABEL, verificationPath } from "@/config/approvals";
 import { env } from "@/env";
@@ -280,11 +280,7 @@ export default async function OwnerAttendancePage({
         }
       />
 
-      <div
-        aria-label="Ringkasan kehadiran"
-        role="group"
-        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
-      >
+      <StatStrip aria-label="Ringkasan kehadiran" role="group">
         <StatCard
           icon={UserGroupIcon}
           tone="blue"
@@ -304,7 +300,7 @@ export default async function OwnerAttendancePage({
           label="Belum absen"
           value={String(summary.absent)}
         />
-      </div>
+      </StatStrip>
 
       <section aria-labelledby="menunggu" className="grid gap-3">
         <h2 id="menunggu" className="flex items-center gap-2 text-base font-semibold">

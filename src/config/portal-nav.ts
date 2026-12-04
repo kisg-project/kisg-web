@@ -1,4 +1,4 @@
-﻿import {
+import {
   Agreement01Icon,
   Building03Icon,
   HierarchyIcon,

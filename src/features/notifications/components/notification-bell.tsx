@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Notification03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { unreadCount } from "../queries";

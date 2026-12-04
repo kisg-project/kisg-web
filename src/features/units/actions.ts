@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { UNIT_MANAGER_ROLES } from "@/config/units";
 import { ActionError, roleActionClient } from "@/lib/safe-action";

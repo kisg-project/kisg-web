@@ -1,7 +1,7 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { CheckmarkCircle02Icon, Clock01Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatCard } from "@/components/shared/stat-card";
+import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { EmptyState } from "@/components/shared/state-message";
 import { LEAD_STAGE_LABEL } from "@/config/crm";
 import { CLAIM_STATUS_META, RegisterClaimDialog } from "@/features/agents";
@@ -37,7 +37,7 @@ export default async function AgentClaimsPage() {
         <h2 id="ringkasan-konsumen" className="sr-only">
           Ringkasan konsumen
         </h2>
-        <div className="grid grid-cols-3 gap-3">
+        <StatStrip columns={3}>
           <StatCard
             icon={UserMultiple02Icon}
             tone="violet"
@@ -51,7 +51,7 @@ export default async function AgentClaimsPage() {
             label="Closing"
             value={String(closing)}
           />
-        </div>
+        </StatStrip>
       </section>
       {claims.length === 0 ? (
         <EmptyState

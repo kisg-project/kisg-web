@@ -1,4 +1,4 @@
-﻿import { Button, Heading, Link, Section, Text } from "@react-email/components";
+import { Button, Heading, Link, Section, Text } from "@react-email/components";
 import { BrandLayout, EMAIL_COLORS } from "./brand-layout";
 
 export interface InviteEmailProps {

@@ -1,4 +1,4 @@
-﻿import type { PortalAccess } from "./portal";
+import type { PortalAccess } from "./portal";
 import type { AppRole } from "./roles";
 
 export const CMS_PUBLIC_PATHS = [

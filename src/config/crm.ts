@@ -1,4 +1,4 @@
-﻿export const LEAD_STAGES = [
+export const LEAD_STAGES = [
   "baru",
   "dihubungi",
   "prospek",

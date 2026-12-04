@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Call02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";

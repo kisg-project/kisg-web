@@ -1,4 +1,4 @@
-﻿const PORTAL_PATH = /^\/portal(?=\/|$)/;
+const PORTAL_PATH = /^\/portal(?=\/|$)/;
 const APP_PATH = /^\/(portal|agen)(?=\/|$)/;
 
 export function safePortalHref(href: string | null | undefined): string {

@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { AppFrame } from "@/components/shared/app-frame";
 import { Toaster } from "@/components/ui/sonner";
 

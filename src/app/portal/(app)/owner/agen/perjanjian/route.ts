@@ -1,4 +1,4 @@
-﻿import { randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { AGREEMENT_MAX_BYTES } from "@/features/agents/server";
 import { loadAccountRoles } from "@/lib/auth/account-roles";

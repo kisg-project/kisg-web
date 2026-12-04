@@ -1,4 +1,4 @@
-﻿# Agen dan broker
+# Agen dan broker
 
 ## Tujuan
 Agen properti dan freelance ikut menjual dengan aturan jelas, tanpa rebutan konsumen.
