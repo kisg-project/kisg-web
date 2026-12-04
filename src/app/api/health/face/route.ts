@@ -1,4 +1,4 @@
-﻿import { readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { clientIp, hitRateLimit } from "@/lib/security/rate-limit";
@@ -12,11 +12,14 @@ export async function GET() {
     const result = await faceEmbedding(
       await readFile(join(process.cwd(), "models", "face", "health.webp")),
     );
+    if (result.kind !== "ok")
+      console.error("Mesin wajah tidak mengenali foto contoh:", result.kind);
     return NextResponse.json(
       { ok: result.kind === "ok" },
       { status: result.kind === "ok" ? 200 : 503, headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    console.error("Mesin wajah gagal:", error);
     return NextResponse.json(
       { ok: false },
       { status: 503, headers: { "Cache-Control": "no-store" } },
