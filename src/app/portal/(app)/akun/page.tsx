@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/shared/page-header";
 import { ROLE_LABELS } from "@/config/roles";
 import { ChangePasswordForm, ProfileForm, ProfilePhotoForm } from "@/features/account";
+import Link from "next/link";
+import { CheckmarkCircle02Icon, FaceIdIcon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/shared/icon";
+import { Button } from "@/components/ui/button";
 import { AwayPanel, FingerprintSetup } from "@/features/approvals";
+import { getFaceStatus } from "@/features/attendance";
 import { activeCredential, getAwayOverview } from "@/features/approvals/server";
 import { requirePortalUser } from "@/features/auth";
 import { PushSetup } from "@/features/notifications";
@@ -15,7 +20,11 @@ export const metadata: Metadata = { title: "Akun saya" };
 
 export default async function AccountPage() {
   const user = await requirePortalUser(undefined, { skipWorkReport: true });
-  const [away, chart] = await Promise.all([getAwayOverview(user.id), getOrgChart()]);
+  const [away, chart, face] = await Promise.all([
+    getAwayOverview(user.id),
+    getOrgChart(),
+    getFaceStatus(),
+  ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
   const panel = "rounded-xl border border-(--line-strong) bg-card p-4";
   const heading = "mb-3 text-sm font-semibold";
@@ -61,6 +70,30 @@ export default async function AccountPage() {
             Sidik jari
           </h2>
           <FingerprintSetup registered={await activeCredential(user.id)} />
+        </section>
+
+        <section aria-labelledby="akun-wajah" className={panel}>
+          <h2 id="akun-wajah" className={heading}>
+            Wajah
+          </h2>
+          {face.enrolled ? (
+            <p className="flex items-center gap-2 text-[0.8125rem]">
+              <Icon icon={CheckmarkCircle02Icon} className="size-5 text-success-600" />
+              Wajah terdaftar untuk absen dan persetujuan.
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[0.8125rem] text-muted-foreground">
+                Dipakai untuk absen dan menyetujui pengajuan.
+              </p>
+              <Button asChild size="sm">
+                <Link href="/portal/akun/wajah">
+                  <Icon icon={FaceIdIcon} size={18} />
+                  Daftarkan wajah
+                </Link>
+              </Button>
+            </div>
+          )}
         </section>
 
         <section aria-labelledby="akun-tidak-di-kantor" className={panel}>

@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const file = form?.get("foto");
   const kind = form?.get("jenis");
-  if (kind !== "masuk" && kind !== "pulang" && kind !== "daftar") {
+  if (kind !== "masuk" && kind !== "pulang") {
     return fail("Jenis foto tidak dikenal.");
   }
   if (!(file instanceof File) || file.size === 0) return fail("Ambil foto dulu.");
@@ -45,8 +45,7 @@ export async function POST(request: NextRequest) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!looksLikeImage(bytes, file.type)) return fail("File bukan foto yang valid.");
 
-  const folder = kind === "daftar" ? "wajah" : todayWib();
-  const path = `${userId}/${folder}/${kind}-${randomUUID()}.${TYPES[file.type]}`;
+  const path = `${userId}/${todayWib()}/${kind}-${randomUUID()}.${TYPES[file.type]}`;
   const upload = await supabase.storage
     .from("attendance-photos")
     .upload(path, bytes, { contentType: file.type, upsert: false });

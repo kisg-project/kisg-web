@@ -18,10 +18,12 @@ export function CorrectionSummary({ item }: { item: CorrectionRequest }) {
 export function CorrectionCard({
   item,
   fingerprint,
+  face = false,
   context,
 }: {
   item: CorrectionRequest;
   fingerprint: boolean;
+  face?: boolean;
   context?: string;
 }) {
   return (
@@ -37,6 +39,7 @@ export function CorrectionCard({
         id={item.id}
         docType="koreksi_absen"
         fingerprint={fingerprint}
+        face={face}
         summary={<CorrectionSummary item={item} />}
       />
     </li>

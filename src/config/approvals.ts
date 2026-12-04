@@ -51,6 +51,7 @@ export const APPROVAL_DECISION_LABEL: Record<ApprovalDecision, string> = {
 
 export const SIGNATURE_METHOD_LABEL = {
   biometrik: "Sidik jari perangkat terdaftar",
+  wajah: "Verifikasi wajah terdaftar",
   cadangan: "Password (metode cadangan)",
   password: "Password",
 } as const;

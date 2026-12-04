@@ -18,6 +18,7 @@ import {
   ExceptionCard,
   getCorrectionsByIds,
   getExceptionsByIds,
+  getFaceStatus,
 } from "@/features/attendance";
 import {
   activeCredential,
@@ -90,9 +91,10 @@ function TaskRow({ task, detail }: { task: ApprovalTaskView; detail: string }) {
 export default async function ApprovalInboxPage() {
   const user = await requirePortalUser(undefined, { skipWorkReport: true });
   const isOwner = user.roles.includes("owner");
-  const [inbox, credential] = await Promise.all([
+  const [inbox, credential, faceStatus] = await Promise.all([
     getApprovalInbox(user.id, isOwner),
     activeCredential(user.id),
+    getFaceStatus(),
   ]);
   const open = [...inbox.waiting, ...inbox.others];
   const idsOf = (docType: ApprovalTaskView["docType"]) =>
@@ -114,6 +116,7 @@ export default async function ApprovalInboxPage() {
                 key={task.id}
                 item={item}
                 fingerprint={fingerprint}
+                face={faceStatus.enrolled}
                 context={context(task)}
               />,
             ]
@@ -126,6 +129,7 @@ export default async function ApprovalInboxPage() {
               key={task.id}
               item={item}
               fingerprint={fingerprint}
+              face={faceStatus.enrolled}
               context={context(task)}
             />,
           ]

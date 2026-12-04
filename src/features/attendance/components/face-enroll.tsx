@@ -16,7 +16,10 @@ async function uploadEnrollPhoto(file: File): Promise<string> {
   const body = new FormData();
   body.set("foto", new File([file], "wajah.webp", { type: file.type || "image/webp" }));
   body.set("jenis", "daftar");
-  const response = await fetch("/portal/absensi/foto", { method: "POST", body });
+  const url = window.location.pathname.startsWith("/portal")
+    ? "/portal/akun/foto-wajah"
+    : "/akun/foto-wajah";
+  const response = await fetch(url, { method: "POST", body });
   const result = (await response.json().catch(() => null)) as
     { ok: true; path: string } | { ok: false; message: string } | null;
   if (!result) throw new Error("Foto gagal diunggah. Periksa sinyal, lalu coba lagi.");

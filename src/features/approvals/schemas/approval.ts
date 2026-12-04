@@ -16,15 +16,27 @@ export const registrationResponseSchema = z.custom<RegistrationResponseJSON>(
 );
 
 export const signatureFields = {
-  method: z.enum(["biometrik", "cadangan"]),
+  method: z.enum(["biometrik", "cadangan", "wajah"]),
   password: z.string().optional(),
+  photoPath: z
+    .string()
+    .regex(
+      /^[0-9a-f-]{36}\/tanda-tangan\/tanda_tangan-[\w-]+\.(webp|jpg)$/,
+      "Foto wajah tidak valid.",
+    )
+    .optional(),
   response: authenticationResponseSchema.optional(),
   lat: z.number().min(-90).max(90).optional(),
   lng: z.number().min(-180).max(180).optional(),
 };
 
 export function refineSignature(
-  value: { method: "biometrik" | "cadangan"; password?: string; response?: unknown },
+  value: {
+    method: "biometrik" | "cadangan" | "wajah";
+    password?: string;
+    response?: unknown;
+    photoPath?: string;
+  },
   context: z.RefinementCtx,
 ) {
   if (value.method === "cadangan" && !value.password) {
@@ -32,6 +44,13 @@ export function refineSignature(
       code: "custom",
       path: ["password"],
       message: "Masukkan password akun Anda.",
+    });
+  }
+  if (value.method === "wajah" && !value.photoPath) {
+    context.addIssue({
+      code: "custom",
+      path: ["photoPath"],
+      message: "Ambil foto wajah dulu untuk menandatangani.",
     });
   }
   if (value.method === "biometrik" && !value.response) {
