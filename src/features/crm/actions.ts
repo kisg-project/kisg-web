@@ -11,9 +11,14 @@ import {
   createLeadSchema,
   crmSettingsSchema,
   distributionSchema,
+  leadLabelsSchema,
   logActivitySchema,
+  logWhatsappSchema,
   reassignLeadSchema,
+  removeWaTemplateSchema,
+  waTemplateSchema,
 } from "./schemas";
+import { lostReasonText } from "./utils";
 import { notifyLeadEntry, notifyLeadReassigned } from "./server/notify-lead";
 
 const crmClient = roleActionClient(["owner", "admin", "marketing_manager", "marketing"]);
@@ -70,11 +75,15 @@ export const changeStageAction = crmClient
       .maybeSingle();
     if (!before) throw new ActionError("Lead tidak ditemukan atau bukan milik Anda.");
     if (before.stage === parsedInput.stage) return { ok: true as const };
+    const lost = parsedInput.stage === "batal";
+    const lostCode = lost ? (parsedInput.lostReasonCode ?? null) : null;
+    const lostDetail = lost ? (parsedInput.lostReason ?? null) : null;
     const { data: updated, error } = await ctx.supabase
       .from("leads")
       .update({
         stage: parsedInput.stage,
-        lost_reason: parsedInput.stage === "batal" ? (parsedInput.lostReason ?? null) : null,
+        lost_reason: lostDetail,
+        lost_reason_code: lostCode,
         last_activity_at: new Date().toISOString(),
       })
       .eq("id", parsedInput.leadId)
@@ -87,8 +96,12 @@ export const changeStageAction = crmClient
         lead_id: parsedInput.leadId,
         actor_id: ctx.userId,
         type: "perubahan_tahap",
-        body: parsedInput.stage === "batal" ? (parsedInput.lostReason ?? null) : null,
-        meta: { from: before.stage, to: parsedInput.stage },
+        body: lost ? lostReasonText(lostCode, lostDetail) : null,
+        meta: {
+          from: before.stage,
+          to: parsedInput.stage,
+          ...(lostCode ? { reason: lostCode } : {}),
+        },
       });
     return { ok: true as const };
   });
@@ -189,4 +202,94 @@ export const setAvailabilityAction = roleActionClient(["marketing"])
     });
     distributionError(error);
     return { acceptsLeads: parsedInput.acceptsLeads };
+  });
+
+export const saveLeadLabelsAction = crmClient
+  .inputSchema(leadLabelsSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase
+      .from("leads")
+      .update({ temperature: parsedInput.temperature, tags: parsedInput.tags })
+      .eq("id", parsedInput.leadId)
+      .select("id");
+    if (error) throw new Error(`Label lead gagal disimpan: ${error.message}`);
+    if (data.length === 0) throw new ActionError("Lead tidak ditemukan atau bukan milik Anda.");
+    return { ok: true as const };
+  });
+
+export const logWhatsappAction = crmClient
+  .inputSchema(logWhatsappSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data: lead } = await ctx.supabase
+      .from("leads")
+      .select("id")
+      .eq("id", parsedInput.leadId)
+      .maybeSingle();
+    if (!lead) throw new ActionError("Lead tidak ditemukan atau bukan milik Anda.");
+    let title: string | null = null;
+    if (parsedInput.templateId) {
+      const { data: template } = await ctx.supabase
+        .from("wa_templates")
+        .select("title")
+        .eq("id", parsedInput.templateId)
+        .maybeSingle();
+      title = template?.title ?? null;
+    }
+    const { error } = await createSupabaseAdminClient()
+      .from("lead_activities")
+      .upsert(
+        {
+          lead_id: parsedInput.leadId,
+          actor_id: ctx.userId,
+          type: "whatsapp",
+          body: title ? `Kirim pesan WhatsApp: ${title}` : "Membuka chat WhatsApp.",
+          client_id: parsedInput.clientId,
+          meta: parsedInput.templateId ? { template_id: parsedInput.templateId } : {},
+        },
+        { onConflict: "client_id", ignoreDuplicates: true },
+      );
+    if (error) throw new Error(`Aktivitas WhatsApp gagal dicatat: ${error.message}`);
+    return { ok: true as const };
+  });
+
+export const saveWaTemplateAction = managerClient
+  .inputSchema(waTemplateSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const values = {
+      stage: parsedInput.stage === "semua" ? null : parsedInput.stage,
+      title: parsedInput.title,
+      body: parsedInput.body,
+    };
+    if (parsedInput.id) {
+      const { data, error } = await ctx.supabase
+        .from("wa_templates")
+        .update(values)
+        .eq("id", parsedInput.id)
+        .is("deleted_at", null)
+        .select("id");
+      if (error) throw new Error(`Template gagal disimpan: ${error.message}`);
+      if (data.length === 0) throw new ActionError("Template tidak ditemukan.");
+      return { id: parsedInput.id };
+    }
+    const { data, error } = await ctx.supabase
+      .from("wa_templates")
+      .insert({ ...values, sort_order: values.stage ? 1 : 0, created_by: ctx.userId })
+      .select("id")
+      .single();
+    if (error) throw new Error(`Template gagal disimpan: ${error.message}`);
+    return { id: data.id };
+  });
+
+export const removeWaTemplateAction = managerClient
+  .inputSchema(removeWaTemplateSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase
+      .from("wa_templates")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", parsedInput.id)
+      .is("deleted_at", null)
+      .select("id");
+    if (error) throw new Error(`Template gagal dihapus: ${error.message}`);
+    if (data.length === 0) throw new ActionError("Template tidak ditemukan.");
+    return { ok: true as const };
   });

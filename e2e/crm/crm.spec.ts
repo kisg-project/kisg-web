@@ -285,7 +285,7 @@ test.describe("CRM oleh marketing", () => {
     await stage.getByRole("combobox", { name: "Tahap" }).click();
     await page.getByRole("option", { name: "Batal" }).click();
     await stage.getByRole("button", { name: "Simpan tahap" }).click();
-    await expect(stage.getByText("Tulis alasan batal minimal 5 karakter.")).toBeVisible();
+    await expect(stage.getByText("Pilih alasan batal.")).toBeVisible();
     await stage.getByRole("combobox", { name: "Tahap" }).click();
     await page.getByRole("option", { name: "Prospek" }).click();
     await stage.getByRole("button", { name: "Simpan tahap" }).click();

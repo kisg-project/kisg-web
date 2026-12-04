@@ -8,10 +8,11 @@ import type {
   LeadSummary,
   LeadTimelineItem,
   MarketingChoice,
+  WaTemplate,
 } from "./types";
 
 const SUMMARY_COLUMNS =
-  "id, full_name, phone, source_kind, stage, owner_id, sla_due_at, first_response_at, created_at, last_activity_at, project:projects(name)";
+  "id, full_name, phone, source_kind, stage, temperature, tags, owner_id, sla_due_at, first_response_at, created_at, last_activity_at, project:projects(name)";
 
 interface SummaryRow {
   id: string;
@@ -19,6 +20,8 @@ interface SummaryRow {
   phone: string;
   source_kind: LeadSummary["source"];
   stage: LeadSummary["stage"];
+  temperature: LeadSummary["temperature"];
+  tags: string[];
   owner_id: string | null;
   sla_due_at: string | null;
   first_response_at: string | null;
@@ -45,6 +48,8 @@ function toSummary(row: SummaryRow, names: Map<string, string>): LeadSummary {
     projectName: row.project?.name ?? null,
     source: row.source_kind,
     stage: row.stage,
+    temperature: row.temperature,
+    tags: row.tags,
     ownerId: row.owner_id,
     ownerName: row.owner_id ? (names.get(row.owner_id) ?? null) : null,
     slaDueAt: row.sla_due_at,
@@ -73,13 +78,14 @@ interface DetailRow extends SummaryRow {
   source_detail: string | null;
   note: string | null;
   lost_reason: string | null;
+  lost_reason_code: LeadDetail["lostReasonCode"];
 }
 
 export async function getLead(id: string): Promise<LeadDetail | null> {
   const supabase = await createSupabaseServerClient();
   const { data: row, error } = await supabase
     .from("leads")
-    .select(`${SUMMARY_COLUMNS}, email, source_detail, note, lost_reason`)
+    .select(`${SUMMARY_COLUMNS}, email, source_detail, note, lost_reason, lost_reason_code`)
     .eq("id", id)
     .maybeSingle()
     .overrideTypes<DetailRow, { merge: false }>();
@@ -133,6 +139,7 @@ export async function getLead(id: string): Promise<LeadDetail | null> {
     sourceDetail: row.source_detail,
     note: row.note,
     lostReason: row.lost_reason,
+    lostReasonCode: row.lost_reason_code,
     timeline,
   };
 }
@@ -255,4 +262,22 @@ export async function getMyAvailability(userId: string): Promise<boolean> {
     .eq("user_id", userId)
     .maybeSingle();
   return data?.accepts_leads ?? true;
+}
+
+export async function listWaTemplates(): Promise<WaTemplate[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("wa_templates")
+    .select("id, stage, title, body, sort_order")
+    .is("deleted_at", null)
+    .order("sort_order")
+    .order("title");
+  if (error) throw new Error(`Template WhatsApp gagal dimuat: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    stage: row.stage,
+    title: row.title,
+    body: row.body,
+    sortOrder: row.sort_order,
+  }));
 }

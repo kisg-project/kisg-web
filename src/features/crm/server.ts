@@ -8,4 +8,5 @@ export {
   listAssignableMarketing,
   listDistribution,
   listLeads,
+  listWaTemplates,
 } from "./queries";
