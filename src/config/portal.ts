@@ -1,4 +1,4 @@
-import { STAFF_ROLES, type AppRole } from "./roles";
+﻿import { STAFF_ROLES, type AppRole } from "./roles";
 
 export const PORTAL_PUBLIC_PATHS = [
   "/portal/login",
@@ -105,6 +105,7 @@ export const ROLE_HOME: Record<AppRole, string> = {
   customer_service: GENERAL_HOME,
   estate_manager: GENERAL_HOME,
   auditor: GENERAL_HOME,
+  agen: "/portal/akses-ditolak",
 };
 
 export function areaAllows(area: PortalArea, roles: readonly AppRole[]): boolean {

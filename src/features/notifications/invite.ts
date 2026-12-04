@@ -1,22 +1,21 @@
-import "server-only";
+﻿import "server-only";
 import { createElement } from "react";
 import { ROLE_LABELS, type AppRole } from "@/config/roles";
 import { formatOfficeAddress, siteConfig } from "@/config/site";
 import { env } from "@/env";
 import { sendEmail, type EmailResult } from "@/lib/email/send";
-import { INVITE_EMAIL_SUBJECT, InviteEmail } from "./emails/invite-email";
+import { InviteEmail, inviteSubject, type InviteVariant } from "./emails/invite-email";
 import { renderEmail } from "./emails/render";
 
-/** Masa berlaku tautan undangan (jam). Sama dengan otp_expiry Supabase Auth. */
 export const INVITE_VALID_HOURS = 24;
 
-/** Mengirim email undangan berkop KIS. Mengembalikan sent=false kalau email belum dikonfigurasi. */
 export async function sendInviteEmail(input: {
   email: string;
   name: string;
   inviterName: string;
   roles: readonly AppRole[];
   link: string;
+  variant?: InviteVariant;
 }): Promise<EmailResult> {
   const { html, text } = await renderEmail(
     createElement(InviteEmail, {
@@ -25,6 +24,7 @@ export async function sendInviteEmail(input: {
       roleLabels: input.roles.map((role) => ROLE_LABELS[role]),
       link: input.link,
       validHours: INVITE_VALID_HOURS,
+      variant: input.variant,
       siteUrl: env.NEXT_PUBLIC_SITE_URL,
       legalName: siteConfig.legalName,
       address: formatOfficeAddress(),
@@ -32,7 +32,7 @@ export async function sendInviteEmail(input: {
   );
   return sendEmail({
     to: { email: input.email, name: input.name },
-    subject: INVITE_EMAIL_SUBJECT,
+    subject: inviteSubject(input.variant),
     html,
     text,
   });

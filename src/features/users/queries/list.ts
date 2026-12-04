@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 import { isAppRole, orderRoles, type AppRole } from "@/config/roles";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { avatarUrls } from "./avatar";
@@ -37,19 +37,20 @@ export async function listPortalAccounts(): Promise<PortalAccount[]> {
   ]);
   const withFingerprint = new Set((fingerprints.data ?? []).map((row) => row.user_id));
   const withFace = new Set(faces.data ?? []);
-  return data.map((row) => {
+  return data.flatMap((row) => {
     const primary = row.user_roles.find((item) => item.is_primary)?.role;
     const primaryRole = primary && isAppRole(primary) ? primary : null;
     const roles = orderRoles(
       row.user_roles.map((item) => item.role).filter(isAppRole),
       primaryRole ?? undefined,
     );
+    if (roles.includes("agen")) return [];
     const status: AccountStatus = !row.is_active
       ? "nonaktif"
       : row.activated_at
         ? "aktif"
         : "menunggu_aktivasi";
-    return {
+    const account: PortalAccount = {
       id: row.id,
       email: row.email,
       fullName: row.full_name,
@@ -63,5 +64,6 @@ export async function listPortalAccounts(): Promise<PortalAccount[]> {
       hasFingerprint: withFingerprint.has(row.id),
       hasFace: withFace.has(row.id),
     };
+    return [account];
   });
 }

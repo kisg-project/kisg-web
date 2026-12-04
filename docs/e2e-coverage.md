@@ -338,3 +338,14 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Manajer menambah unit (validasi, tersimpan di database), marketing menahan unit dengan catatan, marketing lain tidak bisa menahan atau melepas, penahan melepas hold, axe dan responsif | `crm/unit.spec.ts` | PWA | Ditulis |
 | Marketing tidak melihat tombol tambah unit dan aturan hold, owner mengubah aturan hold dengan validasi | `crm/unit.spec.ts` | PWA | Ditulis |
 | Database stok unit: hold 24 jam, batas hold per orang, unit yang sudah di-hold tidak bisa di-hold lagi, hanya penahan atau manajer yang melepas, pelepasan otomatis dengan notifikasi, aturan hanya diubah owner | `supabase/tests/database/25_unit_stock.test.sql` | PWA | Ditulis |
+
+### Portal agen (`e2e/owner/agen.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Portal agen nonaktif: alamat agen 404 | `owner/agen.spec.ts` | PWA | Ditulis |
+| Owner mendaftarkan kantor agen (validasi, HP dan NPWP dinormalisasi, rekening), mengunggah PDF perjanjian ke bucket privat, mengundang lewat email, mengaktifkan portal, agen aktivasi dari tautan email lalu masuk, axe dan responsif | `owner/agen.spec.ts` | PWA | Ditulis |
+| Akun agen ditolak di portal karyawan, karyawan ditolak di portal agen, halaman agen owner tersembunyi dari marketing | `owner/agen.spec.ts` | PWA | Ditulis |
+| Owner menonaktifkan agen: akun dan profil nonaktif, agen tidak bisa masuk | `owner/agen.spec.ts` | PWA | Ditulis |
+| Agen yang belum membuat password diarahkan ke aktivasi | `owner/agen.spec.ts` | PWA | Ditulis |
+| Database agen: portal nonaktif bawaan, kode otomatis, role agen tidak bisa digabung, agen hanya melihat datanya sendiri, marketing tidak melihat agen, hanya owner yang mengaktifkan portal | `supabase/tests/database/26_agents.test.sql` | PWA | Ditulis |

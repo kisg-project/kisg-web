@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
@@ -9,6 +9,8 @@ import { TextField } from "@/components/shared/text-field";
 import { Button } from "@/components/ui/button";
 import { forgotPasswordAction, resetPasswordWithCodeAction } from "../actions/auth";
 import {
+  AUTH_APP_EMAIL_LABEL,
+  AUTH_APP_PREFIX,
   forgotPasswordSchema,
   resetWithCodeSchema,
   type AuthApp,
@@ -22,7 +24,7 @@ import { OTP_LENGTH } from "@/config/auth";
 function BackToLogin({ app }: { app: AuthApp }) {
   return (
     <Link
-      href={app === "cms" ? "/cms/login" : "/portal/login"}
+      href={`${AUTH_APP_PREFIX[app]}/login`}
       className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
     >
       Kembali ke halaman masuk
@@ -143,7 +145,7 @@ export function ForgotPasswordForm({ app = "portal" }: { app?: AuthApp }) {
       }}
     >
       <TextField
-        label={app === "cms" ? "Email akun CMS" : "Email akun portal"}
+        label={AUTH_APP_EMAIL_LABEL[app]}
         type="email"
         autoComplete="email"
         inputMode="email"

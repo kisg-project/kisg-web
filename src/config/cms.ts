@@ -1,7 +1,13 @@
-import type { PortalAccess } from "./portal";
+﻿import type { PortalAccess } from "./portal";
 import type { AppRole } from "./roles";
 
-export const CMS_PUBLIC_PATHS = ["/cms/login", "/cms/auth/keluar", "/cms/ditolak"] as const;
+export const CMS_PUBLIC_PATHS = [
+  "/cms/login",
+  "/cms/lupa-password",
+  "/cms/auth/confirm",
+  "/cms/auth/keluar",
+  "/cms/ditolak",
+] as const;
 
 function matches(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);

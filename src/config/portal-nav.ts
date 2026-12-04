@@ -1,4 +1,4 @@
-import {
+﻿import {
   Agreement01Icon,
   Building03Icon,
   HierarchyIcon,
@@ -24,6 +24,7 @@ import {
   UserGroupIcon,
   UserMultiple02Icon,
   UserSearch01Icon,
+  UserStar01Icon,
   WorkflowSquare01Icon,
   Wrench01Icon,
 } from "@hugeicons/core-free-icons";
@@ -126,6 +127,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: Clock01Icon,
     tone: "orange",
     roles: OWNER,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/owner/agen",
+    label: "Agen dan broker",
+    icon: UserStar01Icon,
+    tone: "gold",
+    roles: ["owner"],
     ready: true,
     rail: true,
   },

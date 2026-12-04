@@ -1,5 +1,6 @@
-"use server";
+﻿"use server";
 
+import { hasPortalRole } from "@/config/roles";
 import { ActionError, authActionClient, roleActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { awaySchema, flowSchema, removeAwaySchema } from "../schemas/chain";
@@ -41,7 +42,7 @@ export const addAwayAction = authActionClient
       if (
         !person?.is_active ||
         person.deleted_at ||
-        !(roles ?? []).some((row) => row.role !== "cms")
+        !hasPortalRole((roles ?? []).map((row) => row.role))
       ) {
         throw new ActionError("Pengganti ini tidak aktif. Pilih karyawan lain.");
       }

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -22,6 +22,8 @@ const TABLES = [
   "lead_tasks",
   "units",
   "unit_settings",
+  "agents",
+  "agent_settings",
   "crm_settings",
   "departments",
   "positions",

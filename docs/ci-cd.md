@@ -1,4 +1,4 @@
-# CI/CD
+﻿# CI/CD
 
 Semua layanan memakai paket gratis (CLAUDE.md bagian 10). Dokumen ini menjelaskan alur, secret yang dibutuhkan, dan cara rollback.
 
@@ -65,7 +65,7 @@ Diisi di GitHub, menu Settings, Secrets and variables, Actions. Tidak pernah di 
 | Variabel | Production | Preview |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://kisgroup.co.id` | Tidak diisi: otomatis memakai `NEXT_PUBLIC_VERCEL_URL` |
-| `PORTAL_HOST`, `CMS_HOST` | `company.kisgroup.co.id`, `cms.kisgroup.co.id` | Tidak diisi |
+| `PORTAL_HOST`, `CMS_HOST`, `AGENT_HOST` | `company.kisgroup.co.id`, `cms.kisgroup.co.id`, `agen.kisgroup.co.id` (isi setelah DNS agen siap) | Tidak diisi |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Widget "KIS website" (kisgroup.co.id dan kisg-web.vercel.app) | Tidak diisi: form di preview tidak menulis |
 | `NEXT_PUBLIC_SENTRY_DSN` | Setelah akun Sentry ada | Sama |
 | `ENABLE_DEV_UI` | Jangan diisi | Jangan diisi |
@@ -95,6 +95,7 @@ Domain `kisgroup.co.id` terdaftar di Rumahweb, nameserver diarahkan ke Cloudflar
 | `CNAME www` | `d23406d690f9b87e.vercel-dns-017.com` | Dialihkan Vercel ke `kisgroup.co.id` |
 | `CNAME company` | sama | Portal KIS Operasional |
 | `CNAME cms` | sama | Panel CMS |
+| `CNAME agen` | sama (belum dibuat, lihat `docs/fitur/agen-broker.md`) | Portal agen |
 | `MX`, `TXT` SPF, DKIM `cf2024-1` | dibuat Cloudflare Email Routing | Email masuk `marketing@`, `corporate@`, `notifikasi@`, `cms@` diteruskan ke Gmail perusahaan |
 
 Record Brevo (DKIM, kode verifikasi, DMARC, tambahan `include:spf.brevo.com` di SPF yang sama) ditambahkan saat akun Brevo dibuat.

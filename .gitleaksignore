@@ -1,3 +1,5 @@
 # Temuan gitleaks yang sudah diperiksa. Format: <commit>:<file>:<rule>:<line>.
 # Password akun test E2E untuk Supabase lokal di runner CI, bukan rahasia. Sudah diganti nilai acak di commit berikutnya.
 77e855caf8cc762928a396ac4c5f229bd807f3bd:e2e/auth/password.spec.ts:generic-api-key:37
+# Contoh password di unit test skema aktivasi agen, bukan rahasia. Sudah diganti di commit berikutnya.
+e50dd381a35e30452d6584c09a32238dd834074f:src/features/agents/schemas.test.ts:generic-api-key:64

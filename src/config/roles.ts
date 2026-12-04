@@ -1,4 +1,4 @@
-export const APP_ROLES = [
+﻿export const APP_ROLES = [
   "owner",
   "admin",
   "marketing_manager",
@@ -30,6 +30,7 @@ export const APP_ROLES = [
   "customer_service",
   "estate_manager",
   "auditor",
+  "agen",
 ] as const;
 
 export type AppRole = (typeof APP_ROLES)[number];
@@ -66,6 +67,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   customer_service: "Customer service",
   estate_manager: "Estate manager",
   auditor: "Auditor internal",
+  agen: "Agen properti",
 };
 
 export const ROLE_GROUPS: readonly { label: string; roles: readonly AppRole[] }[] = [
@@ -106,22 +108,28 @@ export function isAppRole(value: unknown): value is AppRole {
   return typeof value === "string" && (APP_ROLES as readonly string[]).includes(value);
 }
 
-export type InvitableRole = Exclude<AppRole, "admin" | "cms">;
+export const EXTERNAL_ROLES = ["cms", "agen"] as const satisfies readonly AppRole[];
 
-export const INVITABLE_ROLES: readonly InvitableRole[] = APP_ROLES.filter(
-  (role): role is InvitableRole => role !== "admin" && role !== "cms",
-);
+export type ExternalRole = (typeof EXTERNAL_ROLES)[number];
 
-export function isInvitableRole(role: AppRole): role is InvitableRole {
-  return role !== "admin" && role !== "cms";
+export function isExternalRole(role: AppRole): role is ExternalRole {
+  return (EXTERNAL_ROLES as readonly AppRole[]).includes(role);
 }
 
-export const PORTAL_ROLES = APP_ROLES.filter((role) => role !== "cms");
+export type InvitableRole = Exclude<AppRole, "admin" | ExternalRole>;
 
-export const STAFF_ROLES = APP_ROLES.filter((role) => role !== "cms" && role !== "owner");
+export function isInvitableRole(role: AppRole): role is InvitableRole {
+  return role !== "admin" && !isExternalRole(role);
+}
+
+export const INVITABLE_ROLES: readonly InvitableRole[] = APP_ROLES.filter(isInvitableRole);
+
+export const PORTAL_ROLES = APP_ROLES.filter((role) => !isExternalRole(role));
+
+export const STAFF_ROLES = PORTAL_ROLES.filter((role) => role !== "owner");
 
 export function hasPortalRole(roles: readonly AppRole[]): boolean {
-  return roles.some((role) => role !== "cms");
+  return roles.some((role) => !isExternalRole(role));
 }
 
 export function orderRoles(roles: readonly AppRole[], primary?: AppRole): AppRole[] {

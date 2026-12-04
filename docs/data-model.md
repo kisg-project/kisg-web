@@ -377,3 +377,13 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 |---|---|---|
 | `units` (tambahan) | `cluster`, `position unit_position` (standar, hook, depan_taman), `excess_land_area`, `hold_lead_id`, `hold_note` | hold hanya lewat `hold_unit` (kunci baris, batas per orang) dan `release_unit_hold` (penahan atau manajer). `release_expired_holds` (pg_cron tiap 5 menit) mengembalikan unit ke tersedia dan memberi tahu penahan |
 | `unit_settings` | `hold_hours` (1 sampai 168), `max_holds_per_person` (1 sampai 20) | satu baris, dibaca staf, diubah owner |
+
+## Agen dan broker
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `agent_settings` | `enabled` (bawaan `false`), `claim_days` (1 sampai 180, bawaan 30) | satu baris, dibaca owner, manajer marketing, keuangan, diubah owner. `agent_portal_enabled()` dibaca proxy untuk menutup portal agen (404) saat nonaktif |
+| `agents` | `code` (AGN-0001 otomatis), `kind agent_kind` (perorangan, kantor), `name`, `office_name`, `phone` (E.164), `email`, `address`, `user_id` (akun agen), `is_active`, `agreement_number`, `agreement_start`, `agreement_end`, `agreement_path` (bucket privat `agent-documents`), `note` | HP dan email unik selama belum dihapus. Dibaca owner, manajer marketing, keuangan, atau agen sendiri. Ditulis owner |
+| `agent_finance` | `nik`, `npwp`, `bank_name`, `account_number`, `account_name` | satu baris per agen, dibaca owner, keuangan, atau agen sendiri |
+
+Role `agen` adalah role luar seperti `cms` (`private.is_external_role`): tidak bisa digabung dengan role lain, tidak dihitung staf (`private.is_staff`), tidak bisa menjadi role jabatan, dan tidak tampil di daftar karyawan.
