@@ -11,6 +11,20 @@ Gaji dihitung otomatis dari data absensi, kasbon, dan komisi, disetujui owner, d
 - Data gaji hanya terlihat oleh keuangan, owner, dan karyawan pemilik slip. Semua aksi tercatat di `audit_log`.
 - 23 November 2026: pembayaran lewat transfer manual dengan unggah bukti (tanpa payment gateway).
 
+## Sinkron otomatis antarmodul
+Tidak ada input ulang. Jam kerja dari pengaturan Jam kerja owner (`private.effective_schedule`: karyawan, lalu titik, lalu perusahaan). Hadir, terlambat, pulang awal, dan lupa clock out dari absensi. Izin, cuti, dan lembur dari pengajuan yang disetujui. Kasbon dari pengajuan dana yang dicairkan. Komisi dari closing di CRM. Gaji yang disetujui menjadi jurnal di keuangan.
+
+## Usulan aturan absensi ke gaji (menunggu persetujuan owner)
+KIS belum punya aturan tertulis. Usulan default berikut bisa diubah owner di pengaturan, dan wajib dituangkan di peraturan perusahaan atau perjanjian kerja supaya potongan sah.
+- Toleransi terlambat 15 menit (sudah menjadi bawaan jam kerja). Di dalam toleransi tidak dipotong.
+- Lewat toleransi: dipotong per menit dari jam masuk jadwal, upah per menit = upah harian ÷ menit kerja hari itu. Upah harian = (gaji pokok + tunjangan tetap) ÷ hari kerja periode itu sesuai jadwal karyawan.
+- Terlambat atau pulang awal lebih dari 4 jam dihitung setengah hari.
+- Pulang awal tanpa izin: dipotong per menit, sama dengan terlambat.
+- Uang makan dan transport tetap dibayar selama hadir. Tidak dibayar saat alpa.
+- Alpa (tanpa izin dan tanpa absen): dipotong satu upah harian per hari.
+- Terlambat 3 kali dalam sebulan: pengingat otomatis ke karyawan dan atasan (bukan tambahan denda).
+- Batas total potongan absensi per bulan mengikuti batas potongan upah di PP 36/2021 (dicek ulang saat dibangun).
+
 ## Cakupan
 - [ ] Master komponen gaji (diatur owner/keuangan): nama, tambahan atau potongan, cara hitung (tetap, per hari hadir, rumus), kena pajak, ikut dasar BPJS, ikut dasar lembur
 - [ ] Komponen gaji per karyawan dengan tanggal berlaku dan riwayat (naik gaji tanpa menimpa data lama): gaji pokok, tunjangan tetap (jabatan), tunjangan per hadir (uang makan, transport), potongan tetap, status PTKP, ikut BPJS, rekening
