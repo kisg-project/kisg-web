@@ -254,6 +254,9 @@ importers:
       next-safe-action:
         specifier: 8.7.3
         version: 8.7.3(next@16.4.6(@babel/core@7.29.13(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      onnxruntime-common:
+        specifier: 1.31.1
+        version: 1.31.1
       onnxruntime-web:
         specifier: ^1.31.1
         version: 1.31.1

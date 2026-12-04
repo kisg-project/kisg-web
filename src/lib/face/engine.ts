@@ -15,8 +15,6 @@ import {
   type YunetOutputs,
 } from "./math";
 
-export const FACE_MODEL = "sface-2021dec-int8";
-
 ort.env.wasm.numThreads = 1;
 ort.env.logLevel = "error";
 

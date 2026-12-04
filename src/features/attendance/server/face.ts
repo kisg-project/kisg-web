@@ -1,16 +1,12 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { env } from "@/env";
-import {
-  cosine,
-  faceEmbedding,
-  FACE_MODEL,
-  MATCH_THRESHOLD,
-  openTemplate,
-  sealTemplate,
-  stubEmbedding,
-  type FaceEmbedding,
-} from "@/lib/face";
+import type { FaceEmbedding } from "@/lib/face/engine";
+import { cosine, MATCH_THRESHOLD } from "@/lib/face/math";
+import { stubEmbedding } from "@/lib/face/stub";
+import { openTemplate, sealTemplate } from "@/lib/face/template";
+
+const FACE_MODEL = "sface-2021dec-int8";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const FACE_STUB_COOKIE = "e2e-wajah";
@@ -36,6 +32,7 @@ async function embeddingFor(userId: string, photoPath: string): Promise<FaceEmbe
     .storage.from(BUCKET)
     .download(photoPath);
   if (error) throw new Error(`Foto wajah gagal dibaca: ${error.message}`);
+  const { faceEmbedding } = await import("@/lib/face/engine");
   return faceEmbedding(new Uint8Array(await data.arrayBuffer()));
 }
 

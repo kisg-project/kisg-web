@@ -451,46 +451,6 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"facilities": {
-                  Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"icon": string | null,"id": string,"name": string,"project_id": string,"sort_order": number,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"icon"?: string | null,"id"?: string,"name": string,"project_id": string,"sort_order"?: number,"updated_at"?: string
-                  }
-                  Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"icon"?: string | null,"id"?: string,"name"?: string,"project_id"?: string,"sort_order"?: number,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "facilities_project_id_fkey"
-      columns: ["project_id"]
-isOneToOne: false
-      referencedRelation: "projects"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"faqs": {
-                  Row: {
-                    "answer": string,"category": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"project_id": string | null,"question": string,"sort_order": number,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "answer": string,"category"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"project_id"?: string | null,"question": string,"sort_order"?: number,"updated_at"?: string
-                  }
-                  Update: {
-                    "answer"?: string,"category"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"project_id"?: string | null,"question"?: string,"sort_order"?: number,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "faqs_project_id_fkey"
-      columns: ["project_id"]
-isOneToOne: false
-      referencedRelation: "projects"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"face_checks": {
                   Row: {
                     "created_at": string,"id": string,"matched": boolean,"photo_path": string,"purpose": string,"reason": string | null,"score": number | null,"user_id": string
@@ -542,6 +502,46 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: true
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"facilities": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"icon": string | null,"id": string,"name": string,"project_id": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"icon"?: string | null,"id"?: string,"name": string,"project_id": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"icon"?: string | null,"id"?: string,"name"?: string,"project_id"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "facilities_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"faqs": {
+                  Row: {
+                    "answer": string,"category": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"project_id": string | null,"question": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"category"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"project_id"?: string | null,"question": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "answer"?: string,"category"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"project_id"?: string | null,"question"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "faqs_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
       referencedColumns: ["id"]
     }
                   ]
@@ -1288,11 +1288,11 @@ isOneToOne: false
 "document_hash":
 { Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string
                            },
-"face_template_key":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
 "face_enrolled_users":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"face_template_key":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "my_face_enrolled":
 { Args: Record<PropertyKey, never>; Returns: boolean
