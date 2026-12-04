@@ -144,3 +144,45 @@ export const DISTRIBUTION_STATUS_LABEL: Record<DistributionStatus, string> = {
   tidak_menerima: "Tidak menerima lead",
   tidak_di_kantor: "Tidak di kantor",
 };
+
+export const LEAD_TEMPERATURES = ["panas", "hangat", "dingin"] as const;
+export type LeadTemperature = (typeof LEAD_TEMPERATURES)[number];
+
+export const LEAD_TEMPERATURE_LABEL: Record<LeadTemperature, string> = {
+  panas: "Panas",
+  hangat: "Hangat",
+  dingin: "Dingin",
+};
+
+export const LEAD_TEMPERATURE_TONE: Record<LeadTemperature, string> = {
+  panas: "bg-danger-100 text-danger-700",
+  hangat: "bg-warning-100 text-warning-800",
+  dingin: "bg-info-100 text-info-800",
+};
+
+export const LEAD_LOST_REASONS = [
+  "harga",
+  "lokasi",
+  "kpr_ditolak",
+  "dana_belum_siap",
+  "beli_di_tempat_lain",
+  "tidak_bisa_dihubungi",
+  "batal_rencana",
+  "lainnya",
+] as const;
+export type LeadLostReason = (typeof LEAD_LOST_REASONS)[number];
+
+export const LEAD_LOST_REASON_LABEL: Record<LeadLostReason, string> = {
+  harga: "Harga tidak cocok",
+  lokasi: "Lokasi tidak cocok",
+  kpr_ditolak: "KPR ditolak bank",
+  dana_belum_siap: "Dana belum siap",
+  beli_di_tempat_lain: "Beli di tempat lain",
+  tidak_bisa_dihubungi: "Tidak bisa dihubungi",
+  batal_rencana: "Batal rencana beli",
+  lainnya: "Lainnya",
+};
+
+export const MAX_LEAD_TAGS = 10;
+export const MAX_TAG_LENGTH = 30;
+export const WA_PLACEHOLDERS = ["{nama}", "{proyek}", "{marketing}"] as const;

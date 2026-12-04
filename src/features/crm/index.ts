@@ -7,5 +7,19 @@ export {
   StageDialog,
 } from "./components/lead-dialogs";
 export { LeadTimeline } from "./components/lead-timeline";
+export {
+  LeadLabelsDialog,
+  TagList,
+  TemperatureBadge,
+  WhatsAppDialog,
+} from "./components/lead-quality";
+export { WaTemplateDialog, WaTemplateList } from "./components/wa-templates";
 export { AvailabilitySwitch, DistributionList } from "./components/distribution";
-export type { DistributionRow, LeadDetail, LeadSummary, MarketingChoice } from "./types";
+export type {
+  DistributionRow,
+  LeadDetail,
+  LeadSummary,
+  MarketingChoice,
+  WaTemplate,
+} from "./types";
+export { lostReasonText } from "./utils";

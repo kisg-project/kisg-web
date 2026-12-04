@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { UserSwitchIcon } from "@hugeicons/core-free-icons";
+import { MessageEdit01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { CRM_MANAGER_ROLES } from "@/config/crm";
@@ -56,6 +56,15 @@ export default async function CrmPage() {
         >
           <Icon icon={UserSwitchIcon} size={18} />
           Pembagian lead
+        </Link>
+      ) : null}
+      {manager ? (
+        <Link
+          href="/portal/crm/template-wa"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        >
+          <Icon icon={MessageEdit01Icon} size={18} />
+          Template WhatsApp
         </Link>
       ) : null}
       {canSetSla ? <SlaDialog minutes={slaMinutes} /> : null}
