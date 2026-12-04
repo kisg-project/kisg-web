@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { StickyHeader } from "@/components/shared/app-nav";
 import { CmsBottomNav, CmsSidebar } from "./_components/cms-nav";
-import { CmsGreeting, CmsUserMenu } from "./_components/cms-shell";
+import { CmsGreeting } from "./_components/cms-shell";
 
 export default function CmsAppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,14 +10,9 @@ export default function CmsAppLayout({ children }: { children: React.ReactNode }
         <CmsSidebar />
       </Suspense>
       <StickyHeader>
-        <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Suspense fallback={null}>
-              <CmsGreeting />
-            </Suspense>
-          </div>
+        <div className="flex h-14 min-w-0 items-center gap-2.5 px-4 lg:px-6">
           <Suspense fallback={null}>
-            <CmsUserMenu />
+            <CmsGreeting />
           </Suspense>
         </div>
       </StickyHeader>

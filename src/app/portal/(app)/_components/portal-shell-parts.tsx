@@ -3,7 +3,7 @@ import { Avatar } from "@/components/shared/avatar";
 import { LiveRefresh } from "@/components/shared/live-refresh";
 import { GREETING_EMOJI } from "@/config/greeting-emoji";
 import { bottomItems, railItems } from "@/config/portal-nav";
-import { getPortalUser, LogoutButton } from "@/features/auth";
+import { getPortalUser } from "@/features/auth";
 import { NotificationBell } from "@/features/notifications";
 import { avatarUrl } from "@/features/users";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -17,7 +17,11 @@ export async function SidebarNavForUser() {
 
 export async function BottomNavForUser() {
   const user = await getPortalUser();
-  return <PortalBottomNav items={user ? bottomItems(user.roles, user.role) : []} />;
+  if (!user) return null;
+  const main = bottomItems(user.roles, user.role);
+  const shown = new Set(main.map((item) => item.href));
+  const more = railItems(user.roles, user.role).filter((item) => !shown.has(item.href));
+  return <PortalBottomNav items={main} more={more} />;
 }
 
 export async function HeaderGreeting() {
@@ -55,7 +59,6 @@ export async function UserMenu() {
         <span className="sr-only">Akun saya, </span>
         <Avatar src={photo} name={user.fullName} className="size-full rounded-none" />
       </Link>
-      <LogoutButton iconOnly />
     </div>
   );
 }

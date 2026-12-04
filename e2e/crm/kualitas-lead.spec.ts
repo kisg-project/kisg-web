@@ -44,6 +44,7 @@ test.describe("Kualitas lead: marketing", () => {
     const { marketing, lead } = await marketingWithLead("label-lead");
     await page.goto("/portal/login");
     await loginViaForm(page, marketing);
+    await expect(page).not.toHaveURL(/\/portal\/login/);
     await page.goto(`/portal/crm/${lead.id}`);
 
     await page.getByRole("button", { name: "Ubah label" }).click();
@@ -91,6 +92,7 @@ test.describe("Kualitas lead: marketing", () => {
       );
     await page.goto("/portal/login");
     await loginViaForm(page, marketing);
+    await expect(page).not.toHaveURL(/\/portal\/login/);
     await page.goto(`/portal/crm/${lead.id}`);
 
     await page.getByRole("button", { name: "WhatsApp", exact: true }).click();
@@ -130,6 +132,7 @@ test.describe("Kualitas lead: marketing", () => {
     const { marketing, lead } = await marketingWithLead("batal-lead");
     await page.goto("/portal/login");
     await loginViaForm(page, marketing);
+    await expect(page).not.toHaveURL(/\/portal\/login/);
     await page.goto(`/portal/crm/${lead.id}`);
 
     await page.getByRole("button", { name: "Ubah tahap" }).click();

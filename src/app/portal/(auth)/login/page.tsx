@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/features/auth";
+import { InstallButton } from "@/features/pwa";
 
 export const metadata: Metadata = { title: "Masuk" };
 
@@ -15,6 +16,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/portal/log
       <p className="mt-1.5 text-sm text-muted-foreground">Pakai email kantor dan password Anda.</p>
       <div className="mt-6">
         <LoginForm next={next} message={message} />
+      </div>
+      <div className="mt-4 empty:hidden">
+        <InstallButton />
       </div>
     </>
   );
