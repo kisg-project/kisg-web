@@ -48,8 +48,8 @@ test.describe("Agenda CRM", () => {
     await expect(agenda.getByText("Belum ada jadwal atau tugas")).toBeVisible();
     await agenda.getByRole("button", { name: "Jadwalkan" }).click();
     const schedule = page.getByRole("dialog", { name: "Jadwalkan survei atau janji temu" });
-    await schedule.getByLabel("Tanggal").fill(tomorrowWib());
-    await schedule.getByLabel("Jam").fill("10:30");
+    await schedule.getByLabel("Tanggal", { exact: true }).fill(tomorrowWib());
+    await schedule.getByLabel("Jam", { exact: true }).fill("10:30");
     await schedule.getByLabel("Lokasi (opsional)").fill("Kantor pemasaran SGV");
     await expectNoA11yViolations(page);
     await schedule.getByRole("button", { name: "Simpan jadwal" }).click();
@@ -98,7 +98,7 @@ test.describe("Agenda CRM", () => {
 
     await agenda.getByRole("button", { name: "Tugas" }).click();
     const task = page.getByRole("dialog", { name: "Tambah tugas follow-up" });
-    await task.getByLabel("Tugas").fill("Kirim simulasi KPR");
+    await task.getByLabel("Tugas", { exact: true }).fill("Kirim simulasi KPR");
     await task.getByRole("button", { name: "Simpan tugas" }).click();
     await expect(page.getByText("Tugas tersimpan.")).toBeVisible();
     await list.getByRole("button", { name: "Tandai selesai: Kirim simulasi KPR" }).click();

@@ -565,14 +565,14 @@ isOneToOne: false
                   ]
                 },"lead_appointments": {
                   Row: {
-                    "assigned_to": string | null,"client_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"lead_id": string,"reminded_at": string | null,"updated_at": string,"completed_at": string | null,"kind": Database["public"]['Enums']["lead_appointment_kind"],"location": string | null,"note": string | null,"outcome": string | null,"starts_at": string,"status": Database["public"]['Enums']["lead_appointment_status"]
+                    "assigned_to": string | null,"client_id": string | null,"completed_at": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"kind": Database["public"]['Enums']["lead_appointment_kind"],"lead_id": string,"location": string | null,"note": string | null,"outcome": string | null,"reminded_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["lead_appointment_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"lead_id": string,"reminded_at"?: string | null,"updated_at"?: string,"completed_at"?: string | null,"kind"?: Database["public"]['Enums']["lead_appointment_kind"],"location"?: string | null,"note"?: string | null,"outcome"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["lead_appointment_status"]
+                    "assigned_to"?: string | null,"client_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["lead_appointment_kind"],"lead_id": string,"location"?: string | null,"note"?: string | null,"outcome"?: string | null,"reminded_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["lead_appointment_status"],"updated_at"?: string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"lead_id"?: string,"reminded_at"?: string | null,"updated_at"?: string,"completed_at"?: string | null,"kind"?: Database["public"]['Enums']["lead_appointment_kind"],"location"?: string | null,"note"?: string | null,"outcome"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["lead_appointment_status"]
+                    "assigned_to"?: string | null,"client_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["lead_appointment_kind"],"lead_id"?: string,"location"?: string | null,"note"?: string | null,"outcome"?: string | null,"reminded_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["lead_appointment_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -655,14 +655,14 @@ isOneToOne: true
                   ]
                 },"lead_tasks": {
                   Row: {
-                    "assigned_to": string | null,"client_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"lead_id": string,"reminded_at": string | null,"updated_at": string,"done_at": string | null,"due_at": string,"title": string
+                    "assigned_to": string | null,"client_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"done_at": string | null,"due_at": string,"id": string,"lead_id": string,"reminded_at": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"lead_id": string,"reminded_at"?: string | null,"updated_at"?: string,"done_at"?: string | null,"due_at": string,"title": string
+                    "assigned_to"?: string | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"done_at"?: string | null,"due_at": string,"id"?: string,"lead_id": string,"reminded_at"?: string | null,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"lead_id"?: string,"reminded_at"?: string | null,"updated_at"?: string,"done_at"?: string | null,"due_at"?: string,"title"?: string
+                    "assigned_to"?: string | null,"client_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"done_at"?: string | null,"due_at"?: string,"id"?: string,"lead_id"?: string,"reminded_at"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1280,11 +1280,11 @@ isOneToOne: false
 "clock_attendance":
 { Args: { "p_accuracy": number,"p_captured_at"?: string,"p_client_id": string,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_liveness"?: Database["public"]['Enums']["attendance_liveness"],"p_lng": number,"p_photo_path": string }; Returns: Json
                            },
-"crm_managers":
-{ Args: Record<PropertyKey, never>; Returns: string[]
-                           },
 "crm_agenda_sweep":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"crm_managers":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "crm_sla_sweep":
 { Args: Record<PropertyKey, never>; Returns: number
