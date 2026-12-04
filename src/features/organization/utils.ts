@@ -42,3 +42,40 @@ export const LEVEL_LABEL: Record<number, string> = {
   5: "Supervisor",
   6: "Staf",
 };
+
+export interface TreeRow {
+  position: OrgPosition;
+  depth: number;
+  outsideParent: OrgPosition | null;
+}
+
+export function departmentTree(departmentId: string, positions: readonly OrgPosition[]): TreeRow[] {
+  const byId = new Map(positions.map((item) => [item.id, item]));
+  const members = positions.filter((item) => item.departmentId === departmentId);
+  const inside = new Set(members.map((item) => item.id));
+  const children = new Map<string, OrgPosition[]>();
+  const roots: OrgPosition[] = [];
+  for (const item of members) {
+    if (item.parentId && inside.has(item.parentId)) {
+      children.set(item.parentId, [...(children.get(item.parentId) ?? []), item]);
+    } else {
+      roots.push(item);
+    }
+  }
+  const rows: TreeRow[] = [];
+  const visit = (item: OrgPosition, depth: number) => {
+    const parent = item.parentId ? byId.get(item.parentId) : undefined;
+    rows.push({
+      position: item,
+      depth,
+      outsideParent: depth === 0 && parent && !inside.has(parent.id) ? parent : null,
+    });
+    for (const child of children.get(item.id) ?? []) visit(child, depth + 1);
+  };
+  for (const root of roots) visit(root, 0);
+  return rows;
+}
+
+export function filledCount(positions: readonly OrgPosition[]): number {
+  return positions.length - vacantCount(positions);
+}

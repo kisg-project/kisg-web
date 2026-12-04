@@ -6,9 +6,11 @@ import { ActionError, roleActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { normalizePhoneID } from "@/lib/format";
 import {
+  availabilitySchema,
   changeStageSchema,
   createLeadSchema,
   crmSettingsSchema,
+  distributionSchema,
   logActivitySchema,
   reassignLeadSchema,
 } from "./schemas";
@@ -150,4 +152,41 @@ export const saveCrmSettingsAction = roleActionClient(["owner", "admin"])
       .eq("id", true);
     if (error) throw new Error(`Pengaturan gagal disimpan: ${error.message}`);
     return { ok: true as const };
+  });
+
+function distributionError(error: { code?: string; message: string } | null) {
+  if (!error) return;
+  if (error.code === "22023" || error.code === "42501") throw new ActionError(error.message);
+  throw new Error(`Pembagian lead gagal disimpan: ${error.message}`);
+}
+
+export const setDistributionAction = managerClient
+  .inputSchema(distributionSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("set_marketing_distribution", {
+      p_user: parsedInput.userId,
+      p_accepts: parsedInput.acceptsLeads,
+      p_weight: parsedInput.weight,
+      ...(parsedInput.dailyQuota === null ? {} : { p_quota: parsedInput.dailyQuota }),
+    });
+    distributionError(error);
+    return { ok: true as const };
+  });
+
+export const setAvailabilityAction = roleActionClient(["marketing"])
+  .inputSchema(availabilitySchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data: current } = await ctx.supabase
+      .from("crm_marketing_settings")
+      .select("weight, daily_quota")
+      .eq("user_id", ctx.userId)
+      .maybeSingle();
+    const { error } = await ctx.supabase.rpc("set_marketing_distribution", {
+      p_user: ctx.userId,
+      p_accepts: parsedInput.acceptsLeads,
+      ...(current ? { p_weight: current.weight } : {}),
+      ...(current?.daily_quota ? { p_quota: current.daily_quota } : {}),
+    });
+    distributionError(error);
+    return { acceptsLeads: parsedInput.acceptsLeads };
   });

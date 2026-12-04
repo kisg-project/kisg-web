@@ -253,7 +253,7 @@ Progres fisik unit = jumlah (`weight` x progres terakhir yang disetujui) per ite
 
 ## 12. Sistem
 
-Struktur organisasi (23 November 2026)
+Struktur perusahaan (23 November 2026)
 
 | Tabel | Kolom utama | Index dan constraint |
 |---|---|---|

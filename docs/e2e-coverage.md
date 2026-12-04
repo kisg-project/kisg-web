@@ -80,7 +80,8 @@ Akun test dibuat lewat API admin Supabase lokal (`e2e/factories/users.ts`). Sesi
 | Penguncian 15 menit setelah 5 kali gagal, walau password berikutnya benar | `login.spec.ts` | 2b-1 | Ditulis |
 | Kembali ke halaman tujuan (`next`) setelah login. `next` ke situs lain diabaikan | `login.spec.ts` | 2b-1 | Ditulis |
 | Akun dinonaktifkan saat sesi aktif: request berikutnya langsung keluar dengan pesan | `login.spec.ts` | 2b-1 | Ditulis |
-| Logout menghapus sesi, tombol back tidak membuka halaman portal | `login.spec.ts` | 2b-1 | Ditulis |
+| Logout menghapus sesi, tombol back tidak membuka halaman portal. Header tanpa tombol: Keluar di rel kiri (desktop) atau lembar Lainnya (HP) | `login.spec.ts` | 2b-1 | Ditulis |
+| Lembar Lainnya di HP: fitur di luar bottom bar, Akun saya, mode gelap, Keluar, lolos axe | `auth/access.spec.ts` | PWA | Ditulis |
 | Lupa password: email dibaca dari Mailpit, tautan dibuka, aturan password dicek, password lama ditolak, password baru diterima | `password.spec.ts` | 2b-1 | Ditulis |
 | Lupa password untuk email tidak terdaftar: jawaban sama, tanpa email | `password.spec.ts` | 2b-1 | Ditulis |
 | Tautan email rusak atau kedaluwarsa: kembali ke halaman masuk dengan pesan | `password.spec.ts` | 2b-1 | Ditulis |
@@ -204,6 +205,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Skenario | Profil | Fase | Status |
 |---|---|---|---|
 | Lead baru dibagi ke marketing proyek yang sedang bertugas, notifikasi lonceng dan email terkirim (`crm/crm.spec.ts`) | D | 6 | Ditulis |
+| Pembagian lead: manajer mengatur terima lead, bobot, kuota (validasi kuota, tersimpan di database), marketing menyalakan dan mematikan sakelar sendiri, marketing ditolak dari halaman pembagian | `crm/distribusi.spec.ts` | PWA | Ditulis |
 | Tanpa marketing bertugas: lead masuk antrean, tampil di tab Antrean, dibagikan owner, riwayat mencatat pemindahan | D | 6 | Ditulis |
 | Marketing mencatat aktivitas dan mengubah tahap (validasi alasan batal), respons pertama tercatat dan batas respons berhenti | D | 6 | Ditulis |
 | Owner mengatur batas respons (validasi minimal 5 menit) | D | 6 | Ditulis |

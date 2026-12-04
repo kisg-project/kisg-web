@@ -1,5 +1,4 @@
 import { GREETING_EMOJI } from "@/config/greeting-emoji";
-import { LogoutButton } from "@/features/auth";
 import { requireCmsUser } from "@/features/cms-panel";
 import { greetingFor, greetingName } from "@/lib/format/greeting";
 
@@ -21,8 +20,4 @@ export async function CmsGreeting() {
       </span>
     </p>
   );
-}
-
-export function CmsUserMenu() {
-  return <LogoutButton action="/cms/auth/keluar" iconOnly />;
 }

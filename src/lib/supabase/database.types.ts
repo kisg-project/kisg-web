@@ -353,6 +353,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"crm_marketing_settings": {
+                  Row: {
+                    "accepts_leads": boolean,"daily_quota": number | null,"updated_at": string,"updated_by": string | null,"user_id": string,"weight": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepts_leads"?: boolean,"daily_quota"?: number | null,"updated_at"?: string,"updated_by"?: string | null,"user_id": string,"weight"?: number
+                  }
+                  Update: {
+                    "accepts_leads"?: boolean,"daily_quota"?: number | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"weight"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "crm_marketing_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crm_marketing_settings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"crm_settings": {
                   Row: {
                     "id": boolean,"sla_minutes": number,"updated_at": string,"updated_by": string | null
@@ -1169,6 +1195,9 @@ isOneToOne: false
                            },
 "save_approval_flow":
 { Args: { "p_doc_type": Database["public"]['Enums']["approval_doc_type"],"p_escalate_hours": number,"p_reminder_hours": number,"p_steps": Json }; Returns: undefined
+                           },
+"set_marketing_distribution":
+{ Args: { "p_accepts": boolean,"p_quota"?: number,"p_user": string,"p_weight"?: number }; Returns: undefined
                            },
 "set_user_active":
 { Args: { "p_active": boolean,"p_user": string }; Returns: undefined

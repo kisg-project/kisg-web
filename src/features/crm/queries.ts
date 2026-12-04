@@ -1,8 +1,14 @@
 import "server-only";
-import { DEFAULT_SLA_MINUTES } from "@/config/crm";
+import { DEFAULT_SLA_MINUTES, type DistributionStatus } from "@/config/crm";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { LeadDetail, LeadSummary, LeadTimelineItem, MarketingChoice } from "./types";
+import type {
+  DistributionRow,
+  LeadDetail,
+  LeadSummary,
+  LeadTimelineItem,
+  MarketingChoice,
+} from "./types";
 
 const SUMMARY_COLUMNS =
   "id, full_name, phone, source_kind, stage, owner_id, sla_due_at, first_response_at, created_at, last_activity_at, project:projects(name)";
@@ -154,4 +160,99 @@ export async function getSlaMinutes(): Promise<number> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.from("crm_settings").select("sla_minutes").maybeSingle();
   return data?.sla_minutes ?? DEFAULT_SLA_MINUTES;
+}
+
+function todayWib(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+
+export async function listDistribution(): Promise<DistributionRow[]> {
+  const admin = createSupabaseAdminClient();
+  const today = todayWib();
+  const { data: roles } = await admin.from("user_roles").select("user_id").eq("role", "marketing");
+  const ids = [...new Set((roles ?? []).map((row) => row.user_id))];
+  if (ids.length === 0) return [];
+  const startOfDay = new Date(`${today}T00:00:00+07:00`).toISOString();
+  const [people, settings, attendance, away, assigned, teams] = await Promise.all([
+    admin
+      .from("profiles")
+      .select("id, full_name")
+      .in("id", ids)
+      .eq("is_active", true)
+      .is("deleted_at", null),
+    admin
+      .from("crm_marketing_settings")
+      .select("user_id, accepts_leads, weight, daily_quota")
+      .in("user_id", ids),
+    admin
+      .from("attendance_records")
+      .select("user_id, clock_out_at")
+      .in("user_id", ids)
+      .eq("work_date", today),
+    admin
+      .from("approval_delegations")
+      .select("user_id, ends_on")
+      .in("user_id", ids)
+      .lte("starts_on", today)
+      .gte("ends_on", today),
+    admin
+      .from("lead_assignments")
+      .select("to_user_id")
+      .in("to_user_id", ids)
+      .eq("reason", "giliran")
+      .gte("created_at", startOfDay),
+    admin.from("team_members").select("user_id, receives_leads").in("user_id", ids),
+  ]);
+  if (people.error) throw new Error(`Pembagian lead gagal dimuat: ${people.error.message}`);
+  const settingOf = new Map((settings.data ?? []).map((row) => [row.user_id, row]));
+  const recordOf = new Map((attendance.data ?? []).map((row) => [row.user_id, row]));
+  const awayOf = new Map((away.data ?? []).map((row) => [row.user_id, row.ends_on]));
+  const blockedByTeam = new Set(
+    (teams.data ?? []).filter((row) => !row.receives_leads).map((row) => row.user_id),
+  );
+  const countOf = new Map<string, number>();
+  for (const row of assigned.data ?? []) {
+    if (row.to_user_id) countOf.set(row.to_user_id, (countOf.get(row.to_user_id) ?? 0) + 1);
+  }
+  return people.data
+    .map((person): DistributionRow => {
+      const setting = settingOf.get(person.id);
+      const acceptsLeads = (setting?.accepts_leads ?? true) && !blockedByTeam.has(person.id);
+      const dailyQuota = setting?.daily_quota ?? null;
+      const todayCount = countOf.get(person.id) ?? 0;
+      const record = recordOf.get(person.id);
+      const awayUntil = awayOf.get(person.id) ?? null;
+      const status: DistributionStatus = awayUntil
+        ? "tidak_di_kantor"
+        : !acceptsLeads
+          ? "tidak_menerima"
+          : dailyQuota !== null && todayCount >= dailyQuota
+            ? "kuota_penuh"
+            : !record
+              ? "belum_clock_in"
+              : record.clock_out_at
+                ? "sudah_pulang"
+                : "bertugas";
+      return {
+        id: person.id,
+        name: person.full_name || "Tanpa nama",
+        acceptsLeads,
+        weight: setting?.weight ?? 1,
+        dailyQuota,
+        todayCount,
+        status,
+        awayUntil,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function getMyAvailability(userId: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("crm_marketing_settings")
+    .select("accepts_leads")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return data?.accepts_leads ?? true;
 }

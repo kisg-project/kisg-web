@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createPortalUser } from "../factories/users";
 import { codeFrom, countEmails, waitForEmail } from "../fixtures/mailpit";
 import { expectNoA11yViolations } from "../fixtures/test";
-import { expect, loginViaForm, test } from "../fixtures/portal";
+import { expect, loginViaForm, logoutViaMenu, test } from "../fixtures/portal";
 
 const RESET_SUBJECT = "Kode password akun KIS Group";
 const SENT_MESSAGE = /Kalau email itu terdaftar, kode 8 digit sudah dikirim/;
@@ -53,7 +53,7 @@ test.describe("Lupa password", () => {
     await expect(page).toHaveURL("/portal/lapangan");
 
     // Keluar, lalu password lama ditolak dan password baru diterima.
-    await page.getByRole("button", { name: "Keluar" }).click();
+    await logoutViaMenu(page);
     await expect(page).toHaveURL("/portal/login");
     await loginViaForm(page, user);
     await expect(page.getByRole("main").getByRole("alert")).toHaveText(

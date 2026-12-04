@@ -1,4 +1,10 @@
-import type { LeadActivityType, LeadAssignmentReason, LeadSource, LeadStage } from "@/config/crm";
+import type {
+  DistributionStatus,
+  LeadActivityType,
+  LeadAssignmentReason,
+  LeadSource,
+  LeadStage,
+} from "@/config/crm";
 
 export interface LeadSummary {
   id: string;
@@ -37,4 +43,15 @@ export interface LeadDetail extends LeadSummary {
 export interface MarketingChoice {
   id: string;
   name: string;
+}
+
+export interface DistributionRow {
+  id: string;
+  name: string;
+  acceptsLeads: boolean;
+  weight: number;
+  dailyQuota: number | null;
+  todayCount: number;
+  status: DistributionStatus;
+  awayUntil: string | null;
 }

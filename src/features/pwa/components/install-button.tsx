@@ -32,16 +32,15 @@ export function InstallButton() {
   return (
     <button
       type="button"
-      title="Pasang aplikasi"
       onClick={() => {
         void prompt.prompt().then(() => {
           setPrompt(null);
         });
       }}
-      className="hit-44 flex h-9 items-center gap-1.5 rounded-lg border border-(--line-strong) bg-card px-2.5 text-xs font-medium transition-colors hover:bg-neutral-50 motion-safe:active:scale-95 dark:hover:bg-neutral-800"
+      className="hit-44 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-(--line-strong) bg-card px-4 text-sm font-medium transition-colors hover:bg-neutral-50 motion-safe:active:scale-[0.98] dark:hover:bg-neutral-800"
     >
       <Icon icon={Download04Icon} className="size-[1.125rem]" />
-      <span className="sr-only sm:not-sr-only">Pasang aplikasi</span>
+      Pasang aplikasi di HP
     </button>
   );
 }
