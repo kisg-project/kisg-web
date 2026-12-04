@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Pemeriksaan lokal untuk semua ukuran tugas (CLAUDE.md bagian 5):
-// typecheck, lint, check:copy, lalu unit test yang terkait file yang berubah.
-// Tidak menjalankan next build, Playwright, atau Supabase (hanya di CI).
 
 import { spawnSync } from "node:child_process";
 
@@ -25,6 +22,7 @@ function gitLines(command) {
 run("typecheck", "pnpm typecheck");
 run("lint", "pnpm lint");
 run("check:copy", "pnpm check:copy");
+run("check:todos", "pnpm check:todos");
 
 const base = "origin/main";
 const changed = new Set([

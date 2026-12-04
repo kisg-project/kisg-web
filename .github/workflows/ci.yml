@@ -87,6 +87,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm check:copy
+      - run: pnpm check:todos
       - run: pnpm format:check
       - run: pnpm test:coverage
       - name: Unggah coverage
