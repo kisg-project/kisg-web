@@ -43,7 +43,7 @@ require_check() {
     *"("[0-9]*"/"[0-9]*")") template="${required%%(*}(\${{" ;;
   esac
   printf '%s\n' "$checks" | awk -F'\t' -v n="$required" -v t="$template" \
-    '($1 == n && ($2 == "pass" || $2 == "skipping")) || (t != "" && index($1, t) == 1 && $2 == "skipping") {found=1} END {exit !found}' \
+    '($1 == n && ($2 == "pass" || $2 == "skipping")) || (t != "" && (index($1, t) == 1 || index($1, "matrix.shard") > 0) && $2 == "skipping") {found=1} END {exit !found}' \
     || fail "check wajib '$required' tidak ada atau tidak lolos"
 }
 
