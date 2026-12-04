@@ -271,7 +271,9 @@ test.describe("Portal agen", () => {
     expect(profile?.is_active).toBe(false);
 
     const agentPage = await agentLogin(browser, user);
-    await expect(agentPage.getByRole("alert")).toContainText(/tidak aktif|salah/);
+    await expect(
+      agentPage.getByRole("alert").filter({ hasText: /tidak aktif|salah/ }),
+    ).toBeVisible();
     await expect(agentPage).toHaveURL(/\/agen\/login/);
     await agentPage.context().close();
     await ownerContext.close();
