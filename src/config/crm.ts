@@ -123,3 +123,24 @@ export const LEAD_ASSIGNMENT_LABEL: Record<LeadAssignmentReason, string> = {
 
 export const CRM_MANAGER_ROLES = ["owner", "admin", "marketing_manager"] as const;
 export const DEFAULT_SLA_MINUTES = 30;
+export const LEAD_WEIGHTS = [1, 2, 3, 4, 5] as const;
+export const MAX_DAILY_LEAD_QUOTA = 200;
+
+export const DISTRIBUTION_STATUSES = [
+  "bertugas",
+  "belum_clock_in",
+  "sudah_pulang",
+  "kuota_penuh",
+  "tidak_menerima",
+  "tidak_di_kantor",
+] as const;
+export type DistributionStatus = (typeof DISTRIBUTION_STATUSES)[number];
+
+export const DISTRIBUTION_STATUS_LABEL: Record<DistributionStatus, string> = {
+  bertugas: "Ikut giliran",
+  belum_clock_in: "Belum clock in",
+  sudah_pulang: "Sudah pulang",
+  kuota_penuh: "Kuota hari ini penuh",
+  tidak_menerima: "Tidak menerima lead",
+  tidak_di_kantor: "Tidak di kantor",
+};

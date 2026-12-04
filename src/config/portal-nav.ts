@@ -95,7 +95,7 @@ export const FEATURES: readonly NavFeature[] = [
   },
   {
     href: "/portal/owner/struktur",
-    label: "Struktur organisasi",
+    label: "Struktur perusahaan",
     icon: HierarchyIcon,
     tone: "blue",
     roles: OWNER,

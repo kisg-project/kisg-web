@@ -202,6 +202,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Skenario | Profil | Fase | Status |
 |---|---|---|---|
 | Lead baru dibagi ke marketing proyek yang sedang bertugas, notifikasi lonceng dan email terkirim (`crm/crm.spec.ts`) | D | 6 | Ditulis |
+| Pembagian lead: manajer mengatur terima lead, bobot, kuota (validasi kuota, tersimpan di database), marketing menyalakan dan mematikan sakelar sendiri, marketing ditolak dari halaman pembagian | `crm/distribusi.spec.ts` | PWA | Ditulis |
 | Tanpa marketing bertugas: lead masuk antrean, tampil di tab Antrean, dibagikan owner, riwayat mencatat pemindahan | D | 6 | Ditulis |
 | Marketing mencatat aktivitas dan mengubah tahap (validasi alasan batal), respons pertama tercatat dan batas respons berhenti | D | 6 | Ditulis |
 | Owner mengatur batas respons (validasi minimal 5 menit) | D | 6 | Ditulis |
