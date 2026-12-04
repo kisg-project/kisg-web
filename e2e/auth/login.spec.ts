@@ -2,7 +2,7 @@ import { PORTAL_ROLES, ROLE_LABELS } from "../../src/config/roles";
 import { ROLE_HOME } from "../../src/config/portal";
 import { createPortalUser, setUserActive } from "../factories/users";
 import { expectNoA11yViolations, expectResponsive } from "../fixtures/test";
-import { expect, loginViaForm, test } from "../fixtures/portal";
+import { expect, loginViaForm, logoutViaMenu, test } from "../fixtures/portal";
 
 test.describe("Login portal", () => {
   test("halaman masuk tidak diindeks, aksesibel, dan responsif", async ({ page }) => {
@@ -148,10 +148,8 @@ test.describe("Login portal", () => {
     await page.goto("/portal/absensi");
     await expect(page.getByRole("heading", { level: 1, name: "Absensi" })).toBeVisible();
 
-    // Tombol keluar di header cukup ikon, tetapi namanya tetap terbaca pembaca layar.
-    const logout = page.getByRole("banner").getByRole("button", { name: "Keluar" });
-    await expect(logout).toHaveText("");
-    await logout.click();
+    await expect(page.getByRole("banner").getByRole("button", { name: "Keluar" })).toHaveCount(0);
+    await logoutViaMenu(page);
     await expect(page).toHaveURL("/portal/login");
     // Logout adalah POST biasa, jadi back kembali ke halaman portal terakhir (absensi), yang sekarang
     // dialihkan ke halaman masuk.
