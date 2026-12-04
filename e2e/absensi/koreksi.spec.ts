@@ -109,19 +109,30 @@ test.describe("Koreksi jam pulang", () => {
     const [request] = await correctionsOf(employee.id);
     expect(request).toMatchObject({ status: "menunggu", reason });
     expect(Date.parse(request?.clock_out_at ?? "")).toBe(Date.parse(`${workDate}T17:10:00+07:00`));
+    const { data: task } = await adminClient()
+      .from("approval_tasks")
+      .select("assignee_ids")
+      .eq("doc_type", "koreksi_absen")
+      .eq("doc_id", request?.id ?? "")
+      .eq("status", "menunggu")
+      .single();
+    const assignees = [...(task?.assignee_ids ?? [])].sort();
+    expect(assignees.length).toBeGreaterThan(0);
+    expect(assignees).not.toContain(employee.id);
     await expect
       .poll(async () => {
         const { data } = await adminClient()
           .from("notifications")
           .select("user_id, kind, href")
           .eq("dedupe_key", `koreksi-absen:${request?.id ?? ""}:diajukan`);
-        return data ?? [];
+        return (data ?? [])
+          .filter(
+            (row) => row.kind === "koreksi_absen_diajukan" && row.href === "/portal/persetujuan",
+          )
+          .map((row) => row.user_id)
+          .sort();
       })
-      .toContainEqual({
-        user_id: owner.id,
-        kind: "koreksi_absen_diajukan",
-        href: "/portal/persetujuan",
-      });
+      .toEqual(assignees);
 
     const ownerContext = await browser.newContext();
     const ownerPage = await ownerContext.newPage();
