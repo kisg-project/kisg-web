@@ -35,7 +35,7 @@ Kehadiran sah dengan wajah dan lokasi, plus rencana dan hasil kerja harian setia
 - [ ] Laporan bulanan per karyawan dan per tim (hadir, alpa, terlambat, pulang awal, lembur, pindah lokasi), ekspor PDF dan Excel
 - [ ] Kalender hari libur nasional dan cuti bersama yang memengaruhi hari kerja
 - [ ] Jadwal shift (untuk satpam, tim lapangan, marketing pameran)
-- [ ] Koreksi absensi lewat pengajuan (lupa clock out) dengan persetujuan atasan
+- [x] Koreksi absensi lewat pengajuan (lupa clock out) dengan persetujuan atasan: pengingat di lonceng 30 menit setelah jam pulang, tanda `Lupa clock out` di akhir hari tanpa jam karangan, kartu pengingat di beranda, dialog koreksi (jam dan alasan, maksimal 30 hari ke belakang), rantai persetujuan `koreksi_absen` dengan tanda tangan digital, chip `Lupa clock out` dan `Jam pulang dikoreksi` di laporan owner. Pengingat baru lewat lonceng; push ke HP menyusul bersama worker cron aplikasi
 - [ ] Kunjungan lapangan marketing: check-in di lokasi konsumen atau pameran dengan foto dan GPS, terhubung ke aktivitas lead
 - [ ] Integrasi izin, cuti, dan lembur (lihat [izin-cuti-lembur.md](izin-cuti-lembur.md))
 - [ ] Data absensi ke penggajian (lihat [penggajian.md](penggajian.md))

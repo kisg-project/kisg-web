@@ -7,6 +7,7 @@ import { createBrowserClient } from "@supabase/ssr";
 const TABLES = [
   "attendance_records",
   "attendance_exceptions",
+  "attendance_corrections",
   "work_reports",
   "work_locations",
   "work_schedules",

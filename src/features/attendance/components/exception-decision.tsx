@@ -12,10 +12,12 @@ export function ExceptionDecision({
   id,
   summary,
   fingerprint,
+  docType = "absen_luar_lokasi",
 }: {
   id: string;
   summary: ReactNode;
   fingerprint: boolean;
+  docType?: "absen_luar_lokasi" | "koreksi_absen";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState<ApprovalDecision | null>(null);
@@ -43,7 +45,7 @@ export function ExceptionDecision({
         <ApprovalDialog
           key={decision}
           decision={decision}
-          docType="absen_luar_lokasi"
+          docType={docType}
           docId={id}
           fingerprint={fingerprint}
           summary={summary}
@@ -56,7 +58,7 @@ export function ExceptionDecision({
           serverError={open === decision ? result.serverError : undefined}
           fieldErrors={open === decision ? fieldErrors : undefined}
           onSign={(signed) => {
-            execute({ id, decision, ...signed });
+            execute({ id, decision, docType, ...signed });
           }}
         />
       ))}

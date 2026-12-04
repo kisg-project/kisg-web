@@ -1,15 +1,17 @@
 export const APPROVAL_DECISIONS = ["disetujui", "ditolak"] as const;
 export type ApprovalDecision = (typeof APPROVAL_DECISIONS)[number];
 
-export const APPROVAL_DOC_TYPES = ["absen_luar_lokasi"] as const;
+export const APPROVAL_DOC_TYPES = ["absen_luar_lokasi", "koreksi_absen"] as const;
 export type ApprovalDocType = (typeof APPROVAL_DOC_TYPES)[number];
 
 export const APPROVAL_DOC_LABEL: Record<ApprovalDocType, string> = {
   absen_luar_lokasi: "Absen di luar lokasi",
+  koreksi_absen: "Koreksi jam pulang",
 };
 
 export const APPROVAL_DOC_HAS_AMOUNT: Record<ApprovalDocType, boolean> = {
   absen_luar_lokasi: false,
+  koreksi_absen: false,
 };
 
 export const APPROVAL_STEP_KINDS = ["atasan", "jabatan"] as const;
