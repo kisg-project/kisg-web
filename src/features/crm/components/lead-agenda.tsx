@@ -432,7 +432,10 @@ export function LeadAgenda({
               </span>
               <span className="min-w-0 flex-1 text-[0.8125rem]">
                 <span
-                  className={cn("block font-semibold", task.doneAt && "line-through opacity-60")}
+                  className={cn(
+                    "block font-semibold",
+                    task.doneAt && "text-muted-foreground line-through",
+                  )}
                 >
                   {task.title}
                 </span>

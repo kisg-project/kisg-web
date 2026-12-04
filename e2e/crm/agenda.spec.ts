@@ -113,6 +113,11 @@ test.describe("Agenda CRM", () => {
         return data?.done_at ?? null;
       })
       .not.toBeNull();
+    await expect(
+      page.getByRole("region", { name: /Notifications/ }).getByRole("listitem"),
+    ).toHaveCount(0, {
+      timeout: 15_000,
+    });
     await expectNoA11yViolations(page);
   });
 
