@@ -3,6 +3,7 @@ import { DEFAULT_SLA_MINUTES, type DistributionStatus } from "@/config/crm";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
+  AgendaItem,
   DistributionRow,
   LeadDetail,
   LeadSummary,
@@ -92,20 +93,33 @@ export async function getLead(id: string): Promise<LeadDetail | null> {
   if (error) throw new Error(`Lead gagal dimuat: ${error.message}`);
   if (!row) return null;
 
-  const [{ data: activities }, { data: assignments }] = await Promise.all([
-    supabase
-      .from("lead_activities")
-      .select("id, type, body, occurred_at, actor_id")
-      .eq("lead_id", id)
-      .order("occurred_at", { ascending: false })
-      .limit(100),
-    supabase
-      .from("lead_assignments")
-      .select("id, reason, created_at, actor_id, to_user_id")
-      .eq("lead_id", id)
-      .order("created_at", { ascending: false })
-      .limit(50),
-  ]);
+  const [{ data: appointments }, { data: tasks }, { data: activities }, { data: assignments }] =
+    await Promise.all([
+      supabase
+        .from("lead_appointments")
+        .select("id, lead_id, kind, starts_at, location, note, status, outcome")
+        .eq("lead_id", id)
+        .order("starts_at", { ascending: false })
+        .limit(50),
+      supabase
+        .from("lead_tasks")
+        .select("id, lead_id, title, due_at, done_at")
+        .eq("lead_id", id)
+        .order("due_at")
+        .limit(50),
+      supabase
+        .from("lead_activities")
+        .select("id, type, body, occurred_at, actor_id")
+        .eq("lead_id", id)
+        .order("occurred_at", { ascending: false })
+        .limit(100),
+      supabase
+        .from("lead_assignments")
+        .select("id, reason, created_at, actor_id, to_user_id")
+        .eq("lead_id", id)
+        .order("created_at", { ascending: false })
+        .limit(50),
+    ]);
   const names = await namesOf([
     row.owner_id,
     ...(activities ?? []).map((item) => item.actor_id),
@@ -141,7 +155,73 @@ export async function getLead(id: string): Promise<LeadDetail | null> {
     lostReason: row.lost_reason,
     lostReasonCode: row.lost_reason_code,
     timeline,
+    appointments: (appointments ?? []).map((item) => ({
+      id: item.id,
+      leadId: item.lead_id,
+      kind: item.kind,
+      startsAt: item.starts_at,
+      location: item.location,
+      note: item.note,
+      status: item.status,
+      outcome: item.outcome,
+    })),
+    tasks: (tasks ?? []).map((item) => ({
+      id: item.id,
+      leadId: item.lead_id,
+      title: item.title,
+      dueAt: item.due_at,
+      doneAt: item.done_at,
+    })),
   };
+}
+
+export async function listMyAgenda(userId: string, days = 7): Promise<AgendaItem[]> {
+  const supabase = await createSupabaseServerClient();
+  const now = Date.now();
+  const until = new Date(now + days * 86_400_000).toISOString();
+  const [appointments, tasks] = await Promise.all([
+    supabase
+      .from("lead_appointments")
+      .select(
+        "id, lead_id, kind, starts_at, location, lead:leads!lead_appointments_lead_id_fkey(full_name)",
+      )
+      .eq("assigned_to", userId)
+      .eq("status", "terjadwal")
+      .lte("starts_at", until)
+      .gte("starts_at", new Date(Date.now() - 6 * 3_600_000).toISOString())
+      .order("starts_at")
+      .limit(30),
+    supabase
+      .from("lead_tasks")
+      .select("id, lead_id, title, due_at, lead:leads!lead_tasks_lead_id_fkey(full_name)")
+      .eq("assigned_to", userId)
+      .is("done_at", null)
+      .lte("due_at", until)
+      .order("due_at")
+      .limit(30),
+  ]);
+  return [
+    ...(appointments.data ?? []).map((item) => ({
+      id: item.id,
+      leadId: item.lead_id,
+      leadName: item.lead.full_name,
+      kind: "jadwal" as const,
+      title: item.kind === "survei" ? "Survei lokasi" : "Janji temu",
+      at: item.starts_at,
+      location: item.location,
+      overdue: false,
+    })),
+    ...(tasks.data ?? []).map((item) => ({
+      id: item.id,
+      leadId: item.lead_id,
+      leadName: item.lead.full_name,
+      kind: "tugas" as const,
+      title: item.title,
+      at: item.due_at,
+      location: null,
+      overdue: Date.parse(item.due_at) < now,
+    })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
 }
 
 export async function listAssignableMarketing(): Promise<MarketingChoice[]> {

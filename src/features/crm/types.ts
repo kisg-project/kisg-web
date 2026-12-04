@@ -1,3 +1,4 @@
+import type { AppointmentKind, AppointmentStatus } from "@/config/crm";
 import type {
   DistributionStatus,
   LeadActivityType,
@@ -43,6 +44,38 @@ export interface LeadDetail extends LeadSummary {
   lostReason: string | null;
   lostReasonCode: LeadLostReason | null;
   timeline: LeadTimelineItem[];
+  appointments: LeadAppointment[];
+  tasks: LeadTask[];
+}
+
+export interface LeadAppointment {
+  id: string;
+  leadId: string;
+  kind: AppointmentKind;
+  startsAt: string;
+  location: string | null;
+  note: string | null;
+  status: AppointmentStatus;
+  outcome: string | null;
+}
+
+export interface LeadTask {
+  id: string;
+  leadId: string;
+  title: string;
+  dueAt: string;
+  doneAt: string | null;
+}
+
+export interface AgendaItem {
+  id: string;
+  leadId: string;
+  leadName: string;
+  kind: "jadwal" | "tugas";
+  title: string;
+  at: string;
+  location: string | null;
+  overdue: boolean;
 }
 
 export interface MarketingChoice {
