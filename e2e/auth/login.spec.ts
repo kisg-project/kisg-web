@@ -30,7 +30,7 @@ test.describe("Login portal", () => {
           .getByRole("banner")
           .getByText(/^Selamat (pagi|siang|sore|malam),/)
           .filter({ visible: true }),
-      ).toHaveText(new RegExp(`^Selamat (pagi|siang|sore|malam), ${name}$`));
+      ).toHaveText(new RegExp(`^Selamat (pagi|siang|sore|malam), ${name}!$`));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(
         page.getByRole("list", { name: "Role" }).getByText(ROLE_LABELS[role], { exact: true }),
