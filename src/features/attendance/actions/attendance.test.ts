@@ -74,6 +74,11 @@ function from(table: string) {
       writes.push(write);
       return query;
     },
+    upsert: (values: unknown, options: unknown) => {
+      Object.assign(write, { op: "upsert", values, options });
+      writes.push(write);
+      return query;
+    },
     delete: () => {
       write.op = "delete";
       writes.push(write);
@@ -139,6 +144,7 @@ const {
   requestExceptionAction,
   saveScheduleAction,
   saveWorkLocationAction,
+  setFlexibleLocationAction,
 } = await import("./attendance");
 
 const clockInput = {
@@ -391,5 +397,39 @@ describe("pengaturan absensi (owner)", () => {
     state.roles = ["owner"];
     state.writeError = { message: "gagal" };
     expect((await deleteScheduleAction({ id: RECORD })).serverError).toBeDefined();
+  });
+});
+
+describe("lokasi fleksibel", () => {
+  it("karyawan biasa tidak bisa mengubah", async () => {
+    const result = await setFlexibleLocationAction({ userId: RECORD, flexible: true });
+    expect(result.serverError).toBeDefined();
+    expect(writes).toHaveLength(0);
+  });
+
+  it("owner menyalakan untuk satu akun, pengubah tercatat", async () => {
+    state.roles = ["owner"];
+    const result = await setFlexibleLocationAction({ userId: RECORD, flexible: true });
+    expect(result.data).toEqual({ flexible: true });
+    expect(writes[0]).toMatchObject({
+      table: "attendance_user_settings",
+      op: "upsert",
+      values: { user_id: RECORD, flexible_location: true, updated_by: USER },
+      options: { onConflict: "user_id" },
+    });
+  });
+
+  it("gagal menyimpan dilaporkan", async () => {
+    state.roles = ["owner"];
+    state.writeError = { message: "gagal" };
+    expect(
+      (await setFlexibleLocationAction({ userId: RECORD, flexible: false })).serverError,
+    ).toBeDefined();
+  });
+
+  it("kode akun wajib UUID", async () => {
+    state.roles = ["owner"];
+    const result = await setFlexibleLocationAction({ userId: "bukan", flexible: true });
+    expect(result.validationErrors).toBeDefined();
   });
 });
