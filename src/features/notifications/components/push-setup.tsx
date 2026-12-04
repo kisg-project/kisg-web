@@ -135,7 +135,7 @@ export function PushSetup({ publicKey }: { publicKey: string | null }) {
         <Button
           type="button"
           size="sm"
-          variant="cancel"
+          variant="outline"
           disabled={busy}
           onClick={() => void disable()}
         >
@@ -146,7 +146,7 @@ export function PushSetup({ publicKey }: { publicKey: string | null }) {
   }
   if (state === "mati") {
     return (
-      <Button type="button" variant="save" disabled={busy} onClick={() => void enable()}>
+      <Button type="button" variant="default" disabled={busy} onClick={() => void enable()}>
         <Icon icon={Notification03Icon} size={18} />
         Aktifkan notifikasi HP
       </Button>

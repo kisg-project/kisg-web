@@ -139,7 +139,7 @@ export function ApprovalDialog({
         trigger={
           <Button
             type="button"
-            variant={decision === "disetujui" ? "save" : "cancel"}
+            variant={decision === "disetujui" ? "default" : "danger-outline"}
             size="lg"
             className="min-h-11 flex-1"
           >
@@ -148,22 +148,22 @@ export function ApprovalDialog({
           </Button>
         }
       >
-        <div className="grid gap-3 pb-4">
+        <div className="grid gap-3">
           <p className="text-sm text-muted-foreground">
             Sidik jari didaftarkan sekali di Akun saya, lalu dipakai untuk setiap persetujuan.
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="sticky bottom-0 -mx-5 mt-1 grid grid-cols-2 gap-2.5 border-t border-border bg-popover px-5 py-3.5 sm:-mx-6 sm:flex sm:justify-end sm:px-6 sm:py-4">
             <Button
               type="button"
-              variant="cancel"
-              size="lg"
+              variant="outline"
+              className="sm:min-w-28"
               onClick={() => {
                 onOpenChange(false);
               }}
             >
               Batal
             </Button>
-            <Button asChild variant="save" size="lg">
+            <Button asChild variant="default" className="sm:min-w-28">
               <Link href="/portal/akun#akun-sidik-jari">
                 <Icon icon={FingerPrintIcon} />
                 Daftar sekarang
@@ -194,7 +194,7 @@ export function ApprovalDialog({
       trigger={
         <Button
           type="button"
-          variant={decision === "disetujui" ? "save" : "cancel"}
+          variant={decision === "disetujui" ? "default" : "danger-outline"}
           size="lg"
           className="min-h-11 flex-1"
         >
@@ -273,6 +273,7 @@ export function ApprovalDialog({
         ) : null}
         <FormDialogFooter
           busy={busy}
+          tone={decision === "disetujui" ? "primary" : "danger"}
           saveLabel={copy.submit}
           busyLabel={backup ? "Menyimpan" : "Menunggu sidik jari"}
           saveIcon={

@@ -485,13 +485,20 @@ test.describe("Titik absensi dan jam kerja (owner)", () => {
     await expectNoA11yViolations(page);
     await expectResponsive(page);
 
-    // Tambah lewat dialog: tanpa tombol X, Batal dan Simpan, klik di luar tidak menutup.
     await page.getByRole("button", { name: "Tambah titik absensi" }).click();
     const dialog = page.getByRole("dialog", { name: "Tambah titik absensi" });
     await expect(dialog).toBeVisible();
     await expectNoA11yViolations(page);
     await page.mouse.click(5, 5);
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Batal" })).toHaveAttribute(
+      "data-variant",
+      "outline",
+    );
+    await expect(dialog.getByRole("button", { name: "Simpan" })).toHaveAttribute(
+      "data-variant",
+      "default",
+    );
     await dialog.getByRole("button", { name: "Batal" }).click();
     await expect(dialog).toBeHidden();
 
