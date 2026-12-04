@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "@/components/shared/avatar";
 import { LiveRefresh } from "@/components/shared/live-refresh";
-import { GREETING_EMOJI } from "@/config/greeting-emoji";
 import { bottomItems, railItems } from "@/config/portal-nav";
 import { getPortalUser } from "@/features/auth";
 import { NotificationBell } from "@/features/notifications";
@@ -31,15 +30,12 @@ export async function HeaderGreeting() {
   const name = greetingName(user.fullName) || "rekan KIS";
   const first = name.split(" ")[0] ?? name;
   return (
-    <p className="flex min-w-0 items-center gap-1.5 text-[0.9375rem] font-medium tracking-tight lg:text-lg">
+    <p className="flex min-w-0 items-center text-[0.9375rem] font-medium tracking-tight lg:text-lg">
       <span className="truncate sm:hidden">
-        {greeting}, {first}
+        {greeting}, {first}!
       </span>
       <span className="hidden truncate sm:inline">
-        {greeting}, {name}
-      </span>
-      <span aria-hidden="true" className="shrink-0 text-lg leading-none lg:text-xl">
-        {GREETING_EMOJI[greeting]}
+        {greeting}, {name}!
       </span>
     </p>
   );
