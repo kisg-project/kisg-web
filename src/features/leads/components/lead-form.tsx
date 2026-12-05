@@ -43,6 +43,11 @@ const COPY: Record<FormKind, { submit: string; success: string; showMessage: boo
     success: "Brosur sedang diunduh. Marketing kami juga siap membantu lewat WhatsApp.",
     showMessage: false,
   },
+  buku_tamu: {
+    submit: "Daftar",
+    success: "Terima kasih. Marketing yang bertugas segera menemui Anda.",
+    showMessage: true,
+  },
 };
 
 const BROCHURE_BY_WHATSAPP = "Permintaan diterima. Marketing kami mengirim brosur lewat WhatsApp.";
@@ -88,7 +93,7 @@ export function LeadForm({
       projectSlug,
     },
   });
-  const { execute, result, isExecuting, hasSucceeded } = useAction(submitLeadAction, {
+  const { execute, result, isExecuting, hasSucceeded, reset } = useAction(submitLeadAction, {
     onSuccess: ({ data }) => {
       if (data.brochureUrl) startDownload(data.brochureUrl);
     },
@@ -103,6 +108,18 @@ export function LeadForm({
         <p className="font-semibold">
           {formKind === "brosur" && !brochureUrl ? BROCHURE_BY_WHATSAPP : copy.success}
         </p>
+        {formKind === "buku_tamu" ? (
+          <Button
+            type="button"
+            onClick={() => {
+              form.reset();
+              setTurnstileToken(undefined);
+              reset();
+            }}
+          >
+            Isi untuk tamu berikutnya
+          </Button>
+        ) : null}
         {brochureUrl ? (
           <Button asChild>
             <a href={brochureUrl} download>
@@ -111,20 +128,22 @@ export function LeadForm({
             </a>
           </Button>
         ) : null}
-        <Button asChild variant="outline">
-          <a
-            href={whatsappLink(
-              projectName
-                ? `Halo, saya baru mengisi form ${projectName}.`
-                : "Halo, saya baru mengisi form di website.",
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Icon icon={Call02Icon} aria-hidden="true" />
-            Lanjut chat WhatsApp
-          </a>
-        </Button>
+        {formKind === "buku_tamu" ? null : (
+          <Button asChild variant="outline">
+            <a
+              href={whatsappLink(
+                projectName
+                  ? `Halo, saya baru mengisi form ${projectName}.`
+                  : "Halo, saya baru mengisi form di website.",
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon icon={Call02Icon} aria-hidden="true" />
+              Lanjut chat WhatsApp
+            </a>
+          </Button>
+        )}
       </div>
     );
   }
@@ -132,7 +151,7 @@ export function LeadForm({
   return (
     <form
       noValidate
-      aria-label={`Form ${formKind}`}
+      aria-label={formKind === "buku_tamu" ? "Form buku tamu" : `Form ${formKind}`}
       className="grid gap-4"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
@@ -172,7 +191,9 @@ export function LeadForm({
       />
       {copy.showMessage ? (
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={messageId}>Pesan (opsional)</Label>
+          <Label htmlFor={messageId}>
+            {formKind === "buku_tamu" ? "Tipe atau kebutuhan (opsional)" : "Pesan (opsional)"}
+          </Label>
           <Textarea
             id={messageId}
             rows={3}
