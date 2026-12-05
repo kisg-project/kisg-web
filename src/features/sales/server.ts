@@ -1,7 +1,11 @@
 import "server-only";
 export { DOCUMENT_MAX_BYTES, PROOF_MAX_BYTES } from "./schemas";
 export {
+  ajbScanUrl,
+  bastSignedUrl,
   bookingProofUrl,
+  getBastDocument,
+  getDealClosing,
   customerDocumentUrl,
   listCustomerDocuments,
   listKprApplications,

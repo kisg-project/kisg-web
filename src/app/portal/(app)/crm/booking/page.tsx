@@ -175,11 +175,16 @@ export default async function BookingPage() {
             const status =
               deal.status === "batal"
                 ? { label: DEAL_STATUS_LABEL.batal, tone: "bg-danger-100 text-danger-700" }
-                : ppjbStatus !== "draf"
-                  ? ppjbMeta
-                  : deal.bookingFeeStatus === "terverifikasi"
-                    ? sprMeta
-                    : fee;
+                : deal.status === "akad" || deal.status === "serah_terima"
+                  ? {
+                      label: DEAL_STATUS_LABEL[deal.status],
+                      tone: "bg-success-100 text-success-800",
+                    }
+                  : ppjbStatus !== "draf"
+                    ? ppjbMeta
+                    : deal.bookingFeeStatus === "terverifikasi"
+                      ? sprMeta
+                      : fee;
             const sprDoc = documents.get(deal.id);
             const actions = [
               awaitingProof && (mine || manager) ? (

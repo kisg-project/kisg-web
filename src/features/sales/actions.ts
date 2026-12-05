@@ -15,7 +15,10 @@ import {
   bookingProofSchema,
   bookUnitSchema,
   cancelBookingSchema,
+  akadSchema,
+  bastSignedSchema,
   customerDocumentSchema,
+  handoverSchema,
   customerPaymentSchema,
   kprAdvanceSchema,
   kprBankSchema,
@@ -342,5 +345,52 @@ export const savePpjbSettingsAction = roleActionClient(["owner"])
       })
       .eq("id", true);
     if (error) throw new Error(`Isi PPJB gagal disimpan: ${error.message}`);
+    return { saved: true };
+  });
+
+export const recordAkadAction = roleActionClient([
+  "owner",
+  "admin",
+  "marketing_manager",
+  "finance",
+  "finance_manager",
+])
+  .inputSchema(akadSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("record_akad", {
+      p_deal: parsedInput.dealId,
+      p_akad_date: parsedInput.akadDate,
+      p_ajb_number: parsedInput.ajbNumber,
+      p_ajb_date: parsedInput.ajbDate,
+      p_ppat_name: parsedInput.ppatName,
+      ...(parsedInput.path ? { p_path: parsedInput.path } : {}),
+    });
+    if (error) throw rpcError(error, "Akad gagal dicatat");
+    return { saved: true };
+  });
+
+export const recordHandoverAction = managerClient
+  .inputSchema(handoverSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("record_handover", {
+      p_deal: parsedInput.dealId,
+      p_date: parsedInput.date,
+      p_keys: parsedInput.keys,
+      ...(parsedInput.meterElectric ? { p_meter_electric: parsedInput.meterElectric } : {}),
+      ...(parsedInput.meterWater ? { p_meter_water: parsedInput.meterWater } : {}),
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+    });
+    if (error) throw rpcError(error, "Serah terima gagal dicatat");
+    return { bastNumber: data };
+  });
+
+export const recordBastSignedAction = roleActionClient([...BOOKING_MANAGER_ROLES, "finance"])
+  .inputSchema(bastSignedSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("record_bast_signed", {
+      p_deal: parsedInput.dealId,
+      p_path: parsedInput.path,
+    });
+    if (error) throw rpcError(error, "BAST bertanda tangan gagal disimpan");
     return { saved: true };
   });

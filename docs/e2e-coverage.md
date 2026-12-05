@@ -429,3 +429,11 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Marketing mengajukan PPJB dari dialog booking, owner menyetujui dengan wajah, booking pindah ke tahap PPJB dengan nomor resmi, PDF terunduh, PPJB bermeterai diunggah dan tersimpan | `crm/ppjb.spec.ts` | PWA | Ditulis |
 | Tombol PPJB tidak tampil sebelum SPR bermeterai | `crm/ppjb.spec.ts` | PWA | Ditulis |
 | Database PPJB: syarat SPR bermeterai, jadwal bayar, isi dari owner, tidak dobel, tugas persetujuan, pengaju tidak menyetujui sendiri, nomor PPJB, cap terverifikasi, file wajib PPJB | `supabase/tests/database/36_ppjb.test.sql` | PWA | Ditulis |
+
+### Akad dan serah terima (`e2e/crm/akad.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Owner mencatat akad dengan scan AJB (validasi nomor akta dan PPAT), booking akad, unit terjual, lead akad, serah terima kunci (validasi jumlah kunci) dengan nomor BAST, PDF BAST terunduh, BAST bertanda tangan diunggah, axe dan responsif | `crm/akad.spec.ts` | PWA | Ditulis |
+| Akad ditolak selama tagihan belum lunas, status booking tetap PPJB | `crm/akad.spec.ts` | PWA | Ditulis |
+| Database akad dan serah terima: syarat PPJB bermeterai, tagihan lunas, akad kredit KPR, peran, scan AJB di folder booking, dampak ke unit dan lead, tanggal dan jumlah kunci, nomor BAST, file BAST | `supabase/tests/database/37_akad_handover.test.sql` | PWA | Ditulis |

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  ajbScanUrl,
+  bastSignedUrl,
   bookingProofUrl,
   paymentProofUrl,
   ppjbSignedUrl,
@@ -13,6 +15,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 const TYPES = { "application/pdf": "pdf", "image/webp": "webp", "image/jpeg": "jpg" } as const;
 const UUID = /^[0-9a-f-]{36}$/;
 const MAX_BYTES = 5 * 1024 * 1024;
+const DOCUMENT_KINDS = ["spr", "ppjb", "bayar", "ajb", "bast"] as const;
+const PDF_ONLY = new Set<string>(["spr", "ppjb", "ajb", "bast"]);
 
 function fail(message: string, status = 400) {
   return NextResponse.json({ ok: false, message }, { status });
@@ -49,12 +53,11 @@ export async function POST(request: NextRequest) {
   const dealId = form?.get("booking");
   const file = form?.get("file");
   const requested = form?.get("jenis");
-  const kind =
-    requested === "spr" || requested === "ppjb" || requested === "bayar" ? requested : "booking";
+  const kind = DOCUMENT_KINDS.find((item) => item === requested) ?? "booking";
   if (typeof dealId !== "string" || !UUID.test(dealId)) return fail("Booking tidak dikenal.");
   if (!(file instanceof File) || file.size === 0) return fail("Pilih bukti transfer.");
   if (!isAllowed(file.type)) return fail("Bukti harus foto atau PDF.");
-  if ((kind === "spr" || kind === "ppjb") && file.type !== "application/pdf")
+  if (PDF_ONLY.has(kind) && file.type !== "application/pdf")
     return fail(`${kind.toUpperCase()} bertanda tangan harus PDF.`);
   if (file.size > MAX_BYTES) return fail("Ukuran bukti maksimal 5 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -79,9 +82,13 @@ export async function GET(request: NextRequest) {
       ? await sprSignedUrl(dealId)
       : kind === "ppjb"
         ? await ppjbSignedUrl(dealId)
-        : kind === "bayar" && UUID.test(payment)
-          ? await paymentProofUrl(payment)
-          : await bookingProofUrl(dealId);
+        : kind === "ajb"
+          ? await ajbScanUrl(dealId)
+          : kind === "bast"
+            ? await bastSignedUrl(dealId)
+            : kind === "bayar" && UUID.test(payment)
+              ? await paymentProofUrl(payment)
+              : await bookingProofUrl(dealId);
   if (!url) return fail("Bukti belum tersedia.", 404);
   return NextResponse.redirect(url);
 }

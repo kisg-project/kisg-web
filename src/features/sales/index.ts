@@ -10,6 +10,12 @@ export {
   ScheduleDialog,
   VerifyPaymentButtons,
 } from "./components/payment-dialogs";
+export {
+  AkadDialog,
+  BastPdfButton,
+  BastSignedDialog,
+  HandoverDialog,
+} from "./components/closing-dialogs";
 export { CustomerDocuments } from "./components/customer-documents";
 export { KprBankDialog, KprCreateDialog } from "./components/kpr-dialogs";
 export { KprCard, KprList, KprStageChip } from "./components/kpr-section";
@@ -29,7 +35,9 @@ export {
 } from "./components/spr-dialogs";
 export { PPJB_STATUS_META, SPR_STATUS_META, type SprStatus } from "./schemas";
 export type {
+  BastDocument,
   CustomerDocument,
+  DealClosing,
   KprApplication,
   KprBank,
   PpjbDocument,
