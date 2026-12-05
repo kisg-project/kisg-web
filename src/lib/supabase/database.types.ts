@@ -515,6 +515,44 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"cancellation_requests": {
+                  Row: {
+                    "created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"forfeit": number,"id": string,"paid_total": number,"penalty": number,"reason": string,"refund_amount": number,"refund_paid_by": string | null,"refund_paid_on": string | null,"refund_proof_path": string | null,"requested_by": string,"stage": Database["public"]['Enums']["deal_status"],"status": Database["public"]['Enums']["request_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"forfeit": number,"id"?: string,"paid_total": number,"penalty": number,"reason": string,"refund_amount": number,"refund_paid_by"?: string | null,"refund_paid_on"?: string | null,"refund_proof_path"?: string | null,"requested_by": string,"stage": Database["public"]['Enums']["deal_status"],"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"forfeit"?: number,"id"?: string,"paid_total"?: number,"penalty"?: number,"reason"?: string,"refund_amount"?: number,"refund_paid_by"?: string | null,"refund_paid_on"?: string | null,"refund_proof_path"?: string | null,"requested_by"?: string,"stage"?: Database["public"]['Enums']["deal_status"],"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cancellation_requests_deal_id_fkey"
+      columns: ["deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cancellation_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cancellation_requests_refund_paid_by_fkey"
+      columns: ["refund_paid_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cancellation_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"careers": {
                   Row: {
                     "closes_on": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"created_by": string | null,"deleted_at": string | null,"department": string | null,"description": NonNullable<Json>,"employment_type": string | null,"id": string,"level": Database["public"]['Enums']["career_level"] | null,"location": string | null,"requirements": NonNullable<Json>,"slug": string,"title": string,"updated_at": string
@@ -649,42 +687,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"cancellation_requests": {
-                  Row: {
-                    "created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"forfeit": number,"id": string,"paid_total": number,"penalty": number,"reason": string,"refund_amount": number,"refund_paid_by": string | null,"refund_paid_on": string | null,"refund_proof_path": string | null,"requested_by": string,"stage": Database["public"]['Enums']["deal_status"],"status": Database["public"]['Enums']["request_status"],"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"forfeit": number,"id"?: string,"paid_total": number,"penalty": number,"reason": string,"refund_amount": number,"refund_paid_by"?: string | null,"refund_paid_on"?: string | null,"refund_proof_path"?: string | null,"requested_by": string,"stage": Database["public"]['Enums']["deal_status"],"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
-                  }
-                  Update: {
-                    "created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"forfeit"?: number,"id"?: string,"paid_total"?: number,"penalty"?: number,"reason"?: string,"refund_amount"?: number,"refund_paid_by"?: string | null,"refund_paid_on"?: string | null,"refund_proof_path"?: string | null,"requested_by"?: string,"stage"?: Database["public"]['Enums']["deal_status"],"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
-                  }
-                  Relationships: [{
-      foreignKeyName: "cancellation_requests_deal_id_fkey"
-      columns: ["deal_id"]
-isOneToOne: false
-      referencedRelation: "deals"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "cancellation_requests_decided_by_fkey"
-      columns: ["decided_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "cancellation_requests_refund_paid_by_fkey"
-      columns: ["refund_paid_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "cancellation_requests_requested_by_fkey"
-      columns: ["requested_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }]
                 },"customer_documents": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"kind": Database["public"]['Enums']["customer_document_kind"],"lead_id": string,"mime_type": string,"note": string | null,"path": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"size_bytes": number,"status": Database["public"]['Enums']["customer_document_status"],"updated_at": string
@@ -1756,15 +1758,15 @@ isOneToOne: false
     }
                   ]
                 },"sales_settings": {
-                  Row: {"cancel_fee_forfeit": boolean | null,"cancel_penalty_booking": number | null,"cancel_penalty_ppjb": number | null,"cancel_penalty_spr": number | null,
-                    "cash_keras_days": number,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
+                  Row: {
+                    "cancel_fee_forfeit": boolean | null,"cancel_penalty_booking": number | null,"cancel_penalty_ppjb": number | null,"cancel_penalty_spr": number | null,"cash_keras_days": number,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
-                  Insert: {"cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,
-                    "cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Insert: {
+                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
-                  Update: {"cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,
-                    "cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Update: {
+                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -2126,18 +2128,6 @@ isOneToOne: false
             "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
-"cancellation_request_details":
-{ Args: { "p_ids": string[] }; Returns: { "buyer_name": string,"created_at": string,"deal_code": string,"deal_id": string,"forfeit": number,"id": string,"paid_total": number,"penalty": number,"project_name": string,"reason": string,"refund_amount": number,"requested_by_name": string,"stage": Database["public"]['Enums']["deal_status"],"unit_code": string }[]
-                           },
-"decide_cancellation":
-{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"record_refund":
-{ Args: { "p_paid_on": string,"p_path": string,"p_request": string }; Returns: undefined
-                           },
-"request_cancellation":
-{ Args: { "p_deal": string,"p_reason": string }; Returns: string
-                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -2184,6 +2174,11 @@ isOneToOne: false
 "cancel_booking":
 { Args: { "p_deal": string,"p_reason": string }; Returns: undefined
                            },
+"cancellation_request_details":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "buyer_name": string,"created_at": string,"deal_code": string,"deal_id": string,"forfeit": number,"id": string,"paid_total": number,"penalty": number,"project_name": string,"reason": string,"refund_amount": number,"requested_by_name": string,"stage": Database["public"]['Enums']["deal_status"],"unit_code": string
+            }[]
+                           },
 "chat_record_usage":
 { Args: { "p_input_tokens": number,"p_output_tokens": number }; Returns: undefined
                            },
@@ -2217,6 +2212,9 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_attendance_exception":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
+"decide_cancellation":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_ppjb":
@@ -2320,6 +2318,9 @@ isOneToOne: false
 "record_ppjb_signed":
 { Args: { "p_deal": string,"p_meterai_serial": string,"p_path": string }; Returns: undefined
                            },
+"record_refund":
+{ Args: { "p_paid_on": string,"p_path": string,"p_request": string }; Returns: undefined
+                           },
 "record_spr_signed":
 { Args: { "p_deal": string,"p_meterai_serial": string,"p_path": string }; Returns: undefined
                            },
@@ -2339,6 +2340,9 @@ isOneToOne: false
                            },
 "request_attendance_exception":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string,"p_reason": string }; Returns: string
+                           },
+"request_cancellation":
+{ Args: { "p_deal": string,"p_reason": string }; Returns: string
                            },
 "request_clock_out_correction":
 { Args: { "p_clock_out_at": string,"p_reason": string,"p_record": string }; Returns: string
