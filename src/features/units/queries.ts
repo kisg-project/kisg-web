@@ -30,7 +30,12 @@ export interface UnitStock {
   summary: Record<UnitStatus, number> & { inventoryValue: number };
   projects: { id: string; name: string }[];
   types: { id: string; projectId: string; name: string }[];
-  settings: { holdHours: number; maxHoldsPerPerson: number };
+  settings: {
+    holdHours: number;
+    maxHoldsPerPerson: number;
+    bookingFee: number;
+    bookingProofHours: number;
+  };
 }
 
 export async function getUnitStock(filter: {
@@ -55,7 +60,10 @@ export async function getUnitStock(filter: {
       .select("id, project_id, name")
       .is("deleted_at", null)
       .order("sort_order"),
-    supabase.from("unit_settings").select("hold_hours, max_holds_per_person").maybeSingle(),
+    supabase
+      .from("unit_settings")
+      .select("hold_hours, max_holds_per_person, booking_fee, booking_proof_hours")
+      .maybeSingle(),
   ]);
   if (units.error) throw new Error(`Stok unit gagal dimuat: ${units.error.message}`);
   const holders = [...new Set(units.data.flatMap((row) => (row.held_by ? [row.held_by] : [])))];
@@ -105,6 +113,8 @@ export async function getUnitStock(filter: {
     settings: {
       holdHours: settings.data?.hold_hours ?? 24,
       maxHoldsPerPerson: settings.data?.max_holds_per_person ?? 3,
+      bookingFee: settings.data?.booking_fee ?? 0,
+      bookingProofHours: settings.data?.booking_proof_hours ?? 24,
     },
   };
 }

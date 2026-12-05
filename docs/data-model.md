@@ -410,3 +410,11 @@ Agen membaca konsumennya lewat `my_agent_claims()` dan unit siap jual lewat `age
 | Tabel | Kolom utama | Index dan constraint |
 |---|---|---|
 | `lead_merges` | `primary_id`, `merged_id` (unik), `merged_by`, `snapshot` (data lead lama) | dibuat lewat `merge_leads` (owner, manajer marketing): aktivitas, janji temu, tugas, jejak UTM, kiriman form, dan klaim agen pindah ke lead utama, data kosong diisi, tag digabung, lead lama ditandai `merged_into_id`. Saran duplikat lewat `lead_duplicates` (email atau nama sama) |
+
+## Booking unit
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `deals` | `code` (BK-YYYYMM-0001), `lead_id`, `unit_id`, `project_id`, `marketing_id`, `list_price`, `discount`, `final_price`, `payment_method`, `booking_fee`, `booking_fee_status` (menunggu_bukti, menunggu_verifikasi, terverifikasi, ditolak), `booking_due_at`, `booking_proof_path` (bucket privat `sales-documents`), `status deal_status` (booking, spr, ppjb, akad, serah_terima, batal) | satu booking terbuka per unit. Dibuat lewat `book_unit` (kunci baris unit, unit jadi booking, lead jadi booking fee). Bukti lewat `submit_booking_proof`, verifikasi lewat `verify_booking_fee` (keuangan), batal lewat `cancel_booking` (manajer, sebelum terverifikasi) dan `expire_unpaid_bookings` (pg_cron tiap 15 menit). Daftar lewat `deal_list` sesuai peran |
+
+`unit_settings` juga menyimpan `booking_fee` dan `booking_proof_hours` (diatur owner).

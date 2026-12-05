@@ -6,7 +6,9 @@ import { PageHeader } from "@/components/shared/page-header";
 import { CRM_MANAGER_ROLES, LEAD_SOURCE_LABEL } from "@/config/crm";
 import { CLAIM_STATUS_META } from "@/features/agents";
 import { claimForLead } from "@/features/agents/server";
+import { BOOKING_FEE_STATUS_META } from "@/config/sales";
 import { requirePortalUser } from "@/features/auth";
+import { listDeals } from "@/features/sales/server";
 import { AttachCodeDialog, REFERRAL_MANAGER_ROLES, REWARD_STATUS_META } from "@/features/referrals";
 import { getReferralSettings, referralForLead } from "@/features/referrals/server";
 import {
@@ -50,17 +52,27 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
   const manager = user.roles.some((role) =>
     (CRM_MANAGER_ROLES as readonly string[]).includes(role),
   );
-  const [marketing, templates, claim, referral, referralSettings, duplicates, merges, candidates] =
-    await Promise.all([
-      manager ? listAssignableMarketing() : Promise.resolve([]),
-      listWaTemplates(),
-      lead.source === "agen" ? claimForLead(lead.id) : Promise.resolve(null),
-      referralForLead(lead.id),
-      getReferralSettings(),
-      manager ? listDuplicates(lead.id) : Promise.resolve([]),
-      manager ? listMerges(lead.id) : Promise.resolve([]),
-      manager ? listLeads(300) : Promise.resolve([]),
-    ]);
+  const [
+    marketing,
+    templates,
+    claim,
+    referral,
+    referralSettings,
+    duplicates,
+    merges,
+    candidates,
+    deals,
+  ] = await Promise.all([
+    manager ? listAssignableMarketing() : Promise.resolve([]),
+    listWaTemplates(),
+    lead.source === "agen" ? claimForLead(lead.id) : Promise.resolve(null),
+    referralForLead(lead.id),
+    getReferralSettings(),
+    manager ? listDuplicates(lead.id) : Promise.resolve([]),
+    manager ? listMerges(lead.id) : Promise.resolve([]),
+    manager ? listLeads(300) : Promise.resolve([]),
+    listDeals(lead.id),
+  ]);
   const canAttachReferral =
     referralSettings.enabled &&
     !referral &&
@@ -100,6 +112,15 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
           ],
         ] satisfies [string, string][])
       : []),
+    ...deals
+      .filter((deal) => deal.status !== "batal")
+      .map(
+        (deal) =>
+          [
+            "Booking",
+            `${deal.code}, unit ${deal.unitCode}, ${BOOKING_FEE_STATUS_META[deal.bookingFeeStatus].label.toLowerCase()}`,
+          ] satisfies [string, string],
+      ),
     ["Marketing", lead.ownerName ?? "Antrean manajer"],
     ["Masuk", formatDateTimeWIB(lead.createdAt)],
   ];

@@ -412,12 +412,27 @@ export function ReleaseHoldButton({ unit }: { unit: StockUnit }) {
   );
 }
 
-export function UnitSettingsDialog({ hours, maxHolds }: { hours: number; maxHolds: number }) {
+export function UnitSettingsDialog({
+  hours,
+  maxHolds,
+  bookingFee,
+  proofHours,
+}: {
+  hours: number;
+  maxHolds: number;
+  bookingFee: number;
+  proofHours: number;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const form = useForm<UnitSettingsInput>({
     resolver: zodResolver(unitSettingsSchema),
-    defaultValues: { holdHours: hours, maxHoldsPerPerson: maxHolds },
+    defaultValues: {
+      holdHours: hours,
+      maxHoldsPerPerson: maxHolds,
+      bookingFee,
+      bookingProofHours: proofHours,
+    },
   });
   const { execute, result, isExecuting, reset } = useAction(saveUnitSettingsAction, {
     onSuccess() {
@@ -434,10 +449,16 @@ export function UnitSettingsDialog({ hours, maxHolds }: { hours: number; maxHold
     <FormDialog
       open={open}
       onOpenChange={(next) => {
-        if (next) form.reset({ holdHours: hours, maxHoldsPerPerson: maxHolds });
+        if (next)
+          form.reset({
+            holdHours: hours,
+            maxHoldsPerPerson: maxHolds,
+            bookingFee,
+            bookingProofHours: proofHours,
+          });
         setOpen(next);
       }}
-      title="Aturan hold unit"
+      title="Aturan hold dan booking"
       icon={Clock01Icon}
       busy={isExecuting}
       trigger={
@@ -469,6 +490,18 @@ export function UnitSettingsDialog({ hours, maxHolds }: { hours: number; maxHold
             inputMode="numeric"
             error={form.formState.errors.maxHoldsPerPerson?.message}
             {...form.register("maxHoldsPerPerson")}
+          />
+          <TextField
+            label="Booking fee (Rp)"
+            inputMode="numeric"
+            error={form.formState.errors.bookingFee?.message}
+            {...form.register("bookingFee")}
+          />
+          <TextField
+            label="Batas kirim bukti booking (jam)"
+            inputMode="numeric"
+            error={form.formState.errors.bookingProofHours?.message}
+            {...form.register("bookingProofHours")}
           />
         </div>
         <ServerError message={result.serverError} />

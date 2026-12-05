@@ -87,6 +87,8 @@ export const saveUnitSettingsAction = roleActionClient(["owner", "admin"])
       .update({
         hold_hours: parsedInput.holdHours,
         max_holds_per_person: parsedInput.maxHoldsPerPerson,
+        booking_fee: parsedInput.bookingFee,
+        booking_proof_hours: parsedInput.bookingProofHours,
         updated_by: ctx.userId,
       })
       .eq("id", true);

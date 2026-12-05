@@ -21,6 +21,7 @@ import { requirePortalUser } from "@/features/auth";
 import { listLeads } from "@/features/crm/server";
 import { HoldDialog, ReleaseHoldButton, UnitDialog, UnitSettingsDialog } from "@/features/units";
 import { getUnitStock } from "@/features/units/server";
+import { BookUnitDialog } from "@/features/sales";
 import { formatDateTimeWIB, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -70,6 +71,8 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
               <UnitSettingsDialog
                 hours={stock.settings.holdHours}
                 maxHolds={stock.settings.maxHoldsPerPerson}
+                bookingFee={stock.settings.bookingFee}
+                proofHours={stock.settings.bookingProofHours}
               />
             ) : null}
             {manager ? <UnitDialog projects={stock.projects} types={stock.types} /> : null}
@@ -217,6 +220,15 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
               <div className="flex flex-wrap justify-end gap-2">
                 {unit.status === "tersedia" ? (
                   <HoldDialog unit={unit} hours={stock.settings.holdHours} leads={leadOptions} />
+                ) : null}
+                {unit.status === "tersedia" ||
+                (unit.status === "hold" && (unit.heldBy === user.id || manager)) ? (
+                  <BookUnitDialog
+                    unit={{ id: unit.id, code: unit.code, price: unit.price }}
+                    leads={leadOptions}
+                    bookingFee={stock.settings.bookingFee}
+                    proofHours={stock.settings.bookingProofHours}
+                  />
                 ) : null}
                 {unit.status === "hold" && (unit.heldBy === user.id || manager) ? (
                   <ReleaseHoldButton unit={unit} />
