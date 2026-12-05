@@ -327,15 +327,19 @@ export async function listAgentClaims(status?: ClaimStatus): Promise<StaffClaim[
   let query = supabase
     .from("agent_claims")
     .select(
-      "id, status, expires_at, closed_at, cancel_reason, created_at, lead_id, agent:agents(name, code, office_name), lead:leads(full_name, stage, owner:profiles!leads_owner_id_fkey(full_name))",
+      "id, status, expires_at, closed_at, cancel_reason, created_at, lead_id, agent:agents(name, code, office_name)",
     )
     .order("created_at", { ascending: false })
     .limit(200);
   if (status) query = query.eq("status", status);
   const { data, error } = await query;
   if (error) throw new Error(`Gagal memuat klaim agen: ${error.message}`);
+  const { data: leads } = await supabase.rpc("agent_lead_names", {
+    p_leads: data.map((row) => row.lead_id),
+  });
+  const byId = new Map((leads ?? []).map((lead) => [lead.id, lead]));
   return data.map((row) => {
-    const lead = row.lead as typeof row.lead | null;
+    const lead = byId.get(row.lead_id);
     return {
       id: row.id,
       status: row.status,
@@ -349,7 +353,7 @@ export async function listAgentClaims(status?: ClaimStatus): Promise<StaffClaim[
       leadId: row.lead_id,
       leadName: lead?.full_name ?? null,
       leadStage: lead?.stage ?? null,
-      marketingName: lead?.owner?.full_name ?? null,
+      marketingName: lead?.marketing_name ?? null,
     };
   });
 }

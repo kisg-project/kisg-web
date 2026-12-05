@@ -326,6 +326,23 @@ grant execute on function public.cancel_agent_claim(uuid, text) to authenticated
 revoke all on function public.expire_agent_claims() from public, anon, authenticated;
 grant execute on function public.expire_agent_claims() to service_role;
 
+create or replace function public.agent_lead_names(p_leads uuid[])
+returns table (id uuid, full_name text, stage public.lead_stage, marketing_name text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select l.id, l.full_name, l.stage, m.full_name
+  from public.leads l
+  left join public.profiles m on m.id = l.owner_id
+  where l.id = any (p_leads)
+    and l.agent_id is not null
+    and (private.has_role('owner', 'marketing_manager', 'finance') or l.agent_id = private.my_agent_id())
+$$;
+
+revoke execute on function public.agent_lead_names(uuid[]) from public, anon;
+grant execute on function public.agent_lead_names(uuid[]) to authenticated;
 select cron.schedule('expire-agent-claims', '7 * * * *', $$select public.expire_agent_claims()$$);
 
 do $$

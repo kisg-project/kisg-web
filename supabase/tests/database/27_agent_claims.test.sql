@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000002701', 'agen-klaim-a@kis.test'),
@@ -65,6 +65,10 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000
 select ok(
   public.extend_agent_claim((select id from public.agent_claims limit 1), 7) > now() + interval '36 days',
   'manajer memperpanjang klaim 7 hari'
+);
+select is(
+  (select count(*)::int from public.agent_lead_names(array(select lead_id from public.agent_claims))),
+  1, 'manajer membaca nama konsumen agen di luar timnya'
 );
 reset role;
 

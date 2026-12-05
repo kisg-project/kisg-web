@@ -16,7 +16,8 @@ export type Database = {
                   Update: {
                     "agent_id"?: string,"cancel_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"lead_id"?: string,"note"?: string | null,"reminded_at"?: string | null,"status"?: Database["public"]['Enums']["agent_claim_status"],"updated_at"?: string
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "agent_claims_agent_id_fkey"
       columns: ["agent_id"]
 isOneToOne: false
@@ -34,7 +35,8 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "leads"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"agent_finance": {
                   Row: {
                     "account_name": string | null,"account_number": string | null,"agent_id": string,"bank_name": string | null,"nik": string | null,"npwp": string | null,"updated_at": string,"updated_by": string | null
@@ -843,17 +845,23 @@ isOneToOne: false
                   ]
                 },"leads": {
                   Row: {
-                    "assigned_at": string | null,"agent_id": string | null,"consent_pdp_at": string | null,"consent_text_version": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"email": string | null,"fbc": string | null,"fbp": string | null,"first_response_at": string | null,"full_name": string,"id": string,"last_activity_at": string,"lost_reason": string | null,"lost_reason_code": Database["public"]['Enums']["lead_lost_reason"] | null,"merged_into_id": string | null,"meta_lead_id": string | null,"note": string | null,"owner_id": string | null,"phone": string,"project_id": string | null,"sla_due_at": string | null,"source_detail": string | null,"source_kind": Database["public"]['Enums']["lead_source_kind"],"stage": Database["public"]['Enums']["lead_stage"],"tags": (string)[],"team_id": string | null,"temperature": Database["public"]['Enums']["lead_temperature"] | null,"unit_type_id": string | null,"updated_at": string
+                    "agent_id": string | null,"assigned_at": string | null,"consent_pdp_at": string | null,"consent_text_version": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"email": string | null,"fbc": string | null,"fbp": string | null,"first_response_at": string | null,"full_name": string,"id": string,"last_activity_at": string,"lost_reason": string | null,"lost_reason_code": Database["public"]['Enums']["lead_lost_reason"] | null,"merged_into_id": string | null,"meta_lead_id": string | null,"note": string | null,"owner_id": string | null,"phone": string,"project_id": string | null,"sla_due_at": string | null,"source_detail": string | null,"source_kind": Database["public"]['Enums']["lead_source_kind"],"stage": Database["public"]['Enums']["lead_stage"],"tags": (string)[],"team_id": string | null,"temperature": Database["public"]['Enums']["lead_temperature"] | null,"unit_type_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_at"?: string | null,"agent_id"?: string | null,"consent_pdp_at"?: string | null,"consent_text_version"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"email"?: string | null,"fbc"?: string | null,"fbp"?: string | null,"first_response_at"?: string | null,"full_name": string,"id"?: string,"last_activity_at"?: string,"lost_reason"?: string | null,"lost_reason_code"?: Database["public"]['Enums']["lead_lost_reason"] | null,"merged_into_id"?: string | null,"meta_lead_id"?: string | null,"note"?: string | null,"owner_id"?: string | null,"phone": string,"project_id"?: string | null,"sla_due_at"?: string | null,"source_detail"?: string | null,"source_kind": Database["public"]['Enums']["lead_source_kind"],"stage"?: Database["public"]['Enums']["lead_stage"],"tags"?: (string)[],"team_id"?: string | null,"temperature"?: Database["public"]['Enums']["lead_temperature"] | null,"unit_type_id"?: string | null,"updated_at"?: string
+                    "agent_id"?: string | null,"assigned_at"?: string | null,"consent_pdp_at"?: string | null,"consent_text_version"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"email"?: string | null,"fbc"?: string | null,"fbp"?: string | null,"first_response_at"?: string | null,"full_name": string,"id"?: string,"last_activity_at"?: string,"lost_reason"?: string | null,"lost_reason_code"?: Database["public"]['Enums']["lead_lost_reason"] | null,"merged_into_id"?: string | null,"meta_lead_id"?: string | null,"note"?: string | null,"owner_id"?: string | null,"phone": string,"project_id"?: string | null,"sla_due_at"?: string | null,"source_detail"?: string | null,"source_kind": Database["public"]['Enums']["lead_source_kind"],"stage"?: Database["public"]['Enums']["lead_stage"],"tags"?: (string)[],"team_id"?: string | null,"temperature"?: Database["public"]['Enums']["lead_temperature"] | null,"unit_type_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "assigned_at"?: string | null,"agent_id"?: string | null,"consent_pdp_at"?: string | null,"consent_text_version"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"email"?: string | null,"fbc"?: string | null,"fbp"?: string | null,"first_response_at"?: string | null,"full_name"?: string,"id"?: string,"last_activity_at"?: string,"lost_reason"?: string | null,"lost_reason_code"?: Database["public"]['Enums']["lead_lost_reason"] | null,"merged_into_id"?: string | null,"meta_lead_id"?: string | null,"note"?: string | null,"owner_id"?: string | null,"phone"?: string,"project_id"?: string | null,"sla_due_at"?: string | null,"source_detail"?: string | null,"source_kind"?: Database["public"]['Enums']["lead_source_kind"],"stage"?: Database["public"]['Enums']["lead_stage"],"tags"?: (string)[],"team_id"?: string | null,"temperature"?: Database["public"]['Enums']["lead_temperature"] | null,"unit_type_id"?: string | null,"updated_at"?: string
+                    "agent_id"?: string | null,"assigned_at"?: string | null,"consent_pdp_at"?: string | null,"consent_text_version"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"email"?: string | null,"fbc"?: string | null,"fbp"?: string | null,"first_response_at"?: string | null,"full_name"?: string,"id"?: string,"last_activity_at"?: string,"lost_reason"?: string | null,"lost_reason_code"?: Database["public"]['Enums']["lead_lost_reason"] | null,"merged_into_id"?: string | null,"meta_lead_id"?: string | null,"note"?: string | null,"owner_id"?: string | null,"phone"?: string,"project_id"?: string | null,"sla_due_at"?: string | null,"source_detail"?: string | null,"source_kind"?: Database["public"]['Enums']["lead_source_kind"],"stage"?: Database["public"]['Enums']["lead_stage"],"tags"?: (string)[],"team_id"?: string | null,"temperature"?: Database["public"]['Enums']["lead_temperature"] | null,"unit_type_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "leads_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "agents"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "leads_merged_into_id_fkey"
       columns: ["merged_into_id"]
 isOneToOne: false
@@ -1448,25 +1456,18 @@ isOneToOne: false
           }
           Functions: {
             "agent_available_units":
-{ Args: { "p_project"?: string }; Returns: { "building_area": number | null,"cluster": string | null,"code": string,"facing": string | null,"id": string,"land_area": number | null,"position": Database["public"]['Enums']["unit_position"],"price": number | null,"project_id": string,"project_name": string,"project_slug": string,"type_name": string | null }[]
+{ Args: { "p_project"?: string }; Returns: {
+              "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
+            }[]
                            },
-"agent_register_claim":
-{ Args: { "p_consent": boolean,"p_full_name": string,"p_note"?: string,"p_phone": string,"p_project"?: string }; Returns: string
-                           },
-"cancel_agent_claim":
-{ Args: { "p_claim": string,"p_reason": string }; Returns: undefined
-                           },
-"expire_agent_claims":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
-"extend_agent_claim":
-{ Args: { "p_claim": string,"p_days": number }; Returns: string
-                           },
-"my_agent_claims":
-{ Args: Record<PropertyKey, never>; Returns: { "cancel_reason": string | null,"closed_at": string | null,"created_at": string,"expires_at": string,"full_name": string,"id": string,"lead_id": string,"marketing_name": string | null,"phone": string,"project_name": string | null,"stage": Database["public"]['Enums']["lead_stage"],"status": Database["public"]['Enums']["agent_claim_status"] }[]
+"agent_lead_names":
+{ Args: { "p_leads": string[] }; Returns: { "full_name": string,"id": string,"marketing_name": string | null,"stage": Database["public"]['Enums']["lead_stage"] }[]
                            },
 "agent_portal_enabled":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"agent_register_claim":
+{ Args: { "p_consent": boolean,"p_full_name": string,"p_note"?: string,"p_phone": string,"p_project"?: string }; Returns: string
                            },
 "approval_escalate":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -1476,6 +1477,9 @@ isOneToOne: false
                            },
 "attendance_clock_out_sweep":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"cancel_agent_claim":
+{ Args: { "p_claim": string,"p_reason": string }; Returns: undefined
                            },
 "chat_record_usage":
 { Args: { "p_input_tokens": number,"p_output_tokens": number }; Returns: undefined
@@ -1504,6 +1508,12 @@ isOneToOne: false
 "document_hash":
 { Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string
                            },
+"expire_agent_claims":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"extend_agent_claim":
+{ Args: { "p_claim": string,"p_days": number }; Returns: string
+                           },
 "face_enrolled_users":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
@@ -1512,6 +1522,11 @@ isOneToOne: false
                            },
 "hold_unit":
 { Args: { "p_lead"?: string,"p_note"?: string,"p_unit": string }; Returns: string
+                           },
+"my_agent_claims":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "cancel_reason": string,"closed_at": string,"created_at": string,"expires_at": string,"full_name": string,"id": string,"lead_id": string,"marketing_name": string,"phone": string,"project_name": string,"stage": Database["public"]['Enums']["lead_stage"],"status": Database["public"]['Enums']["agent_claim_status"]
+            }[]
                            },
 "my_face_enrolled":
 { Args: Record<PropertyKey, never>; Returns: boolean
