@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { bookingProofUrl, paymentProofUrl, sprSignedUrl } from "@/features/sales/server";
+import {
+  bookingProofUrl,
+  paymentProofUrl,
+  ppjbSignedUrl,
+  sprSignedUrl,
+} from "@/features/sales/server";
 import { loadAccountRoles } from "@/lib/auth/account-roles";
 import { hitRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -44,12 +49,13 @@ export async function POST(request: NextRequest) {
   const dealId = form?.get("booking");
   const file = form?.get("file");
   const requested = form?.get("jenis");
-  const kind = requested === "spr" || requested === "bayar" ? requested : "booking";
+  const kind =
+    requested === "spr" || requested === "ppjb" || requested === "bayar" ? requested : "booking";
   if (typeof dealId !== "string" || !UUID.test(dealId)) return fail("Booking tidak dikenal.");
   if (!(file instanceof File) || file.size === 0) return fail("Pilih bukti transfer.");
   if (!isAllowed(file.type)) return fail("Bukti harus foto atau PDF.");
-  if (kind === "spr" && file.type !== "application/pdf")
-    return fail("SPR bertanda tangan harus PDF.");
+  if ((kind === "spr" || kind === "ppjb") && file.type !== "application/pdf")
+    return fail(`${kind.toUpperCase()} bertanda tangan harus PDF.`);
   if (file.size > MAX_BYTES) return fail("Ukuran bukti maksimal 5 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!looksValid(bytes, file.type)) return fail("File bukti tidak valid.");
@@ -71,9 +77,11 @@ export async function GET(request: NextRequest) {
   const url =
     kind === "spr"
       ? await sprSignedUrl(dealId)
-      : kind === "bayar" && UUID.test(payment)
-        ? await paymentProofUrl(payment)
-        : await bookingProofUrl(dealId);
+      : kind === "ppjb"
+        ? await ppjbSignedUrl(dealId)
+        : kind === "bayar" && UUID.test(payment)
+          ? await paymentProofUrl(payment)
+          : await bookingProofUrl(dealId);
   if (!url) return fail("Bukti belum tersedia.", 404);
   return NextResponse.redirect(url);
 }

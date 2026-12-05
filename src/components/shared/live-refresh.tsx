@@ -26,6 +26,7 @@ const TABLES = [
   "payment_schedules",
   "customer_payments",
   "customer_documents",
+  "ppjb_requests",
   "kpr_banks",
   "kpr_applications",
   "kpr_events",

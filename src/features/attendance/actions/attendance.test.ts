@@ -602,6 +602,56 @@ describe("keputusan persetujuan absensi", () => {
     );
   });
 
+  it.each(["spr", "ppjb"] as const)(
+    "%s disetujui memberi tahu pengaju dengan langkah berikutnya",
+    async (docType) => {
+      admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+      admin.request = { requested_by: USER, deal: { code: "BK-202612-0001" } };
+      const result = await decideExceptionAction({ ...decision, docType });
+      expect(result.data).toEqual({ verifyCode: "abc123def456ghi", final: true });
+      expect(admin.rpcCalls[0]?.name).toBe(`decide_${docType}`);
+      expect(notifications.notify).toHaveBeenCalledWith(
+        [USER],
+        expect.objectContaining({
+          kind: `${docType}_diputuskan`,
+          title: `${docType.toUpperCase()} BK-202612-0001 disetujui`,
+          body: expect.stringMatching(/^Cetak /) as unknown as string,
+          dedupeKey: `${docType}:${RECORD}:diputuskan`,
+        }),
+      );
+    },
+  );
+
+  it.each(["spr", "ppjb"] as const)("%s ditolak memakai catatan penyetuju", async (docType) => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = { requested_by: USER, deal: { code: "BK-202612-0002" } };
+    const result = await decideExceptionAction({
+      ...decision,
+      docType,
+      decision: "ditolak",
+      note: "Data pembeli belum lengkap.",
+    });
+    expect(result.data?.final).toBe(true);
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        title: `${docType.toUpperCase()} BK-202612-0002 ditolak`,
+        body: "Data pembeli belum lengkap.",
+      }),
+    );
+  });
+
+  it.each(["spr", "ppjb"] as const)(
+    "%s tanpa data pengajuan tidak mengirim notifikasi",
+    async (docType) => {
+      admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+      admin.request = null;
+      const result = await decideExceptionAction({ ...decision, docType });
+      expect(result.data?.final).toBe(true);
+      expect(notifications.notify).not.toHaveBeenCalled();
+    },
+  );
+
   it("menyetujui pengajuan sendiri ditolak dengan pesan dari database", async () => {
     admin.rpc = {
       data: null,

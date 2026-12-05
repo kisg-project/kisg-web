@@ -29,6 +29,7 @@ export default defineConfig({
         "src/lib/image/compress.worker.ts",
         "src/lib/image/encode.ts",
         "src/features/kpr/utils/pdf.ts",
+        "src/features/sales/utils/ppjb-pdf.ts",
         "src/features/attendance/utils/clock-queue.ts",
       ],
       thresholds: {

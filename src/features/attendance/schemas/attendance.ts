@@ -149,7 +149,9 @@ export type WorkReportInput = z.input<typeof workReportSchema>;
 export const decideExceptionSchema = z
   .object({
     ...signatureFields,
-    docType: z.enum(["absen_luar_lokasi", "koreksi_absen", "spr"]).default("absen_luar_lokasi"),
+    docType: z
+      .enum(["absen_luar_lokasi", "koreksi_absen", "spr", "ppjb"])
+      .default("absen_luar_lokasi"),
     id: z.uuid(),
     decision: z.enum(APPROVAL_DECISIONS),
     note: z.string().trim().max(500, "Catatan maksimal 500 karakter.").optional(),

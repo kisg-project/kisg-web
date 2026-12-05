@@ -26,8 +26,8 @@ import {
   type ApprovalTaskView,
 } from "@/features/approvals/server";
 import { requirePortalUser } from "@/features/auth";
-import { SprCard } from "@/features/sales";
-import { getSprRequestsByIds } from "@/features/sales/server";
+import { PpjbCard, SprCard } from "@/features/sales";
+import { getPpjbRequestsByIds, getSprRequestsByIds } from "@/features/sales/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -101,11 +101,13 @@ export default async function ApprovalInboxPage() {
   const open = [...inbox.waiting, ...inbox.others];
   const idsOf = (docType: ApprovalTaskView["docType"]) =>
     open.filter((task) => task.docType === docType).map((task) => task.docId);
-  const [exceptions, corrections, sprs] = await Promise.all([
+  const [exceptions, corrections, sprs, ppjbs] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
     getSprRequestsByIds(idsOf("spr")),
+    getPpjbRequestsByIds(idsOf("ppjb")),
   ]);
+  const ppjbOf = new Map(ppjbs.map((item) => [item.id, item]));
   const sprOf = new Map(sprs.map((item) => [item.id, item]));
   const exceptionOf = new Map(exceptions.map((item) => [item.id, item]));
   const correctionOf = new Map(corrections.map((item) => [item.id, item]));
@@ -117,6 +119,20 @@ export default async function ApprovalInboxPage() {
         return item
           ? [
               <SprCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "ppjb") {
+        const item = ppjbOf.get(task.docId);
+        return item
+          ? [
+              <PpjbCard
                 key={task.id}
                 item={item}
                 fingerprint={fingerprint}

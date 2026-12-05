@@ -358,3 +358,45 @@ export const kprDisburseSchema = z.object({
   date: z.iso.date("Isi tanggal pencairan."),
 });
 export type KprDisburseInput = z.input<typeof kprDisburseSchema>;
+
+export const ppjbRequestSchema = z.object({ dealId: z.uuid() });
+
+export const ppjbSignedSchema = z.object({
+  dealId: z.uuid(),
+  path: z.string().min(1, "Unggah PDF PPJB bertanda tangan dulu."),
+  meteraiSerial: z
+    .string({ error: "Isi nomor seri e-Meterai." })
+    .trim()
+    .min(5, "Isi nomor seri e-Meterai.")
+    .max(60, "Nomor seri maksimal 60 karakter."),
+});
+
+export const ppjbSettingsSchema = z.object({
+  terms: z
+    .string({ error: "Isi pasal PPJB." })
+    .trim()
+    .min(50, "Isi PPJB minimal 50 karakter.")
+    .max(12000, "Isi PPJB maksimal 12.000 karakter."),
+  signerName: z
+    .string({ error: "Isi nama penandatangan." })
+    .trim()
+    .min(2, "Isi nama penandatangan.")
+    .max(120, "Nama maksimal 120 karakter."),
+  signerTitle: z
+    .string({ error: "Isi jabatan penandatangan." })
+    .trim()
+    .min(2, "Isi jabatan penandatangan.")
+    .max(80, "Jabatan maksimal 80 karakter."),
+});
+export type PpjbSettingsInput = z.input<typeof ppjbSettingsSchema>;
+
+export const PPJB_STATUS_META = {
+  draf: { label: "PPJB belum dibuat", tone: "bg-neutral-100 text-neutral-700" },
+  menunggu_persetujuan: {
+    label: "PPJB menunggu persetujuan",
+    tone: "bg-warning-100 text-warning-800",
+  },
+  ditolak: { label: "PPJB ditolak", tone: "bg-danger-100 text-danger-700" },
+  disetujui: { label: "PPJB disetujui", tone: "bg-info-100 text-info-800" },
+  ditandatangani: { label: "PPJB bermeterai", tone: "bg-success-100 text-success-800" },
+} as const;

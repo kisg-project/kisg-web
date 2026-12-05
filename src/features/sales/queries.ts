@@ -84,6 +84,7 @@ export interface DealSpr {
   number: string | null;
   hasSigned: boolean;
   meteraiSerial: string | null;
+  ppjb: { status: SprStatus; number: string | null; hasSigned: boolean };
 }
 
 export async function sprStates(dealIds: readonly string[]): Promise<Map<string, DealSpr>> {
@@ -91,7 +92,9 @@ export async function sprStates(dealIds: readonly string[]): Promise<Map<string,
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("deals")
-    .select("id, spr_status, spr_number, spr_signed_path, spr_meterai_serial")
+    .select(
+      "id, spr_status, spr_number, spr_signed_path, spr_meterai_serial, ppjb_status, ppjb_number, ppjb_signed_path",
+    )
     .in("id", [...dealIds]);
   return new Map(
     (data ?? []).map((row) => [
@@ -101,6 +104,11 @@ export async function sprStates(dealIds: readonly string[]): Promise<Map<string,
         number: row.spr_number,
         hasSigned: Boolean(row.spr_signed_path),
         meteraiSerial: row.spr_meterai_serial,
+        ppjb: {
+          status: row.ppjb_status,
+          number: row.ppjb_number,
+          hasSigned: Boolean(row.ppjb_signed_path),
+        },
       },
     ]),
   );
@@ -521,4 +529,158 @@ export async function listKprApplications(dealId?: string): Promise<KprApplicati
       disbursements,
     };
   });
+}
+
+export interface PpjbSettings {
+  terms: string;
+  signerName: string;
+  signerTitle: string;
+}
+
+export async function getPpjbSettings(): Promise<PpjbSettings> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("sales_settings")
+    .select("ppjb_terms, ppjb_signer_name, ppjb_signer_title")
+    .eq("id", true)
+    .maybeSingle();
+  return {
+    terms: data?.ppjb_terms ?? "",
+    signerName: data?.ppjb_signer_name ?? "",
+    signerTitle: data?.ppjb_signer_title ?? "",
+  };
+}
+
+export interface PpjbRequestDetail {
+  id: string;
+  dealId: string;
+  dealCode: string;
+  sprNumber: string | null;
+  unitCode: string;
+  projectName: string;
+  buyerName: string | null;
+  finalPrice: number;
+  paymentMethod: PaymentMethod;
+  requestedByName: string | null;
+  createdAt: string;
+}
+
+export async function getPpjbRequestsByIds(ids: readonly string[]): Promise<PpjbRequestDetail[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("ppjb_request_details", { p_ids: [...ids] });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    dealId: row.deal_id,
+    dealCode: row.deal_code,
+    sprNumber: row.spr_number,
+    unitCode: row.unit_code,
+    projectName: row.project_name,
+    buyerName: row.buyer_name,
+    finalPrice: row.final_price,
+    paymentMethod: row.payment_method,
+    requestedByName: row.requested_by_name,
+    createdAt: row.created_at,
+  }));
+}
+
+export interface PpjbDocument extends Omit<SprDocument, "sprNumber" | "terms"> {
+  ppjbNumber: string;
+  sprNumber: string | null;
+  terms: string;
+  signerName: string;
+  signerTitle: string;
+  schedule: { label: string; amount: number; dueDate: string | null }[];
+}
+
+export async function getPpjbDocument(dealId: string): Promise<PpjbDocument | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data: deal } = await supabase
+    .from("deals")
+    .select(
+      "id, code, spr_number, ppjb_number, final_price, booking_fee, payment_method, unit:units(code, land_area, building_area, unit_type:unit_types(name)), project:projects(name), buyer:deal_buyers(full_name, nik, address, birth_place, birth_date, occupation, phone, email)",
+    )
+    .eq("id", dealId)
+    .maybeSingle();
+  if (!deal?.ppjb_number || !deal.buyer) return null;
+  const [{ data: request }, settings, { data: schedule }] = await Promise.all([
+    supabase
+      .from("ppjb_requests")
+      .select("id")
+      .eq("deal_id", dealId)
+      .eq("status", "disetujui")
+      .order("decided_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    getPpjbSettings(),
+    supabase
+      .from("payment_schedules")
+      .select("label, amount, due_date")
+      .eq("deal_id", dealId)
+      .order("seq"),
+  ]);
+  const { data: stamp } = request
+    ? await supabase
+        .from("approval_stamps")
+        .select("signer_name, signer_role, signed_at, verify_code")
+        .eq("doc_type", "ppjb")
+        .eq("doc_id", request.id)
+        .eq("decision", "disetujui")
+        .order("signed_at", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null };
+  return {
+    ppjbNumber: deal.ppjb_number,
+    sprNumber: deal.spr_number,
+    dealCode: deal.code,
+    projectName: deal.project.name,
+    unitCode: deal.unit.code,
+    typeName: deal.unit.unit_type?.name ?? null,
+    landArea: deal.unit.land_area,
+    buildingArea: deal.unit.building_area,
+    finalPrice: deal.final_price,
+    bookingFee: deal.booking_fee,
+    paymentMethod: deal.payment_method,
+    buyer: {
+      fullName: deal.buyer.full_name,
+      nik: deal.buyer.nik,
+      address: deal.buyer.address,
+      birthPlace: deal.buyer.birth_place,
+      birthDate: deal.buyer.birth_date,
+      occupation: deal.buyer.occupation,
+      phone: deal.buyer.phone,
+      email: deal.buyer.email,
+    },
+    terms: settings.terms,
+    signerName: settings.signerName,
+    signerTitle: settings.signerTitle,
+    schedule: (schedule ?? []).map((row) => ({
+      label: row.label,
+      amount: row.amount,
+      dueDate: row.due_date,
+    })),
+    approval: stamp
+      ? {
+          signerName: stamp.signer_name,
+          signerRole: stamp.signer_role,
+          signedAt: stamp.signed_at,
+          verifyCode: stamp.verify_code,
+        }
+      : null,
+  };
+}
+
+export async function ppjbSignedUrl(dealId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("deals")
+    .select("ppjb_signed_path")
+    .eq("id", dealId)
+    .maybeSingle();
+  if (!data?.ppjb_signed_path) return null;
+  const { data: signed } = await supabase.storage
+    .from("sales-documents")
+    .createSignedUrl(data.ppjb_signed_path, 60);
+  return signed?.signedUrl ?? null;
 }

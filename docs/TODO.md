@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 114 butir selesai, 282 butir tersisa (29% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 115 butir selesai, 281 butir tersisa (29% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -23,7 +23,7 @@ Total: 114 butir selesai, 282 butir tersisa (29% selesai). Urutan kerja ada di [
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 5       | 4    | 56%     |
-| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 16      | 14   | 53%     |
+| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 17      | 13   | 57%     |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 7       | 1    | 88%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
@@ -232,7 +232,6 @@ Total: 114 butir selesai, 282 butir tersisa (29% selesai). Urutan kerja ada di [
 - [ ] Simulasi pembayaran per unit (cash keras, cash bertahap, KPR, inhouse) dan penawaran PDF untuk konsumen
 - [ ] Diskon dan promo dengan batas per role dan persetujuan
 - [ ] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](fitur/produk-kavling.md))
-- [ ] PPJB PDF
 - [ ] Akad jual beli, AJB, serah terima kunci dengan BAST PDF (lihat [legal-sertifikat.md](fitur/legal-sertifikat.md))
 - [ ] Pembatalan: aturan refund dan penalti, persetujuan, unit kembali tersedia
 - [ ] Pindah unit dan alih nama pembeli dengan persetujuan dan dokumen

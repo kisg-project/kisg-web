@@ -267,6 +267,12 @@ const DECISION = {
     key: "spr",
     table: "spr_requests",
   },
+  ppjb: {
+    rpc: "decide_ppjb",
+    label: "PPJB",
+    key: "ppjb",
+    table: "ppjb_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -331,6 +337,28 @@ export const decideExceptionAction = authActionClient
               : "Perbaiki data lalu ajukan lagi."),
           href: "/portal/crm/booking",
           dedupeKey: `spr:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "ppjb") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("ppjb_requests")
+        .select("requested_by, deal:deals(code)")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.requested_by], {
+          kind: "ppjb_diputuskan",
+          title: `PPJB ${request.deal.code} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved
+              ? "Cetak PPJB dan minta tanda tangan pembeli."
+              : "Periksa data lalu ajukan lagi."),
+          href: "/portal/crm/booking",
+          dedupeKey: `ppjb:${parsedInput.id}:diputuskan`,
           email: true,
         });
       }

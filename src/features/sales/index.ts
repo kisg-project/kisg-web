@@ -13,6 +13,13 @@ export {
 export { CustomerDocuments } from "./components/customer-documents";
 export { KprBankDialog, KprCreateDialog } from "./components/kpr-dialogs";
 export { KprCard, KprList, KprStageChip } from "./components/kpr-section";
+export { PpjbCard } from "./components/ppjb-card";
+export {
+  PpjbPdfButton,
+  PpjbRequestButton,
+  PpjbSettingsDialog,
+  PpjbSignedDialog,
+} from "./components/ppjb-dialogs";
 export { SprCard } from "./components/spr-card";
 export {
   SprPdfButton,
@@ -20,11 +27,14 @@ export {
   SprSignedDialog,
   SprTermsDialog,
 } from "./components/spr-dialogs";
-export { SPR_STATUS_META, type SprStatus } from "./schemas";
+export { PPJB_STATUS_META, SPR_STATUS_META, type SprStatus } from "./schemas";
 export type {
   CustomerDocument,
   KprApplication,
   KprBank,
+  PpjbDocument,
+  PpjbRequestDetail,
+  PpjbSettings,
   CustomerPayment,
   Deal,
   DealDetail,
