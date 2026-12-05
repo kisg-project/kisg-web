@@ -58,11 +58,12 @@ select is(
   (select count(*) from public.notifications where user_id = '00000000-0000-4000-8000-000000003401' and kind = 'berkas_konsumen_ditolak')::int,
   1, 'pengunggah mendapat notifikasi berkas ditolak'
 );
+select set_config('test.npwp', (select id::text from public.customer_documents where kind = 'npwp'), true);
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000003404', true);
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000003404", "role": "authenticated"}', true);
-select public.review_customer_document((select id from public.customer_documents where kind = 'npwp'), true);
+select public.review_customer_document(current_setting('test.npwp')::uuid, true);
 
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000003401', true);
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000003401", "role": "authenticated"}', true);
