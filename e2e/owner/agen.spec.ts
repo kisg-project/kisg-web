@@ -138,7 +138,7 @@ test.describe("Portal agen", () => {
       new RegExp(`^${agent?.id ?? ""}/perjanjian-.+\\.pdf$`),
     );
 
-    await card.getByRole("button", { name: `Undang ${name}` }).click();
+    await card.getByRole("button", { name: `Undang akun ${name}` }).click();
     await expect(owner.getByText(`Undangan terkirim ke ${email}.`)).toBeVisible();
     await expect(card.getByText("Menunggu aktivasi")).toBeVisible();
     const { data: linked } = await adminClient()

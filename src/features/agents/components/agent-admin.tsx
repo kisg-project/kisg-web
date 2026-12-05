@@ -394,7 +394,7 @@ export function InviteAgentButton({ agent }: { agent: AgentRecord }) {
       toast.error(error.serverError ?? "Undangan gagal dikirim.");
     },
   });
-  const label = resend ? `Kirim ulang undangan ${agent.name}` : `Undang ${agent.name}`;
+  const label = resend ? `Kirim ulang undangan ${agent.name}` : `Undang akun ${agent.name}`;
   return (
     <>
       <Button
@@ -559,7 +559,7 @@ export function AgreementUpload({ agent }: { agent: AgentRecord }) {
         variant="outline"
         disabled={busy}
         aria-busy={busy}
-        aria-label={`Unggah perjanjian ${agent.name}`}
+        aria-label={`${agent.hasAgreement ? "Ganti PDF" : "Unggah PDF"} perjanjian ${agent.name}`}
         onClick={() => input.current?.click()}
       >
         <Icon icon={Upload04Icon} size={16} />
