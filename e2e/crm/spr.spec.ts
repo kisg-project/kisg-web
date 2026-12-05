@@ -173,7 +173,7 @@ test.describe("SPR", () => {
     });
     await signed.getByRole("button", { name: "Simpan SPR" }).click();
     await expect(page.getByText(`${sprNumber} tersimpan dengan e-Meterai.`)).toBeVisible();
-    await expect(card.getByText("SPR bermeterai")).toBeVisible();
+    await expect(card.getByText("SPR bermeterai", { exact: true })).toBeVisible();
     const { data: final } = await adminClient()
       .from("deals")
       .select("spr_status, spr_meterai_serial, spr_signed_path")
