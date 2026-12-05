@@ -400,3 +400,43 @@ export const PPJB_STATUS_META = {
   disetujui: { label: "PPJB disetujui", tone: "bg-info-100 text-info-800" },
   ditandatangani: { label: "PPJB bermeterai", tone: "bg-success-100 text-success-800" },
 } as const;
+
+export const akadSchema = z.object({
+  dealId: z.uuid(),
+  akadDate: z.iso.date("Isi tanggal akad."),
+  ajbNumber: z
+    .string()
+    .trim()
+    .min(2, "Isi nomor akta AJB.")
+    .max(60, "Nomor akta maksimal 60 karakter."),
+  ajbDate: z.iso.date("Isi tanggal AJB."),
+  ppatName: z
+    .string()
+    .trim()
+    .min(2, "Isi nama notaris atau PPAT.")
+    .max(120, "Nama maksimal 120 karakter."),
+  path: z.string().min(1).max(300).nullish(),
+});
+export type AkadInput = z.input<typeof akadSchema>;
+
+export const handoverSchema = z.object({
+  dealId: z.uuid(),
+  date: z.iso.date("Isi tanggal serah terima."),
+  keys: z.preprocess(
+    (value) => (typeof value === "string" ? Number(value) : value),
+    z
+      .number("Isi jumlah kunci.")
+      .int()
+      .min(1, "Isi jumlah kunci, 1 sampai 50.")
+      .max(50, "Isi jumlah kunci, 1 sampai 50."),
+  ),
+  meterElectric: optionalText(40, "Angka meter maksimal 40 karakter."),
+  meterWater: optionalText(40, "Angka meter maksimal 40 karakter."),
+  note: optionalText(500, "Catatan maksimal 500 karakter."),
+});
+export type HandoverInput = z.input<typeof handoverSchema>;
+
+export const bastSignedSchema = z.object({
+  dealId: z.uuid(),
+  path: z.string().min(1, "Unggah PDF BAST bertanda tangan dulu."),
+});

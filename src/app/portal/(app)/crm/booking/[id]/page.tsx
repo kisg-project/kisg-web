@@ -21,7 +21,11 @@ import {
 } from "@/config/sales";
 import { requirePortalUser } from "@/features/auth";
 import {
+  AkadDialog,
+  BastPdfButton,
+  BastSignedDialog,
   CustomerDocuments,
+  HandoverDialog,
   CustomerPaymentDialog,
   KprCreateDialog,
   KprList,
@@ -30,6 +34,8 @@ import {
   VerifyPaymentButtons,
 } from "@/features/sales";
 import {
+  getBastDocument,
+  getDealClosing,
   getDealDetail,
   listCustomerDocuments,
   listKprApplications,
@@ -58,10 +64,13 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
   if (!detail) notFound();
   const { deal, spr, schedule, payments, rules } = detail;
   const kpr = deal.paymentMethod === "kpr";
-  const [documents, applications, banks] = await Promise.all([
+  const closingStage = ["ppjb", "akad", "serah_terima"].includes(deal.status);
+  const [documents, applications, banks, closing, bast] = await Promise.all([
     listCustomerDocuments(deal.leadId),
     kpr ? listKprApplications(deal.id) : Promise.resolve([]),
     kpr ? listKprBanks() : Promise.resolve([]),
+    closingStage ? getDealClosing(deal.id) : Promise.resolve(null),
+    deal.status === "serah_terima" ? getBastDocument(deal.id) : Promise.resolve(null),
   ]);
   const manager = user.roles.some((role) =>
     (BOOKING_MANAGER_ROLES as readonly string[]).includes(role),
@@ -298,6 +307,91 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
         </section>
       ) : null}
 
+      {closing ? (
+        <section
+          aria-labelledby="akad-serah-terima"
+          className="grid gap-3 rounded-xl border border-(--line-strong) bg-card p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="akad-serah-terima" className="text-sm font-semibold">
+              Akad dan serah terima
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {deal.status === "ppjb" && closing.ppjbSigned && (manager || finance) ? (
+                <AkadDialog dealId={deal.id} code={deal.code} />
+              ) : null}
+              {deal.status === "akad" && manager ? (
+                <HandoverDialog dealId={deal.id} code={deal.code} />
+              ) : null}
+              {bast ? <BastPdfButton document={bast} /> : null}
+              {deal.status === "serah_terima" && closing.bastNumber && (manager || finance) ? (
+                <BastSignedDialog dealId={deal.id} bastNumber={closing.bastNumber} />
+              ) : null}
+            </div>
+          </div>
+          {closing.akadDate ? (
+            <dl className="grid gap-2 text-xs sm:grid-cols-2">
+              {(
+                [
+                  ["Tanggal akad", formatDateWIB(closing.akadDate)],
+                  ["Akta AJB", closing.ajbNumber ?? "-"],
+                  ["Tanggal AJB", closing.ajbDate ? formatDateWIB(closing.ajbDate) : "-"],
+                  ["Notaris atau PPAT", closing.ppatName ?? "-"],
+                  ...(closing.bastNumber
+                    ? ([
+                        ["Nomor BAST", closing.bastNumber],
+                        [
+                          "Serah terima",
+                          closing.handoverDate ? formatDateWIB(closing.handoverDate) : "-",
+                        ],
+                        ["Jumlah kunci", closing.bastKeys ? String(closing.bastKeys) : "-"],
+                      ] as const)
+                    : []),
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-2">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              {closing.ppjbSigned
+                ? "PPJB sudah bermeterai. Catat akad setelah tagihan lunas."
+                : "Akad dicatat setelah PPJB bertanda tangan dan bermeterai."}
+            </p>
+          )}
+          {closing.hasAjbScan || closing.hasBastSigned ? (
+            <ul aria-label="Dokumen akad" className="flex flex-wrap gap-3 text-xs">
+              {closing.hasAjbScan ? (
+                <li>
+                  <a
+                    href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=ajb`}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex min-h-6 items-center font-medium text-primary underline-offset-2 hover:underline"
+                  >
+                    Lihat scan AJB
+                  </a>
+                </li>
+              ) : null}
+              {closing.hasBastSigned ? (
+                <li>
+                  <a
+                    href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=bast`}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex min-h-6 items-center font-medium text-primary underline-offset-2 hover:underline"
+                  >
+                    Lihat BAST bertanda tangan
+                  </a>
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
       <CustomerDocuments
         leadId={deal.leadId}
         documents={documents}
