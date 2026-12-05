@@ -80,6 +80,8 @@ select results_eq(
 );
 
 set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000003801', true);
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000003801", "role": "authenticated"}', true);
 select throws_ok(
   $$select public.record_refund((select id from public.cancellation_requests limit 1), current_date, 'x')$$,
   '42501', null, 'marketing tidak mencatat refund'
