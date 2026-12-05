@@ -5,7 +5,14 @@ import { connection } from "next/server";
 import { loadAccountRoles } from "@/lib/auth/account-roles";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
-import type { AgentKind, ClaimStatus } from "./schemas";
+import type {
+  AgentKind,
+  ClaimStatus,
+  CommissionBasis,
+  CommissionStage,
+  CommissionStatus,
+  PayoutStatus,
+} from "./schemas";
 
 export type AgentAccountStatus = "belum_diundang" | "menunggu_aktivasi" | "aktif" | "nonaktif";
 
@@ -375,4 +382,232 @@ export async function claimForLead(leadId: string) {
     agentCode: data.agent.code,
     officeName: data.agent.office_name,
   };
+}
+
+export interface CommissionScheme {
+  id: string;
+  projectId: string | null;
+  projectName: string | null;
+  unitTypeId: string | null;
+  unitTypeName: string | null;
+  basis: CommissionBasis;
+  rate: number | null;
+  amount: number | null;
+  bookingShare: number;
+  isActive: boolean;
+  note: string | null;
+}
+
+export async function listCommissionSchemes(): Promise<CommissionScheme[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("agent_commission_schemes")
+    .select(
+      "id, project_id, unit_type_id, basis, rate, amount, booking_share, is_active, note, project:projects(name), unit_type:unit_types(name)",
+    )
+    .order("is_active", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Gagal memuat skema komisi: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    projectId: row.project_id,
+    projectName: row.project?.name ?? null,
+    unitTypeId: row.unit_type_id,
+    unitTypeName: row.unit_type?.name ?? null,
+    basis: row.basis,
+    rate: row.rate,
+    amount: row.amount,
+    bookingShare: row.booking_share,
+    isActive: row.is_active,
+    note: row.note,
+  }));
+}
+
+export async function listSchemeTargets() {
+  const supabase = await createSupabaseServerClient();
+  const [projects, types] = await Promise.all([
+    supabase.from("projects").select("id, name").is("deleted_at", null).order("sort_order"),
+    supabase.from("unit_types").select("id, project_id, name").order("name"),
+  ]);
+  return {
+    projects: (projects.data ?? []).map((row) => ({ id: row.id, name: row.name })),
+    types: (types.data ?? []).map((row) => ({
+      id: row.id,
+      projectId: row.project_id,
+      name: row.name,
+    })),
+  };
+}
+
+export async function getPphSettings() {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("agent_settings")
+    .select(
+      "pph_individual_rate, pph_individual_no_npwp_rate, pph_company_rate, pph_company_no_npwp_rate",
+    )
+    .eq("id", true)
+    .maybeSingle();
+  return {
+    individual: data?.pph_individual_rate ?? 2.5,
+    individualNoNpwp: data?.pph_individual_no_npwp_rate ?? 3,
+    company: data?.pph_company_rate ?? 2,
+    companyNoNpwp: data?.pph_company_no_npwp_rate ?? 4,
+  };
+}
+
+export interface CommissionPayout {
+  id: string;
+  stage: CommissionStage;
+  share: number;
+  gross: number;
+  pphRate: number;
+  pph: number;
+  net: number;
+  status: PayoutStatus;
+  paidOn: string | null;
+  transferRef: string | null;
+  hasProof: boolean;
+}
+
+export interface AgentCommission {
+  id: string;
+  claimId: string;
+  agentId: string;
+  agentName: string;
+  agentCode: string;
+  leadId: string;
+  leadName: string | null;
+  status: CommissionStatus;
+  unitCode: string | null;
+  salePrice: number | null;
+  gross: number | null;
+  schemeLabel: string | null;
+  createdAt: string;
+  payouts: CommissionPayout[];
+}
+
+const STAGE_ORDER: Record<CommissionStage, number> = { booking: 0, akad: 1 };
+
+function schemeLabel(
+  scheme: { basis: CommissionBasis; rate: number | null; amount: number | null } | null,
+) {
+  if (!scheme) return null;
+  return scheme.basis === "persen"
+    ? `${String(scheme.rate ?? 0).replace(".", ",")}% dari harga jual`
+    : `Rp${new Intl.NumberFormat("id-ID").format(scheme.amount ?? 0)} per unit`;
+}
+
+const COMMISSION_COLUMNS =
+  "id, claim_id, agent_id, lead_id, status, unit_code, sale_price, gross, created_at, agent:agents(name, code), scheme:agent_commission_schemes(basis, rate, amount), payouts:agent_commission_payouts(id, stage, share, gross, pph_rate, pph, net, status, paid_on, transfer_ref, proof_path)";
+
+export async function listCommissions(): Promise<AgentCommission[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("agent_commissions")
+    .select(COMMISSION_COLUMNS)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (error) throw new Error(`Gagal memuat komisi: ${error.message}`);
+  const { data: leads } = await supabase.rpc("agent_lead_names", {
+    p_leads: data.map((row) => row.lead_id),
+  });
+  const names = new Map((leads ?? []).map((lead) => [lead.id, lead.full_name]));
+  return data.map((row) => {
+    return {
+      id: row.id,
+      claimId: row.claim_id,
+      agentId: row.agent_id,
+      agentName: row.agent.name,
+      agentCode: row.agent.code,
+      leadId: row.lead_id,
+      leadName: names.get(row.lead_id) ?? null,
+      status: row.status,
+      unitCode: row.unit_code,
+      salePrice: row.sale_price,
+      gross: row.gross,
+      schemeLabel: schemeLabel(row.scheme),
+      createdAt: row.created_at,
+      payouts: row.payouts
+        .map((payout) => ({
+          id: payout.id,
+          stage: payout.stage,
+          share: payout.share,
+          gross: payout.gross,
+          pphRate: payout.pph_rate,
+          pph: payout.pph,
+          net: payout.net,
+          status: payout.status,
+          paidOn: payout.paid_on,
+          transferRef: payout.transfer_ref,
+          hasProof: Boolean(payout.proof_path),
+        }))
+        .sort((a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage]),
+    };
+  });
+}
+
+export async function listMyCommissions(): Promise<AgentCommission[]> {
+  return listCommissions();
+}
+
+export interface AgentRanking {
+  agentId: string;
+  name: string;
+  code: string;
+  claims: number;
+  closing: number;
+  conversion: number;
+  gross: number;
+  paid: number;
+}
+
+export async function getAgentRanking(): Promise<AgentRanking[]> {
+  const supabase = await createSupabaseServerClient();
+  const [agents, claims, commissions] = await Promise.all([
+    supabase.from("agents").select("id, name, code").is("deleted_at", null),
+    supabase.from("agent_claims").select("agent_id, status"),
+    listCommissions(),
+  ]);
+  return (agents.data ?? [])
+    .map((agent) => {
+      const own = (claims.data ?? []).filter((claim) => claim.agent_id === agent.id);
+      const closing = own.filter((claim) => claim.status === "closing").length;
+      const mine = commissions.filter(
+        (item) => item.agentId === agent.id && item.status !== "batal",
+      );
+      return {
+        agentId: agent.id,
+        name: agent.name,
+        code: agent.code,
+        claims: own.length,
+        closing,
+        conversion: own.length > 0 ? Math.round((closing / own.length) * 100) : 0,
+        gross: mine.reduce((sum, item) => sum + (item.gross ?? 0), 0),
+        paid: mine.reduce(
+          (sum, item) =>
+            sum +
+            item.payouts
+              .filter((payout) => payout.status === "dibayar")
+              .reduce((total, payout) => total + payout.net, 0),
+          0,
+        ),
+      };
+    })
+    .filter((row) => row.claims > 0)
+    .sort((a, b) => b.closing - a.closing || b.gross - a.gross || b.claims - a.claims);
+}
+
+export async function payoutProof(payoutId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("agent_commission_payouts")
+    .select("proof_path")
+    .eq("id", payoutId)
+    .maybeSingle();
+  if (!data?.proof_path) return null;
+  const { data: signed } = await supabase.storage
+    .from("agent-documents")
+    .createSignedUrl(data.proof_path, 60);
+  return signed?.signedUrl ?? null;
 }
