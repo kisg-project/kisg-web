@@ -901,16 +901,17 @@ isOneToOne: false
                   ]
                 },"lead_merges": {
                   Row: {
-                    "created_at": string,"id": string,"merged_by": string | null,"merged_id": string,"primary_id": string,"snapshot": Json
+                    "created_at": string,"id": string,"merged_by": string | null,"merged_id": string,"primary_id": string,"snapshot": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"merged_by"?: string | null,"merged_id": string,"primary_id": string,"snapshot": Json
+                    "created_at"?: string,"id"?: string,"merged_by"?: string | null,"merged_id": string,"primary_id": string,"snapshot": NonNullable<Json>
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"merged_by"?: string | null,"merged_id"?: string,"primary_id"?: string,"snapshot"?: Json
+                    "created_at"?: string,"id"?: string,"merged_by"?: string | null,"merged_id"?: string,"primary_id"?: string,"snapshot"?: NonNullable<Json>
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "lead_merges_merged_by_fkey"
       columns: ["merged_by"]
 isOneToOne: false
@@ -928,7 +929,8 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "leads"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"lead_rotation": {
                   Row: {
                     "last_assigned_at": string,"user_id": string
@@ -1666,6 +1668,14 @@ isOneToOne: false
 "hold_unit":
 { Args: { "p_lead"?: string,"p_note"?: string,"p_unit": string }; Returns: string
                            },
+"lead_duplicates":
+{ Args: { "p_lead": string }; Returns: {
+              "created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"reason": string,"stage": Database["public"]['Enums']["lead_stage"]
+            }[]
+                           },
+"merge_leads":
+{ Args: { "p_duplicate": string,"p_primary": string }; Returns: undefined
+                           },
 "my_agent_claims":
 { Args: Record<PropertyKey, never>; Returns: {
               "cancel_reason": string,"closed_at": string,"created_at": string,"expires_at": string,"full_name": string,"id": string,"lead_id": string,"marketing_name": string,"phone": string,"project_name": string,"stage": Database["public"]['Enums']["lead_stage"],"status": Database["public"]['Enums']["agent_claim_status"]
@@ -1673,12 +1683,6 @@ isOneToOne: false
                            },
 "my_face_enrolled":
 { Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"lead_duplicates":
-{ Args: { "p_lead": string }; Returns: { "created_at": string,"email": string | null,"full_name": string,"id": string,"phone": string,"reason": string,"stage": Database["public"]['Enums']["lead_stage"] }[]
-                           },
-"merge_leads":
-{ Args: { "p_duplicate": string,"p_primary": string }; Returns: undefined
                            },
 "my_inherited_duties":
 { Args: Record<PropertyKey, never>; Returns: {
