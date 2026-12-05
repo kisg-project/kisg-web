@@ -150,17 +150,17 @@ test.describe("Karyawan (owner)", () => {
 
     const card = page.getByRole("listitem", { name: "Undangan Ulang" });
     await expect(card.getByText("Menunggu aktivasi")).toBeVisible();
-    await card.getByRole("button", { name: "Kirim ulang undangan" }).click();
+    await card.getByRole("button", { name: /^Lihat detail/ }).click();
+    const box = page.getByRole("dialog", { name: "Undangan Ulang" });
+    await expectNoA11yViolations(page);
+    await box.getByRole("button", { name: "Kirim ulang undangan" }).click();
     await expect(
-      page.getByRole("status").filter({ hasText: `Undangan terkirim ke ${email}` }),
+      box.getByRole("status").filter({ hasText: `Undangan terkirim ke ${email}` }),
     ).toBeVisible();
 
     const { id } = await profileOf(email);
-    await page
-      .getByRole("listitem", { name: "Undangan Ulang" })
-      .getByRole("button", { name: "Batalkan undangan" })
-      .click();
-    const confirm = page.getByRole("dialog");
+    await box.getByRole("button", { name: "Batalkan undangan" }).click();
+    const confirm = page.getByRole("dialog", { name: "Batalkan undangan Undangan Ulang?" });
     await confirm.getByRole("button", { name: "Ya, batalkan" }).click();
     await expect(confirm).toBeHidden();
     await expect(page.getByRole("listitem", { name: "Undangan Ulang" })).toHaveCount(0);
@@ -174,38 +174,43 @@ test.describe("Karyawan (owner)", () => {
     await page.goto("/portal/owner/karyawan");
     await page.getByRole("searchbox", { name: "Cari karyawan" }).fill(target.email);
     const card = page.getByRole("listitem", { name: target.fullName });
+    await card.getByRole("button", { name: /^Lihat detail/ }).click();
+    const box = page.getByRole("dialog", { name: target.fullName, exact: true });
 
-    await card.getByRole("button", { name: "Ubah role" }).click();
-    const dialog = page.getByRole("dialog");
+    await box.getByRole("button", { name: "Ubah role" }).click();
+    const dialog = page.getByRole("dialog", { name: `Ubah role ${target.fullName}` });
     await dialog.getByLabel("Keuangan", { exact: true }).check();
     await dialog.getByRole("combobox", { name: "Role utama" }).click();
     await page.getByRole("option", { name: "Keuangan" }).click();
     await dialog.getByRole("button", { name: "Simpan role" }).click();
     await expect(dialog).toBeHidden();
     await expect.poll(() => rolesOf(target.id)).toEqual(["finance*", "marketing"]);
-    await expect(card.getByRole("list", { name: `Role ${target.fullName}` })).toContainText(
+    await expect(box.getByRole("list", { name: `Role ${target.fullName}` })).toContainText(
       "Keuangan (utama)",
     );
 
-    await card.getByRole("button", { name: "Nonaktifkan" }).click();
+    await box.getByRole("button", { name: "Nonaktifkan" }).click();
     const confirm = page.getByRole("dialog", { name: `Nonaktifkan akun ${target.fullName}?` });
     await confirm.getByRole("button", { name: "Ya, nonaktifkan" }).click();
     await expect(confirm).toBeHidden();
-    await expect(card.getByText("Nonaktif", { exact: true })).toBeVisible();
+    await expect(box.getByText("Nonaktif", { exact: true })).toBeVisible();
     const { data: banned } = await adminClient().auth.admin.getUserById(target.id);
     expect(banned.user?.banned_until).toBeTruthy();
 
-    await card.getByRole("button", { name: "Aktifkan" }).click();
-    await expect(card.getByText("Nonaktif", { exact: true })).toBeHidden();
+    await box.getByRole("button", { name: "Aktifkan" }).click();
+    await expect(box.getByText("Nonaktif", { exact: true })).toBeHidden();
   });
 
   test("owner tidak bisa mengubah akunnya sendiri, role admin tidak bisa dipilih", async ({
     page,
   }) => {
     await page.goto("/portal/owner/karyawan");
-    const self = page.getByRole("listitem").filter({ hasText: "Anda" });
+    await page.getByRole("button", { name: /^Lihat detail .*\(Anda\)/ }).click();
+    const self = page.getByRole("dialog");
     await expect(self.getByRole("button", { name: "Nonaktifkan" })).toBeDisabled();
     await expect(self.getByRole("button", { name: "Ubah role" })).toBeDisabled();
+    await self.getByRole("button", { name: "Tutup" }).click();
+    await expect(self).toBeHidden();
     await page.getByRole("button", { name: "Undang karyawan" }).click();
     const form = page.getByRole("form", { name: "Undang karyawan" });
     await expect(form.getByLabel("Admin", { exact: true })).toHaveCount(0);
