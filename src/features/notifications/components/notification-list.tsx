@@ -44,6 +44,7 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   konsumen_agen_closing: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
   komisi_agen_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
   komisi_agen_dibayar: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
+  referral_hadiah_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {
