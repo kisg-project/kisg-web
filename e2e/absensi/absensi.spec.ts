@@ -445,7 +445,8 @@ test.describe("Lokasi fleksibel", () => {
     expect(record).toMatchObject({ clock_in_location_id: null, clock_in_flexible: true });
 
     await owner.goto("/portal/owner/absensi");
-    const row = owner.getByRole("listitem").filter({ hasText: user.fullName });
+    await owner.getByRole("button", { name: `Lihat detail ${user.fullName}` }).click();
+    const row = owner.getByRole("dialog", { name: user.fullName });
     await expect(row.getByText("Lokasi fleksibel", { exact: true }).first()).toBeVisible();
     const places = row.getByRole("list", { name: "Lokasi absen" });
     await expect(places.getByText("Kelurahan Uji, Kecamatan Uji, Kota Uji")).toBeVisible();

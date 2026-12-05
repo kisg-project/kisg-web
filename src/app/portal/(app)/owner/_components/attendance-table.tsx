@@ -39,7 +39,10 @@ export function AttendanceTable({
   rows: AttendanceRow[];
   className?: string;
 }) {
-  const flagged = rows.filter(needsAttention);
+  const rank = (row: AttendanceRow) => (row.outside ? 0 : row.present ? 1 : 2);
+  const flagged = rows
+    .filter(needsAttention)
+    .sort((a, b) => rank(a) - rank(b) || b.late - a.late || a.name.localeCompare(b.name, "id"));
   const shown = flagged.slice(0, LIMIT);
   return (
     <Widget
@@ -56,14 +59,13 @@ export function AttendanceTable({
           className="py-4"
         />
       ) : (
-        <ul aria-label="Karyawan perlu perhatian" className="grid gap-2">
+        <ul aria-label="Karyawan perlu perhatian" className="grid grid-cols-[minmax(0,1fr)] gap-2">
           {shown.map((row) => {
             const info = reason(row);
             return (
-              <li key={row.id}>
+              <li key={row.id} className="min-w-0">
                 <Link
                   href="/portal/owner/absensi"
-                  aria-label={`${row.name}, ${info.pill}`}
                   className="group flex min-h-14 items-center gap-2.5 rounded-lg border border-(--line-strong) px-3 py-2 transition-colors hover:bg-(--band-soft)"
                 >
                   <Avatar src={null} name={row.name} className="size-8 text-[0.6875rem]" />

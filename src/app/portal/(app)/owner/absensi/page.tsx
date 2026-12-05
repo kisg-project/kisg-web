@@ -241,7 +241,7 @@ export default async function OwnerAttendancePage({
     "hit-44 flex size-9 items-center justify-center rounded-lg border border-(--line-strong) bg-card text-foreground transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800";
 
   return (
-    <div className="tone-green grid gap-5">
+    <div className="tone-green grid grid-cols-[minmax(0,1fr)] gap-5">
       <PageHeader
         title="Kehadiran"
         description={formatDateWIB(date)}
@@ -339,7 +339,10 @@ export default async function OwnerAttendancePage({
             <Icon icon={SecurityCheckIcon} className="size-5" />
             Sudah diputuskan
           </h2>
-          <ul aria-label="Pengajuan diputuskan" className="grid gap-2 lg:grid-cols-2">
+          <ul
+            aria-label="Pengajuan diputuskan"
+            className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+          >
             {overview.decided.map((item) => {
               const decision =
                 APPROVAL_DECISION_LABEL[item.status === "ditolak" ? "ditolak" : "disetujui"];
@@ -415,7 +418,10 @@ export default async function OwnerAttendancePage({
             description="Tidak ada jadwal masuk di tanggal ini."
           />
         ) : (
-          <ul aria-label="Kehadiran karyawan" className="grid gap-2 lg:grid-cols-2">
+          <ul
+            aria-label="Kehadiran karyawan"
+            className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+          >
             {visible.map((employee) => (
               <EmployeeCard key={employee.id} employee={employee} />
             ))}

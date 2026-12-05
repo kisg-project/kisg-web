@@ -21,7 +21,7 @@ test.describe("Dashboard direktur utama", () => {
         clock_in_lat: -6.25,
         clock_in_lng: 107.05,
         clock_in_photo_path: `${employee.id}/${todayWib()}/masuk-dasbor.webp`,
-        late_minutes: 7,
+        late_minutes: 100_000,
       });
     await adminClient().from("work_reports").insert({
       user_id: employee.id,
