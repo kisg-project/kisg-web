@@ -685,6 +685,45 @@ describe("keputusan persetujuan absensi", () => {
     expect(notifications.notify).not.toHaveBeenCalled();
   });
 
+  it("pindah unit disetujui mengarahkan ke booking baru", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = {
+      requested_by: USER,
+      new_deal_id: "booking-baru",
+      deal: { code: "BK-202612-0005" },
+    };
+    await decideExceptionAction({ ...decision, docType: "pindah_unit" });
+    expect(admin.rpcCalls[0]?.name).toBe("decide_unit_transfer");
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        kind: "pindah_unit_diputuskan",
+        title: "Pindah unit BK-202612-0005 disetujui",
+        href: "/portal/crm/booking/booking-baru",
+      }),
+    );
+    notifications.notify.mockClear();
+    admin.request = { requested_by: USER, new_deal_id: null, deal: { code: "BK-202612-0005" } };
+    await decideExceptionAction({
+      ...decision,
+      docType: "pindah_unit",
+      decision: "ditolak",
+      note: "Unit tujuan dipesan konsumen lain.",
+    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        title: "Pindah unit BK-202612-0005 ditolak",
+        body: "Unit tujuan dipesan konsumen lain.",
+        href: "/portal/crm/booking",
+      }),
+    );
+    notifications.notify.mockClear();
+    admin.request = null;
+    await decideExceptionAction({ ...decision, docType: "pindah_unit" });
+    expect(notifications.notify).not.toHaveBeenCalled();
+  });
+
   it("pembatalan tanpa catatan ditolak memakai pesan bawaan", async () => {
     admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
     admin.request = { requested_by: USER, deal: { code: "BK-202612-0004" } };

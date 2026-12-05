@@ -33,6 +33,8 @@ export {
   PpjbSignedDialog,
 } from "./components/ppjb-dialogs";
 export { SprCard } from "./components/spr-card";
+export { TransferCard } from "./components/transfer-card";
+export { UnitTransferDialog } from "./components/transfer-dialogs";
 export {
   SprPdfButton,
   SprRequestDialog,
@@ -60,4 +62,7 @@ export type {
   ScheduleItem,
   SprDocument,
   SprRequestDetail,
+  TransferRequestDetail,
+  UnitOption,
+  UnitTransfer,
 } from "./queries";

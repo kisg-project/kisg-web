@@ -473,3 +473,14 @@ export const refundSchema = z.object({
   paidOn: z.iso.date("Isi tanggal transfer."),
   path: z.string().min(1, "Unggah bukti transfer refund dulu."),
 });
+
+export const transferRequestSchema = z.object({
+  dealId: z.uuid(),
+  unitId: z.uuid("Pilih unit tujuan."),
+  reason: z
+    .string()
+    .trim()
+    .min(10, "Tulis alasan pindah unit, minimal 10 huruf.")
+    .max(500, "Alasan maksimal 500 huruf."),
+});
+export type TransferRequestInput = z.input<typeof transferRequestSchema>;

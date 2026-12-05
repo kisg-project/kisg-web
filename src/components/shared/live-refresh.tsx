@@ -28,6 +28,7 @@ const TABLES = [
   "customer_documents",
   "ppjb_requests",
   "cancellation_requests",
+  "transfer_requests",
   "kpr_banks",
   "kpr_applications",
   "kpr_events",

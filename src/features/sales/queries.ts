@@ -928,3 +928,101 @@ export async function refundProofUrl(requestId: string): Promise<string | null> 
     .createSignedUrl(data.refund_proof_path, 60);
   return signed?.signedUrl ?? null;
 }
+
+export interface UnitOption {
+  id: string;
+  code: string;
+  projectName: string;
+  price: number;
+}
+
+export async function listAvailableUnits(): Promise<UnitOption[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("units")
+    .select("id, code, price, project:projects(name)")
+    .eq("status", "tersedia")
+    .is("deleted_at", null)
+    .not("price", "is", null)
+    .order("code");
+  if (error) throw new Error(`Gagal memuat unit tersedia: ${error.message}`);
+  return data.flatMap((row) =>
+    row.price
+      ? [{ id: row.id, code: row.code, projectName: row.project.name, price: row.price }]
+      : [],
+  );
+}
+
+export interface UnitTransfer {
+  id: string;
+  oldUnitCode: string;
+  newUnitCode: string;
+  reason: string;
+  creditAmount: number;
+  newFinalPrice: number;
+  status: "menunggu" | "disetujui" | "ditolak";
+  decisionNote: string | null;
+  newDealId: string | null;
+  createdAt: string;
+}
+
+export async function listTransfers(dealId: string): Promise<UnitTransfer[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("transfer_requests")
+    .select(
+      "id, reason, credit_amount, new_list_price, discount, status, decision_note, new_deal_id, created_at, old_unit:units!transfer_requests_old_unit_id_fkey(code), new_unit:units!transfer_requests_new_unit_id_fkey(code)",
+    )
+    .eq("deal_id", dealId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Gagal memuat pindah unit: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    oldUnitCode: row.old_unit.code,
+    newUnitCode: row.new_unit.code,
+    reason: row.reason,
+    creditAmount: row.credit_amount,
+    newFinalPrice: row.new_list_price - row.discount,
+    status: row.status,
+    decisionNote: row.decision_note,
+    newDealId: row.new_deal_id,
+    createdAt: row.created_at,
+  }));
+}
+
+export interface TransferRequestDetail {
+  id: string;
+  dealId: string;
+  dealCode: string;
+  oldUnitCode: string;
+  newUnitCode: string;
+  projectName: string;
+  buyerName: string;
+  reason: string;
+  creditAmount: number;
+  newFinalPrice: number;
+  requestedByName: string | null;
+  createdAt: string;
+}
+
+export async function getTransferRequestsByIds(
+  ids: readonly string[],
+): Promise<TransferRequestDetail[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("transfer_request_details", { p_ids: [...ids] });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    dealId: row.deal_id,
+    dealCode: row.deal_code,
+    oldUnitCode: row.old_unit_code,
+    newUnitCode: row.new_unit_code,
+    projectName: row.project_name,
+    buyerName: row.buyer_name,
+    reason: row.reason,
+    creditAmount: row.credit_amount,
+    newFinalPrice: row.new_list_price - row.discount,
+    requestedByName: row.requested_by_name,
+    createdAt: row.created_at,
+  }));
+}
