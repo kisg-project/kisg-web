@@ -23,7 +23,8 @@ import { requirePortalUser } from "@/features/auth";
 import { listLeads } from "@/features/crm/server";
 import { HoldDialog, ReleaseHoldButton, UnitDialog, UnitSettingsDialog } from "@/features/units";
 import { getUnitStock } from "@/features/units/server";
-import { BookUnitDialog } from "@/features/sales";
+import { BookUnitDialog, OfferDialog } from "@/features/sales";
+import { getOfferRules, listActivePromos } from "@/features/sales/server";
 import { formatDateTimeWIB, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +46,12 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
   const params = await searchParams;
   const status = isStatus(params.status) ? params.status : undefined;
   const projectId = typeof params.proyek === "string" ? params.proyek : undefined;
-  const [stock, leads] = await Promise.all([getUnitStock({ projectId, status }), listLeads(100)]);
+  const [stock, leads, promos, offerRules] = await Promise.all([
+    getUnitStock({ projectId, status }),
+    listLeads(100),
+    listActivePromos(),
+    getOfferRules(),
+  ]);
   const manager = user.roles.some((role) =>
     (UNIT_MANAGER_ROLES as readonly string[]).includes(role),
   );
@@ -184,6 +190,25 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
                   leads={leadOptions}
                   bookingFee={stock.settings.bookingFee}
                   proofHours={stock.settings.bookingProofHours}
+                />
+              ) : null,
+              canBook && unit.price && leadOptions.length > 0 ? (
+                <OfferDialog
+                  key="simulasi"
+                  units={[
+                    {
+                      id: unit.id,
+                      code: unit.code,
+                      projectId: unit.projectId,
+                      projectName: unit.projectName,
+                      price: unit.price,
+                    },
+                  ]}
+                  unitId={unit.id}
+                  promos={promos}
+                  rules={offerRules}
+                  leads={leadOptions}
+                  label={`Simulasi bayar unit ${unit.code}`}
                 />
               ) : null,
               canRelease ? <ReleaseHoldButton key="lepas" unit={unit} /> : null,

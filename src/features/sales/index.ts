@@ -43,6 +43,8 @@ export {
   DiscountRequestDialog,
   PromoDialog,
 } from "./components/discount-dialogs";
+export { OfferDialog, OfferPdfButton } from "./components/offer-dialogs";
+export { OfferSection } from "./components/offer-section";
 export { promoLabel, promoValueLabel } from "./utils/promo";
 export {
   SprPdfButton,
@@ -63,6 +65,10 @@ export type {
   DealClosing,
   KprApplication,
   KprBank,
+  OfferRulesData,
+  OfferUnit,
+  Promo,
+  SalesOffer,
   PpjbDocument,
   PpjbRequestDetail,
   PpjbSettings,

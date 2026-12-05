@@ -28,7 +28,7 @@ Lead
 
 Analisa dan penawaran
 - [ ] Form Analisa Konsumen: data diri, pekerjaan, penghasilan, cicilan berjalan, rasio cicilan, kemampuan DP, rekomendasi skema, PDF, persetujuan marketing lalu manajer lalu owner
-- [ ] Simulasi pembayaran per unit (cash keras, cash bertahap, KPR, inhouse) dan penawaran PDF untuk konsumen
+- [x] Simulasi pembayaran per unit (cash keras, cash bertahap, KPR, inhouse) dan penawaran PDF untuk konsumen (dialog Simulasi di stok unit dan detail lead, rincian bayar langsung terlihat, penawaran bernomor berlaku 14 hari atau sampai promo berakhir)
 - [x] Diskon dan promo dengan batas per role dan persetujuan
 
 Booking sampai akad

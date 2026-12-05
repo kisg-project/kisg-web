@@ -1377,3 +1377,141 @@ export async function getBuyerTransferRequestsByIds(
     createdAt: row.created_at,
   }));
 }
+
+export interface OfferUnit {
+  id: string;
+  code: string;
+  projectId: string;
+  projectName: string;
+  price: number;
+}
+
+export async function listOfferUnits(leadId: string, userId: string): Promise<OfferUnit[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("units")
+    .select("id, code, price, status, held_by, hold_lead_id, project_id, project:projects(name)")
+    .in("status", ["tersedia", "hold"])
+    .is("deleted_at", null)
+    .not("price", "is", null)
+    .order("code");
+  if (error) throw new Error(`Gagal memuat unit: ${error.message}`);
+  return data.flatMap((row) =>
+    row.price &&
+    (row.status === "tersedia" || row.hold_lead_id === leadId || row.held_by === userId)
+      ? [
+          {
+            id: row.id,
+            code: row.code,
+            projectId: row.project_id,
+            projectName: row.project.name,
+            price: row.price,
+          },
+        ]
+      : [],
+  );
+}
+
+export interface OfferRulesData {
+  bookingFee: number;
+  dpMinPercent: number;
+  cashKerasDays: number;
+  maxCashBertahapMonths: number;
+  maxInhouseMonths: number;
+}
+
+export async function getOfferRules(): Promise<OfferRulesData> {
+  const supabase = await createSupabaseServerClient();
+  const [{ data }, rules] = await Promise.all([
+    supabase.from("unit_settings").select("booking_fee").eq("id", true).maybeSingle(),
+    getPaymentRules(),
+  ]);
+  return { bookingFee: data?.booking_fee ?? 0, ...rules };
+}
+
+export async function listActivePromos(): Promise<Promo[]> {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const promos = await listPromos();
+  return promos.filter(
+    (promo) => promo.isActive && promo.startsOn <= today && promo.endsOn >= today,
+  );
+}
+
+const offerLinesSchema = z.array(
+  z.object({
+    kind: z.enum(["booking_fee", "uang_muka", "angsuran", "pelunasan", "pencairan_kpr"]),
+    label: z.string(),
+    amount: z.number(),
+    dueDate: z.string().nullable().catch(null),
+  }),
+);
+
+export interface SalesOffer {
+  id: string;
+  number: string;
+  leadName: string;
+  leadPhone: string;
+  projectName: string;
+  unitCode: string;
+  typeName: string | null;
+  landArea: number | null;
+  buildingArea: number | null;
+  method: PaymentMethod;
+  listPrice: number;
+  promoName: string | null;
+  discount: number;
+  finalPrice: number;
+  bookingFee: number;
+  downPayment: number;
+  months: number | null;
+  kprTenorYears: number | null;
+  kprRatePercent: number | null;
+  monthlyEstimate: number | null;
+  lines: { kind: ScheduleKind; label: string; amount: number; dueDate: string | null }[];
+  note: string | null;
+  validUntil: string;
+  createdAt: string;
+  marketingName: string | null;
+  marketingPhone: string | null;
+}
+
+export async function listOffers(leadId: string): Promise<SalesOffer[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("sales_offers")
+    .select(
+      "id, number, payment_method, list_price, promo_name, discount, final_price, booking_fee, down_payment, months, kpr_tenor_years, kpr_rate_percent, monthly_estimate, schedule, note, valid_until, created_at, lead:leads(full_name, phone), unit:units(code, land_area, building_area, unit_type:unit_types(name)), project:projects(name), creator:profiles!sales_offers_created_by_fkey(full_name, phone)",
+    )
+    .eq("lead_id", leadId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw new Error(`Gagal memuat penawaran: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    number: row.number,
+    leadName: row.lead.full_name,
+    leadPhone: row.lead.phone,
+    projectName: row.project.name,
+    unitCode: row.unit.code,
+    typeName: row.unit.unit_type?.name ?? null,
+    landArea: row.unit.land_area,
+    buildingArea: row.unit.building_area,
+    method: row.payment_method,
+    listPrice: row.list_price,
+    promoName: row.promo_name,
+    discount: row.discount,
+    finalPrice: row.final_price,
+    bookingFee: row.booking_fee,
+    downPayment: row.down_payment,
+    months: row.months,
+    kprTenorYears: row.kpr_tenor_years,
+    kprRatePercent: row.kpr_rate_percent,
+    monthlyEstimate: row.monthly_estimate,
+    lines: offerLinesSchema.catch([]).parse(row.schedule),
+    note: row.note,
+    validUntil: row.valid_until,
+    createdAt: row.created_at,
+    marketingName: row.creator?.full_name ?? null,
+    marketingPhone: row.creator?.phone ?? null,
+  }));
+}

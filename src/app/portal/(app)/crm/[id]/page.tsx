@@ -8,8 +8,15 @@ import { CLAIM_STATUS_META } from "@/features/agents";
 import { claimForLead } from "@/features/agents/server";
 import { BOOKING_FEE_STATUS_META, REQUIRED_CUSTOMER_DOCUMENTS } from "@/config/sales";
 import { requirePortalUser } from "@/features/auth";
-import { CustomerDocuments } from "@/features/sales";
-import { listCustomerDocuments, listDeals } from "@/features/sales/server";
+import { CustomerDocuments, OfferSection } from "@/features/sales";
+import {
+  getOfferRules,
+  listActivePromos,
+  listCustomerDocuments,
+  listDeals,
+  listOfferUnits,
+  listOffers,
+} from "@/features/sales/server";
 import { AttachCodeDialog, REFERRAL_MANAGER_ROLES, REWARD_STATUS_META } from "@/features/referrals";
 import { getReferralSettings, referralForLead } from "@/features/referrals/server";
 import {
@@ -64,6 +71,10 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
     candidates,
     deals,
     documents,
+    offers,
+    offerUnits,
+    promos,
+    offerRules,
   ] = await Promise.all([
     manager ? listAssignableMarketing() : Promise.resolve([]),
     listWaTemplates(),
@@ -75,6 +86,10 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
     manager ? listLeads(300) : Promise.resolve([]),
     listDeals(lead.id),
     listCustomerDocuments(lead.id),
+    listOffers(lead.id),
+    listOfferUnits(lead.id, user.id),
+    listActivePromos(),
+    getOfferRules(),
   ]);
   const openDeal = deals.find((deal) => deal.status !== "batal");
   const canAttachReferral =
@@ -234,6 +249,17 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
 
         <div className="grid content-start gap-4">
           <LeadAgenda leadId={lead.id} appointments={lead.appointments} tasks={lead.tasks} />
+          <OfferSection
+            lead={{ id: lead.id, name: lead.fullName }}
+            offers={offers}
+            units={offerUnits}
+            promos={promos}
+            rules={offerRules}
+            canCreate={lead.stage !== "batal" && (manager || lead.ownerId === user.id)}
+            today={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
+              new Date(),
+            )}
+          />
           <CustomerDocuments
             leadId={lead.id}
             documents={documents}

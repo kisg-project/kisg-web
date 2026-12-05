@@ -31,6 +31,7 @@ export default defineConfig({
         "src/features/kpr/utils/pdf.ts",
         "src/features/sales/utils/ppjb-pdf.ts",
         "src/features/sales/utils/bast-pdf.ts",
+        "src/features/sales/utils/offer-pdf.ts",
         "src/features/attendance/utils/clock-queue.ts",
       ],
       thresholds: {
