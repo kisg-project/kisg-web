@@ -460,4 +460,12 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Owner mengatur batas diskon per peran (validasi 0 sampai 100 persen), membuat promo persen (validasi nama), menonaktifkan promo dari dialog detail, axe dan responsif | `crm/diskon.spec.ts` | PWA | Ditulis |
 | Marketing memberi diskon dalam batas (langsung berlaku), diskon di atas batas menunggu dan disetujui owner dengan wajah, lalu memakai promo proyek; harga jual dan riwayat diskon dicek di database | `crm/diskon.spec.ts` | PWA | Ditulis |
 | Database diskon: alasan wajib, batas peran, satu pengajuan menunggu, pengaju tidak menyetujui sendiri, promo sekali per booking, terkunci setelah jadwal bayar | `supabase/tests/database/40_discounts.test.sql` | PWA | Ditulis |
+
+### Alih nama pembeli (`e2e/crm/alih-nama.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Owner mengatur biaya alih nama (validasi isian kosong) dan nilainya tersimpan | `crm/alih-nama.spec.ts` | PWA | Ditulis |
+| Marketing mengajukan alih nama (validasi NIK, alasan, bukti biaya wajib), owner menyetujui dengan wajah, data pembeli berganti, booking kembali ke tahap SPR, tautan SPR lama, form SPR baru terisi data pembeli baru, axe | `crm/alih-nama.spec.ts` | PWA | Ditulis |
+| Database alih nama: biaya wajib diatur, bukti biaya, pembeli harus berbeda, tidak dobel, pengaju tidak menyetujui sendiri, booking kembali ke SPR, berkas lama perlu diganti, cap SPR lama tetap asli dan ditandai sudah diganti | `supabase/tests/database/41_buyer_transfer.test.sql` | PWA | Ditulis |
 | Database pindah unit: unit tujuan tersedia, alasan, tidak dobel, uang terbawa dan diskon, pengaju tidak menyetujui sendiri, booking lama batal dan booking baru dengan data pembeli | `supabase/tests/database/39_unit_transfer.test.sql` | PWA | Ditulis |

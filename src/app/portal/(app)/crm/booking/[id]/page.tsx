@@ -24,6 +24,7 @@ import {
   AkadDialog,
   BastPdfButton,
   BastSignedDialog,
+  BuyerTransferDialog,
   CancellationRequestDialog,
   CustomerDocuments,
   HandoverDialog,
@@ -39,6 +40,8 @@ import {
 } from "@/features/sales";
 import {
   getBastDocument,
+  getNameTransferFee,
+  listBuyerTransfers,
   getDealClosing,
   getDealDetail,
   listAvailableUnits,
@@ -91,6 +94,8 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
     units,
     discounts,
     promos,
+    buyerTransfers,
+    nameTransferFee,
   ] = await Promise.all([
     listCustomerDocuments(deal.leadId),
     kpr ? listKprApplications(deal.id) : Promise.resolve([]),
@@ -102,7 +107,13 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
     transferable ? listAvailableUnits() : Promise.resolve([]),
     listDiscounts(deal.id),
     discountable ? listPromosForDeal(deal.id) : Promise.resolve([]),
+    listBuyerTransfers(deal.id),
+    getNameTransferFee(),
   ]);
+  const pendingBuyerTransfer = buyerTransfers.some((item) => item.status === "menunggu");
+  const buyerTransferable =
+    ["spr", "ppjb"].includes(deal.status) &&
+    (spr?.status === "disetujui" || spr?.status === "ditandatangani");
   const pendingDiscount = discounts.some((item) => item.status === "menunggu");
   const pendingTransfer = transfers.some((item) => item.status === "menunggu");
   const pendingCancellation = cancellations.some((item) => item.status === "menunggu");
@@ -142,7 +153,7 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
         title={`${deal.code}, unit ${deal.unitCode}`}
-        description={`${deal.leadName}, ${formatPhoneDisplay(deal.leadPhone)}. ${DEAL_STATUS_LABEL[deal.status]}, ${PAYMENT_METHOD_LABEL[deal.paymentMethod]}.`}
+        description={`${detail.buyerName ?? deal.leadName}, ${formatPhoneDisplay(detail.buyerPhone ?? deal.leadPhone)}.${DEAL_STATUS_LABEL[deal.status]}, ${PAYMENT_METHOD_LABEL[deal.paymentMethod]}.`}
         actions={
           canSchedule ? (
             <ScheduleDialog
@@ -442,6 +453,7 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
             deal.bookingFeeStatus === "terverifikasi" &&
             !pendingCancellation &&
             !pendingTransfer &&
+            !pendingBuyerTransfer &&
             (mine || manager) ? (
               <CancellationRequestDialog dealId={deal.id} code={deal.code} />
             ) : null}
@@ -534,7 +546,11 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
             <h2 id="pindah-unit" className="text-sm font-semibold">
               Pindah unit
             </h2>
-            {transferable && !pendingTransfer && !pendingCancellation && (mine || manager) ? (
+            {transferable &&
+            !pendingTransfer &&
+            !pendingCancellation &&
+            !pendingBuyerTransfer &&
+            (mine || manager) ? (
               <UnitTransferDialog dealId={deal.id} code={deal.code} units={units} />
             ) : null}
           </div>
@@ -580,6 +596,92 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
                     >
                       Buka booking baru
                     </Link>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+      {buyerTransfers.length > 0 || (buyerTransferable && (mine || manager)) ? (
+        <section
+          aria-labelledby="alih-nama"
+          className="grid gap-3 rounded-xl border border-(--line-strong) bg-card p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="alih-nama" className="text-sm font-semibold">
+              Alih nama pembeli
+            </h2>
+            {buyerTransferable &&
+            nameTransferFee !== null &&
+            !pendingBuyerTransfer &&
+            !pendingTransfer &&
+            !pendingCancellation &&
+            (mine || manager) ? (
+              <BuyerTransferDialog dealId={deal.id} code={deal.code} fee={nameTransferFee} />
+            ) : null}
+          </div>
+          {buyerTransferable && nameTransferFee === null && buyerTransfers.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Owner belum mengatur biaya alih nama di halaman Booking.
+            </p>
+          ) : null}
+          {buyerTransfers.length === 0 ? null : (
+            <ul aria-label="Pengajuan alih nama" className="grid gap-2">
+              {buyerTransfers.map((item) => (
+                <li
+                  key={item.id}
+                  aria-label={`Alih nama ke ${item.fullName}`}
+                  className="grid gap-1 rounded-lg border border-(--line-strong) p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold">
+                      {item.oldBuyerName} ke {item.fullName}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                        item.status === "menunggu"
+                          ? "bg-warning-100 text-warning-800"
+                          : item.status === "disetujui"
+                            ? "bg-success-100 text-success-800"
+                            : "bg-neutral-100 text-neutral-700",
+                      )}
+                    >
+                      {item.status === "menunggu"
+                        ? "Menunggu persetujuan"
+                        : item.status === "disetujui"
+                          ? "Disetujui"
+                          : "Ditolak"}
+                    </span>
+                  </div>
+                  <p>{item.reason}</p>
+                  <p className="text-muted-foreground tabular-nums">
+                    Diajukan {formatDateWIB(item.createdAt)}, biaya {formatRupiah(item.feeAmount)}.
+                    {item.decisionNote ? ` Catatan: ${item.decisionNote}` : ""}
+                  </p>
+                  {item.hasFeeProof || item.hasOldSpr || item.hasOldPpjb ? (
+                    <div className="flex flex-wrap gap-x-3">
+                      {(
+                        [
+                          ["alih_nama", "Lihat bukti biaya", item.hasFeeProof],
+                          ["spr_lama", `SPR lama ${item.oldSprNumber ?? ""}`, item.hasOldSpr],
+                          ["ppjb_lama", `PPJB lama ${item.oldPpjbNumber ?? ""}`, item.hasOldPpjb],
+                        ] as const
+                      )
+                        .filter(([, , show]) => show)
+                        .map(([kind, label]) => (
+                          <a
+                            key={kind}
+                            href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=${kind}&pengalihan=${item.id}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="inline-flex min-h-6 items-center font-medium text-primary underline-offset-2 hover:underline"
+                          >
+                            {label.trim()}
+                          </a>
+                        ))}
+                    </div>
                   ) : null}
                 </li>
               ))}

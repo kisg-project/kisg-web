@@ -26,8 +26,16 @@ import {
   type ApprovalTaskView,
 } from "@/features/approvals/server";
 import { requirePortalUser } from "@/features/auth";
-import { CancellationCard, DiscountCard, PpjbCard, SprCard, TransferCard } from "@/features/sales";
 import {
+  BuyerTransferCard,
+  CancellationCard,
+  DiscountCard,
+  PpjbCard,
+  SprCard,
+  TransferCard,
+} from "@/features/sales";
+import {
+  getBuyerTransferRequestsByIds,
   getCancellationRequestsByIds,
   getDiscountRequestsByIds,
   getPpjbRequestsByIds,
@@ -107,16 +115,26 @@ export default async function ApprovalInboxPage() {
   const open = [...inbox.waiting, ...inbox.others];
   const idsOf = (docType: ApprovalTaskView["docType"]) =>
     open.filter((task) => task.docType === docType).map((task) => task.docId);
-  const [exceptions, corrections, sprs, ppjbs, cancellations, transfers, discounts] =
-    await Promise.all([
-      getExceptionsByIds(idsOf("absen_luar_lokasi")),
-      getCorrectionsByIds(idsOf("koreksi_absen")),
-      getSprRequestsByIds(idsOf("spr")),
-      getPpjbRequestsByIds(idsOf("ppjb")),
-      getCancellationRequestsByIds(idsOf("pembatalan")),
-      getTransferRequestsByIds(idsOf("pindah_unit")),
-      getDiscountRequestsByIds(idsOf("diskon")),
-    ]);
+  const [
+    exceptions,
+    corrections,
+    sprs,
+    ppjbs,
+    cancellations,
+    transfers,
+    discounts,
+    buyerTransfers,
+  ] = await Promise.all([
+    getExceptionsByIds(idsOf("absen_luar_lokasi")),
+    getCorrectionsByIds(idsOf("koreksi_absen")),
+    getSprRequestsByIds(idsOf("spr")),
+    getPpjbRequestsByIds(idsOf("ppjb")),
+    getCancellationRequestsByIds(idsOf("pembatalan")),
+    getTransferRequestsByIds(idsOf("pindah_unit")),
+    getDiscountRequestsByIds(idsOf("diskon")),
+    getBuyerTransferRequestsByIds(idsOf("alih_nama")),
+  ]);
+  const buyerTransferOf = new Map(buyerTransfers.map((item) => [item.id, item]));
   const discountOf = new Map(discounts.map((item) => [item.id, item]));
   const transferOf = new Map(transfers.map((item) => [item.id, item]));
   const cancellationOf = new Map(cancellations.map((item) => [item.id, item]));
@@ -132,6 +150,20 @@ export default async function ApprovalInboxPage() {
         return item
           ? [
               <SprCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "alih_nama") {
+        const item = buyerTransferOf.get(task.docId);
+        return item
+          ? [
+              <BuyerTransferCard
                 key={task.id}
                 item={item}
                 fingerprint={fingerprint}

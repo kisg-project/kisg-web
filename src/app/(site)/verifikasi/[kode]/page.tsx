@@ -46,18 +46,24 @@ export default async function VerificationPage({ params }: PageProps<"/verifikas
         role="status"
         className={cn(
           "flex items-start gap-3 rounded-3xl p-5",
-          result.matches ? "bg-success-50 text-success-800" : "bg-danger-50 text-danger-800",
+          !result.matches
+            ? "bg-danger-50 text-danger-800"
+            : result.superseded
+              ? "bg-warning-50 text-warning-800"
+              : "bg-success-50 text-success-800",
         )}
       >
-        {result.matches ? (
+        {result.matches && !result.superseded ? (
           <Icon icon={SecurityCheckIcon} aria-hidden="true" className="size-6 shrink-0" />
         ) : (
           <Icon icon={SecurityWarningIcon} aria-hidden="true" className="size-6 shrink-0" />
         )}
         <p className="font-semibold">
-          {result.matches
-            ? "Cap persetujuan asli. Isi dokumen sama dengan saat diputuskan."
-            : "Tidak cocok. Isi dokumen berubah setelah diputuskan."}
+          {!result.matches
+            ? "Tidak cocok. Isi dokumen berubah setelah diputuskan."
+            : result.superseded
+              ? "Cap persetujuan asli, tetapi dokumen ini sudah diganti dan tidak berlaku lagi."
+              : "Cap persetujuan asli. Isi dokumen sama dengan saat diputuskan."}
         </p>
       </div>
       <dl className="grid gap-4 rounded-3xl border p-5 sm:p-6">

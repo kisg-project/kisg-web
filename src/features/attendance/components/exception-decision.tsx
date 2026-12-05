@@ -26,7 +26,8 @@ export function ExceptionDecision({
     | "ppjb"
     | "pembatalan"
     | "pindah_unit"
-    | "diskon";
+    | "diskon"
+    | "alih_nama";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState<ApprovalDecision | null>(null);

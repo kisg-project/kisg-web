@@ -758,6 +758,40 @@ describe("keputusan persetujuan absensi", () => {
     expect(notifications.notify).not.toHaveBeenCalled();
   });
 
+  it("alih nama disetujui dan ditolak memberi tahu pengaju", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = { requested_by: USER, deal_id: "booking-2", deal: { code: "BK-202612-0007" } };
+    await decideExceptionAction({ ...decision, docType: "alih_nama" });
+    expect(admin.rpcCalls[0]?.name).toBe("decide_buyer_transfer");
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        kind: "alih_nama_diputuskan",
+        title: "Alih nama BK-202612-0007 disetujui",
+        body: "Ajukan SPR baru atas nama pembeli baru.",
+        href: "/portal/crm/booking/booking-2",
+      }),
+    );
+    notifications.notify.mockClear();
+    await decideExceptionAction({
+      ...decision,
+      docType: "alih_nama",
+      decision: "ditolak",
+      note: "Bukti biaya belum masuk.",
+    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        title: "Alih nama BK-202612-0007 ditolak",
+        body: "Bukti biaya belum masuk.",
+      }),
+    );
+    notifications.notify.mockClear();
+    admin.request = null;
+    await decideExceptionAction({ ...decision, docType: "alih_nama" });
+    expect(notifications.notify).not.toHaveBeenCalled();
+  });
+
   it("pembatalan tanpa catatan ditolak memakai pesan bawaan", async () => {
     admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
     admin.request = { requested_by: USER, deal: { code: "BK-202612-0004" } };

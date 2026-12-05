@@ -36,6 +36,8 @@ export { SprCard } from "./components/spr-card";
 export { TransferCard } from "./components/transfer-card";
 export { UnitTransferDialog } from "./components/transfer-dialogs";
 export { DiscountCard } from "./components/discount-card";
+export { BuyerTransferCard } from "./components/buyer-transfer-card";
+export { BuyerTransferDialog, NameTransferFeeDialog } from "./components/buyer-transfer-dialogs";
 export {
   DiscountLimitsDialog,
   DiscountRequestDialog,
@@ -51,10 +53,13 @@ export {
 export { PPJB_STATUS_META, SPR_STATUS_META, type SprStatus } from "./schemas";
 export type {
   BastDocument,
+  BuyerTransfer,
+  BuyerTransferDetail,
   Cancellation,
   CancellationRequestDetail,
   CancellationRules,
   CustomerDocument,
+  DealBuyer,
   DealClosing,
   KprApplication,
   KprBank,

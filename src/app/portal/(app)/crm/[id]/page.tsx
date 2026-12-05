@@ -122,7 +122,7 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
         (deal) =>
           [
             "Booking",
-            `${deal.code}, unit ${deal.unitCode}, ${BOOKING_FEE_STATUS_META[deal.bookingFeeStatus].label.toLowerCase()}`,
+            `${deal.code}, unit ${deal.unitCode}, ${BOOKING_FEE_STATUS_META[deal.bookingFeeStatus].label.toLowerCase()}${deal.buyer && deal.buyer.fullName !== lead.fullName ? `, atas nama ${deal.buyer.fullName}` : ""}`,
           ] satisfies [string, string],
       ),
     ["Marketing", lead.ownerName ?? "Antrean manajer"],

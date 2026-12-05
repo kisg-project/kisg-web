@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import type {
   BookingFeeStatus,
   CustomerDocumentKind,
@@ -35,12 +36,39 @@ export interface Deal {
   projectName: string;
   marketingId: string | null;
   marketingName: string | null;
+  buyer: DealBuyer | null;
 }
 
 export async function listDeals(leadId?: string): Promise<Deal[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("deal_list", leadId ? { p_lead: leadId } : {});
   if (error) throw new Error(`Gagal memuat booking: ${error.message}`);
+  const { data: buyers } = data.length
+    ? await supabase
+        .from("deal_buyers")
+        .select(
+          "deal_id, full_name, nik, address, birth_place, birth_date, occupation, phone, email",
+        )
+        .in(
+          "deal_id",
+          data.map((row) => row.id),
+        )
+    : { data: [] };
+  const buyerOf = new Map(
+    (buyers ?? []).map((row) => [
+      row.deal_id,
+      {
+        fullName: row.full_name,
+        nik: row.nik,
+        address: row.address,
+        birthPlace: row.birth_place,
+        birthDate: row.birth_date,
+        occupation: row.occupation,
+        phone: row.phone,
+        email: row.email,
+      },
+    ]),
+  );
   return data.map((row) => ({
     id: row.id,
     code: row.code,
@@ -62,6 +90,7 @@ export async function listDeals(leadId?: string): Promise<Deal[]> {
     projectName: row.project_name,
     marketingId: row.marketing_id,
     marketingName: row.marketing_name,
+    buyer: buyerOf.get(row.id) ?? null,
   }));
 }
 
@@ -296,6 +325,7 @@ export interface DealDetail {
   deal: Deal;
   spr: DealSpr | null;
   buyerName: string | null;
+  buyerPhone: string | null;
   schedule: ScheduleItem[];
   payments: CustomerPayment[];
   rules: PaymentRules;
@@ -329,7 +359,7 @@ export async function getDealDetail(dealId: string): Promise<DealDetail | null> 
   if (!deal) return null;
   const [spr, buyer, schedule, payments, rules] = await Promise.all([
     sprStates([dealId]),
-    supabase.from("deal_buyers").select("full_name").eq("deal_id", dealId).maybeSingle(),
+    supabase.from("deal_buyers").select("full_name, phone").eq("deal_id", dealId).maybeSingle(),
     supabase
       .from("payment_schedules")
       .select("id, seq, kind, label, amount, due_date, paid_amount, status")
@@ -346,6 +376,7 @@ export async function getDealDetail(dealId: string): Promise<DealDetail | null> 
     deal,
     spr: spr.get(dealId) ?? null,
     buyerName: buyer.data?.full_name ?? null,
+    buyerPhone: buyer.data?.phone ?? null,
     schedule: (schedule.data ?? []).map((row) => ({
       id: row.id,
       seq: row.seq,
@@ -1176,6 +1207,172 @@ export async function getDiscountRequestsByIds(
     currentDiscount: row.current_discount,
     amount: row.amount,
     reason: row.reason,
+    requestedByName: row.requested_by_name,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function getNameTransferFee(): Promise<number | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("sales_settings")
+    .select("name_transfer_fee")
+    .eq("id", true)
+    .maybeSingle();
+  return data?.name_transfer_fee ?? null;
+}
+
+export interface DealBuyer {
+  fullName: string;
+  nik: string;
+  address: string;
+  birthPlace: string | null;
+  birthDate: string | null;
+  occupation: string | null;
+  phone: string;
+  email: string | null;
+}
+
+export async function getDealBuyer(dealId: string): Promise<DealBuyer | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("deal_buyers")
+    .select("full_name, nik, address, birth_place, birth_date, occupation, phone, email")
+    .eq("deal_id", dealId)
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    fullName: data.full_name,
+    nik: data.nik,
+    address: data.address,
+    birthPlace: data.birth_place,
+    birthDate: data.birth_date,
+    occupation: data.occupation,
+    phone: data.phone,
+    email: data.email,
+  };
+}
+
+const oldDocumentsSchema = z
+  .object({
+    spr_number: z.string().nullable().catch(null),
+    spr_signed_path: z.string().nullable().catch(null),
+    ppjb_number: z.string().nullable().catch(null),
+    ppjb_signed_path: z.string().nullable().catch(null),
+  })
+  .nullable()
+  .catch(null);
+
+export interface BuyerTransfer {
+  id: string;
+  oldBuyerName: string;
+  fullName: string;
+  nik: string;
+  phone: string;
+  reason: string;
+  feeAmount: number;
+  hasFeeProof: boolean;
+  status: "menunggu" | "disetujui" | "ditolak";
+  decisionNote: string | null;
+  createdAt: string;
+  oldSprNumber: string | null;
+  hasOldSpr: boolean;
+  oldPpjbNumber: string | null;
+  hasOldPpjb: boolean;
+}
+
+export async function listBuyerTransfers(dealId: string): Promise<BuyerTransfer[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("buyer_transfer_requests")
+    .select(
+      "id, old_buyer, full_name, nik, phone, reason, fee_amount, fee_proof_path, status, decision_note, created_at, old_documents",
+    )
+    .eq("deal_id", dealId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Gagal memuat alih nama: ${error.message}`);
+  return data.map((row) => {
+    const old = oldDocumentsSchema.parse(row.old_documents);
+    const oldBuyer = z.object({ full_name: z.string() }).safeParse(row.old_buyer);
+    return {
+      id: row.id,
+      oldBuyerName: oldBuyer.success ? oldBuyer.data.full_name : "-",
+      fullName: row.full_name,
+      nik: row.nik,
+      phone: row.phone,
+      reason: row.reason,
+      feeAmount: row.fee_amount,
+      hasFeeProof: row.fee_proof_path !== null,
+      status: row.status,
+      decisionNote: row.decision_note,
+      createdAt: row.created_at,
+      oldSprNumber: old?.spr_number ?? null,
+      hasOldSpr: Boolean(old?.spr_signed_path),
+      oldPpjbNumber: old?.ppjb_number ?? null,
+      hasOldPpjb: Boolean(old?.ppjb_signed_path),
+    };
+  });
+}
+
+export async function buyerTransferFileUrl(
+  requestId: string,
+  file: "biaya" | "spr" | "ppjb",
+): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("buyer_transfer_requests")
+    .select("fee_proof_path, old_documents")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (!data) return null;
+  const old = oldDocumentsSchema.parse(data.old_documents);
+  const path =
+    file === "biaya"
+      ? data.fee_proof_path
+      : file === "spr"
+        ? (old?.spr_signed_path ?? null)
+        : (old?.ppjb_signed_path ?? null);
+  if (!path) return null;
+  const { data: signed } = await supabase.storage.from("sales-documents").createSignedUrl(path, 60);
+  return signed?.signedUrl ?? null;
+}
+
+export interface BuyerTransferDetail {
+  id: string;
+  dealId: string;
+  dealCode: string;
+  unitCode: string;
+  projectName: string;
+  oldBuyerName: string;
+  buyerName: string;
+  buyerNik: string;
+  buyerPhone: string;
+  reason: string;
+  feeAmount: number;
+  hasFeeProof: boolean;
+  requestedByName: string | null;
+  createdAt: string;
+}
+
+export async function getBuyerTransferRequestsByIds(
+  ids: readonly string[],
+): Promise<BuyerTransferDetail[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("buyer_transfer_request_details", { p_ids: [...ids] });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    dealId: row.deal_id,
+    dealCode: row.deal_code,
+    unitCode: row.unit_code,
+    projectName: row.project_name,
+    oldBuyerName: row.old_buyer_name,
+    buyerName: row.buyer_name,
+    buyerNik: row.buyer_nik,
+    buyerPhone: row.buyer_phone,
+    reason: row.reason,
+    feeAmount: row.fee_amount,
+    hasFeeProof: row.has_fee_proof,
     requestedByName: row.requested_by_name,
     createdAt: row.created_at,
   }));
