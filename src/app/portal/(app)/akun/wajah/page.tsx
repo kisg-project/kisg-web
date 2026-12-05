@@ -21,8 +21,6 @@ export default async function AccountFaceEnrollPage({
   return (
     <div className="tone-green grid gap-4">
       <PageHeader
-        backHref="/portal/akun"
-        backLabel="Kembali ke Akun saya"
         title="Daftar wajah"
         description="Sekali saja. Dipakai untuk absen dan persetujuan."
       />

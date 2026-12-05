@@ -237,8 +237,6 @@ export default async function OwnerAttendancePage({
   return (
     <div className="tone-green grid gap-5">
       <PageHeader
-        backHref="/portal/owner"
-        backLabel="Kembali ke dashboard"
         title="Kehadiran"
         description={formatDateWIB(date)}
         actions={

@@ -38,8 +38,6 @@ export default async function SchedulesPage() {
   return (
     <div className="tone-orange grid gap-4">
       <PageHeader
-        backHref="/portal/owner"
-        backLabel="Kembali ke beranda"
         title="Jam kerja"
         description="Lewat jam masuk ditambah toleransi dicatat terlambat"
         actions={<ScheduleDialog locations={locationChoices} employees={employees} />}

@@ -41,12 +41,7 @@ export default async function AgentCommissionsPage() {
   const needPrice = commissions.filter((item) => item.status === "perlu_harga").length;
   return (
     <div className="tone-amber grid grid-cols-[minmax(0,1fr)] gap-4">
-      <PageHeader
-        backHref="/portal/crm"
-        backLabel="Kembali ke CRM"
-        title="Komisi agen"
-        description="Komisi dari konsumen agen yang sudah booking."
-      />
+      <PageHeader title="Komisi agen" description="Komisi dari konsumen agen yang sudah booking." />
       <section aria-labelledby="ringkasan-komisi" className="grid gap-3">
         <h2 id="ringkasan-komisi" className="sr-only">
           Ringkasan komisi

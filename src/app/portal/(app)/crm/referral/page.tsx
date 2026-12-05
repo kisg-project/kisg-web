@@ -48,8 +48,6 @@ export default async function ReferralPage() {
   return (
     <div className="tone-orange grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/crm"
-        backLabel="Kembali ke CRM"
         title="Referral konsumen"
         description={
           settings.enabled
