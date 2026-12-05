@@ -279,6 +279,12 @@ const DECISION = {
     key: "pembatalan",
     table: "cancellation_requests",
   },
+  pindah_unit: {
+    rpc: "decide_unit_transfer",
+    label: "Pindah unit",
+    key: "pindah-unit",
+    table: "transfer_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -365,6 +371,30 @@ export const decideExceptionAction = authActionClient
               : "Periksa data lalu ajukan lagi."),
           href: "/portal/crm/booking",
           dedupeKey: `ppjb:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "pindah_unit") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("transfer_requests")
+        .select("requested_by, new_deal_id, deal:deals!transfer_requests_deal_id_fkey(code)")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.requested_by], {
+          kind: "pindah_unit_diputuskan",
+          title: `Pindah unit ${request.deal.code} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved
+              ? "Booking baru dibuat. Buat ulang SPR untuk unit baru."
+              : "Booking tetap di unit lama."),
+          href: request.new_deal_id
+            ? `/portal/crm/booking/${request.new_deal_id}`
+            : "/portal/crm/booking",
+          dedupeKey: `pindah-unit:${parsedInput.id}:diputuskan`,
           email: true,
         });
       }

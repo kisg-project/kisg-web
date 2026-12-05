@@ -20,6 +20,7 @@ import {
   cancellationRequestSchema,
   cancellationRulesSchema,
   refundSchema,
+  transferRequestSchema,
   customerDocumentSchema,
   handoverSchema,
   customerPaymentSchema,
@@ -445,4 +446,25 @@ export const recordRefundAction = financeClient
     });
     if (error) throw rpcError(error, "Refund gagal dicatat");
     return { saved: true };
+  });
+
+export const requestUnitTransferAction = salesClient
+  .inputSchema(transferRequestSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("request_unit_transfer", {
+      p_deal: parsedInput.dealId,
+      p_unit: parsedInput.unitId,
+      p_reason: parsedInput.reason,
+    });
+    if (error) throw rpcError(error, "Pindah unit gagal diajukan");
+    const approvers = await openApprovalAssignees("pindah_unit", data);
+    await notify(approvers, {
+      kind: "persetujuan_baru",
+      title: "Pindah unit menunggu persetujuan Anda",
+      body: "Periksa unit tujuan dan uang yang terbawa sebelum memutuskan.",
+      href: "/portal/persetujuan",
+      dedupeKey: `pindah-unit:${data}:diajukan`,
+      email: true,
+    });
+    return { requestId: data };
   });

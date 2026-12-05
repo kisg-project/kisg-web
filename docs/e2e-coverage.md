@@ -445,3 +445,10 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Owner mengisi aturan pembatalan (validasi penalti 0 sampai 100 persen), axe | `crm/pembatalan.spec.ts` | PWA | Ditulis |
 | Marketing mengajukan pembatalan (validasi alasan), hitungan refund tampil, owner menyetujui dengan wajah, booking batal dan unit tersedia, keuangan mencatat refund dengan bukti | `crm/pembatalan.spec.ts` | PWA | Ditulis |
 | Database pembatalan: syarat booking fee diterima, aturan owner, alasan, tidak dobel, hitungan refund, pengaju tidak menyetujui sendiri, dampak ke booking dan unit, refund oleh keuangan dengan bukti, notifikasi | `supabase/tests/database/38_cancellation.test.sql` | PWA | Ditulis |
+
+### Pindah unit (`e2e/crm/pindah-unit.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Marketing mengajukan pindah unit (validasi unit tujuan), owner menyetujui dengan wajah, booking lama batal, booking baru di unit tujuan membawa uang masuk, status unit berpindah, tautan ke booking baru, axe | `crm/pindah-unit.spec.ts` | PWA | Ditulis |
+| Database pindah unit: unit tujuan tersedia, alasan, tidak dobel, uang terbawa dan diskon, pengaju tidak menyetujui sendiri, booking lama batal dan booking baru dengan data pembeli | `supabase/tests/database/39_unit_transfer.test.sql` | PWA | Ditulis |

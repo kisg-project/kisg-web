@@ -31,6 +31,7 @@ import {
   KprCreateDialog,
   KprList,
   RefundDialog,
+  UnitTransferDialog,
   SPR_STATUS_META,
   ScheduleDialog,
   VerifyPaymentButtons,
@@ -39,10 +40,12 @@ import {
   getBastDocument,
   getDealClosing,
   getDealDetail,
+  listAvailableUnits,
   listCancellations,
   listCustomerDocuments,
   listKprApplications,
   listKprBanks,
+  listTransfers,
 } from "@/features/sales/server";
 import { todayWib } from "@/features/attendance";
 import { formatDateWIB, formatPhoneDisplay, formatRupiah } from "@/lib/format";
@@ -68,14 +71,20 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
   const { deal, spr, schedule, payments, rules } = detail;
   const kpr = deal.paymentMethod === "kpr";
   const closingStage = ["ppjb", "akad", "serah_terima"].includes(deal.status);
-  const [documents, applications, banks, closing, bast, cancellations] = await Promise.all([
-    listCustomerDocuments(deal.leadId),
-    kpr ? listKprApplications(deal.id) : Promise.resolve([]),
-    kpr ? listKprBanks() : Promise.resolve([]),
-    closingStage ? getDealClosing(deal.id) : Promise.resolve(null),
-    deal.status === "serah_terima" ? getBastDocument(deal.id) : Promise.resolve(null),
-    listCancellations(deal.id),
-  ]);
+  const transferable =
+    ["booking", "spr", "ppjb"].includes(deal.status) && deal.bookingFeeStatus === "terverifikasi";
+  const [documents, applications, banks, closing, bast, cancellations, transfers, units] =
+    await Promise.all([
+      listCustomerDocuments(deal.leadId),
+      kpr ? listKprApplications(deal.id) : Promise.resolve([]),
+      kpr ? listKprBanks() : Promise.resolve([]),
+      closingStage ? getDealClosing(deal.id) : Promise.resolve(null),
+      deal.status === "serah_terima" ? getBastDocument(deal.id) : Promise.resolve(null),
+      listCancellations(deal.id),
+      listTransfers(deal.id),
+      transferable ? listAvailableUnits() : Promise.resolve([]),
+    ]);
+  const pendingTransfer = transfers.some((item) => item.status === "menunggu");
   const pendingCancellation = cancellations.some((item) => item.status === "menunggu");
   const manager = user.roles.some((role) =>
     (BOOKING_MANAGER_ROLES as readonly string[]).includes(role),
@@ -412,6 +421,7 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
             {["booking", "spr", "ppjb"].includes(deal.status) &&
             deal.bookingFeeStatus === "terverifikasi" &&
             !pendingCancellation &&
+            !pendingTransfer &&
             (mine || manager) ? (
               <CancellationRequestDialog dealId={deal.id} code={deal.code} />
             ) : null}
@@ -488,6 +498,68 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
                     ) : (
                       <p className="text-muted-foreground">Refund menunggu transfer keuangan.</p>
                     )
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+      {transfers.length > 0 || (transferable && (mine || manager)) ? (
+        <section
+          aria-labelledby="pindah-unit"
+          className="grid gap-3 rounded-xl border border-(--line-strong) bg-card p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="pindah-unit" className="text-sm font-semibold">
+              Pindah unit
+            </h2>
+            {transferable && !pendingTransfer && !pendingCancellation && (mine || manager) ? (
+              <UnitTransferDialog dealId={deal.id} code={deal.code} units={units} />
+            ) : null}
+          </div>
+          {transfers.length === 0 ? null : (
+            <ul aria-label="Pengajuan pindah unit" className="grid gap-2">
+              {transfers.map((item) => (
+                <li
+                  key={item.id}
+                  aria-label={`Pindah ke ${item.newUnitCode}`}
+                  className="grid gap-2 rounded-lg border border-(--line-strong) p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold">
+                      {item.oldUnitCode} ke {item.newUnitCode}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                        item.status === "menunggu"
+                          ? "bg-warning-100 text-warning-800"
+                          : item.status === "disetujui"
+                            ? "bg-success-100 text-success-800"
+                            : "bg-neutral-100 text-neutral-700",
+                      )}
+                    >
+                      {item.status === "menunggu"
+                        ? "Menunggu persetujuan"
+                        : item.status === "disetujui"
+                          ? "Disetujui"
+                          : "Ditolak"}
+                    </span>
+                  </div>
+                  <p>{item.reason}</p>
+                  <p className="text-muted-foreground tabular-nums">
+                    Harga baru {formatRupiah(item.newFinalPrice)}, uang terbawa{" "}
+                    {formatRupiah(item.creditAmount)}.
+                    {item.decisionNote ? ` Catatan: ${item.decisionNote}` : ""}
+                  </p>
+                  {item.newDealId ? (
+                    <Link
+                      href={`/portal/crm/booking/${item.newDealId}`}
+                      className="inline-flex min-h-6 w-fit items-center font-medium text-primary underline-offset-2 hover:underline"
+                    >
+                      Buka booking baru
+                    </Link>
                   ) : null}
                 </li>
               ))}
