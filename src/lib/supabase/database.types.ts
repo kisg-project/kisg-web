@@ -988,6 +988,12 @@ isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "leads_referral_code_id_fkey"
+      columns: ["referral_code_id"]
+isOneToOne: false
+      referencedRelation: "referral_codes"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "leads_team_id_fkey"
       columns: ["team_id"]
 isOneToOne: false
@@ -1258,7 +1264,8 @@ isOneToOne: false
                   Update: {
                     "code"?: string,"created_at"?: string,"created_by"?: string | null,"holder_name"?: string,"holder_phone"?: string,"id"?: string,"is_active"?: boolean,"lead_id"?: string | null,"updated_at"?: string
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "referral_codes_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -1270,7 +1277,8 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "leads"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"referral_rewards": {
                   Row: {
                     "amount": number,"approved_at": string | null,"approved_by": string | null,"code_id": string,"created_at": string,"id": string,"lead_id": string,"paid_at": string | null,"paid_by": string | null,"paid_on": string | null,"proof_path": string | null,"ready_at": string | null,"status": Database["public"]['Enums']["payout_status"],"transfer_ref": string | null,"updated_at": string
@@ -1282,7 +1290,8 @@ isOneToOne: false
                   Update: {
                     "amount"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"code_id"?: string,"created_at"?: string,"id"?: string,"lead_id"?: string,"paid_at"?: string | null,"paid_by"?: string | null,"paid_on"?: string | null,"proof_path"?: string | null,"ready_at"?: string | null,"status"?: Database["public"]['Enums']["payout_status"],"transfer_ref"?: string | null,"updated_at"?: string
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "referral_rewards_approved_by_fkey"
       columns: ["approved_by"]
 isOneToOne: false
@@ -1306,7 +1315,8 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"referral_settings": {
                   Row: {
                     "enabled": boolean,"id": boolean,"reward_amount": number,"terms": string | null,"updated_at": string,"updated_by": string | null
@@ -1318,13 +1328,15 @@ isOneToOne: false
                   Update: {
                     "enabled"?: boolean,"id"?: boolean,"reward_amount"?: number,"terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "referral_settings_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"site_settings": {
                   Row: {
                     "is_public": boolean,"key": string,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
@@ -1651,24 +1663,6 @@ isOneToOne: false
               "full_name": string,"id": string,"marketing_name": string,"stage": Database["public"]['Enums']["lead_stage"]
             }[]
                            },
-"approve_referral_reward":
-{ Args: { "p_reward": string }; Returns: undefined
-                           },
-"attach_referral_code":
-{ Args: { "p_code": string,"p_lead": string }; Returns: undefined
-                           },
-"attach_referral_from_form":
-{ Args: { "p_code": string,"p_lead": string }; Returns: boolean
-                           },
-"create_referral_code":
-{ Args: { "p_holder_name": string,"p_holder_phone": string,"p_lead"?: string }; Returns: string
-                           },
-"pay_referral_reward":
-{ Args: { "p_paid_on": string,"p_proof_path": string,"p_reward": string,"p_transfer_ref": string }; Returns: undefined
-                           },
-"referral_lead_names":
-{ Args: { "p_leads": string[] }; Returns: { "full_name": string,"id": string,"stage": Database["public"]['Enums']["lead_stage"] }[]
-                           },
 "agent_portal_enabled":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1680,6 +1674,15 @@ isOneToOne: false
                            },
 "approve_commission_payout":
 { Args: { "p_payout": string }; Returns: undefined
+                           },
+"approve_referral_reward":
+{ Args: { "p_reward": string }; Returns: undefined
+                           },
+"attach_referral_code":
+{ Args: { "p_code": string,"p_lead": string }; Returns: undefined
+                           },
+"attach_referral_from_form":
+{ Args: { "p_code": string,"p_lead": string }; Returns: boolean
                            },
 "attendance_clock":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string }; Returns: Json
@@ -1695,6 +1698,9 @@ isOneToOne: false
                            },
 "clock_attendance":
 { Args: { "p_accuracy": number,"p_captured_at"?: string,"p_client_id": string,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_liveness"?: Database["public"]['Enums']["attendance_liveness"],"p_lng": number,"p_photo_path": string }; Returns: Json
+                           },
+"create_referral_code":
+{ Args: { "p_holder_name": string,"p_holder_phone": string,"p_lead"?: string }; Returns: string
                            },
 "crm_agenda_sweep":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -1757,6 +1763,9 @@ isOneToOne: false
 "pay_commission_payout":
 { Args: { "p_paid_on": string,"p_payout": string,"p_proof_path": string,"p_transfer_ref": string }; Returns: undefined
                            },
+"pay_referral_reward":
+{ Args: { "p_paid_on": string,"p_proof_path": string,"p_reward": string,"p_transfer_ref": string }; Returns: undefined
+                           },
 "price_agent_commission":
 { Args: { "p_commission": string,"p_sale_price": number,"p_unit_code"?: string }; Returns: number
                            },
@@ -1765,6 +1774,11 @@ isOneToOne: false
                            },
 "reassign_lead":
 { Args: { "p_lead": string,"p_to"?: string }; Returns: undefined
+                           },
+"referral_lead_names":
+{ Args: { "p_leads": (string)[] }; Returns: {
+              "full_name": string,"id": string,"stage": Database["public"]['Enums']["lead_stage"]
+            }[]
                            },
 "release_expired_holds":
 { Args: Record<PropertyKey, never>; Returns: number
