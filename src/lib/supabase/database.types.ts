@@ -1869,6 +1869,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"transfer_requests": {
+                  Row: {
+                    "created_at": string,"credit_amount": number,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"discount": number,"id": string,"new_deal_id": string | null,"new_list_price": number,"new_unit_id": string,"old_unit_id": string,"reason": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"credit_amount": number,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"discount": number,"id"?: string,"new_deal_id"?: string | null,"new_list_price": number,"new_unit_id": string,"old_unit_id": string,"reason": string,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"credit_amount"?: number,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"discount"?: number,"id"?: string,"new_deal_id"?: string | null,"new_list_price"?: number,"new_unit_id"?: string,"old_unit_id"?: string,"reason"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transfer_requests_deal_id_fkey"
+      columns: ["deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transfer_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transfer_requests_new_deal_id_fkey"
+      columns: ["new_deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transfer_requests_new_unit_id_fkey"
+      columns: ["new_unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transfer_requests_old_unit_id_fkey"
+      columns: ["old_unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transfer_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"unit_settings": {
                   Row: {
                     "booking_fee": number,"booking_proof_hours": number,"hold_hours": number,"id": boolean,"max_holds_per_person": number,"updated_at": string,"updated_by": string | null
@@ -1909,54 +1959,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"transfer_requests": {
-                  Row: {
-                    "created_at": string,"credit_amount": number,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"discount": number,"id": string,"new_deal_id": string | null,"new_list_price": number,"new_unit_id": string,"old_unit_id": string,"reason": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"credit_amount": number,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"discount": number,"id"?: string,"new_deal_id"?: string | null,"new_list_price": number,"new_unit_id": string,"old_unit_id": string,"reason": string,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
-                  }
-                  Update: {
-                    "created_at"?: string,"credit_amount"?: number,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"discount"?: number,"id"?: string,"new_deal_id"?: string | null,"new_list_price"?: number,"new_unit_id"?: string,"old_unit_id"?: string,"reason"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
-                  }
-                  Relationships: [{
-      foreignKeyName: "transfer_requests_deal_id_fkey"
-      columns: ["deal_id"]
-isOneToOne: false
-      referencedRelation: "deals"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "transfer_requests_decided_by_fkey"
-      columns: ["decided_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "transfer_requests_new_deal_id_fkey"
-      columns: ["new_deal_id"]
-isOneToOne: false
-      referencedRelation: "deals"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "transfer_requests_new_unit_id_fkey"
-      columns: ["new_unit_id"]
-isOneToOne: false
-      referencedRelation: "units"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "transfer_requests_old_unit_id_fkey"
-      columns: ["old_unit_id"]
-isOneToOne: false
-      referencedRelation: "units"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "transfer_requests_requested_by_fkey"
-      columns: ["requested_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }]
                 },"units": {
                   Row: {
                     "block": string,"building_area": number | null,"cluster": string | null,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"excess_land_area": number,"facing": string | null,"held_by": string | null,"hold_expires_at": string | null,"hold_lead_id": string | null,"hold_note": string | null,"id": string,"is_corner": boolean,"land_area": number | null,"number": string,"position": Database["public"]['Enums']["unit_position"],"price": number | null,"project_id": string,"siteplan_shape_id": string | null,"status": Database["public"]['Enums']["unit_status"],"unit_type_id": string | null,"updated_at": string
@@ -2176,15 +2178,6 @@ isOneToOne: false
             "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
-"decide_unit_transfer":
-{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"request_unit_transfer":
-{ Args: { "p_deal": string,"p_reason": string,"p_unit": string }; Returns: string
-                           },
-"transfer_request_details":
-{ Args: { "p_ids": string[] }; Returns: { "buyer_name": string,"created_at": string,"credit_amount": number,"deal_code": string,"deal_id": string,"discount": number,"id": string,"new_list_price": number,"new_unit_code": string,"old_unit_code": string,"project_name": string,"reason": string,"requested_by_name": string }[]
-                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -2278,6 +2271,9 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_spr":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
+"decide_unit_transfer":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "document_hash":
@@ -2410,6 +2406,9 @@ isOneToOne: false
 "request_spr":
 { Args: { "p_address": string,"p_birth_date"?: string,"p_birth_place"?: string,"p_deal": string,"p_email"?: string,"p_full_name": string,"p_nik": string,"p_occupation"?: string }; Returns: string
                            },
+"request_unit_transfer":
+{ Args: { "p_deal": string,"p_reason": string,"p_unit": string }; Returns: string
+                           },
 "review_customer_document":
 { Args: { "p_document": string,"p_note"?: string,"p_valid": boolean }; Returns: undefined
                            },
@@ -2441,6 +2440,11 @@ isOneToOne: false
                            },
 "submit_work_report":
 { Args: { "p_attachments"?: Json,"p_content": string,"p_kind": Database["public"]['Enums']["work_report_kind"] }; Returns: string
+                           },
+"transfer_request_details":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "buyer_name": string,"created_at": string,"credit_amount": number,"deal_code": string,"deal_id": string,"discount": number,"id": string,"new_list_price": number,"new_unit_code": string,"old_unit_code": string,"project_name": string,"reason": string,"requested_by_name": string
+            }[]
                            },
 "upsert_lead":
 { Args: { "p_consent_text_version": string,"p_email": string,"p_fbc"?: string,"p_fbp"?: string,"p_full_name": string,"p_note": string,"p_phone": string,"p_project_id": string,"p_source_detail": string,"p_source_kind": Database["public"]['Enums']["lead_source_kind"],"p_unit_type_id": string }; Returns: {
