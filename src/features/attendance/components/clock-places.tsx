@@ -47,12 +47,15 @@ export function ClockPlaces({ day }: { day: AttendanceDay }) {
             ? "Lokasi fleksibel"
             : "Di luar titik";
         const where = place.name ?? place.area ?? coordinate(place.point);
+        const showBadge = !where.toLowerCase().includes(badge.toLowerCase());
         return (
           <li key={place.label} className="flex min-w-0 items-center gap-2">
             <span className="w-11 shrink-0 text-muted-foreground">{place.label}</span>
-            <span className="shrink-0 rounded-md border border-(--line-strong) bg-(--band-soft,transparent) px-1.5 py-0.5 text-[0.6875rem] font-semibold">
-              {badge}
-            </span>
+            {showBadge ? (
+              <span className="shrink-0 rounded-md border border-(--line-strong) bg-(--band-soft,transparent) px-1.5 py-0.5 text-[0.6875rem] font-semibold">
+                {badge}
+              </span>
+            ) : null}
             <span className="min-w-0 truncate" title={where}>
               {where}
             </span>
