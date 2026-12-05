@@ -652,6 +652,51 @@ describe("keputusan persetujuan absensi", () => {
     },
   );
 
+  it("pembatalan disetujui dan ditolak memberi tahu pengaju", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = { requested_by: USER, deal: { code: "BK-202612-0003" } };
+    await decideExceptionAction({ ...decision, docType: "pembatalan" });
+    expect(admin.rpcCalls[0]?.name).toBe("decide_cancellation");
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        kind: "pembatalan_diputuskan",
+        title: "Pembatalan BK-202612-0003 disetujui",
+        body: "Unit kembali tersedia. Keuangan memproses refund.",
+      }),
+    );
+    notifications.notify.mockClear();
+    await decideExceptionAction({
+      ...decision,
+      docType: "pembatalan",
+      decision: "ditolak",
+      note: "Konsumen batal membatalkan.",
+    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        title: "Pembatalan BK-202612-0003 ditolak",
+        body: "Konsumen batal membatalkan.",
+      }),
+    );
+    notifications.notify.mockClear();
+    admin.request = null;
+    await decideExceptionAction({ ...decision, docType: "pembatalan" });
+    expect(notifications.notify).not.toHaveBeenCalled();
+  });
+
+  it("pembatalan tanpa catatan ditolak memakai pesan bawaan", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = { requested_by: USER, deal: { code: "BK-202612-0004" } };
+    const result = await decideExceptionAction({
+      ...decision,
+      docType: "pembatalan",
+      decision: "ditolak",
+      note: "Tidak disetujui.",
+    });
+    expect(result.data?.final).toBe(true);
+  });
+
   it("menyetujui pengajuan sendiri ditolak dengan pesan dari database", async () => {
     admin.rpc = {
       data: null,

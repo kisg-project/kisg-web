@@ -437,3 +437,11 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Owner mencatat akad dengan scan AJB (validasi nomor akta dan PPAT), booking akad, unit terjual, lead akad, serah terima kunci (validasi jumlah kunci) dengan nomor BAST, PDF BAST terunduh, BAST bertanda tangan diunggah, axe dan responsif | `crm/akad.spec.ts` | PWA | Ditulis |
 | Akad ditolak selama tagihan belum lunas, status booking tetap PPJB | `crm/akad.spec.ts` | PWA | Ditulis |
 | Database akad dan serah terima: syarat PPJB bermeterai, tagihan lunas, akad kredit KPR, peran, scan AJB di folder booking, dampak ke unit dan lead, tanggal dan jumlah kunci, nomor BAST, file BAST | `supabase/tests/database/37_akad_handover.test.sql` | PWA | Ditulis |
+
+### Pembatalan booking (`e2e/crm/pembatalan.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Owner mengisi aturan pembatalan (validasi penalti 0 sampai 100 persen), axe | `crm/pembatalan.spec.ts` | PWA | Ditulis |
+| Marketing mengajukan pembatalan (validasi alasan), hitungan refund tampil, owner menyetujui dengan wajah, booking batal dan unit tersedia, keuangan mencatat refund dengan bukti | `crm/pembatalan.spec.ts` | PWA | Ditulis |
+| Database pembatalan: syarat booking fee diterima, aturan owner, alasan, tidak dobel, hitungan refund, pengaju tidak menyetujui sendiri, dampak ke booking dan unit, refund oleh keuangan dengan bukti, notifikasi | `supabase/tests/database/38_cancellation.test.sql` | PWA | Ditulis |
