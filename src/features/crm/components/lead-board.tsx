@@ -24,6 +24,7 @@ import {
 } from "@/config/crm";
 import { formatPhoneDisplay, formatTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { LeadKanban } from "./lead-kanban";
 import type { LeadSummary } from "../types";
 import { leadsForView, matchesLead, matchesTemperature, slaState, type LeadView } from "../utils";
 import { TemperatureBadge } from "./lead-quality";
@@ -140,6 +141,7 @@ export function LeadBoard({
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<LeadStage | "semua">("semua");
   const [temperature, setTemperature] = useState<TemperatureFilter>("semua");
+  const [layout, setLayout] = useState<"daftar" | "papan">("daftar");
 
   const filtered = (key: LeadView) =>
     leadsForView(leads, key, userId).filter(
@@ -210,6 +212,28 @@ export function LeadBoard({
           />
         </label>
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <div
+            role="group"
+            aria-label="Tampilan lead"
+            className="flex h-10 overflow-hidden rounded-lg border border-(--line-strong) sm:h-9"
+          >
+            {(["daftar", "papan"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={layout === item}
+                onClick={() => {
+                  setLayout(item);
+                }}
+                className={cn(
+                  "px-3 text-xs font-semibold",
+                  layout === item ? "bg-primary-700 text-white" : "bg-card text-muted-foreground",
+                )}
+              >
+                {item === "daftar" ? "Daftar" : "Papan"}
+              </button>
+            ))}
+          </div>
           <label htmlFor="filter-suhu" className="sr-only">
             Filter suhu
           </label>
@@ -262,7 +286,9 @@ export function LeadBoard({
         </div>
       </div>
 
-      {shown.length > 0 ? (
+      {layout === "papan" && shown.length > 0 ? (
+        <LeadKanban leads={shown} />
+      ) : shown.length > 0 ? (
         <ul
           aria-label="Daftar lead"
           className="divide-y divide-(--line-strong) overflow-hidden rounded-xl border border-(--line-strong) bg-card"

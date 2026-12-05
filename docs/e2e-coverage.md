@@ -355,3 +355,9 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Owner menambah skema komisi per proyek (validasi persen) dan mengubah tarif PPh (validasi 50%) | `owner/agen.spec.ts` | PWA | Ditulis |
 | Keuangan menetapkan harga jual, owner menyetujui termin booking, keuangan mencatat transfer dengan bukti PDF, agen melihat komisi dan bukti, axe dan responsif | `owner/agen.spec.ts` | PWA | Ditulis |
 | Database komisi: komisi otomatis saat closing, skema dipilih otomatis, perhitungan termin dan PPh, hanya owner menyetujui, bukti di folder agen, notifikasi transfer, termin akad siap saat akad, batal membatalkan termin yang belum dibayar | `supabase/tests/database/28_agent_commissions.test.sql` | PWA | Ditulis |
+
+### Papan tahap lead (`e2e/crm/kanban.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Marketing membuka tampilan papan, memindahkan lead lewat menu tahap dan lewat seret, riwayat perubahan tahap tercatat, axe dan responsif | `crm/kanban.spec.ts` | PWA | Ditulis |
