@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import {
   BOOKING_FINANCE_ROLES,
   BOOKING_MANAGER_ROLES,
@@ -24,6 +25,8 @@ import {
   customerDocumentSchema,
   handoverSchema,
   customerPaymentSchema,
+  discountLimitsSchema,
+  discountRequestSchema,
   kprAdvanceSchema,
   kprBankSchema,
   kprCreateSchema,
@@ -31,6 +34,7 @@ import {
   ppjbRequestSchema,
   ppjbSettingsSchema,
   ppjbSignedSchema,
+  promoSchema,
   removeDocumentSchema,
   reviewDocumentSchema,
   paymentRulesSchema,
@@ -467,4 +471,66 @@ export const requestUnitTransferAction = salesClient
       email: true,
     });
     return { requestId: data };
+  });
+
+export const requestDiscountAction = salesClient
+  .inputSchema(discountRequestSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("request_discount", {
+      p_deal: parsedInput.dealId,
+      ...(parsedInput.promoId ? { p_promo: parsedInput.promoId } : {}),
+      ...(parsedInput.amount && !parsedInput.promoId ? { p_amount: parsedInput.amount } : {}),
+      ...(parsedInput.reason ? { p_reason: parsedInput.reason } : {}),
+    });
+    if (error) throw rpcError(error, "Diskon gagal diajukan");
+    const result = z
+      .object({ request_id: z.uuid(), applied: z.boolean(), amount: z.number() })
+      .parse(data);
+    if (!result.applied) {
+      const approvers = await openApprovalAssignees("diskon", result.request_id);
+      await notify(approvers, {
+        kind: "persetujuan_baru",
+        title: "Diskon harga menunggu persetujuan Anda",
+        body: "Diskon melewati batas peran pengaju.",
+        href: "/portal/persetujuan",
+        dedupeKey: `diskon:${result.request_id}:diajukan`,
+        email: true,
+      });
+    }
+    return { applied: result.applied, amount: result.amount };
+  });
+
+export const saveDiscountLimitsAction = roleActionClient(["owner"])
+  .inputSchema(discountLimitsSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase
+      .from("sales_settings")
+      .update({
+        discount_max_marketing: parsedInput.maxMarketing,
+        discount_max_manager: parsedInput.maxManager,
+        updated_by: ctx.userId,
+      })
+      .eq("id", true);
+    if (error) throw new Error(`Batas diskon gagal disimpan: ${error.message}`);
+    return { saved: true };
+  });
+
+export const savePromoAction = roleActionClient(["owner", "admin"])
+  .inputSchema(promoSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const row = {
+      name: parsedInput.name,
+      kind: parsedInput.kind,
+      amount: parsedInput.kind === "nominal" ? parsedInput.value : null,
+      percent: parsedInput.kind === "persen" ? parsedInput.value : null,
+      project_id: parsedInput.projectId ?? null,
+      starts_on: parsedInput.startsOn,
+      ends_on: parsedInput.endsOn,
+      is_active: parsedInput.isActive,
+    };
+    const { error } = parsedInput.id
+      ? await ctx.supabase.from("sales_promos").update(row).eq("id", parsedInput.id)
+      : await ctx.supabase.from("sales_promos").insert({ ...row, created_by: ctx.userId });
+    if (error) throw new Error(`Promo gagal disimpan: ${error.message}`);
+    return { saved: true };
   });

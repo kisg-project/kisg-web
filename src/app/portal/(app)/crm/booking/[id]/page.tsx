@@ -28,6 +28,7 @@ import {
   CustomerDocuments,
   HandoverDialog,
   CustomerPaymentDialog,
+  DiscountRequestDialog,
   KprCreateDialog,
   KprList,
   RefundDialog,
@@ -43,8 +44,10 @@ import {
   listAvailableUnits,
   listCancellations,
   listCustomerDocuments,
+  listDiscounts,
   listKprApplications,
   listKprBanks,
+  listPromosForDeal,
   listTransfers,
 } from "@/features/sales/server";
 import { todayWib } from "@/features/attendance";
@@ -73,17 +76,34 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
   const closingStage = ["ppjb", "akad", "serah_terima"].includes(deal.status);
   const transferable =
     ["booking", "spr", "ppjb"].includes(deal.status) && deal.bookingFeeStatus === "terverifikasi";
-  const [documents, applications, banks, closing, bast, cancellations, transfers, units] =
-    await Promise.all([
-      listCustomerDocuments(deal.leadId),
-      kpr ? listKprApplications(deal.id) : Promise.resolve([]),
-      kpr ? listKprBanks() : Promise.resolve([]),
-      closingStage ? getDealClosing(deal.id) : Promise.resolve(null),
-      deal.status === "serah_terima" ? getBastDocument(deal.id) : Promise.resolve(null),
-      listCancellations(deal.id),
-      listTransfers(deal.id),
-      transferable ? listAvailableUnits() : Promise.resolve([]),
-    ]);
+  const discountable =
+    deal.status === "booking" &&
+    (spr === null || spr.status === "draf" || spr.status === "ditolak") &&
+    schedule.length === 0;
+  const [
+    documents,
+    applications,
+    banks,
+    closing,
+    bast,
+    cancellations,
+    transfers,
+    units,
+    discounts,
+    promos,
+  ] = await Promise.all([
+    listCustomerDocuments(deal.leadId),
+    kpr ? listKprApplications(deal.id) : Promise.resolve([]),
+    kpr ? listKprBanks() : Promise.resolve([]),
+    closingStage ? getDealClosing(deal.id) : Promise.resolve(null),
+    deal.status === "serah_terima" ? getBastDocument(deal.id) : Promise.resolve(null),
+    listCancellations(deal.id),
+    listTransfers(deal.id),
+    transferable ? listAvailableUnits() : Promise.resolve([]),
+    listDiscounts(deal.id),
+    discountable ? listPromosForDeal(deal.id) : Promise.resolve([]),
+  ]);
+  const pendingDiscount = discounts.some((item) => item.status === "menunggu");
   const pendingTransfer = transfers.some((item) => item.status === "menunggu");
   const pendingCancellation = cancellations.some((item) => item.status === "menunggu");
   const manager = user.roles.some((role) =>
@@ -561,6 +581,64 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
                       Buka booking baru
                     </Link>
                   ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+      {discounts.length > 0 || (discountable && (mine || manager)) ? (
+        <section
+          aria-labelledby="diskon-promo"
+          className="grid gap-3 rounded-xl border border-(--line-strong) bg-card p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="diskon-promo" className="text-sm font-semibold">
+              Diskon dan promo
+            </h2>
+            {discountable && !pendingDiscount && (mine || manager) ? (
+              <DiscountRequestDialog dealId={deal.id} code={deal.code} promos={promos} />
+            ) : null}
+          </div>
+          {discounts.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Diskon hanya bisa diajukan sebelum SPR disetujui dan jadwal bayar dibuat.
+            </p>
+          ) : (
+            <ul aria-label="Pengajuan diskon" className="grid gap-2">
+              {discounts.map((item) => (
+                <li
+                  key={item.id}
+                  aria-label={`Diskon ${formatRupiah(item.amount)}`}
+                  className="grid gap-1 rounded-lg border border-(--line-strong) p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold tabular-nums">
+                      {item.promoName ?? "Diskon khusus"}, {formatRupiah(item.amount)}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                        item.status === "menunggu"
+                          ? "bg-warning-100 text-warning-800"
+                          : item.status === "disetujui"
+                            ? "bg-success-100 text-success-800"
+                            : "bg-neutral-100 text-neutral-700",
+                      )}
+                    >
+                      {item.status === "menunggu"
+                        ? "Menunggu persetujuan"
+                        : item.status === "ditolak"
+                          ? "Ditolak"
+                          : item.autoApproved
+                            ? "Berlaku"
+                            : "Disetujui"}
+                    </span>
+                  </div>
+                  <p className="text-muted-foreground">
+                    Diajukan {formatDateWIB(item.createdAt)}.{item.reason ? ` ${item.reason}` : ""}
+                    {item.decisionNote ? ` Catatan: ${item.decisionNote}` : ""}
+                  </p>
                 </li>
               ))}
             </ul>

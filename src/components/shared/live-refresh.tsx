@@ -29,6 +29,8 @@ const TABLES = [
   "ppjb_requests",
   "cancellation_requests",
   "transfer_requests",
+  "sales_promos",
+  "discount_requests",
   "kpr_banks",
   "kpr_applications",
   "kpr_events",

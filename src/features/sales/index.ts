@@ -35,6 +35,13 @@ export {
 export { SprCard } from "./components/spr-card";
 export { TransferCard } from "./components/transfer-card";
 export { UnitTransferDialog } from "./components/transfer-dialogs";
+export { DiscountCard } from "./components/discount-card";
+export {
+  DiscountLimitsDialog,
+  DiscountRequestDialog,
+  PromoDialog,
+  promoLabel,
+} from "./components/discount-dialogs";
 export {
   SprPdfButton,
   SprRequestDialog,

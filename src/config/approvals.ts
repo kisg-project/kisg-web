@@ -8,6 +8,7 @@ export const APPROVAL_DOC_TYPES = [
   "ppjb",
   "pembatalan",
   "pindah_unit",
+  "diskon",
 ] as const;
 export type ApprovalDocType = (typeof APPROVAL_DOC_TYPES)[number];
 
@@ -18,6 +19,7 @@ export const APPROVAL_DOC_LABEL: Record<ApprovalDocType, string> = {
   ppjb: "Perjanjian Pengikatan Jual Beli (PPJB)",
   pembatalan: "Pembatalan booking",
   pindah_unit: "Pindah unit",
+  diskon: "Diskon harga",
 };
 
 export const APPROVAL_DOC_HAS_AMOUNT: Record<ApprovalDocType, boolean> = {
@@ -27,6 +29,7 @@ export const APPROVAL_DOC_HAS_AMOUNT: Record<ApprovalDocType, boolean> = {
   ppjb: true,
   pembatalan: true,
   pindah_unit: true,
+  diskon: true,
 };
 
 export const APPROVAL_STEP_KINDS = ["atasan", "jabatan"] as const;

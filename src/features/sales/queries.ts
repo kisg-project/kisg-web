@@ -1026,3 +1026,157 @@ export async function getTransferRequestsByIds(
     createdAt: row.created_at,
   }));
 }
+
+export interface DiscountLimits {
+  maxMarketing: number | null;
+  maxManager: number | null;
+}
+
+export async function getDiscountLimits(): Promise<DiscountLimits> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("sales_settings")
+    .select("discount_max_marketing, discount_max_manager")
+    .eq("id", true)
+    .maybeSingle();
+  return {
+    maxMarketing: data?.discount_max_marketing ?? null,
+    maxManager: data?.discount_max_manager ?? null,
+  };
+}
+
+export interface Promo {
+  id: string;
+  name: string;
+  kind: "nominal" | "persen";
+  amount: number | null;
+  percent: number | null;
+  projectId: string | null;
+  projectName: string | null;
+  startsOn: string;
+  endsOn: string;
+  isActive: boolean;
+}
+
+export async function listPromos(): Promise<Promo[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("sales_promos")
+    .select(
+      "id, name, kind, amount, percent, project_id, starts_on, ends_on, is_active, project:projects(name)",
+    )
+    .order("ends_on", { ascending: false });
+  if (error) throw new Error(`Gagal memuat promo: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    name: row.name,
+    kind: row.kind === "persen" ? "persen" : "nominal",
+    amount: row.amount,
+    percent: row.percent,
+    projectId: row.project_id,
+    projectName: row.project?.name ?? null,
+    startsOn: row.starts_on,
+    endsOn: row.ends_on,
+    isActive: row.is_active,
+  }));
+}
+
+export async function listPromoProjects(): Promise<{ id: string; name: string }[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("projects")
+    .select("id, name")
+    .eq("status", "tersedia")
+    .is("deleted_at", null)
+    .order("sort_order");
+  return data ?? [];
+}
+
+export async function listPromosForDeal(dealId: string): Promise<Promo[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data: deal } = await supabase
+    .from("deals")
+    .select("project_id")
+    .eq("id", dealId)
+    .maybeSingle();
+  if (!deal) return [];
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const promos = await listPromos();
+  return promos.filter(
+    (promo) =>
+      promo.isActive &&
+      promo.startsOn <= today &&
+      promo.endsOn >= today &&
+      (promo.projectId === null || promo.projectId === deal.project_id),
+  );
+}
+
+export interface DiscountRequest {
+  id: string;
+  amount: number;
+  reason: string | null;
+  promoName: string | null;
+  status: "menunggu" | "disetujui" | "ditolak";
+  autoApproved: boolean;
+  decisionNote: string | null;
+  createdAt: string;
+}
+
+export async function listDiscounts(dealId: string): Promise<DiscountRequest[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("discount_requests")
+    .select(
+      "id, amount, reason, status, auto_approved, decision_note, created_at, promo:sales_promos(name)",
+    )
+    .eq("deal_id", dealId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Gagal memuat diskon: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    amount: row.amount,
+    reason: row.reason,
+    promoName: row.promo?.name ?? null,
+    status: row.status,
+    autoApproved: row.auto_approved,
+    decisionNote: row.decision_note,
+    createdAt: row.created_at,
+  }));
+}
+
+export interface DiscountRequestDetail {
+  id: string;
+  dealId: string;
+  dealCode: string;
+  unitCode: string;
+  projectName: string;
+  buyerName: string;
+  listPrice: number;
+  currentDiscount: number;
+  amount: number;
+  reason: string | null;
+  requestedByName: string | null;
+  createdAt: string;
+}
+
+export async function getDiscountRequestsByIds(
+  ids: readonly string[],
+): Promise<DiscountRequestDetail[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("discount_request_details", { p_ids: [...ids] });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    dealId: row.deal_id,
+    dealCode: row.deal_code,
+    unitCode: row.unit_code,
+    projectName: row.project_name,
+    buyerName: row.buyer_name,
+    listPrice: row.list_price,
+    currentDiscount: row.current_discount,
+    amount: row.amount,
+    reason: row.reason,
+    requestedByName: row.requested_by_name,
+    createdAt: row.created_at,
+  }));
+}

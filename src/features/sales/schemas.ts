@@ -451,13 +451,15 @@ export const cancellationRequestSchema = z.object({
 });
 export type CancellationRequestInput = z.input<typeof cancellationRequestSchema>;
 
-const percent = (message: string) =>
+const percent = (message: string, range = "Penalti antara 0 dan 100 persen.") =>
   z.preprocess(
-    (value) => (typeof value === "string" ? Number(value.replace(",", ".")) : value),
-    z
-      .number(message)
-      .min(0, "Penalti antara 0 dan 100 persen.")
-      .max(100, "Penalti antara 0 dan 100 persen."),
+    (value) =>
+      typeof value === "string"
+        ? value.trim()
+          ? Number(value.replace(",", "."))
+          : undefined
+        : value,
+    z.number(message).min(0, range).max(100, range),
   );
 
 export const cancellationRulesSchema = z.object({
@@ -484,3 +486,74 @@ export const transferRequestSchema = z.object({
     .max(500, "Alasan maksimal 500 huruf."),
 });
 export type TransferRequestInput = z.input<typeof transferRequestSchema>;
+
+export const discountRequestSchema = z
+  .object({
+    dealId: z.uuid(),
+    promoId: z.uuid().nullish(),
+    amount: z.preprocess(
+      (value) =>
+        typeof value === "string"
+          ? value.trim()
+            ? Number(value.replace(/\D/g, ""))
+            : null
+          : value,
+      z.number().int().positive("Isi nominal diskon.").nullish(),
+    ),
+    reason: optionalText(500, "Alasan maksimal 500 huruf."),
+  })
+  .superRefine((value, ctx) => {
+    if (value.promoId) return;
+    if (!value.amount)
+      ctx.addIssue({
+        code: "custom",
+        path: ["amount"],
+        message: "Isi nominal diskon atau pilih promo.",
+      });
+    if ((value.reason?.length ?? 0) < 10)
+      ctx.addIssue({
+        code: "custom",
+        path: ["reason"],
+        message: "Tulis alasan diskon, minimal 10 huruf.",
+      });
+  });
+export type DiscountRequestInput = z.input<typeof discountRequestSchema>;
+
+export const discountLimitsSchema = z.object({
+  maxMarketing: percent("Isi batas diskon marketing.", "Batas diskon antara 0 dan 100 persen."),
+  maxManager: percent("Isi batas diskon manajer.", "Batas diskon antara 0 dan 100 persen."),
+});
+export type DiscountLimitsInput = z.input<typeof discountLimitsSchema>;
+
+export const promoSchema = z
+  .object({
+    id: z.uuid().nullish(),
+    name: z.string().trim().min(2, "Isi nama promo.").max(80, "Nama promo maksimal 80 huruf."),
+    kind: z.enum(["nominal", "persen"]),
+    value: z.preprocess(
+      (value) =>
+        typeof value === "string" ? Number(value.replace(",", ".").replace(/[^\d.]/g, "")) : value,
+      z.number("Isi nilai promo.").positive("Isi nilai promo."),
+    ),
+    projectId: z.uuid().nullish(),
+    startsOn: z.iso.date("Isi tanggal mulai."),
+    endsOn: z.iso.date("Isi tanggal berakhir."),
+    isActive: z.boolean(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.endsOn < value.startsOn)
+      ctx.addIssue({
+        code: "custom",
+        path: ["endsOn"],
+        message: "Tanggal berakhir setelah tanggal mulai.",
+      });
+    if (value.kind === "persen" && value.value > 100)
+      ctx.addIssue({ code: "custom", path: ["value"], message: "Persen promo maksimal 100." });
+    if (value.kind === "nominal" && !Number.isInteger(value.value))
+      ctx.addIssue({
+        code: "custom",
+        path: ["value"],
+        message: "Nominal promo dalam rupiah bulat.",
+      });
+  });
+export type PromoInput = z.input<typeof promoSchema>;

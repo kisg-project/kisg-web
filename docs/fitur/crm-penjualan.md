@@ -29,7 +29,7 @@ Lead
 Analisa dan penawaran
 - [ ] Form Analisa Konsumen: data diri, pekerjaan, penghasilan, cicilan berjalan, rasio cicilan, kemampuan DP, rekomendasi skema, PDF, persetujuan marketing lalu manajer lalu owner
 - [ ] Simulasi pembayaran per unit (cash keras, cash bertahap, KPR, inhouse) dan penawaran PDF untuk konsumen
-- [ ] Diskon dan promo dengan batas per role dan persetujuan
+- [x] Diskon dan promo dengan batas per role dan persetujuan
 
 Booking sampai akad
 - [ ] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](produk-kavling.md))

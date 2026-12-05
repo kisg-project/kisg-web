@@ -155,6 +155,13 @@ export const KPR_CREATE_ROLES = [
   "marketing",
   "kpr_officer",
 ] as const;
+export const PROMO_VIEW_ROLES = [
+  "owner",
+  "admin",
+  "marketing_manager",
+  "marketing",
+  "finance",
+] as const;
 export const KPR_MANAGE_ROLES = ["owner", "admin", "marketing_manager", "kpr_officer"] as const;
 export const KPR_VIEW_ROLES = [
   "owner",
