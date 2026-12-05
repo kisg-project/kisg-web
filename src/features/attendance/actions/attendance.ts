@@ -65,7 +65,14 @@ export const clockAction = authActionClient
       .select("required")
       .maybeSingle();
     if (faceSettings?.required) {
-      const face = await verifyFace(ctx.userId, parsedInput.photoPath);
+      let face = await verifyFace(ctx.userId, parsedInput.photoPath);
+      if (face.kind === "perlu_daftar") {
+        const enrolled = await enrollFace(ctx.userId, parsedInput.photoPath);
+        if (enrolled.kind !== "ok") {
+          return { status: "wajah_tidak_cocok" as const, reason: enrolled.kind };
+        }
+        face = await verifyFace(ctx.userId, parsedInput.photoPath);
+      }
       if (face.kind === "perlu_daftar") return { status: "perlu_daftar_wajah" as const };
       if (face.kind !== "cocok") {
         return {

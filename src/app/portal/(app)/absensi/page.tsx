@@ -4,7 +4,6 @@ import {
   ArrowDataTransferHorizontalIcon,
   ArrowRight01Icon,
   CheckmarkCircle02Icon,
-  FaceIdIcon,
   ClipboardCheckIcon,
   Clock01Icon,
   Location01Icon,
@@ -21,7 +20,6 @@ import { PORTAL_AREAS } from "@/config/portal";
 import {
   ClockPlaces,
   CorrectionDialog,
-  getFaceStatus,
   getMyAttendance,
   getMyWorkReports,
   type AttendanceDay,
@@ -187,10 +185,10 @@ function HistoryRow({ day }: { day: AttendanceDay }) {
 
 export default async function AttendancePage() {
   const user = await requirePortalUser(ROLES, { skipWorkReport: true });
-  const [{ today, history, exceptions, needsCorrection, corrections }, reports, face] =
-    await Promise.all([getMyAttendance(user.id), getMyWorkReports(user.id), getFaceStatus()]);
+  const [{ today, history, exceptions, needsCorrection, corrections }, reports] = await Promise.all(
+    [getMyAttendance(user.id), getMyWorkReports(user.id)],
+  );
   const next = nextStep(today, reports);
-  const needsFace = next === "masuk" && face.required && !face.enrolled;
 
   return (
     <div className="tone-green grid gap-4">
@@ -241,17 +239,7 @@ export default async function AttendancePage() {
           />
         </ol>
         {today ? <ClockPlaces day={today} /> : null}
-        {needsFace ? (
-          <Button asChild size="lg" className="h-12 w-full rounded-xl text-sm">
-            <Link
-              href={`/portal/absensi/wajah?next=${encodeURIComponent("/portal/absensi/masuk")}`}
-            >
-              <Icon icon={FaceIdIcon} />
-              Daftarkan wajah dulu
-              <Icon icon={ArrowRight01Icon} className="arrow-nudge ml-auto" />
-            </Link>
-          </Button>
-        ) : next ? (
+        {next ? (
           <Button asChild size="lg" className="h-12 w-full rounded-xl text-sm">
             <Link href={`/portal/absensi/${next}`}>
               <Icon icon={STEP[next].icon} />
