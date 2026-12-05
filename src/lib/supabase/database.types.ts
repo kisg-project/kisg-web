@@ -791,6 +791,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_merges": {
+                  Row: {
+                    "created_at": string,"id": string,"merged_by": string | null,"merged_id": string,"primary_id": string,"snapshot": Json
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"merged_by"?: string | null,"merged_id": string,"primary_id": string,"snapshot": Json
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"merged_by"?: string | null,"merged_id"?: string,"primary_id"?: string,"snapshot"?: Json
+                  }
+                  Relationships: [{
+      foreignKeyName: "lead_merges_merged_by_fkey"
+      columns: ["merged_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_merges_merged_id_fkey"
+      columns: ["merged_id"]
+isOneToOne: true
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lead_merges_primary_id_fkey"
+      columns: ["primary_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }]
                 },"lead_rotation": {
                   Row: {
                     "last_assigned_at": string,"user_id": string
@@ -1532,6 +1562,12 @@ isOneToOne: false
                            },
 "my_face_enrolled":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"lead_duplicates":
+{ Args: { "p_lead": string }; Returns: { "created_at": string,"email": string | null,"full_name": string,"id": string,"phone": string,"reason": string,"stage": Database["public"]['Enums']["lead_stage"] }[]
+                           },
+"merge_leads":
+{ Args: { "p_duplicate": string,"p_primary": string }; Returns: undefined
                            },
 "my_inherited_duties":
 { Args: Record<PropertyKey, never>; Returns: {

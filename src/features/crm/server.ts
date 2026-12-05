@@ -7,7 +7,10 @@ export {
   getSlaMinutes,
   listAssignableMarketing,
   listDistribution,
+  listDuplicates,
   listLeads,
+  listMerges,
+  mergedTarget,
   listMyAgenda,
   listWaTemplates,
 } from "./queries";
