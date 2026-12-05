@@ -404,11 +404,11 @@ export async function listMerges(leadId: string): Promise<LeadMerge[]> {
   const rows = data ?? [];
   const names = await namesOf(rows.map((row) => row.merged_by));
   return rows.map((row) => {
-    const snapshot = (row.snapshot ?? {}) as { full_name?: string; phone?: string };
+    const snapshot = row.snapshot as { full_name?: string; phone?: string } | null;
     return {
       id: row.id,
-      fullName: snapshot.full_name ?? "Lead",
-      phone: snapshot.phone ?? "",
+      fullName: snapshot?.full_name ?? "Lead",
+      phone: snapshot?.phone ?? "",
       mergedByName: row.merged_by ? (names.get(row.merged_by) ?? null) : null,
       createdAt: row.created_at,
     };
