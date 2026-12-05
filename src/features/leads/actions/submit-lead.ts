@@ -22,6 +22,7 @@ const SOURCE_DETAIL: Record<FormKind, string> = {
   landing_page: "Form landing page",
   karir: "Form lamaran",
   chat: "Chat website",
+  buku_tamu: "Buku tamu show unit",
 };
 
 async function recordSubmission(input: {
@@ -47,11 +48,6 @@ async function recordSubmission(input: {
     });
 }
 
-/**
- * Form lead publik (minat, kontak, brosur). Urutan pengaman: preview, honeypot, rate limit IP dan
- * nomor HP, Turnstile, lalu upsert_lead (nomor yang sama digabung ke lead lama). Setiap kiriman,
- * diterima atau ditolak, dicatat di form_submissions tanpa data sensitif.
- */
 export const submitLeadAction = actionClient
   .inputSchema(leadFormSchema)
   .action(async ({ parsedInput: input }) => {
@@ -73,7 +69,7 @@ export const submitLeadAction = actionClient
     if (!phone) throw new ActionError("Nomor HP tidak valid. Contoh: 0812 3456 7890.");
 
     const [ipAllowed, phoneAllowed] = await Promise.all([
-      hitRateLimit("lead-ip", ip, 60 * 60, 10),
+      hitRateLimit("lead-ip", ip, 60 * 60, input.formKind === "buku_tamu" ? 120 : 10),
       hitRateLimit("lead-hp", phone, 60 * 60, 3),
     ]);
     if (!ipAllowed || !phoneAllowed) {
@@ -110,7 +106,7 @@ export const submitLeadAction = actionClient
       p_email: input.email || null,
       p_project_id: projectId,
       p_unit_type_id: null,
-      p_source_kind: "website",
+      p_source_kind: input.formKind === "buku_tamu" ? "walk_in" : "website",
       p_source_detail: SOURCE_DETAIL[input.formKind],
       p_note: note || null,
       p_consent_text_version: PRIVACY_POLICY_VERSION,
