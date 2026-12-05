@@ -746,15 +746,15 @@ isOneToOne: false
     }
                   ]
                 },"deals": {
-                  Row: {"ppjb_approved_at": string | null,"ppjb_meterai_serial": string | null,"ppjb_number": string | null,"ppjb_signed_at": string | null,"ppjb_signed_by": string | null,"ppjb_signed_path": string | null,"ppjb_status": Database["public"]['Enums']["spr_status"],
-                    "booking_due_at": string,"booking_fee": number,"booking_fee_status": Database["public"]['Enums']["booking_fee_status"],"booking_paid_on": string | null,"booking_proof_path": string | null,"booking_reject_reason": string | null,"booking_verified_at": string | null,"booking_verified_by": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"code": string,"created_at": string,"created_by": string | null,"discount": number,"final_price": number,"id": string,"lead_id": string,"list_price": number,"marketing_id": string | null,"note": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"project_id": string,"spr_approved_at": string | null,"spr_meterai_serial": string | null,"spr_number": string | null,"spr_signed_at": string | null,"spr_signed_by": string | null,"spr_signed_path": string | null,"spr_status": Database["public"]['Enums']["spr_status"],"status": Database["public"]['Enums']["deal_status"],"unit_id": string,"updated_at": string
+                  Row: {
+                    "booking_due_at": string,"booking_fee": number,"booking_fee_status": Database["public"]['Enums']["booking_fee_status"],"booking_paid_on": string | null,"booking_proof_path": string | null,"booking_reject_reason": string | null,"booking_verified_at": string | null,"booking_verified_by": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"code": string,"created_at": string,"created_by": string | null,"discount": number,"final_price": number,"id": string,"lead_id": string,"list_price": number,"marketing_id": string | null,"note": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"ppjb_approved_at": string | null,"ppjb_meterai_serial": string | null,"ppjb_number": string | null,"ppjb_signed_at": string | null,"ppjb_signed_by": string | null,"ppjb_signed_path": string | null,"ppjb_status": Database["public"]['Enums']["spr_status"],"project_id": string,"spr_approved_at": string | null,"spr_meterai_serial": string | null,"spr_number": string | null,"spr_signed_at": string | null,"spr_signed_by": string | null,"spr_signed_path": string | null,"spr_status": Database["public"]['Enums']["spr_status"],"status": Database["public"]['Enums']["deal_status"],"unit_id": string,"updated_at": string
                   }
                   ComputedFields: never
-                  Insert: {"ppjb_approved_at"?: string | null,"ppjb_meterai_serial"?: string | null,"ppjb_number"?: string | null,"ppjb_signed_at"?: string | null,"ppjb_signed_by"?: string | null,"ppjb_signed_path"?: string | null,"ppjb_status"?: Database["public"]['Enums']["spr_status"],
-                    "booking_due_at": string,"booking_fee": number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price": number,"id"?: string,"lead_id": string,"list_price": number,"marketing_id"?: string | null,"note"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"project_id": string,"spr_approved_at"?: string | null,"spr_meterai_serial"?: string | null,"spr_number"?: string | null,"spr_signed_at"?: string | null,"spr_signed_by"?: string | null,"spr_signed_path"?: string | null,"spr_status"?: Database["public"]['Enums']["spr_status"],"status"?: Database["public"]['Enums']["deal_status"],"unit_id": string,"updated_at"?: string
+                  Insert: {
+                    "booking_due_at": string,"booking_fee": number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price": number,"id"?: string,"lead_id": string,"list_price": number,"marketing_id"?: string | null,"note"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"ppjb_approved_at"?: string | null,"ppjb_meterai_serial"?: string | null,"ppjb_number"?: string | null,"ppjb_signed_at"?: string | null,"ppjb_signed_by"?: string | null,"ppjb_signed_path"?: string | null,"ppjb_status"?: Database["public"]['Enums']["spr_status"],"project_id": string,"spr_approved_at"?: string | null,"spr_meterai_serial"?: string | null,"spr_number"?: string | null,"spr_signed_at"?: string | null,"spr_signed_by"?: string | null,"spr_signed_path"?: string | null,"spr_status"?: Database["public"]['Enums']["spr_status"],"status"?: Database["public"]['Enums']["deal_status"],"unit_id": string,"updated_at"?: string
                   }
-                  Update: {"ppjb_approved_at"?: string | null,"ppjb_meterai_serial"?: string | null,"ppjb_number"?: string | null,"ppjb_signed_at"?: string | null,"ppjb_signed_by"?: string | null,"ppjb_signed_path"?: string | null,"ppjb_status"?: Database["public"]['Enums']["spr_status"],
-                    "booking_due_at"?: string,"booking_fee"?: number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price"?: number,"id"?: string,"lead_id"?: string,"list_price"?: number,"marketing_id"?: string | null,"note"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"project_id"?: string,"spr_approved_at"?: string | null,"spr_meterai_serial"?: string | null,"spr_number"?: string | null,"spr_signed_at"?: string | null,"spr_signed_by"?: string | null,"spr_signed_path"?: string | null,"spr_status"?: Database["public"]['Enums']["spr_status"],"status"?: Database["public"]['Enums']["deal_status"],"unit_id"?: string,"updated_at"?: string
+                  Update: {
+                    "booking_due_at"?: string,"booking_fee"?: number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price"?: number,"id"?: string,"lead_id"?: string,"list_price"?: number,"marketing_id"?: string | null,"note"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"ppjb_approved_at"?: string | null,"ppjb_meterai_serial"?: string | null,"ppjb_number"?: string | null,"ppjb_signed_at"?: string | null,"ppjb_signed_by"?: string | null,"ppjb_signed_path"?: string | null,"ppjb_status"?: Database["public"]['Enums']["spr_status"],"project_id"?: string,"spr_approved_at"?: string | null,"spr_meterai_serial"?: string | null,"spr_number"?: string | null,"spr_signed_at"?: string | null,"spr_signed_by"?: string | null,"spr_signed_path"?: string | null,"spr_status"?: Database["public"]['Enums']["spr_status"],"status"?: Database["public"]['Enums']["deal_status"],"unit_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -778,6 +778,12 @@ isOneToOne: false
     },{
       foreignKeyName: "deals_marketing_id_fkey"
       columns: ["marketing_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deals_ppjb_signed_by_fkey"
+      columns: ["ppjb_signed_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -1468,7 +1474,8 @@ isOneToOne: false
                   Update: {
                     "created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "ppjb_requests_deal_id_fkey"
       columns: ["deal_id"]
 isOneToOne: false
@@ -1486,7 +1493,8 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "activated_at": string | null,"avatar_path": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"email": string,"full_name": string,"id": string,"invited_at": string | null,"invited_by": string | null,"is_active": boolean,"last_seen_at": string | null,"needs_password": boolean,"phone": string | null,"updated_at": string
@@ -1700,15 +1708,15 @@ isOneToOne: false
     }
                   ]
                 },"sales_settings": {
-                  Row: {"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,
-                    "cash_keras_days": number,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
+                  Row: {
+                    "cash_keras_days": number,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
-                  Insert: {"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,
-                    "cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Insert: {
+                    "cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
-                  Update: {"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,
-                    "cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Update: {
+                    "cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -2070,18 +2078,6 @@ isOneToOne: false
             "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
-"decide_ppjb":
-{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"ppjb_request_details":
-{ Args: { "p_ids": string[] }; Returns: { "buyer_name": string,"created_at": string,"deal_code": string,"deal_id": string,"final_price": number,"id": string,"payment_method": Database["public"]['Enums']["payment_method"],"project_name": string,"requested_by_name": string,"spr_number": string,"unit_code": string }[]
-                           },
-"record_ppjb_signed":
-{ Args: { "p_deal": string,"p_meterai_serial": string,"p_path": string }; Returns: undefined
-                           },
-"request_ppjb":
-{ Args: { "p_deal": string }; Returns: string
-                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -2163,6 +2159,9 @@ isOneToOne: false
 "decide_attendance_exception":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
+"decide_ppjb":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
 "decide_spr":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
@@ -2235,6 +2234,11 @@ isOneToOne: false
 "payment_due_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"ppjb_request_details":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "buyer_name": string,"created_at": string,"deal_code": string,"deal_id": string,"final_price": number,"id": string,"payment_method": Database["public"]['Enums']["payment_method"],"project_name": string,"requested_by_name": string,"spr_number": string,"unit_code": string
+            }[]
+                           },
 "price_agent_commission":
 { Args: { "p_commission": string,"p_sale_price": number,"p_unit_code"?: string }; Returns: number
                            },
@@ -2243,6 +2247,9 @@ isOneToOne: false
                            },
 "reassign_lead":
 { Args: { "p_lead": string,"p_to"?: string }; Returns: undefined
+                           },
+"record_ppjb_signed":
+{ Args: { "p_deal": string,"p_meterai_serial": string,"p_path": string }; Returns: undefined
                            },
 "record_spr_signed":
 { Args: { "p_deal": string,"p_meterai_serial": string,"p_path": string }; Returns: undefined
@@ -2266,6 +2273,9 @@ isOneToOne: false
                            },
 "request_clock_out_correction":
 { Args: { "p_clock_out_at": string,"p_reason": string,"p_record": string }; Returns: string
+                           },
+"request_ppjb":
+{ Args: { "p_deal": string }; Returns: string
                            },
 "request_spr":
 { Args: { "p_address": string,"p_birth_date"?: string,"p_birth_place"?: string,"p_deal": string,"p_email"?: string,"p_full_name": string,"p_nik": string,"p_occupation"?: string }; Returns: string
