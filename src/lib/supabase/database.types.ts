@@ -1563,7 +1563,9 @@ isOneToOne: false
             }[]
                            },
 "agent_lead_names":
-{ Args: { "p_leads": string[] }; Returns: { "full_name": string,"id": string,"marketing_name": string | null,"stage": Database["public"]['Enums']["lead_stage"] }[]
+{ Args: { "p_leads": (string)[] }; Returns: {
+              "full_name": string,"id": string,"marketing_name": string,"stage": Database["public"]['Enums']["lead_stage"]
+            }[]
                            },
 "approve_commission_payout":
 { Args: { "p_payout": string }; Returns: undefined

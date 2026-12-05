@@ -454,7 +454,8 @@ test.describe("Klaim konsumen agen", () => {
     await expect(
       agentPage
         .getByRole("listitem", { name: `Konsumen Klaim Booking ${tag}` })
-        .getByText("Closing", { exact: true }),
+        .getByText("Closing", { exact: true })
+        .first(),
     ).toBeVisible();
     await agentPage.getByRole("link", { name: /Notifikasi, 1 belum dibaca/ }).click();
     await expect(agentPage.getByText(`Klaim Booking ${tag} sudah booking`)).toBeVisible();
