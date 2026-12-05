@@ -37,7 +37,7 @@ Booking sampai akad
 - [x] Jadwal pembayaran otomatis sesuai metode bayar, tagihan ke konsumen (lihat [keuangan-akuntansi.md](keuangan-akuntansi.md))
 - [ ] PPJB PDF
 - [ ] Proses KPR per bank: berkas, BI checking atau SLIK, appraisal, SP3K, akad kredit, pencairan bertahap dan retensi
-- [ ] Berkas konsumen di bucket privat (KTP, KK, NPWP, slip gaji, rekening koran) dengan signed URL
+- [x] Berkas konsumen di bucket privat (KTP, KK, NPWP, slip gaji, rekening koran) dengan signed URL
 - [ ] Akad jual beli, AJB, serah terima kunci dengan BAST PDF (lihat [legal-sertifikat.md](legal-sertifikat.md))
 - [ ] Pembatalan: aturan refund dan penalti, persetujuan, unit kembali tersedia
 - [ ] Pindah unit dan alih nama pembeli dengan persetujuan dan dokumen

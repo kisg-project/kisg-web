@@ -3,6 +3,7 @@
 import { useAction } from "next-safe-action/hooks";
 import {
   ArrowRight01Icon,
+  Cancel01Icon,
   Location01Icon,
   FingerPrintIcon,
   CheckmarkCircle02Icon,
@@ -52,6 +53,7 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   tagihan_jatuh_tempo: { icon: Clock01Icon, tone: "bg-warning-100 text-warning-800" },
   pembayaran_perlu_verifikasi: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
   pembayaran_diverifikasi: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
+  berkas_konsumen_ditolak: { icon: Cancel01Icon, tone: "bg-danger-100 text-danger-700" },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {

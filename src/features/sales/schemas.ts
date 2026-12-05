@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PAYMENT_METHODS } from "@/config/sales";
+import { CUSTOMER_DOCUMENT_KINDS, PAYMENT_METHODS } from "@/config/sales";
 
 export const bookUnitSchema = z.object({
   unitId: z.uuid(),
@@ -192,3 +192,44 @@ export const paymentRulesSchema = z.object({
     .max(120, "Maksimal 120 bulan."),
 });
 export type PaymentRulesInput = z.input<typeof paymentRulesSchema>;
+
+export const DOCUMENT_MAX_BYTES = 5 * 1024 * 1024;
+export const DOCUMENT_TYPES = ["application/pdf", "image/webp", "image/jpeg"] as const;
+
+export const customerDocumentSchema = z
+  .object({
+    leadId: z.uuid(),
+    kind: z.enum(CUSTOMER_DOCUMENT_KINDS, "Pilih jenis berkas."),
+    path: z.string().min(1).max(300),
+    mimeType: z.enum(DOCUMENT_TYPES),
+    size: z.number().int().min(1).max(DOCUMENT_MAX_BYTES, "Ukuran berkas maksimal 5 MB."),
+    note: z
+      .string()
+      .trim()
+      .max(200, "Keterangan maksimal 200 karakter.")
+      .nullish()
+      .transform((value) => value || null),
+  })
+  .refine((value) => value.kind !== "lainnya" || Boolean(value.note), {
+    path: ["note"],
+    message: "Tulis nama berkas untuk jenis lainnya.",
+  });
+export type CustomerDocumentInput = z.input<typeof customerDocumentSchema>;
+
+export const reviewDocumentSchema = z
+  .object({
+    documentId: z.uuid(),
+    valid: z.boolean(),
+    note: z
+      .string()
+      .trim()
+      .max(300, "Alasan maksimal 300 karakter.")
+      .nullish()
+      .transform((value) => value || null),
+  })
+  .refine((value) => value.valid || (value.note?.length ?? 0) >= 5, {
+    path: ["note"],
+    message: "Tulis alasan penolakan, minimal 5 huruf.",
+  });
+
+export const removeDocumentSchema = z.object({ documentId: z.uuid() });

@@ -1,6 +1,11 @@
 "use server";
 
-import { BOOKING_FINANCE_ROLES, BOOKING_MANAGER_ROLES, BOOKING_ROLES } from "@/config/sales";
+import {
+  BOOKING_FINANCE_ROLES,
+  BOOKING_MANAGER_ROLES,
+  BOOKING_ROLES,
+  CUSTOMER_DOCUMENT_REVIEW_ROLES,
+} from "@/config/sales";
 import { openApprovalAssignees } from "@/features/approvals/server";
 import { notify } from "@/features/notifications/server";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
@@ -8,7 +13,10 @@ import {
   bookingProofSchema,
   bookUnitSchema,
   cancelBookingSchema,
+  customerDocumentSchema,
   customerPaymentSchema,
+  removeDocumentSchema,
+  reviewDocumentSchema,
   paymentRulesSchema,
   scheduleSchema,
   verifyPaymentSchema,
@@ -181,4 +189,41 @@ export const savePaymentRulesAction = roleActionClient(["owner"])
       .eq("id", true);
     if (error) throw new Error(`Aturan pembayaran gagal disimpan: ${error.message}`);
     return { saved: true };
+  });
+
+export const addCustomerDocumentAction = salesClient
+  .inputSchema(customerDocumentSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("add_customer_document", {
+      p_lead: parsedInput.leadId,
+      p_kind: parsedInput.kind,
+      p_path: parsedInput.path,
+      p_mime: parsedInput.mimeType,
+      p_size: parsedInput.size,
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+    });
+    if (error) throw rpcError(error, "Berkas gagal disimpan");
+    return { documentId: data };
+  });
+
+export const reviewCustomerDocumentAction = roleActionClient(CUSTOMER_DOCUMENT_REVIEW_ROLES)
+  .inputSchema(reviewDocumentSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("review_customer_document", {
+      p_document: parsedInput.documentId,
+      p_valid: parsedInput.valid,
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+    });
+    if (error) throw rpcError(error, "Pemeriksaan berkas gagal");
+    return { valid: parsedInput.valid };
+  });
+
+export const removeCustomerDocumentAction = salesClient
+  .inputSchema(removeDocumentSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("remove_customer_document", {
+      p_document: parsedInput.documentId,
+    });
+    if (error) throw rpcError(error, "Berkas gagal dihapus");
+    return { removed: true };
   });
