@@ -25,6 +25,7 @@ const TABLES = [
   "deals",
   "payment_schedules",
   "customer_payments",
+  "customer_documents",
   "agents",
   "agent_settings",
   "agent_claims",

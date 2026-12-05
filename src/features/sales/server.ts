@@ -1,7 +1,9 @@
 import "server-only";
-export { PROOF_MAX_BYTES } from "./schemas";
+export { DOCUMENT_MAX_BYTES, PROOF_MAX_BYTES } from "./schemas";
 export {
   bookingProofUrl,
+  customerDocumentUrl,
+  listCustomerDocuments,
   getDealDetail,
   getPaymentRules,
   paymentProofUrl,

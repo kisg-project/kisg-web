@@ -6,9 +6,10 @@ import { PageHeader } from "@/components/shared/page-header";
 import { CRM_MANAGER_ROLES, LEAD_SOURCE_LABEL } from "@/config/crm";
 import { CLAIM_STATUS_META } from "@/features/agents";
 import { claimForLead } from "@/features/agents/server";
-import { BOOKING_FEE_STATUS_META } from "@/config/sales";
+import { BOOKING_FEE_STATUS_META, REQUIRED_CUSTOMER_DOCUMENTS } from "@/config/sales";
 import { requirePortalUser } from "@/features/auth";
-import { listDeals } from "@/features/sales/server";
+import { CustomerDocuments } from "@/features/sales";
+import { listCustomerDocuments, listDeals } from "@/features/sales/server";
 import { AttachCodeDialog, REFERRAL_MANAGER_ROLES, REWARD_STATUS_META } from "@/features/referrals";
 import { getReferralSettings, referralForLead } from "@/features/referrals/server";
 import {
@@ -62,6 +63,7 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
     merges,
     candidates,
     deals,
+    documents,
   ] = await Promise.all([
     manager ? listAssignableMarketing() : Promise.resolve([]),
     listWaTemplates(),
@@ -72,7 +74,9 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
     manager ? listMerges(lead.id) : Promise.resolve([]),
     manager ? listLeads(300) : Promise.resolve([]),
     listDeals(lead.id),
+    listCustomerDocuments(lead.id),
   ]);
+  const openDeal = deals.find((deal) => deal.status !== "batal");
   const canAttachReferral =
     referralSettings.enabled &&
     !referral &&
@@ -230,6 +234,15 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
 
         <div className="grid content-start gap-4">
           <LeadAgenda leadId={lead.id} appointments={lead.appointments} tasks={lead.tasks} />
+          <CustomerDocuments
+            leadId={lead.id}
+            documents={documents}
+            required={REQUIRED_CUSTOMER_DOCUMENTS[openDeal?.paymentMethod ?? "umum"]}
+            userId={user.id}
+            canUpload={manager || lead.ownerId === user.id}
+            canReview={manager}
+            canManage={manager}
+          />
           <section
             aria-labelledby="lead-riwayat"
             className="grid content-start gap-3 rounded-xl border border-(--line-strong) bg-card p-4"

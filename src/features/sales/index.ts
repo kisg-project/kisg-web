@@ -10,6 +10,7 @@ export {
   ScheduleDialog,
   VerifyPaymentButtons,
 } from "./components/payment-dialogs";
+export { CustomerDocuments } from "./components/customer-documents";
 export { SprCard } from "./components/spr-card";
 export {
   SprPdfButton,
@@ -19,6 +20,7 @@ export {
 } from "./components/spr-dialogs";
 export { SPR_STATUS_META, type SprStatus } from "./schemas";
 export type {
+  CustomerDocument,
   CustomerPayment,
   Deal,
   DealDetail,

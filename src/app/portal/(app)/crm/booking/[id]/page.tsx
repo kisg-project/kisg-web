@@ -17,15 +17,17 @@ import {
   DEAL_STATUS_LABEL,
   INSTALLMENT_STATUS_META,
   PAYMENT_METHOD_LABEL,
+  REQUIRED_CUSTOMER_DOCUMENTS,
 } from "@/config/sales";
 import { requirePortalUser } from "@/features/auth";
 import {
+  CustomerDocuments,
   CustomerPaymentDialog,
   SPR_STATUS_META,
   ScheduleDialog,
   VerifyPaymentButtons,
 } from "@/features/sales";
-import { getDealDetail } from "@/features/sales/server";
+import { getDealDetail, listCustomerDocuments } from "@/features/sales/server";
 import { todayWib } from "@/features/attendance";
 import { formatDateWIB, formatPhoneDisplay, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -47,6 +49,7 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
   const detail = await getDealDetail(id);
   if (!detail) notFound();
   const { deal, spr, schedule, payments, rules } = detail;
+  const documents = await listCustomerDocuments(deal.leadId);
   const manager = user.roles.some((role) =>
     (BOOKING_MANAGER_ROLES as readonly string[]).includes(role),
   );
@@ -252,6 +255,15 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
           </ul>
         </section>
       ) : null}
+      <CustomerDocuments
+        leadId={deal.leadId}
+        documents={documents}
+        required={REQUIRED_CUSTOMER_DOCUMENTS[deal.paymentMethod]}
+        userId={user.id}
+        canUpload={(mine || manager) && deal.status !== "batal"}
+        canReview={manager || finance}
+        canManage={manager}
+      />
     </div>
   );
 }
