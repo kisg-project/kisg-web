@@ -10,7 +10,6 @@ function todayWib(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 }
 
-/** Owner baru per test: rate limit tanda tangan dihitung per akun, jadi test paralel tidak saling ganggu. */
 async function loginOwner(page: Page): Promise<TestUser> {
   const owner = await createPortalUser({ role: "owner", prefix: "owner-hadir" });
   await adminClient()
@@ -80,7 +79,6 @@ test.describe("Kehadiran owner", () => {
       "Tepat waktu",
     );
     await attendance.getByRole("button", { name: "Lihat tabel" }).click();
-    // Grafik dimulai dari hari pertama ada absensi: minimal header dan satu hari.
     const rows = attendance.getByRole("table").getByRole("row");
     await expect(rows.nth(1)).toBeVisible();
     expect(await rows.count()).toBeLessThanOrEqual(15);
@@ -89,6 +87,7 @@ test.describe("Kehadiran owner", () => {
     await page.getByRole("link", { name: "Buka rekap kehadiran" }).click();
     await expect(page).toHaveURL("/portal/owner/absensi");
     await expect(page.getByRole("heading", { level: 1, name: "Kehadiran" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Ringkasan kehadiran" })).toContainText("Libur");
     const card = page
       .getByRole("list", { name: "Kehadiran karyawan" })
       .getByRole("listitem")
@@ -96,9 +95,14 @@ test.describe("Kehadiran owner", () => {
         hasText: employee.fullName,
       });
     await expect(card.getByText("Terlambat 12 menit")).toBeVisible();
-    await card.getByText("Rencana kegiatan").click();
-    await expect(card.getByText("Cek progres pengecoran blok A")).toBeVisible();
+    await expect(card.getByText("Cek progres pengecoran blok A")).toHaveCount(0);
+    await card.getByRole("button", { name: `Lihat detail ${employee.fullName}` }).click();
+    const detail = page.getByRole("dialog", { name: employee.fullName });
+    await expect(detail.getByText("Cek progres pengecoran blok A")).toBeVisible();
+    await expect(detail.getByText("Belum diisi.")).toBeVisible();
     await expectNoA11yViolations(page);
+    await detail.getByRole("button", { name: "Tutup" }).click();
+    await expect(detail).toBeHidden();
     await expectResponsive(page);
   });
 
@@ -122,7 +126,6 @@ test.describe("Kehadiran owner", () => {
     await expect(dialog.getByText(employee.fullName)).toBeVisible();
     await expectNoA11yViolations(page);
 
-    // Password salah: ditolak, tidak ada yang berubah.
     await dialog.getByLabel("Password akun Anda", { exact: true }).fill("PasswordSalah2026");
     await dialog.getByRole("button", { name: "Setujui" }).click();
     await expect(dialog.getByRole("alert")).toHaveText(
@@ -175,7 +178,11 @@ test.describe("Kehadiran owner", () => {
     expect(stamp?.verify_code).toMatch(/^[0-9a-f]{64}$/);
 
     const decidedList = page.getByRole("list", { name: "Pengajuan diputuskan" });
-    await expect(decidedList.getByText(employee.fullName, { exact: false })).toBeVisible();
+    await decidedList.getByRole("button", { name: `Lihat detail ${employee.fullName}` }).click();
+    const decidedDialog = page.getByRole("dialog", { name: `Clock in ${employee.fullName}` });
+    await expect(decidedDialog.getByText(reason)).toBeVisible();
+    await expect(decidedDialog.getByRole("link", { name: "Verifikasi" })).toBeVisible();
+    await decidedDialog.getByRole("button", { name: "Tutup" }).click();
 
     await page.goto(`/verifikasi/${stamp?.verify_code ?? ""}`);
     await expect(
@@ -187,7 +194,6 @@ test.describe("Kehadiran owner", () => {
     await expect(page.getByText(owner.fullName, { exact: false })).toBeVisible();
     await expectNoA11yViolations(page);
 
-    // Isi dokumen diubah setelah disetujui: verifikasi menyatakan tidak cocok.
     await adminClient()
       .from("attendance_exceptions")
       .update({ reason: `${reason} Diubah.` })
@@ -235,7 +241,6 @@ test.describe("Kehadiran owner", () => {
   });
 
   test("kode verifikasi tidak dikenal: halaman tidak ditemukan", async ({ page }) => {
-    // Halaman di-stream, jadi status HTTP tetap 200. Yang dicek isi halamannya.
     await page.goto(`/verifikasi/${"0".repeat(64)}`);
     await expect(
       page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan" }),

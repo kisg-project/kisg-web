@@ -4,6 +4,7 @@ import {
   Alert02Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
+  Calendar03Icon,
   ClipboardCheckIcon,
   File01Icon,
   Location01Icon,
@@ -14,6 +15,7 @@ import {
   UserRemove01Icon,
 } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/shared/avatar";
+import { DetailCard, DetailRows, DetailSection } from "@/components/shared/detail-card";
 import { Icon, type AppIcon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard, StatStrip } from "@/components/shared/stat-card";
@@ -102,117 +104,118 @@ function ReportBlock({
   icon: AppIcon;
   report: OverviewEmployee["rencana"];
 }) {
-  if (!report) {
-    return (
-      <p className="flex min-h-9 items-center gap-2 rounded-lg border border-dashed border-(--line-soft) px-2.5 text-xs text-muted-foreground">
-        <Icon icon={icon} className="size-4" />
-        {title}: belum diisi
-      </p>
-    );
-  }
   return (
-    <details className="group rounded-lg border border-(--line-soft) bg-(--band-soft) px-2.5 py-1">
-      <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 text-xs font-semibold">
-        <Icon icon={icon} className="size-4 text-primary" />
-        {title}
-        <span className="font-normal text-subtle-foreground tabular">
-          {formatTimeWIB(report.updatedAt)}
-        </span>
-      </summary>
-      <p className="mt-1 mb-1.5 text-xs whitespace-pre-line">{report.content}</p>
-      {report.attachments.length > 0 ? (
-        <ul aria-label={`Lampiran ${title.toLowerCase()}`} className="mt-3 flex flex-wrap gap-2">
-          {report.attachments.map((item) =>
-            item.url ? (
-              <li key={item.url}>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-3 text-sm font-semibold hover:bg-accent"
-                >
-                  <Icon icon={File01Icon} className="size-4" />
-                  {item.name}
-                </a>
-              </li>
-            ) : null,
-          )}
-        </ul>
-      ) : null}
-    </details>
+    <DetailSection title={title}>
+      {report ? (
+        <div className="grid gap-2 rounded-lg border border-(--line-soft) bg-(--band-soft) p-3">
+          <p className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+            <Icon icon={icon} className="size-4 text-primary" />
+            Diisi {formatTimeWIB(report.updatedAt)}
+          </p>
+          <p className="text-[0.8125rem] whitespace-pre-line">{report.content}</p>
+          {report.attachments.length > 0 ? (
+            <ul aria-label={`Lampiran ${title.toLowerCase()}`} className="flex flex-wrap gap-2">
+              {report.attachments.map((item) =>
+                item.url ? (
+                  <li key={item.url}>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-3 text-sm font-semibold hover:bg-accent"
+                    >
+                      <Icon icon={File01Icon} className="size-4" />
+                      {item.name}
+                    </a>
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          ) : null}
+        </div>
+      ) : (
+        <p className="text-[0.8125rem] text-muted-foreground">Belum diisi.</p>
+      )}
+    </DetailSection>
   );
 }
 
-const ROW = "lg:grid-cols-[minmax(0,2fr)_6rem_6rem_minmax(0,1.6fr)]";
-
-function EmployeeRow({ employee }: { employee: OverviewEmployee }) {
+function needsAttention(employee: OverviewEmployee): boolean {
   const day = employee.day;
+  if (!day) return employee.scheduled;
+  return day.lateMinutes > 0 || day.outside || (day.forgotClockOut && !day.clockOutAt);
+}
+
+function MainStatus({ employee }: { employee: OverviewEmployee }) {
+  const day = employee.day;
+  if (!day) return <Chip tone="muted">Belum absen</Chip>;
+  if (day.lateMinutes > 0)
+    return <Chip tone="warning">{`Terlambat ${String(day.lateMinutes)} menit`}</Chip>;
+  return <Chip tone="success">Tepat waktu</Chip>;
+}
+
+function EmployeeCard({ employee }: { employee: OverviewEmployee }) {
+  const day = employee.day;
+  const flags = day
+    ? [
+        day.earlyMinutes > 0 ? `Pulang awal ${String(day.earlyMinutes)} menit` : null,
+        day.outside ? "Di luar lokasi" : null,
+        day.movedLocation ? "Pindah lokasi" : null,
+        day.clockInFlexible || day.clockOutFlexible ? "Lokasi fleksibel" : null,
+        day.delayed ? "Terkirim tertunda" : null,
+        !day.colorChecked ? "Tanpa cek warna" : null,
+        day.corrected ? "Jam pulang dikoreksi" : null,
+        day.faceScore !== null ? `Wajah cocok ${String(Math.round(day.faceScore * 100))}%` : null,
+        day.forgotClockOut && !day.clockOutAt ? "Lupa clock out" : null,
+        !employee.scheduled ? "Masuk di hari libur" : null,
+      ].filter((item): item is string => item !== null)
+    : [];
   return (
-    <li className={cn("grid gap-x-4 gap-y-2 px-4 py-3", ROW)}>
-      <div className="flex min-w-0 items-center gap-3">
-        <Selfie src={day?.selfieIn ?? null} name={employee.name} />
-        <div className="min-w-0">
-          <p className="truncate text-[0.8125rem] font-semibold">{employee.name}</p>
-          <p className="truncate text-xs text-muted-foreground tabular-nums">
-            {day ? (
-              <>
-                <span className="lg:hidden">
-                  {formatTimeWIB(day.clockInAt)} sampai{" "}
-                  {day.clockOutAt ? formatTimeWIB(day.clockOutAt) : "belum clock out"}
-                </span>
-                <span className="hidden lg:inline">
-                  {day.clockInLocation ?? day.clockInArea ?? "Lokasi fleksibel"}
-                </span>
-              </>
-            ) : (
-              "Belum ada catatan"
-            )}
-          </p>
-        </div>
-      </div>
-      <span className="hidden self-center text-center text-xs tabular-nums lg:block">
-        {day ? formatTimeWIB(day.clockInAt) : "-"}
-      </span>
-      <span className="hidden self-center text-center text-xs tabular-nums lg:block">
-        {day?.clockOutAt ? formatTimeWIB(day.clockOutAt) : "-"}
-      </span>
-      <div className="flex flex-wrap content-center gap-1.5 lg:justify-center">
-        {!day ? <Chip tone="muted">Belum absen</Chip> : null}
-        {day && day.lateMinutes === 0 ? <Chip tone="success">Tepat waktu</Chip> : null}
-        {day && day.lateMinutes > 0 ? (
-          <Chip tone="warning">{`Terlambat ${String(day.lateMinutes)} menit`}</Chip>
-        ) : null}
-        {day && day.earlyMinutes > 0 ? (
-          <Chip tone="warning">{`Pulang awal ${String(day.earlyMinutes)} menit`}</Chip>
-        ) : null}
-        {day?.outside ? <Chip tone="primary">Di luar lokasi</Chip> : null}
-        {day?.movedLocation ? <Chip tone="primary">Pindah lokasi</Chip> : null}
-        {day && (day.clockInFlexible || day.clockOutFlexible) ? (
-          <Chip tone="primary">Lokasi fleksibel</Chip>
-        ) : null}
-        {day?.delayed ? <Chip tone="warning">Terkirim tertunda</Chip> : null}
-        {day && !day.colorChecked ? <Chip tone="warning">Tanpa cek warna</Chip> : null}
-        {day?.corrected ? <Chip tone="primary">Jam pulang dikoreksi</Chip> : null}
-        {day && day.faceScore !== null ? (
-          <Chip tone="primary">{`Wajah cocok ${String(Math.round(day.faceScore * 100))}%`}</Chip>
-        ) : null}
-        {day?.forgotClockOut && !day.clockOutAt ? <Chip tone="warning">Lupa clock out</Chip> : null}
-      </div>
+    <DetailCard
+      title={employee.name}
+      meta={
+        day
+          ? `${formatTimeWIB(day.clockInAt)} sampai ${day.clockOutAt ? formatTimeWIB(day.clockOutAt) : "belum pulang"}`
+          : "Jadwal masuk hari ini"
+      }
+      leading={<Selfie src={day?.selfieIn ?? null} name={employee.name} />}
+      status={<MainStatus employee={employee} />}
+      dialogTitle={employee.name}
+      dialogDescription={day ? "Detail kehadiran hari ini." : "Belum ada absen hari ini."}
+      dialogIcon={UserCheck01Icon}
+    >
       {day ? (
-        <div className="lg:col-span-4">
-          <ClockPlaces day={day} />
-        </div>
-      ) : null}
-      {day ? (
-        <div className="grid gap-2 sm:grid-cols-2 lg:col-span-4">
+        <>
+          <DetailRows
+            rows={[
+              ["Masuk", formatTimeWIB(day.clockInAt)],
+              ["Pulang", day.clockOutAt ? formatTimeWIB(day.clockOutAt) : "Belum clock out"],
+              ["Status", <MainStatus key="status" employee={employee} />],
+            ]}
+          />
+          {flags.length > 0 ? (
+            <ul aria-label="Catatan kehadiran" className="flex flex-wrap gap-1.5">
+              {flags.map((flag) => (
+                <li key={flag}>
+                  <Chip tone="primary">{flag}</Chip>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <DetailSection title="Lokasi">
+            <ClockPlaces day={day} />
+          </DetailSection>
           <ReportBlock title="Rencana kegiatan" icon={Task01Icon} report={employee.rencana} />
           <ReportBlock title="Hasil kerja" icon={ClipboardCheckIcon} report={employee.hasil} />
-        </div>
-      ) : null}
-    </li>
+        </>
+      ) : (
+        <p className="text-[0.8125rem] text-muted-foreground">
+          Karyawan ini dijadwalkan masuk hari ini tapi belum clock in.
+        </p>
+      )}
+    </DetailCard>
   );
 }
-
 export default async function OwnerAttendancePage({
   searchParams,
 }: PageProps<"/portal/owner/absensi">) {
@@ -225,6 +228,9 @@ export default async function OwnerAttendancePage({
     getFaceStatus(),
   ]);
   const { summary } = overview;
+  const visible = overview.employees
+    .filter((employee) => employee.scheduled || employee.day)
+    .sort((a, b) => Number(needsAttention(b)) - Number(needsAttention(a)));
   const shortDate = new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "short",
@@ -277,7 +283,6 @@ export default async function OwnerAttendancePage({
           </nav>
         }
       />
-
       <StatStrip aria-label="Ringkasan kehadiran" role="group">
         <StatCard
           icon={UserGroupIcon}
@@ -298,8 +303,8 @@ export default async function OwnerAttendancePage({
           label="Belum absen"
           value={String(summary.absent)}
         />
+        <StatCard icon={Calendar03Icon} tone="violet" label="Libur" value={String(summary.off)} />
       </StatStrip>
-
       <section aria-labelledby="menunggu" className="grid gap-3">
         <h2 id="menunggu" className="flex items-center gap-2 text-base font-semibold">
           <Icon icon={Location01Icon} className="size-5" />
@@ -328,53 +333,68 @@ export default async function OwnerAttendancePage({
           </ul>
         )}
       </section>
-
       {overview.decided.length > 0 ? (
         <section aria-labelledby="diputuskan" className="grid gap-3">
           <h2 id="diputuskan" className="flex items-center gap-2 text-base font-semibold">
             <Icon icon={SecurityCheckIcon} className="size-5" />
             Sudah diputuskan
           </h2>
-          <ul aria-label="Pengajuan diputuskan" className="grid gap-2">
-            {overview.decided.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-2 app-card p-4"
-              >
-                <span className="min-w-0 text-sm">
-                  <span className="block font-semibold">
-                    {item.userName}, {item.kind === "masuk" ? "clock in" : "clock out"}
-                  </span>
-                  <span className="block text-subtle-foreground">
-                    {APPROVAL_DECISION_LABEL[item.status === "ditolak" ? "ditolak" : "disetujui"]}{" "}
-                    oleh {item.signerName ?? "penyetuju"}
-                    {item.decidedAt ? ` pukul ${formatTimeWIB(item.decidedAt)}` : ""}
-                    {item.decisionNote ? `. Catatan: ${item.decisionNote}` : ""}
-                  </span>
-                </span>
-                {item.verifyCode ? (
-                  <a
-                    href={new URL(
-                      verificationPath(item.verifyCode),
-                      env.NEXT_PUBLIC_SITE_URL,
-                    ).toString()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-primary-50"
-                  >
-                    <Icon icon={SecurityCheckIcon} className="size-4" />
-                    Verifikasi
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <ul aria-label="Pengajuan diputuskan" className="grid gap-2 lg:grid-cols-2">
+            {overview.decided.map((item) => {
+              const decision =
+                APPROVAL_DECISION_LABEL[item.status === "ditolak" ? "ditolak" : "disetujui"];
+              const kind = item.kind === "masuk" ? "Clock in" : "Clock out";
+              return (
+                <DetailCard
+                  key={item.id}
+                  title={item.userName}
+                  meta={`${kind} ${formatTimeWIB(item.requestedAt)}`}
+                  leading={<Avatar src={null} name={item.userName} className="size-9" />}
+                  status={
+                    <Chip tone={item.status === "ditolak" ? "warning" : "success"}>{decision}</Chip>
+                  }
+                  dialogTitle={`${kind} ${item.userName}`}
+                  dialogDescription={
+                    item.cause === "wajah_tidak_cocok" ? "Wajah tidak cocok." : "Di luar lokasi."
+                  }
+                  dialogIcon={SecurityCheckIcon}
+                  actions={
+                    item.verifyCode ? (
+                      <a
+                        href={new URL(
+                          verificationPath(item.verifyCode),
+                          env.NEXT_PUBLIC_SITE_URL,
+                        ).toString()}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-(--line-strong) px-4 text-sm font-semibold text-primary hover:bg-primary-50 sm:flex-none"
+                      >
+                        <Icon icon={SecurityCheckIcon} className="size-4" />
+                        Verifikasi
+                      </a>
+                    ) : null
+                  }
+                >
+                  <DetailRows
+                    rows={[
+                      ["Diajukan", formatTimeWIB(item.requestedAt)],
+                      ["Lokasi terdekat", item.nearestName ?? "Tidak diketahui"],
+                      ["Alasan", item.reason],
+                      ["Keputusan", decision],
+                      ["Oleh", item.signerName ?? "Penyetuju"],
+                      ["Diputuskan", item.decidedAt ? formatTimeWIB(item.decidedAt) : "-"],
+                      ["Catatan", item.decisionNote ?? "-"],
+                    ]}
+                  />
+                </DetailCard>
+              );
+            })}
+          </ul>{" "}
         </section>
       ) : null}
-
       <section aria-labelledby="karyawan" className="grid gap-3">
         <h2 id="karyawan" className="text-sm font-semibold">
-          Karyawan
+          Karyawan hari ini
         </h2>
         {overview.employees.length === 0 ? (
           <EmptyState
@@ -389,28 +409,19 @@ export default async function OwnerAttendancePage({
               </Link>
             }
           />
+        ) : visible.length === 0 ? (
+          <EmptyState
+            title="Semua karyawan libur"
+            description="Tidak ada jadwal masuk di tanggal ini."
+          />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-(--line-strong) bg-card">
-            <div
-              aria-hidden="true"
-              className={cn(
-                "hidden items-center gap-4 border-b border-(--line-strong) bg-(--band-soft) px-4 py-2.5 text-xs font-medium text-neutral-700 lg:grid dark:text-neutral-300",
-                ROW,
-              )}
-            >
-              <span>Karyawan</span>
-              <span className="text-center">Masuk</span>
-              <span className="text-center">Pulang</span>
-              <span className="text-center">Status</span>
-            </div>
-            <ul aria-label="Kehadiran karyawan" className="divide-y divide-(--line-soft)">
-              {overview.employees.map((employee) => (
-                <EmployeeRow key={employee.id} employee={employee} />
-              ))}
-            </ul>
-          </div>
+          <ul aria-label="Kehadiran karyawan" className="grid gap-2 lg:grid-cols-2">
+            {visible.map((employee) => (
+              <EmployeeCard key={employee.id} employee={employee} />
+            ))}
+          </ul>
         )}
-      </section>
+      </section>{" "}
     </div>
   );
 }

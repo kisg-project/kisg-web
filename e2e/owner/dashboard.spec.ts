@@ -41,18 +41,14 @@ test.describe("Dashboard direktur utama", () => {
 
     await expect(page.getByRole("region", { name: "Persetujuan" })).toBeVisible();
 
-    const table = page.getByRole("region", { name: "Kehadiran karyawan" });
-    const search = table.getByRole("searchbox", { name: "Cari karyawan" }).first();
-    await search.fill(employee.fullName);
-    const row = table
-      .getByRole("list", { name: "Tabel kehadiran hari ini" })
+    const attention = page.getByRole("region", { name: "Perlu perhatian" });
+    const row = attention
+      .getByRole("list", { name: "Karyawan perlu perhatian" })
       .getByRole("listitem")
       .filter({ hasText: employee.fullName });
     await expect(row).toHaveCount(1);
-    await expect(row.getByText("Terlambat")).toBeVisible();
-    await expect(row.getByText("50%")).toBeVisible();
-    await search.fill("nama yang tidak ada");
-    await expect(table.getByText("Karyawan tidak ditemukan")).toBeVisible();
+    await expect(row.getByText("Terlambat", { exact: true })).toBeVisible();
+    await expect(attention.getByRole("searchbox")).toHaveCount(0);
 
     const schedule = page.getByRole("region", { name: "Jadwal" });
     const agenda = schedule.getByRole("list", { name: "Agenda hari ini" });

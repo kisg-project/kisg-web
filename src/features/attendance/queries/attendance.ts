@@ -396,6 +396,7 @@ export interface OverviewEmployee {
     | null;
   rencana: OverviewReport | null;
   hasil: OverviewReport | null;
+  scheduled: boolean;
 }
 
 export interface OverviewException {
@@ -421,7 +422,14 @@ export interface AttendanceOverview {
   employees: OverviewEmployee[];
   pending: OverviewException[];
   decided: OverviewException[];
-  summary: { total: number; present: number; late: number; absent: number; pending: number };
+  summary: {
+    total: number;
+    present: number;
+    late: number;
+    absent: number;
+    off: number;
+    pending: number;
+  };
 }
 
 const SIGNED_URL_SECONDS = 10 * 60;
@@ -469,10 +477,10 @@ async function signedUrls(bucket: string, paths: string[]): Promise<Map<string, 
 
 export async function getAttendanceOverview(date: string): Promise<AttendanceOverview> {
   const supabase = await createSupabaseServerClient();
-  const [people, records, reports, pendingRows, decidedRows] = await Promise.all([
+  const [people, records, reports, pendingRows, decidedRows, schedule] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, full_name, email, user_roles(role)")
+      .select("id, full_name, email, user_roles(role, is_primary)")
       .eq("is_active", true)
       .is("deleted_at", null)
       .order("full_name"),
@@ -498,11 +506,27 @@ export async function getAttendanceOverview(date: string): Promise<AttendanceOve
       .eq("work_date", date)
       .neq("status", "menunggu")
       .order("decided_at", { ascending: false }),
+    supabase.from("work_schedules").select("scope, user_id, role, workdays"),
   ]);
   if (people.error) throw new Error(`Gagal memuat karyawan: ${people.error.message}`);
   if (records.error) throw new Error(`Gagal memuat absensi: ${records.error.message}`);
 
   const staff = people.data.filter((row) => mustAttend(row.user_roles.map((item) => item.role)));
+  const rules: ScheduleRule[] = (schedule.data ?? []).map((row) => ({
+    scope: row.scope,
+    userId: row.user_id,
+    role: row.role,
+    workdays: row.workdays,
+  }));
+  const weekday = isoWeekday(date);
+  const worksToday = (person: (typeof staff)[number]) =>
+    workdaysFor(
+      {
+        id: person.id,
+        roles: person.user_roles.map((item) => ({ role: item.role, isPrimary: item.is_primary })),
+      },
+      rules,
+    ).includes(weekday);
   const recordRows = records.data as unknown as OverviewRecordRow[];
   const reportRows = (reports.data ?? []).map((row) => ({
     ...row,
@@ -588,20 +612,22 @@ export async function getAttendanceOverview(date: string): Promise<AttendanceOve
         : null,
       rencana: toReport(person.id, "rencana"),
       hasil: toReport(person.id, "hasil"),
+      scheduled: worksToday(person),
     };
   });
   const pending = pendingList.map(toException);
-  const present = employees.filter((item) => item.day).length;
+  const expected = employees.filter((item) => item.scheduled);
   return {
     date,
     employees,
     pending,
     decided: decidedList.map(toException),
     summary: {
-      total: employees.length,
-      present,
+      total: expected.length,
+      present: employees.filter((item) => item.day).length,
       late: employees.filter((item) => (item.day?.lateMinutes ?? 0) > 0).length,
-      absent: employees.length - present,
+      absent: expected.filter((item) => !item.day).length,
+      off: employees.filter((item) => !item.scheduled && !item.day).length,
       pending: pending.length,
     },
   };

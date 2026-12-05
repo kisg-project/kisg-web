@@ -41,12 +41,10 @@ export default async function OwnerPage() {
   const rows: AttendanceRow[] = overview.employees.map((employee) => ({
     id: employee.id,
     name: employee.name,
-    location: employee.day?.clockInLocation ?? null,
+    scheduled: employee.scheduled,
     present: Boolean(employee.day),
     late: employee.day?.lateMinutes ?? 0,
     outside: employee.day?.outside ?? false,
-    rencana: Boolean(employee.rencana),
-    hasil: Boolean(employee.hasil),
   }));
   const today = trend.at(-1);
   const present = today ? today.onTime + today.late : 0;
@@ -148,6 +146,7 @@ export default async function OwnerPage() {
               present,
               late: today?.late ?? 0,
               absent: today?.absent ?? 0,
+              off: overview.summary.off,
             }}
           />
           <ApprovalsWidget pending={overview.pending} decided={overview.decided} />
