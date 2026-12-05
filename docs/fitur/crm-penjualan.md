@@ -17,10 +17,8 @@ Lead
 - [x] Detail lead: telepon, WhatsApp, ubah tahap, catat aktivitas, riwayat
 - [x] Notifikasi lead baru ke marketing atau manajer
 - [x] Kuota dan bobot per marketing, sakelar "menerima lead", libur atau cuti otomatis keluar dari giliran (`/portal/crm/distribusi`, sakelar di CRM marketing, jadwal tidak di kantor dan hari libur jadwal kerja ikut dicek di `pick_marketing`)
-- [ ] Gabung lead duplikat dan riwayat penggabungan
-- [x] Kanban tahap: seret di desktop, menu di HP, riwayat tahap
 - [x] Gabung lead duplikat dan riwayat penggabungan
-- [ ] Kanban tahap: seret di desktop, menu di HP, riwayat tahap
+- [x] Kanban tahap: seret di desktop, menu di HP, riwayat tahap
 - [ ] Lead dari sumber lain: input manual, walk-in (buku tamu show unit dengan QR), Instagram, WhatsApp, referral, Meta Lead Ads, agen
 - [x] Tag, skor lead (panas, hangat, dingin), alasan batal terstandar (dialog Label lead, filter suhu dan cari tag di daftar, delapan alasan batal dengan keterangan wajib untuk Lainnya)
 - [x] Template pesan WhatsApp per tahap (tautan `wa.me` berisi pesan), aktivitas tercatat otomatis saat diklik (`/portal/crm/template-wa` dikelola manajer, penanda `{nama}`, `{proyek}`, `{marketing}`)
