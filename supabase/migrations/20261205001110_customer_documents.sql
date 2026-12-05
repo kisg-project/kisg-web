@@ -151,7 +151,7 @@ begin
   if not p_valid then
     select * into v_lead from public.leads where id = v_doc.lead_id;
     insert into public.notifications (user_id, kind, title, body, href, dedupe_key)
-    select distinct u, 'berkas_konsumen_ditolak', 'Berkas konsumen ditolak',
+    select distinct u, 'berkas_konsumen_ditolak'::public.notification_kind, 'Berkas konsumen ditolak',
       private.customer_document_label(v_doc.kind) || ' ' || v_lead.full_name || ': ' || btrim(p_note),
       '/portal/crm/' || v_doc.lead_id,
       'berkas-ditolak-' || v_doc.id || '-' || extract(epoch from now())::bigint
