@@ -12,7 +12,7 @@ Piutang konsumen
 - [x] Tagihan dari jadwal pembayaran (booking fee, DP bertahap, cicilan inhouse, pelunasan, pencairan KPR)
 - [ ] Unggah bukti transfer, verifikasi keuangan, kuitansi PDF bermeterai kalau di atas Rp 5 juta
 - [ ] Umur piutang, denda keterlambatan sesuai perjanjian, pengingat jatuh tempo (email dan notifikasi, WhatsApp setelah WAHA)
-- [ ] Pencairan KPR dari bank: bertahap dan retensi
+- [x] Pencairan KPR dari bank: bertahap dan retensi
 - [ ] Pengembalian dana pembatalan dengan persetujuan
 
 Hutang

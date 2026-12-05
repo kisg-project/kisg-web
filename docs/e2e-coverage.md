@@ -411,3 +411,12 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Marketing mengunggah KTP (foto dikompres di bawah 800 KB) dan NPWP (PDF) di detail lead, keuangan menolak KTP dengan alasan (notifikasi ke marketing), owner memvalidasi NPWP, hitungan berkas wajib KPR, axe dan responsif | `crm/berkas-konsumen.spec.ts` | PWA | Ditulis |
 | Marketing lain mendapat 404 saat membuka atau mengunggah berkas lead orang lain, file selain foto atau PDF ditolak, pemilik lead dialihkan ke signed URL | `crm/berkas-konsumen.spec.ts` | PWA | Ditulis |
 | Database jadwal: DP minimal KPR, nominal jadwal KPR, tenor cash bertahap dibatasi, total sama dengan harga, nominal tidak melebihi sisa, jadwal terkunci setelah ada pembayaran, hanya keuangan memverifikasi, pembayaran sebagian | `supabase/tests/database/33_payment_schedules.test.sql` | PWA | Ditulis |
+
+### Proses KPR (`e2e/crm/kpr.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Owner menambah bank mitra (validasi nama dan nomor HP, nomor tersimpan E.164), axe dan responsif | `crm/kpr.spec.ts` | PWA | Ditulis |
+| Marketing mengajukan KPR dari detail booking, owner memajukan tahap sampai SP3K (validasi nomor SP3K) dan akad kredit, riwayat 5 tahap, keuangan mencatat pencairan (validasi plafon), tagihan pencairan berkurang, pembayaran diterima tanpa bukti, notifikasi tahap ke marketing | `crm/kpr.spec.ts` | PWA | Ditulis |
+| Marketing tidak bisa mengubah tahap, booking non KPR tidak menampilkan proses KPR | `crm/kpr.spec.ts` | PWA | Ditulis |
+| Database KPR: hanya booking KPR, pengajuan ganda ditolak, tahap tidak boleh dilompati, SP3K wajib nomor, akad membatalkan bank lain, notifikasi tahap, pencairan butuh jadwal dan tidak melebihi plafon, tagihan lunas dan pengajuan selesai | `supabase/tests/database/35_kpr.test.sql` | PWA | Ditulis |

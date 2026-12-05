@@ -173,3 +173,4 @@ Kunci rahasia tidak pernah ditempel di chat. Owner mengisinya langsung di Vercel
 | Distributor e-Meterai | Belum dipilih, sementara jalur manual (unggah PDF bermeterai) | Perlu | SPR, PPJB |
 
 | Aturan pembayaran konsumen (DP minimal, batas pelunasan cash keras, tenor cash bertahap dan inhouse) | Bawaan 10%, 30 hari, 12 bulan, 36 bulan, diatur owner di Booking, Aturan bayar | Perlu | Jadwal bayar |
+- Daftar bank KPR mitra (nama, cabang, kontak): diisi owner di menu CRM, KPR, Tambah bank. Selama kosong, marketing belum bisa mengajukan KPR.

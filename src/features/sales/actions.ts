@@ -5,6 +5,8 @@ import {
   BOOKING_MANAGER_ROLES,
   BOOKING_ROLES,
   CUSTOMER_DOCUMENT_REVIEW_ROLES,
+  KPR_CREATE_ROLES,
+  KPR_MANAGE_ROLES,
 } from "@/config/sales";
 import { openApprovalAssignees } from "@/features/approvals/server";
 import { notify } from "@/features/notifications/server";
@@ -15,6 +17,10 @@ import {
   cancelBookingSchema,
   customerDocumentSchema,
   customerPaymentSchema,
+  kprAdvanceSchema,
+  kprBankSchema,
+  kprCreateSchema,
+  kprDisburseSchema,
   removeDocumentSchema,
   reviewDocumentSchema,
   paymentRulesSchema,
@@ -226,4 +232,67 @@ export const removeCustomerDocumentAction = salesClient
     });
     if (error) throw rpcError(error, "Berkas gagal dihapus");
     return { removed: true };
+  });
+
+export const saveKprBankAction = roleActionClient(["owner", "admin"])
+  .inputSchema(kprBankSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const row = {
+      name: parsedInput.name,
+      branch: parsedInput.branch,
+      contact_name: parsedInput.contactName,
+      contact_phone: parsedInput.contactPhone,
+      is_active: parsedInput.isActive,
+    };
+    const { error } = parsedInput.id
+      ? await ctx.supabase.from("kpr_banks").update(row).eq("id", parsedInput.id)
+      : await ctx.supabase.from("kpr_banks").insert({ ...row, created_by: ctx.userId });
+    if (error?.code === "23505") throw new ActionError("Bank dengan nama ini sudah ada.");
+    if (error) throw new Error(`Bank gagal disimpan: ${error.message}`);
+    return { saved: true };
+  });
+
+export const createKprAction = roleActionClient(KPR_CREATE_ROLES)
+  .inputSchema(kprCreateSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("kpr_create", {
+      p_deal: parsedInput.dealId,
+      p_bank: parsedInput.bankId,
+      p_amount: parsedInput.amount,
+      p_tenor: parsedInput.tenor,
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+    });
+    if (error) throw rpcError(error, "Pengajuan KPR gagal");
+    return { applicationId: data };
+  });
+
+export const advanceKprAction = roleActionClient(KPR_MANAGE_ROLES)
+  .inputSchema(kprAdvanceSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("kpr_advance", {
+      p_application: parsedInput.applicationId,
+      p_stage: parsedInput.stage,
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+      ...(parsedInput.approvedAmount ? { p_approved_amount: parsedInput.approvedAmount } : {}),
+      ...(parsedInput.sp3kNumber ? { p_sp3k_number: parsedInput.sp3kNumber } : {}),
+      ...(parsedInput.sp3kDate ? { p_sp3k_date: parsedInput.sp3kDate } : {}),
+      ...(parsedInput.sp3kValidUntil ? { p_sp3k_valid_until: parsedInput.sp3kValidUntil } : {}),
+      ...(parsedInput.akadDate ? { p_akad_date: parsedInput.akadDate } : {}),
+    });
+    if (error) throw rpcError(error, "Tahap KPR gagal diubah");
+    return { stage: parsedInput.stage };
+  });
+
+export const disburseKprAction = financeClient
+  .inputSchema(kprDisburseSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("kpr_disburse", {
+      p_application: parsedInput.applicationId,
+      p_kind: parsedInput.kind,
+      p_label: parsedInput.label,
+      p_amount: parsedInput.amount,
+      p_date: parsedInput.date,
+    });
+    if (error) throw rpcError(error, "Pencairan KPR gagal dicatat");
+    return { recorded: true };
   });

@@ -112,3 +112,56 @@ export const CUSTOMER_DOCUMENT_REVIEW_ROLES = [
   "finance",
   "finance_manager",
 ] as const;
+
+export const KPR_STAGES = [
+  "berkas",
+  "slik",
+  "appraisal",
+  "sp3k",
+  "akad_kredit",
+  "pencairan",
+  "selesai",
+  "ditolak",
+  "batal",
+] as const;
+export type KprStage = (typeof KPR_STAGES)[number];
+export const KPR_FLOW = [
+  "berkas",
+  "slik",
+  "appraisal",
+  "sp3k",
+  "akad_kredit",
+] as const satisfies readonly KprStage[];
+
+export const KPR_STAGE_META: Record<KprStage, { label: string; tone: string }> = {
+  berkas: { label: "Pengumpulan berkas", tone: "bg-neutral-100 text-neutral-700" },
+  slik: { label: "BI checking atau SLIK", tone: "bg-info-100 text-info-800" },
+  appraisal: { label: "Appraisal", tone: "bg-info-100 text-info-800" },
+  sp3k: { label: "SP3K terbit", tone: "bg-violet-100 text-violet-700" },
+  akad_kredit: { label: "Akad kredit", tone: "bg-amber-100 text-amber-800" },
+  pencairan: { label: "Pencairan", tone: "bg-warning-100 text-warning-800" },
+  selesai: { label: "Selesai", tone: "bg-success-100 text-success-800" },
+  ditolak: { label: "Ditolak bank", tone: "bg-danger-100 text-danger-700" },
+  batal: { label: "Dibatalkan", tone: "bg-neutral-100 text-neutral-600" },
+};
+
+export const KPR_DISBURSEMENT_KIND_LABEL = { termin: "Termin", retensi: "Retensi" } as const;
+export type KprDisbursementKind = keyof typeof KPR_DISBURSEMENT_KIND_LABEL;
+
+export const KPR_CREATE_ROLES = [
+  "owner",
+  "admin",
+  "marketing_manager",
+  "marketing",
+  "kpr_officer",
+] as const;
+export const KPR_MANAGE_ROLES = ["owner", "admin", "marketing_manager", "kpr_officer"] as const;
+export const KPR_VIEW_ROLES = [
+  "owner",
+  "admin",
+  "marketing_manager",
+  "marketing",
+  "kpr_officer",
+  "finance",
+  "finance_manager",
+] as const;

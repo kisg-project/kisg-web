@@ -4,6 +4,8 @@ export {
   bookingProofUrl,
   customerDocumentUrl,
   listCustomerDocuments,
+  listKprApplications,
+  listKprBanks,
   getDealDetail,
   getPaymentRules,
   paymentProofUrl,

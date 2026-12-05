@@ -54,6 +54,7 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   pembayaran_perlu_verifikasi: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
   pembayaran_diverifikasi: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
   berkas_konsumen_ditolak: { icon: Cancel01Icon, tone: "bg-danger-100 text-danger-700" },
+  kpr_tahap: { icon: Task01Icon, tone: "bg-info-100 text-info-800" },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {
