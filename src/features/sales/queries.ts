@@ -684,3 +684,129 @@ export async function ppjbSignedUrl(dealId: string): Promise<string | null> {
     .createSignedUrl(data.ppjb_signed_path, 60);
   return signed?.signedUrl ?? null;
 }
+
+export interface DealClosing {
+  akadDate: string | null;
+  ajbNumber: string | null;
+  ajbDate: string | null;
+  ppatName: string | null;
+  hasAjbScan: boolean;
+  handoverDate: string | null;
+  bastNumber: string | null;
+  bastKeys: number | null;
+  meterElectric: string | null;
+  meterWater: string | null;
+  bastNote: string | null;
+  hasBastSigned: boolean;
+  ppjbSigned: boolean;
+}
+
+export async function getDealClosing(dealId: string): Promise<DealClosing | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("deals")
+    .select(
+      "akad_date, ajb_number, ajb_date, ppat_name, ajb_path, handover_date, bast_number, bast_keys, bast_meter_electric, bast_meter_water, bast_note, bast_signed_path, ppjb_status",
+    )
+    .eq("id", dealId)
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    akadDate: data.akad_date,
+    ajbNumber: data.ajb_number,
+    ajbDate: data.ajb_date,
+    ppatName: data.ppat_name,
+    hasAjbScan: Boolean(data.ajb_path),
+    handoverDate: data.handover_date,
+    bastNumber: data.bast_number,
+    bastKeys: data.bast_keys,
+    meterElectric: data.bast_meter_electric,
+    meterWater: data.bast_meter_water,
+    bastNote: data.bast_note,
+    hasBastSigned: Boolean(data.bast_signed_path),
+    ppjbSigned: data.ppjb_status === "ditandatangani",
+  };
+}
+
+export interface BastDocument {
+  bastNumber: string;
+  dealCode: string;
+  projectName: string;
+  unitCode: string;
+  typeName: string | null;
+  landArea: number | null;
+  buildingArea: number | null;
+  buyer: { fullName: string; nik: string; address: string; phone: string };
+  signerName: string;
+  signerTitle: string;
+  ppjbNumber: string | null;
+  akadDate: string | null;
+  ajbNumber: string | null;
+  ppatName: string | null;
+  handoverDate: string;
+  keys: number;
+  meterElectric: string | null;
+  meterWater: string | null;
+  note: string | null;
+}
+
+export async function getBastDocument(dealId: string): Promise<BastDocument | null> {
+  const supabase = await createSupabaseServerClient();
+  const [{ data: deal }, settings] = await Promise.all([
+    supabase
+      .from("deals")
+      .select(
+        "code, ppjb_number, akad_date, ajb_number, ppat_name, handover_date, bast_number, bast_keys, bast_meter_electric, bast_meter_water, bast_note, unit:units(code, land_area, building_area, unit_type:unit_types(name)), project:projects(name), buyer:deal_buyers(full_name, nik, address, phone)",
+      )
+      .eq("id", dealId)
+      .maybeSingle(),
+    getPpjbSettings(),
+  ]);
+  if (!deal?.bast_number || !deal.handover_date || !deal.bast_keys || !deal.buyer) return null;
+  return {
+    bastNumber: deal.bast_number,
+    dealCode: deal.code,
+    projectName: deal.project.name,
+    unitCode: deal.unit.code,
+    typeName: deal.unit.unit_type?.name ?? null,
+    landArea: deal.unit.land_area,
+    buildingArea: deal.unit.building_area,
+    buyer: {
+      fullName: deal.buyer.full_name,
+      nik: deal.buyer.nik,
+      address: deal.buyer.address,
+      phone: deal.buyer.phone,
+    },
+    signerName: settings.signerName,
+    signerTitle: settings.signerTitle,
+    ppjbNumber: deal.ppjb_number,
+    akadDate: deal.akad_date,
+    ajbNumber: deal.ajb_number,
+    ppatName: deal.ppat_name,
+    handoverDate: deal.handover_date,
+    keys: deal.bast_keys,
+    meterElectric: deal.bast_meter_electric,
+    meterWater: deal.bast_meter_water,
+    note: deal.bast_note,
+  };
+}
+
+async function dealFileUrl(
+  dealId: string,
+  column: "ajb_path" | "bast_signed_path",
+): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("deals").select(column).eq("id", dealId).maybeSingle();
+  const path = data ? (data as Record<string, string | null>)[column] : null;
+  if (!path) return null;
+  const { data: signed } = await supabase.storage.from("sales-documents").createSignedUrl(path, 60);
+  return signed?.signedUrl ?? null;
+}
+
+export function ajbScanUrl(dealId: string): Promise<string | null> {
+  return dealFileUrl(dealId, "ajb_path");
+}
+
+export function bastSignedUrl(dealId: string): Promise<string | null> {
+  return dealFileUrl(dealId, "bast_signed_path");
+}
