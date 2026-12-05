@@ -4,6 +4,7 @@ Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terba
 
 ## 5 Desember 2026
 
+- CRM: buku tamu show unit di tablet, tamu yang mengisi masuk CRM sebagai lead walk in dan dibagikan ke marketing yang bertugas, tautan per proyek di menu CRM (#89)
 - CRM: gabung lead duplikat dengan saran otomatis (email atau nama sama), aktivitas, janji temu, dan tugas pindah ke lead utama, riwayat penggabungan, alamat lead lama dialihkan (#88)
 - Referral konsumen lama: program bisa dinyalakan owner (bawaan mati), kode KIS per konsumen lama, tautan `?ref=` di website tertaut otomatis ke lead, hadiah setelah akad dengan persetujuan owner dan bukti transfer (#87)
 - CRM: papan kanban tahap lead, seret di desktop dan menu pindah tahap di HP (#86)
