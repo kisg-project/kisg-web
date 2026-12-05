@@ -4,6 +4,8 @@ import type {
   CustomerDocumentKind,
   CustomerDocumentStatus,
   CustomerPaymentStatus,
+  KprDisbursementKind,
+  KprStage,
   DealStatus,
   InstallmentStatus,
   PaymentMethod,
@@ -272,6 +274,7 @@ export interface CustomerPayment {
   status: CustomerPaymentStatus;
   rejectReason: string | null;
   createdAt: string;
+  hasProof: boolean;
 }
 
 export interface PaymentRules {
@@ -326,7 +329,7 @@ export async function getDealDetail(dealId: string): Promise<DealDetail | null> 
       .order("seq"),
     supabase
       .from("customer_payments")
-      .select("id, schedule_id, amount, paid_on, status, reject_reason, created_at")
+      .select("id, schedule_id, amount, paid_on, status, reject_reason, created_at, proof_path")
       .eq("deal_id", dealId)
       .order("created_at", { ascending: false }),
     getPaymentRules(),
@@ -353,6 +356,7 @@ export async function getDealDetail(dealId: string): Promise<DealDetail | null> 
       status: row.status,
       rejectReason: row.reject_reason,
       createdAt: row.created_at,
+      hasProof: Boolean(row.proof_path),
     })),
     rules,
   };
@@ -415,4 +419,106 @@ export async function customerDocumentUrl(documentId: string): Promise<string | 
     .from("customer-documents")
     .createSignedUrl(data.path, 60);
   return signed?.signedUrl ?? null;
+}
+
+export interface KprBank {
+  id: string;
+  name: string;
+  branch: string | null;
+  contactName: string | null;
+  contactPhone: string | null;
+  isActive: boolean;
+}
+
+export async function listKprBanks(): Promise<KprBank[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("kpr_banks")
+    .select("id, name, branch, contact_name, contact_phone, is_active")
+    .order("name");
+  if (error) throw new Error(`Gagal memuat bank KPR: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    name: row.name,
+    branch: row.branch,
+    contactName: row.contact_name,
+    contactPhone: row.contact_phone,
+    isActive: row.is_active,
+  }));
+}
+
+export interface KprApplication {
+  id: string;
+  dealId: string;
+  bankName: string;
+  requestedAmount: number;
+  tenorMonths: number;
+  stage: KprStage;
+  approvedAmount: number | null;
+  sp3kNumber: string | null;
+  sp3kDate: string | null;
+  sp3kValidUntil: string | null;
+  akadDate: string | null;
+  rejectReason: string | null;
+  note: string | null;
+  createdAt: string;
+  disbursed: number;
+  events: { id: string; stage: KprStage; note: string | null; createdAt: string }[];
+  disbursements: {
+    id: string;
+    kind: KprDisbursementKind;
+    label: string;
+    amount: number;
+    disbursedOn: string;
+  }[];
+}
+
+export async function listKprApplications(dealId?: string): Promise<KprApplication[]> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from("kpr_applications")
+    .select(
+      "id, deal_id, requested_amount, tenor_months, stage, approved_amount, sp3k_number, sp3k_date, sp3k_valid_until, akad_date, reject_reason, note, created_at, bank:kpr_banks(name), kpr_events(id, stage, note, created_at), kpr_disbursements(id, kind, label, amount, disbursed_on)",
+    )
+    .order("created_at", { ascending: false });
+  if (dealId) query = query.eq("deal_id", dealId);
+  const { data, error } = await query;
+  if (error) throw new Error(`Gagal memuat pengajuan KPR: ${error.message}`);
+  return data.map((row) => {
+    const disbursements = [...row.kpr_disbursements]
+      .sort((a, b) => a.disbursed_on.localeCompare(b.disbursed_on))
+      .map((item) => ({
+        id: item.id,
+        kind: item.kind,
+        label: item.label,
+        amount: item.amount,
+        disbursedOn: item.disbursed_on,
+      }));
+    return {
+      id: row.id,
+      dealId: row.deal_id,
+      bankName: row.bank.name,
+      requestedAmount: row.requested_amount,
+      tenorMonths: row.tenor_months,
+      stage: row.stage,
+      approvedAmount: row.approved_amount,
+      sp3kNumber: row.sp3k_number,
+      sp3kDate: row.sp3k_date,
+      sp3kValidUntil: row.sp3k_valid_until,
+      akadDate: row.akad_date,
+      rejectReason: row.reject_reason,
+      note: row.note,
+      createdAt: row.created_at,
+      disbursed: disbursements.reduce((sum, item) => sum + item.amount, 0),
+      events: [...row.kpr_events]
+        .sort((a, b) => a.created_at.localeCompare(b.created_at))
+        .map((item) => ({
+          id: item.id,
+          stage: item.stage,
+          note: item.note,
+          createdAt: item.created_at,
+        })),
+      disbursements,
+    };
+  });
 }

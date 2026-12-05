@@ -11,6 +11,8 @@ export {
   VerifyPaymentButtons,
 } from "./components/payment-dialogs";
 export { CustomerDocuments } from "./components/customer-documents";
+export { KprBankDialog, KprCreateDialog } from "./components/kpr-dialogs";
+export { KprCard, KprList, KprStageChip } from "./components/kpr-section";
 export { SprCard } from "./components/spr-card";
 export {
   SprPdfButton,
@@ -21,6 +23,8 @@ export {
 export { SPR_STATUS_META, type SprStatus } from "./schemas";
 export type {
   CustomerDocument,
+  KprApplication,
+  KprBank,
   CustomerPayment,
   Deal,
   DealDetail,

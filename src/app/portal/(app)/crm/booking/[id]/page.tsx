@@ -23,11 +23,18 @@ import { requirePortalUser } from "@/features/auth";
 import {
   CustomerDocuments,
   CustomerPaymentDialog,
+  KprCreateDialog,
+  KprList,
   SPR_STATUS_META,
   ScheduleDialog,
   VerifyPaymentButtons,
 } from "@/features/sales";
-import { getDealDetail, listCustomerDocuments } from "@/features/sales/server";
+import {
+  getDealDetail,
+  listCustomerDocuments,
+  listKprApplications,
+  listKprBanks,
+} from "@/features/sales/server";
 import { todayWib } from "@/features/attendance";
 import { formatDateWIB, formatPhoneDisplay, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -44,12 +51,18 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
     "admin",
     "marketing_manager",
     "marketing",
+    "kpr_officer",
     "finance",
   ]);
   const detail = await getDealDetail(id);
   if (!detail) notFound();
   const { deal, spr, schedule, payments, rules } = detail;
-  const documents = await listCustomerDocuments(deal.leadId);
+  const kpr = deal.paymentMethod === "kpr";
+  const [documents, applications, banks] = await Promise.all([
+    listCustomerDocuments(deal.leadId),
+    kpr ? listKprApplications(deal.id) : Promise.resolve([]),
+    kpr ? listKprBanks() : Promise.resolve([]),
+  ]);
   const manager = user.roles.some((role) =>
     (BOOKING_MANAGER_ROLES as readonly string[]).includes(role),
   );
@@ -57,6 +70,11 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
     (BOOKING_FINANCE_ROLES as readonly string[]).includes(role),
   );
   const mine = deal.marketingId === user.id;
+  const kprOfficer = user.roles.includes("kpr_officer");
+  const canManageKpr = manager || kprOfficer;
+  const akadDone = applications.some((item) =>
+    ["akad_kredit", "pencairan", "selesai"].includes(item.stage),
+  );
   const today = todayWib();
   const total = schedule.reduce((sum, item) => sum + item.amount, 0);
   const paid = schedule.reduce((sum, item) => sum + item.paidAmount, 0);
@@ -235,15 +253,18 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
                     </span>
                   </div>
                   <p className="text-muted-foreground">
-                    Transfer {formatDateWIB(payment.paidOn)}.{" "}
-                    <a
-                      href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=bayar&pembayaran=${payment.id}`}
-                      target="_blank"
-                      rel="noopener"
-                      className="font-medium text-primary underline-offset-2 hover:underline"
-                    >
-                      Lihat bukti
-                    </a>
+                    {payment.hasProof ? "Transfer" : "Pencairan bank"}{" "}
+                    {formatDateWIB(payment.paidOn)}.{" "}
+                    {payment.hasProof ? (
+                      <a
+                        href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=bayar&pembayaran=${payment.id}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="inline-flex min-h-6 items-center font-medium text-primary underline-offset-2 hover:underline"
+                      >
+                        Lihat bukti
+                      </a>
+                    ) : null}
                     {payment.rejectReason ? ` Ditolak: ${payment.rejectReason}` : ""}
                   </p>
                   {finance && payment.status === "menunggu_verifikasi" ? (
@@ -255,6 +276,28 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
           </ul>
         </section>
       ) : null}
+      {kpr ? (
+        <section aria-labelledby="proses-kpr" className="grid gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="proses-kpr" className="text-sm font-semibold">
+              Proses KPR
+            </h2>
+            {(mine || canManageKpr) &&
+            deal.status !== "batal" &&
+            deal.bookingFeeStatus === "terverifikasi" &&
+            !akadDone ? (
+              <KprCreateDialog
+                dealId={deal.id}
+                code={deal.code}
+                price={deal.finalPrice}
+                banks={banks}
+              />
+            ) : null}
+          </div>
+          <KprList applications={applications} canManage={canManageKpr} finance={finance} />
+        </section>
+      ) : null}
+
       <CustomerDocuments
         leadId={deal.leadId}
         documents={documents}

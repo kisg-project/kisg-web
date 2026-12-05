@@ -5,6 +5,7 @@ import {
   Coins01Icon,
   Notebook01Icon,
   GiftIcon,
+  BankIcon,
   Home04Icon,
   MessageEdit01Icon,
   UserStar01Icon,
@@ -79,6 +80,7 @@ export default async function CrmPage() {
   const menu = [
     { href: "/portal/crm/unit", label: "Stok unit", icon: Home04Icon, show: true },
     { href: "/portal/crm/booking", label: "Booking", icon: Agreement01Icon, show: true },
+    { href: "/portal/crm/kpr", label: "KPR", icon: BankIcon, show: true },
     { href: "/portal/crm/buku-tamu", label: "Buku tamu", icon: Notebook01Icon, show: true },
     {
       href: "/portal/crm/klaim-agen",

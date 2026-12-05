@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { CUSTOMER_DOCUMENT_KINDS, PAYMENT_METHODS } from "@/config/sales";
+import { CUSTOMER_DOCUMENT_KINDS, KPR_STAGES, PAYMENT_METHODS } from "@/config/sales";
+import { normalizePhoneID } from "@/lib/format";
 
 export const bookUnitSchema = z.object({
   unitId: z.uuid(),
@@ -233,3 +234,127 @@ export const reviewDocumentSchema = z
   });
 
 export const removeDocumentSchema = z.object({ documentId: z.uuid() });
+
+const optionalText = (max: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, message)
+    .nullish()
+    .transform((value) => value || null);
+
+const rupiah = (message: string) =>
+  z.preprocess(
+    (value) => (typeof value === "string" ? Number(value.replace(/\D/g, "")) : value),
+    z.number(message).int(message).positive(message),
+  );
+
+export const kprBankSchema = z.object({
+  id: z.uuid().nullish(),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Isi nama bank, minimal 2 huruf.")
+    .max(80, "Nama bank maksimal 80 huruf."),
+  branch: optionalText(80, "Cabang maksimal 80 huruf."),
+  contactName: optionalText(80, "Nama kontak maksimal 80 huruf."),
+  contactPhone: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value, ctx) => {
+      if (!value) return null;
+      const phone = normalizePhoneID(value);
+      if (!phone) {
+        ctx.addIssue({ code: "custom", message: "Nomor HP tidak valid." });
+        return z.NEVER;
+      }
+      return phone;
+    }),
+  isActive: z.boolean(),
+});
+export type KprBankInput = z.input<typeof kprBankSchema>;
+
+export const kprCreateSchema = z.object({
+  dealId: z.uuid(),
+  bankId: z.uuid("Pilih bank."),
+  amount: rupiah("Isi plafon pengajuan."),
+  tenor: z.preprocess(
+    (value) => (typeof value === "string" ? Number(value) : value),
+    z
+      .number("Isi tenor dalam bulan.")
+      .int()
+      .min(12, "Tenor minimal 12 bulan.")
+      .max(360, "Tenor maksimal 360 bulan."),
+  ),
+  note: optionalText(300, "Catatan maksimal 300 huruf."),
+});
+export type KprCreateInput = z.input<typeof kprCreateSchema>;
+export type KprCreateValues = z.output<typeof kprCreateSchema>;
+
+export const kprAdvanceSchema = z
+  .object({
+    applicationId: z.uuid(),
+    stage: z.enum(KPR_STAGES),
+    note: optionalText(300, "Catatan maksimal 300 huruf."),
+    approvedAmount: z.preprocess(
+      (value) =>
+        typeof value === "string"
+          ? value.trim()
+            ? Number(value.replace(/\D/g, ""))
+            : null
+          : value,
+      z.number().int().positive("Isi plafon yang disetujui bank.").nullish(),
+    ),
+    sp3kNumber: optionalText(60, "Nomor SP3K maksimal 60 huruf."),
+    sp3kDate: z.iso
+      .date()
+      .nullish()
+      .or(z.literal("").transform(() => null)),
+    sp3kValidUntil: z.iso
+      .date()
+      .nullish()
+      .or(z.literal("").transform(() => null)),
+    akadDate: z.iso
+      .date()
+      .nullish()
+      .or(z.literal("").transform(() => null)),
+  })
+  .superRefine((value, ctx) => {
+    if ((value.stage === "ditolak" || value.stage === "batal") && (value.note?.length ?? 0) < 5) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["note"],
+        message: "Tulis alasannya, minimal 5 huruf.",
+      });
+    }
+    if (value.stage === "sp3k") {
+      if (!value.approvedAmount)
+        ctx.addIssue({
+          code: "custom",
+          path: ["approvedAmount"],
+          message: "Isi plafon yang disetujui bank.",
+        });
+      if (!value.sp3kNumber)
+        ctx.addIssue({ code: "custom", path: ["sp3kNumber"], message: "Isi nomor SP3K." });
+      if (!value.sp3kDate)
+        ctx.addIssue({ code: "custom", path: ["sp3kDate"], message: "Isi tanggal SP3K." });
+    }
+    if (value.stage === "akad_kredit" && !value.akadDate) {
+      ctx.addIssue({ code: "custom", path: ["akadDate"], message: "Isi tanggal akad kredit." });
+    }
+  });
+export type KprAdvanceInput = z.input<typeof kprAdvanceSchema>;
+
+export const kprDisburseSchema = z.object({
+  applicationId: z.uuid(),
+  kind: z.enum(["termin", "retensi"]),
+  label: z
+    .string()
+    .trim()
+    .min(2, "Isi keterangan pencairan.")
+    .max(80, "Keterangan maksimal 80 huruf."),
+  amount: rupiah("Isi nominal pencairan."),
+  date: z.iso.date("Isi tanggal pencairan."),
+});
+export type KprDisburseInput = z.input<typeof kprDisburseSchema>;

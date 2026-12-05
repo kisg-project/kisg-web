@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 112 butir selesai, 284 butir tersisa (28% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 114 butir selesai, 282 butir tersisa (29% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -23,13 +23,13 @@ Total: 112 butir selesai, 284 butir tersisa (28% selesai). Urutan kerja ada di [
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 5       | 4    | 56%     |
-| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 15      | 15   | 50%     |
+| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 16      | 14   | 53%     |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 7       | 1    | 88%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
 | 20  | [Legal dan sertifikat](fitur/legal-sertifikat.md)                                       | 0       | 8    | 0%      |
 | 21  | [Expense dan pembelian](fitur/expense-pembelian.md)                                     | 0       | 33   | 0%      |
-| 22  | [Keuangan dan akuntansi](fitur/keuangan-akuntansi.md)                                   | 1       | 20   | 5%      |
+| 22  | [Keuangan dan akuntansi](fitur/keuangan-akuntansi.md)                                   | 2       | 19   | 10%     |
 | 23  | [Portal konsumen](fitur/portal-konsumen.md)                                             | 0       | 9    | 0%      |
 | 24  | [After-sales dan estate](fitur/after-sales-estate.md)                                   | 0       | 10   | 0%      |
 | 25  | [Administrasi kantor](fitur/administrasi.md)                                            | 0       | 9    | 0%      |
@@ -233,7 +233,6 @@ Total: 112 butir selesai, 284 butir tersisa (28% selesai). Urutan kerja ada di [
 - [ ] Diskon dan promo dengan batas per role dan persetujuan
 - [ ] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](fitur/produk-kavling.md))
 - [ ] PPJB PDF
-- [ ] Proses KPR per bank: berkas, BI checking atau SLIK, appraisal, SP3K, akad kredit, pencairan bertahap dan retensi
 - [ ] Akad jual beli, AJB, serah terima kunci dengan BAST PDF (lihat [legal-sertifikat.md](fitur/legal-sertifikat.md))
 - [ ] Pembatalan: aturan refund dan penalti, persetujuan, unit kembali tersedia
 - [ ] Pindah unit dan alih nama pembeli dengan persetujuan dan dokumen
@@ -326,7 +325,6 @@ Total: 112 butir selesai, 284 butir tersisa (28% selesai). Urutan kerja ada di [
 
 - [ ] Unggah bukti transfer, verifikasi keuangan, kuitansi PDF bermeterai kalau di atas Rp 5 juta
 - [ ] Umur piutang, denda keterlambatan sesuai perjanjian, pengingat jatuh tempo (email dan notifikasi, WhatsApp setelah WAHA)
-- [ ] Pencairan KPR dari bank: bertahap dan retensi
 - [ ] Pengembalian dana pembatalan dengan persetujuan
 - [ ] Hutang supplier dan kontraktor (dari [expense-pembelian.md](fitur/expense-pembelian.md)), jadwal bayar dan umur hutang
 - [ ] Bagan akun (chart of accounts) untuk developer properti
