@@ -23,6 +23,8 @@ const TABLES = [
   "units",
   "unit_settings",
   "deals",
+  "payment_schedules",
+  "customer_payments",
   "agents",
   "agent_settings",
   "agent_claims",

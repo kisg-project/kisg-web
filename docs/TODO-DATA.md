@@ -172,3 +172,4 @@ Kunci rahasia tidak pernah ditempel di chat. Owner mengisinya langsung di Vercel
 | Booking fee dan batas kirim bukti | Bawaan Rp0 dan 24 jam, diatur owner di Stok unit, Aturan hold dan booking | Perlu | Booking unit |
 | Distributor e-Meterai | Belum dipilih, sementara jalur manual (unggah PDF bermeterai) | Perlu | SPR, PPJB |
 
+| Aturan pembayaran konsumen (DP minimal, batas pelunasan cash keras, tenor cash bertahap dan inhouse) | Bawaan 10%, 30 hari, 12 bulan, 36 bulan, diatur owner di Booking, Aturan bayar | Perlu | Jadwal bayar |

@@ -9,7 +9,7 @@ Pembukuan lengkap satu PT dengan laporan per proyek, tanpa input ulang dari modu
 
 ## Cakupan
 Piutang konsumen
-- [ ] Tagihan dari jadwal pembayaran (booking fee, DP bertahap, cicilan inhouse, pelunasan, pencairan KPR)
+- [x] Tagihan dari jadwal pembayaran (booking fee, DP bertahap, cicilan inhouse, pelunasan, pencairan KPR)
 - [ ] Unggah bukti transfer, verifikasi keuangan, kuitansi PDF bermeterai kalau di atas Rp 5 juta
 - [ ] Umur piutang, denda keterlambatan sesuai perjanjian, pengingat jatuh tempo (email dan notifikasi, WhatsApp setelah WAHA)
 - [ ] Pencairan KPR dari bank: bertahap dan retensi

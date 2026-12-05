@@ -397,3 +397,9 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 |---|---|---|---|
 | Marketing mengajukan SPR dengan data pembeli (validasi NIK dan alamat), owner menyetujui dengan tanda tangan wajah, nomor SPR terbit, PDF berkop terunduh, SPR bertanda tangan dan bermeterai diunggah dengan nomor seri | `crm/spr.spec.ts` | PWA | Ditulis |
 | Database SPR: menunggu booking fee diterima, butuh syarat dari owner, NIK 16 angka, tidak bisa diajukan dua kali, tugas persetujuan terbuat, pengaju tidak menyetujui sendiri, nomor SPR, cap terverifikasi, PDF bermeterai wajib di folder booking | `supabase/tests/database/32_spr.test.sql` | PWA | Ditulis |
+### Jadwal bayar konsumen (`e2e/crm/jadwal-bayar.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Marketing membuka detail booking, membuat jadwal KPR (validasi DP minimal), mencatat bayar uang muka sebagian dengan bukti, keuangan menerima, status tagihan sebagian, axe dan responsif | `crm/jadwal-bayar.spec.ts` | PWA | Ditulis |
+| Database jadwal: DP minimal KPR, nominal jadwal KPR, tenor cash bertahap dibatasi, total sama dengan harga, nominal tidak melebihi sisa, jadwal terkunci setelah ada pembayaran, hanya keuangan memverifikasi, pembayaran sebagian | `supabase/tests/database/33_payment_schedules.test.sql` | PWA | Ditulis |

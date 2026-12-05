@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { bookingProofUrl, sprSignedUrl } from "@/features/sales/server";
+import { bookingProofUrl, paymentProofUrl, sprSignedUrl } from "@/features/sales/server";
 import { loadAccountRoles } from "@/lib/auth/account-roles";
 import { hitRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -43,7 +43,8 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const dealId = form?.get("booking");
   const file = form?.get("file");
-  const kind = form?.get("jenis") === "spr" ? "spr" : "booking";
+  const requested = form?.get("jenis");
+  const kind = requested === "spr" || requested === "bayar" ? requested : "booking";
   if (typeof dealId !== "string" || !UUID.test(dealId)) return fail("Booking tidak dikenal.");
   if (!(file instanceof File) || file.size === 0) return fail("Pilih bukti transfer.");
   if (!isAllowed(file.type)) return fail("Bukti harus foto atau PDF.");
@@ -65,10 +66,14 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const dealId = request.nextUrl.searchParams.get("booking") ?? "";
   if (!UUID.test(dealId)) return fail("Booking tidak dikenal.");
+  const kind = request.nextUrl.searchParams.get("jenis");
+  const payment = request.nextUrl.searchParams.get("pembayaran") ?? "";
   const url =
-    request.nextUrl.searchParams.get("jenis") === "spr"
+    kind === "spr"
       ? await sprSignedUrl(dealId)
-      : await bookingProofUrl(dealId);
+      : kind === "bayar" && UUID.test(payment)
+        ? await paymentProofUrl(payment)
+        : await bookingProofUrl(dealId);
   if (!url) return fail("Bukti belum tersedia.", 404);
   return NextResponse.redirect(url);
 }
