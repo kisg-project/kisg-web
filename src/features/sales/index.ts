@@ -40,8 +40,8 @@ export {
   DiscountLimitsDialog,
   DiscountRequestDialog,
   PromoDialog,
-  promoLabel,
 } from "./components/discount-dialogs";
+export { promoLabel, promoValueLabel } from "./utils/promo";
 export {
   SprPdfButton,
   SprRequestDialog,

@@ -185,6 +185,12 @@ test.describe("Diskon dan promo", () => {
     const section = page.getByRole("region", { name: "Diskon dan promo" });
     const open = () => section.getByRole("button", { name: `Ajukan diskon ${data.code}` }).click();
     const dialog = page.getByRole("dialog", { name: `Ajukan diskon ${data.code}` });
+    await expect(
+      section.getByText(
+        "Diskon hanya bisa diajukan sebelum SPR disetujui dan jadwal bayar dibuat.",
+      ),
+    ).toBeVisible();
+    await expectNoA11yViolations(page);
 
     await open();
     await dialog.getByRole("button", { name: "Ajukan diskon" }).click();
@@ -211,7 +217,6 @@ test.describe("Diskon dan promo", () => {
     await expect(section.getByRole("button", { name: `Ajukan diskon ${data.code}` })).toHaveCount(
       0,
     );
-    await expectNoA11yViolations(page);
 
     const owner = await createPortalUser({ role: "owner", prefix: "owner-diskon" });
     const ownerPage = await login(browser, owner, true);

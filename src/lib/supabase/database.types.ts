@@ -871,6 +871,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"discount_requests": {
+                  Row: {
+                    "amount": number,"auto_approved": boolean,"created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"promo_id": string | null,"reason": string | null,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"auto_approved"?: boolean,"created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"promo_id"?: string | null,"reason"?: string | null,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"auto_approved"?: boolean,"created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"promo_id"?: string | null,"reason"?: string | null,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discount_requests_deal_id_fkey"
+      columns: ["deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discount_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discount_requests_promo_id_fkey"
+      columns: ["promo_id"]
+isOneToOne: false
+      referencedRelation: "sales_promos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discount_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"face_checks": {
                   Row: {
                     "created_at": string,"id": string,"matched": boolean,"photo_path": string,"purpose": string,"reason": string | null,"score": number | null,"user_id": string
@@ -1757,16 +1795,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"sales_settings": {
-                  Row: {"discount_max_manager": number | null,"discount_max_marketing": number | null,
-                    "cancel_fee_forfeit": boolean | null,"cancel_penalty_booking": number | null,"cancel_penalty_ppjb": number | null,"cancel_penalty_spr": number | null,"cash_keras_days": number,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
+                },"sales_promos": {
+                  Row: {
+                    "amount": number | null,"created_at": string,"created_by": string | null,"ends_on": string,"id": string,"is_active": boolean,"kind": string,"name": string,"percent": number | null,"project_id": string | null,"starts_on": string,"updated_at": string
                   }
                   ComputedFields: never
-                  Insert: {"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,
-                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Insert: {
+                    "amount"?: number | null,"created_at"?: string,"created_by"?: string | null,"ends_on": string,"id"?: string,"is_active"?: boolean,"kind": string,"name": string,"percent"?: number | null,"project_id"?: string | null,"starts_on": string,"updated_at"?: string
                   }
-                  Update: {"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,
-                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Update: {
+                    "amount"?: number | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string,"id"?: string,"is_active"?: boolean,"kind"?: string,"name"?: string,"percent"?: number | null,"project_id"?: string | null,"starts_on"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sales_promos_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_promos_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sales_settings": {
+                  Row: {
+                    "cancel_fee_forfeit": boolean | null,"cancel_penalty_booking": number | null,"cancel_penalty_ppjb": number | null,"cancel_penalty_spr": number | null,"cash_keras_days": number,"discount_max_manager": number | null,"discount_max_marketing": number | null,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1959,66 +2023,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"sales_promos": {
-                  Row: {
-                    "amount": number | null,"created_at": string,"created_by": string | null,"ends_on": string,"id": string,"is_active": boolean,"kind": string,"name": string,"percent": number | null,"project_id": string | null,"starts_on": string,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "amount"?: number | null,"created_at"?: string,"created_by"?: string | null,"ends_on": string,"id"?: string,"is_active"?: boolean,"kind": string,"name": string,"percent"?: number | null,"project_id"?: string | null,"starts_on": string,"updated_at"?: string
-                  }
-                  Update: {
-                    "amount"?: number | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string,"id"?: string,"is_active"?: boolean,"kind"?: string,"name"?: string,"percent"?: number | null,"project_id"?: string | null,"starts_on"?: string,"updated_at"?: string
-                  }
-                  Relationships: [{
-      foreignKeyName: "sales_promos_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "sales_promos_project_id_fkey"
-      columns: ["project_id"]
-isOneToOne: false
-      referencedRelation: "projects"
-      referencedColumns: ["id"]
-    }]
-                },"discount_requests": {
-                  Row: {
-                    "amount": number,"auto_approved": boolean,"created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"promo_id": string | null,"reason": string | null,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "amount": number,"auto_approved"?: boolean,"created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"promo_id"?: string | null,"reason"?: string | null,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
-                  }
-                  Update: {
-                    "amount"?: number,"auto_approved"?: boolean,"created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"promo_id"?: string | null,"reason"?: string | null,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
-                  }
-                  Relationships: [{
-      foreignKeyName: "discount_requests_deal_id_fkey"
-      columns: ["deal_id"]
-isOneToOne: false
-      referencedRelation: "deals"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "discount_requests_decided_by_fkey"
-      columns: ["decided_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "discount_requests_promo_id_fkey"
-      columns: ["promo_id"]
-isOneToOne: false
-      referencedRelation: "sales_promos"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "discount_requests_requested_by_fkey"
-      columns: ["requested_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }]
                 },"units": {
                   Row: {
                     "block": string,"building_area": number | null,"cluster": string | null,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"excess_land_area": number,"facing": string | null,"held_by": string | null,"hold_expires_at": string | null,"hold_lead_id": string | null,"hold_note": string | null,"id": string,"is_corner": boolean,"land_area": number | null,"number": string,"position": Database["public"]['Enums']["unit_position"],"price": number | null,"project_id": string,"siteplan_shape_id": string | null,"status": Database["public"]['Enums']["unit_status"],"unit_type_id": string | null,"updated_at": string
@@ -2238,15 +2242,6 @@ isOneToOne: false
             "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
-"decide_discount":
-{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"request_discount":
-{ Args: { "p_amount"?: number,"p_deal": string,"p_promo"?: string,"p_reason"?: string }; Returns: Json
-                           },
-"discount_request_details":
-{ Args: { "p_ids": string[] }; Returns: { "amount": number,"buyer_name": string,"created_at": string,"current_discount": number,"deal_code": string,"deal_id": string,"id": string,"list_price": number,"project_name": string,"reason": string,"requested_by_name": string,"unit_code": string }[]
-                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -2336,6 +2331,9 @@ isOneToOne: false
 "decide_cancellation":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
+"decide_discount":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
 "decide_ppjb":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
@@ -2344,6 +2342,11 @@ isOneToOne: false
                            },
 "decide_unit_transfer":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
+"discount_request_details":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "amount": number,"buyer_name": string,"created_at": string,"current_discount": number,"deal_code": string,"deal_id": string,"id": string,"list_price": number,"project_name": string,"reason": string,"requested_by_name": string,"unit_code": string
+            }[]
                            },
 "document_hash":
 { Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string
@@ -2468,6 +2471,9 @@ isOneToOne: false
                            },
 "request_clock_out_correction":
 { Args: { "p_clock_out_at": string,"p_reason": string,"p_record": string }; Returns: string
+                           },
+"request_discount":
+{ Args: { "p_amount"?: number,"p_deal": string,"p_promo"?: string,"p_reason"?: string }; Returns: Json
                            },
 "request_ppjb":
 { Args: { "p_deal": string }; Returns: string

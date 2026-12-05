@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/shared/state-message";
 import { PROMO_VIEW_ROLES } from "@/config/sales";
 import { todayWib } from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
-import { DiscountLimitsDialog, PromoDialog, promoLabel } from "@/features/sales";
+import { DiscountLimitsDialog, PromoDialog, promoLabel, promoValueLabel } from "@/features/sales";
 import { getDiscountLimits, listPromoProjects, listPromos } from "@/features/sales/server";
 import { formatDateWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -137,7 +137,7 @@ export default async function PromoPage() {
                 >
                   <DetailRows
                     rows={[
-                      ["Potongan", promoLabel(promo).slice(promo.name.length + 2)],
+                      ["Potongan", promoValueLabel(promo)],
                       ["Berlaku untuk", promo.projectName ?? "Semua proyek"],
                       ["Mulai", formatDateWIB(promo.startsOn)],
                       ["Berakhir", formatDateWIB(promo.endsOn)],

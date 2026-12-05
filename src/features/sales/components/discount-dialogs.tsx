@@ -29,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatRupiah } from "@/lib/format";
 import { requestDiscountAction, saveDiscountLimitsAction, savePromoAction } from "../actions";
 import type { DiscountLimits, Promo } from "../queries";
+import { promoLabel } from "../utils/promo";
 import {
   discountLimitsSchema,
   discountRequestSchema,
@@ -50,10 +51,6 @@ function ServerError({ message }: { message: string | undefined }) {
 
 function todayWib(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
-}
-
-export function promoLabel(promo: Pick<Promo, "name" | "kind" | "amount" | "percent">): string {
-  return `${promo.name}, ${promo.kind === "nominal" ? formatRupiah(promo.amount ?? 0) : `${String(promo.percent ?? 0).replace(".", ",")}%`}`;
 }
 
 export function DiscountRequestDialog({
