@@ -420,3 +420,12 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Marketing mengajukan KPR dari detail booking, owner memajukan tahap sampai SP3K (validasi nomor SP3K) dan akad kredit, riwayat 5 tahap, keuangan mencatat pencairan (validasi plafon), tagihan pencairan berkurang, pembayaran diterima tanpa bukti, notifikasi tahap ke marketing | `crm/kpr.spec.ts` | PWA | Ditulis |
 | Marketing tidak bisa mengubah tahap, booking non KPR tidak menampilkan proses KPR | `crm/kpr.spec.ts` | PWA | Ditulis |
 | Database KPR: hanya booking KPR, pengajuan ganda ditolak, tahap tidak boleh dilompati, SP3K wajib nomor, akad membatalkan bank lain, notifikasi tahap, pencairan butuh jadwal dan tidak melebihi plafon, tagihan lunas dan pengajuan selesai | `supabase/tests/database/35_kpr.test.sql` | PWA | Ditulis |
+
+### PPJB (`e2e/crm/ppjb.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Owner mengisi pasal dan penandatangan PPJB (validasi panjang dan nama), axe | `crm/ppjb.spec.ts` | PWA | Ditulis |
+| Marketing mengajukan PPJB dari dialog booking, owner menyetujui dengan wajah, booking pindah ke tahap PPJB dengan nomor resmi, PDF terunduh, PPJB bermeterai diunggah dan tersimpan | `crm/ppjb.spec.ts` | PWA | Ditulis |
+| Tombol PPJB tidak tampil sebelum SPR bermeterai | `crm/ppjb.spec.ts` | PWA | Ditulis |
+| Database PPJB: syarat SPR bermeterai, jadwal bayar, isi dari owner, tidak dobel, tugas persetujuan, pengaju tidak menyetujui sendiri, nomor PPJB, cap terverifikasi, file wajib PPJB | `supabase/tests/database/36_ppjb.test.sql` | PWA | Ditulis |

@@ -24,16 +24,24 @@ import {
   BookingProofDialog,
   CancelBookingDialog,
   PaymentRulesDialog,
+  PPJB_STATUS_META,
+  PpjbPdfButton,
+  PpjbRequestButton,
+  PpjbSettingsDialog,
+  PpjbSignedDialog,
   SPR_STATUS_META,
   SprPdfButton,
   SprRequestDialog,
   SprSignedDialog,
   SprTermsDialog,
   VerifyBookingButtons,
+  type PpjbDocument,
   type SprDocument,
 } from "@/features/sales";
 import {
   getPaymentRules,
+  getPpjbDocument,
+  getPpjbSettings,
   getSprDocument,
   getSprTerms,
   listDeals,
@@ -53,11 +61,23 @@ export default async function BookingPage() {
     "finance",
   ]);
   const deals = await listDeals();
-  const [sprs, terms, rules] = await Promise.all([
+  const [sprs, terms, rules, ppjbSettings] = await Promise.all([
     sprStates(deals.map((deal) => deal.id)),
     getSprTerms(),
     getPaymentRules(),
+    getPpjbSettings(),
   ]);
+  const ppjbReady = deals.filter((deal) => {
+    const status = sprs.get(deal.id)?.ppjb.status;
+    return status === "disetujui" || status === "ditandatangani";
+  });
+  const ppjbDocuments = new Map(
+    (
+      await Promise.all(
+        ppjbReady.map(async (deal) => [deal.id, await getPpjbDocument(deal.id)] as const),
+      )
+    ).filter((entry): entry is readonly [string, PpjbDocument] => entry[1] !== null),
+  );
   const approved = deals.filter((deal) => sprs.get(deal.id)?.status === "disetujui");
   const documents = new Map(
     (
@@ -86,6 +106,7 @@ export default async function BookingPage() {
             <>
               <PaymentRulesDialog rules={rules} />
               <SprTermsDialog terms={terms} />
+              <PpjbSettingsDialog settings={ppjbSettings} />
             </>
           ) : undefined
         }
@@ -148,12 +169,17 @@ export default async function BookingPage() {
             const awaitingProof =
               deal.status === "booking" &&
               (deal.bookingFeeStatus === "menunggu_bukti" || deal.bookingFeeStatus === "ditolak");
+            const ppjbStatus = spr?.ppjb.status ?? "draf";
+            const ppjbMeta = PPJB_STATUS_META[ppjbStatus];
+            const ppjbDoc = ppjbDocuments.get(deal.id);
             const status =
               deal.status === "batal"
                 ? { label: DEAL_STATUS_LABEL.batal, tone: "bg-danger-100 text-danger-700" }
-                : deal.bookingFeeStatus === "terverifikasi"
-                  ? sprMeta
-                  : fee;
+                : ppjbStatus !== "draf"
+                  ? ppjbMeta
+                  : deal.bookingFeeStatus === "terverifikasi"
+                    ? sprMeta
+                    : fee;
             const sprDoc = documents.get(deal.id);
             const actions = [
               awaitingProof && (mine || manager) ? (
@@ -181,6 +207,27 @@ export default async function BookingPage() {
               ) : null,
               sprDoc && (mine || manager || finance) ? (
                 <SprSignedDialog key="ttd" dealId={deal.id} sprNumber={sprDoc.sprNumber} />
+              ) : null,
+              deal.status !== "batal" &&
+              spr?.status === "ditandatangani" &&
+              (ppjbStatus === "draf" || ppjbStatus === "ditolak") &&
+              (mine || manager) ? (
+                <PpjbRequestButton
+                  key="ppjb"
+                  dealId={deal.id}
+                  code={deal.code}
+                  resubmit={ppjbStatus === "ditolak"}
+                />
+              ) : null,
+              ppjbDoc ? (
+                <PpjbPdfButton
+                  key="ppjb-pdf"
+                  document={ppjbDoc}
+                  verifyBase={env.NEXT_PUBLIC_SITE_URL}
+                />
+              ) : null,
+              ppjbDoc && ppjbStatus === "disetujui" && (mine || manager || finance) ? (
+                <PpjbSignedDialog key="ppjb-ttd" dealId={deal.id} ppjbNumber={ppjbDoc.ppjbNumber} />
               ) : null,
               finance &&
               deal.status === "booking" &&
@@ -233,6 +280,7 @@ export default async function BookingPage() {
                     ["Cara bayar", PAYMENT_METHOD_LABEL[deal.paymentMethod]],
                     ["Marketing", deal.marketingName ?? "-"],
                     ["SPR", `${sprMeta.label}${spr?.number ? `, ${spr.number}` : ""}`],
+                    ["PPJB", `${ppjbMeta.label}${spr?.ppjb.number ? `, ${spr.ppjb.number}` : ""}`],
                   ]}
                 />
                 {awaitingProof ? (
@@ -268,6 +316,18 @@ export default async function BookingPage() {
                         className={link}
                       >
                         Lihat SPR bermeterai
+                      </a>
+                    </li>
+                  ) : null}
+                  {spr?.ppjb.hasSigned ? (
+                    <li>
+                      <a
+                        href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=ppjb`}
+                        target="_blank"
+                        rel="noopener"
+                        className={link}
+                      >
+                        Lihat PPJB bermeterai
                       </a>
                     </li>
                   ) : null}

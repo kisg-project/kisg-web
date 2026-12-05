@@ -50,6 +50,7 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   booking_diverifikasi: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
   booking_dibatalkan: { icon: Clock01Icon, tone: "bg-danger-100 text-danger-700" },
   spr_diputuskan: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
+  ppjb_diputuskan: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
   tagihan_jatuh_tempo: { icon: Clock01Icon, tone: "bg-warning-100 text-warning-800" },
   pembayaran_perlu_verifikasi: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
   pembayaran_diverifikasi: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },

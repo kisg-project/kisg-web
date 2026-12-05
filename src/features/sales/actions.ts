@@ -21,6 +21,9 @@ import {
   kprBankSchema,
   kprCreateSchema,
   kprDisburseSchema,
+  ppjbRequestSchema,
+  ppjbSettingsSchema,
+  ppjbSignedSchema,
   removeDocumentSchema,
   reviewDocumentSchema,
   paymentRulesSchema,
@@ -295,4 +298,49 @@ export const disburseKprAction = financeClient
     });
     if (error) throw rpcError(error, "Pencairan KPR gagal dicatat");
     return { recorded: true };
+  });
+
+export const requestPpjbAction = salesClient
+  .inputSchema(ppjbRequestSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("request_ppjb", { p_deal: parsedInput.dealId });
+    if (error) throw rpcError(error, "PPJB gagal diajukan");
+    const approvers = await openApprovalAssignees("ppjb", data);
+    await notify(approvers, {
+      kind: "persetujuan_baru",
+      title: "PPJB menunggu persetujuan Anda",
+      body: "Periksa data pembeli, unit, dan jadwal bayar sebelum menyetujui.",
+      href: "/portal/persetujuan",
+      dedupeKey: `ppjb:${data}:diajukan`,
+      email: true,
+    });
+    return { requestId: data };
+  });
+
+export const recordPpjbSignedAction = roleActionClient([...BOOKING_ROLES, "finance"])
+  .inputSchema(ppjbSignedSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("record_ppjb_signed", {
+      p_deal: parsedInput.dealId,
+      p_path: parsedInput.path,
+      p_meterai_serial: parsedInput.meteraiSerial,
+    });
+    if (error) throw rpcError(error, "PPJB bertanda tangan gagal disimpan");
+    return { saved: true };
+  });
+
+export const savePpjbSettingsAction = roleActionClient(["owner"])
+  .inputSchema(ppjbSettingsSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase
+      .from("sales_settings")
+      .update({
+        ppjb_terms: parsedInput.terms,
+        ppjb_signer_name: parsedInput.signerName,
+        ppjb_signer_title: parsedInput.signerTitle,
+        updated_by: ctx.userId,
+      })
+      .eq("id", true);
+    if (error) throw new Error(`Isi PPJB gagal disimpan: ${error.message}`);
+    return { saved: true };
   });

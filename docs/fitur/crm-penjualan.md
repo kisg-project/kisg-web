@@ -35,7 +35,7 @@ Booking sampai akad
 - [ ] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](produk-kavling.md))
 - [x] SPR (Surat Pemesanan Rumah) PDF bermeterai dan bertanda tangan
 - [x] Jadwal pembayaran otomatis sesuai metode bayar, tagihan ke konsumen (lihat [keuangan-akuntansi.md](keuangan-akuntansi.md))
-- [ ] PPJB PDF
+- [x] PPJB PDF
 - [x] Proses KPR per bank: berkas, BI checking atau SLIK, appraisal, SP3K, akad kredit, pencairan bertahap dan retensi
 - [x] Berkas konsumen di bucket privat (KTP, KK, NPWP, slip gaji, rekening koran) dengan signed URL
 - [ ] Akad jual beli, AJB, serah terima kunci dengan BAST PDF (lihat [legal-sertifikat.md](legal-sertifikat.md))
