@@ -21,8 +21,6 @@ export default async function FaceEnrollPage({ searchParams }: PageProps<"/porta
   return (
     <div className="tone-green grid gap-4">
       <PageHeader
-        backHref="/portal/absensi"
-        backLabel="Kembali ke absensi"
         title="Daftar wajah"
         description="Sekali saja. Setiap absen dicocokkan dengan wajah ini."
       />

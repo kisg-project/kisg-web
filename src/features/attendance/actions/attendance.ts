@@ -84,6 +84,12 @@ export const clockAction = authActionClient
       p_captured_at: parsedInput.capturedAt,
       p_liveness: parsedInput.liveness,
     });
+    if (error?.code === "22023" && error.message.startsWith("Daftarkan wajah")) {
+      return { status: "perlu_daftar_wajah" as const };
+    }
+    if (error?.code === "22023" && error.message.startsWith("Wajah belum cocok")) {
+      return { status: "wajah_tidak_cocok" as const, reason: "tidak_cocok" as const };
+    }
     if (error) throw rpcError(error);
     const parsed = clockResult.safeParse(data);
     if (!parsed.success) throw new Error("Respons absensi tidak dikenal.");

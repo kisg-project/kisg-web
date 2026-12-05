@@ -61,8 +61,6 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
   return (
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/crm"
-        backLabel="Kembali ke CRM"
         title="Stok unit"
         description="Status, harga, dan hold setiap unit."
         actions={

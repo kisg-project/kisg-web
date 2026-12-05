@@ -66,8 +66,6 @@ export default async function BookingPage() {
   return (
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/crm"
-        backLabel="Kembali ke CRM"
         title="Booking"
         description="Booking unit, bukti booking fee, SPR, dan verifikasi keuangan."
         actions={owner ? <SprTermsDialog terms={terms} /> : undefined}

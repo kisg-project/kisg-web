@@ -22,12 +22,7 @@ export async function WorkReportPage({ kind }: { kind: WorkReportKind }) {
   const current = reports[kind];
   return (
     <div className="tone-violet grid gap-4">
-      <PageHeader
-        backHref="/portal/absensi"
-        backLabel="Kembali ke absensi"
-        title={WORK_REPORT_LABEL[kind].title}
-        description={formatDateWIB(new Date())}
-      />
+      <PageHeader title={WORK_REPORT_LABEL[kind].title} description={formatDateWIB(new Date())} />
       <section className="mx-auto w-full max-w-lg rounded-xl border border-(--line-strong) bg-card p-4">
         <WorkReportForm
           kind={kind}

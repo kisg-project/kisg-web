@@ -14,7 +14,7 @@ import { mustAttend } from "@/config/attendance";
 import type { AppRole } from "@/config/roles";
 import type { InheritedDuty } from "@/lib/auth/account-roles";
 import { PORTAL_AREAS, ROLE_HOME } from "@/config/portal";
-import { getMyAttendance, getMyWorkReports } from "@/features/attendance";
+import { getFaceStatus, getMyAttendance, getMyWorkReports } from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
 import { formatTimeWIB } from "@/lib/format";
 import { HomeHeader } from "./home-header";
@@ -24,18 +24,27 @@ import { ShortcutSection } from "./shortcut-section";
 const clock = (value: string) => formatTimeWIB(value).replace(" WIB", "");
 
 async function AttendanceStats({ userId }: { userId: string }) {
-  const [{ today, history, needsCorrection }, reports] = await Promise.all([
+  const [{ today, history, needsCorrection }, reports, face] = await Promise.all([
     getMyAttendance(userId),
     getMyWorkReports(userId),
+    getFaceStatus(),
   ]);
   const step: NextStep = !today
-    ? {
-        pose: "melambai",
-        title: "Belum clock in hari ini",
-        text: "Foto wajah dan lokasi di titik absensi.",
-        href: "/portal/absensi/masuk",
-        action: "Clock in sekarang",
-      }
+    ? face.required && !face.enrolled
+      ? {
+          pose: "melambai",
+          title: "Daftarkan wajah dulu",
+          text: "Sekali saja, sebelum clock in pertama.",
+          href: `/portal/absensi/wajah?next=${encodeURIComponent("/portal/absensi/masuk")}`,
+          action: "Daftarkan wajah",
+        }
+      : {
+          pose: "melambai",
+          title: "Belum clock in hari ini",
+          text: "Foto wajah dan lokasi di titik absensi.",
+          href: "/portal/absensi/masuk",
+          action: "Clock in sekarang",
+        }
     : !reports.rencana
       ? {
           pose: "clipboard",

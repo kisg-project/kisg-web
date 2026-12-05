@@ -15,12 +15,7 @@ export default async function ApprovalFlowPage() {
     .map((position) => ({ id: position.id, title: position.title }));
   return (
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
-      <PageHeader
-        backHref="/portal/owner"
-        backLabel="Kembali ke dashboard"
-        title="Alur persetujuan"
-        description="Urutan penyetuju setiap jenis pengajuan"
-      />
+      <PageHeader title="Alur persetujuan" description="Urutan penyetuju setiap jenis pengajuan" />
       <div className="grid gap-4 lg:grid-cols-2">
         {flows.map((flow) => (
           <FlowCard key={flow.docType} flow={flow} positions={positions} />

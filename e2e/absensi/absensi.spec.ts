@@ -482,6 +482,11 @@ test.describe("Pengenal wajah", () => {
     await standAt(context, point);
     await loginEmployee(page, user);
 
+    await page.goto("/portal");
+    await expect(page.getByText("Daftarkan wajah dulu", { exact: true })).toBeVisible();
+    await page.goto("/portal/absensi");
+    await page.getByRole("link", { name: "Daftarkan wajah dulu" }).click();
+    await expect(page).toHaveURL(/\/portal\/absensi\/wajah\?next=/);
     await page.goto("/portal/absensi/masuk");
     await expect(page).toHaveURL(/\/portal\/absensi\/wajah\?next=/);
     await expect(page.getByRole("heading", { level: 1, name: "Daftar wajah" })).toBeVisible();

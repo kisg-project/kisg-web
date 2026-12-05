@@ -15,8 +15,6 @@ export default async function DistributionPage() {
   return (
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/crm"
-        backLabel="Kembali ke CRM"
         title="Pembagian lead"
         description={`${String(onDuty)} dari ${String(rows.length)} marketing ikut giliran saat ini`}
       />

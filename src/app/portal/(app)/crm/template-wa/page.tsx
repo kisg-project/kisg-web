@@ -13,8 +13,6 @@ export default async function WaTemplatePage() {
   return (
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/crm"
-        backLabel="Kembali ke CRM"
         title="Template WhatsApp"
         description="Pesan siap kirim per tahap lead."
         actions={<WaTemplateDialog />}
