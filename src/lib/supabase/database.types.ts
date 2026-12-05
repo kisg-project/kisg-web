@@ -515,6 +515,38 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"buyer_transfer_requests": {
+                  Row: {
+                    "address": string,"birth_date": string | null,"birth_place": string | null,"created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"email": string | null,"fee_amount": number,"fee_proof_path": string | null,"full_name": string,"id": string,"nik": string,"occupation": string | null,"old_buyer": NonNullable<Json>,"old_documents": Json | null,"phone": string,"reason": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address": string,"birth_date"?: string | null,"birth_place"?: string | null,"created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"email"?: string | null,"fee_amount"?: number,"fee_proof_path"?: string | null,"full_name": string,"id"?: string,"nik": string,"occupation"?: string | null,"old_buyer": NonNullable<Json>,"old_documents"?: Json | null,"phone": string,"reason": string,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string,"birth_date"?: string | null,"birth_place"?: string | null,"created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"email"?: string | null,"fee_amount"?: number,"fee_proof_path"?: string | null,"full_name"?: string,"id"?: string,"nik"?: string,"occupation"?: string | null,"old_buyer"?: NonNullable<Json>,"old_documents"?: Json | null,"phone"?: string,"reason"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "buyer_transfer_requests_deal_id_fkey"
+      columns: ["deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "buyer_transfer_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "buyer_transfer_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"cancellation_requests": {
                   Row: {
                     "created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"forfeit": number,"id": string,"paid_total": number,"penalty": number,"reason": string,"refund_amount": number,"refund_paid_by": string | null,"refund_paid_on": string | null,"refund_proof_path": string | null,"requested_by": string,"stage": Database["public"]['Enums']["deal_status"],"status": Database["public"]['Enums']["request_status"],"updated_at": string
@@ -1552,15 +1584,15 @@ isOneToOne: false
     }
                   ]
                 },"ppjb_requests": {
-                  Row: {"superseded_at": string | null,"superseded_content": string | null,"superseded_number": string | null,
-                    "created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
+                  Row: {
+                    "created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"superseded_at": string | null,"superseded_content": string | null,"superseded_number": string | null,"updated_at": string
                   }
                   ComputedFields: never
-                  Insert: {"superseded_at"?: string | null,"superseded_content"?: string | null,"superseded_number"?: string | null,
-                    "created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  Insert: {
+                    "created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"superseded_at"?: string | null,"superseded_content"?: string | null,"superseded_number"?: string | null,"updated_at"?: string
                   }
-                  Update: {"superseded_at"?: string | null,"superseded_content"?: string | null,"superseded_number"?: string | null,
-                    "created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  Update: {
+                    "created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"superseded_at"?: string | null,"superseded_content"?: string | null,"superseded_number"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1822,15 +1854,15 @@ isOneToOne: false
     }
                   ]
                 },"sales_settings": {
-                  Row: {"name_transfer_fee": number | null,
-                    "cancel_fee_forfeit": boolean | null,"cancel_penalty_booking": number | null,"cancel_penalty_ppjb": number | null,"cancel_penalty_spr": number | null,"cash_keras_days": number,"discount_max_manager": number | null,"discount_max_marketing": number | null,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
+                  Row: {
+                    "cancel_fee_forfeit": boolean | null,"cancel_penalty_booking": number | null,"cancel_penalty_ppjb": number | null,"cancel_penalty_spr": number | null,"cash_keras_days": number,"discount_max_manager": number | null,"discount_max_marketing": number | null,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"name_transfer_fee": number | null,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
-                  Insert: {"name_transfer_fee"?: number | null,
-                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Insert: {
+                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"name_transfer_fee"?: number | null,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
-                  Update: {"name_transfer_fee"?: number | null,
-                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Update: {
+                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"name_transfer_fee"?: number | null,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1856,15 +1888,15 @@ isOneToOne: false
                     
                   ]
                 },"spr_requests": {
-                  Row: {"superseded_at": string | null,"superseded_content": string | null,"superseded_number": string | null,
-                    "created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
+                  Row: {
+                    "created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"superseded_at": string | null,"superseded_content": string | null,"superseded_number": string | null,"updated_at": string
                   }
                   ComputedFields: never
-                  Insert: {"superseded_at"?: string | null,"superseded_content"?: string | null,"superseded_number"?: string | null,
-                    "created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  Insert: {
+                    "created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"superseded_at"?: string | null,"superseded_content"?: string | null,"superseded_number"?: string | null,"updated_at"?: string
                   }
-                  Update: {"superseded_at"?: string | null,"superseded_content"?: string | null,"superseded_number"?: string | null,
-                    "created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
+                  Update: {
+                    "created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"superseded_at"?: string | null,"superseded_content"?: string | null,"superseded_number"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2023,36 +2055,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"buyer_transfer_requests": {
-                  Row: {
-                    "address": string,"birth_date": string | null,"birth_place": string | null,"created_at": string,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"email": string | null,"fee_amount": number,"fee_proof_path": string | null,"full_name": string,"id": string,"nik": string,"occupation": string | null,"old_buyer": Json,"old_documents": Json | null,"phone": string,"reason": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "address": string,"birth_date"?: string | null,"birth_place"?: string | null,"created_at"?: string,"deal_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"email"?: string | null,"fee_amount"?: number,"fee_proof_path"?: string | null,"full_name": string,"id"?: string,"nik": string,"occupation"?: string | null,"old_buyer": Json,"old_documents"?: Json | null,"phone": string,"reason": string,"requested_by": string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
-                  }
-                  Update: {
-                    "address"?: string,"birth_date"?: string | null,"birth_place"?: string | null,"created_at"?: string,"deal_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"email"?: string | null,"fee_amount"?: number,"fee_proof_path"?: string | null,"full_name"?: string,"id"?: string,"nik"?: string,"occupation"?: string | null,"old_buyer"?: Json,"old_documents"?: Json | null,"phone"?: string,"reason"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["request_status"],"updated_at"?: string
-                  }
-                  Relationships: [{
-      foreignKeyName: "buyer_transfer_requests_deal_id_fkey"
-      columns: ["deal_id"]
-isOneToOne: false
-      referencedRelation: "deals"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "buyer_transfer_requests_decided_by_fkey"
-      columns: ["decided_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "buyer_transfer_requests_requested_by_fkey"
-      columns: ["requested_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }]
                 },"units": {
                   Row: {
                     "block": string,"building_area": number | null,"cluster": string | null,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"excess_land_area": number,"facing": string | null,"held_by": string | null,"hold_expires_at": string | null,"hold_lead_id": string | null,"hold_note": string | null,"id": string,"is_corner": boolean,"land_area": number | null,"number": string,"position": Database["public"]['Enums']["unit_position"],"price": number | null,"project_id": string,"siteplan_shape_id": string | null,"status": Database["public"]['Enums']["unit_status"],"unit_type_id": string | null,"updated_at": string
@@ -2272,15 +2274,6 @@ isOneToOne: false
             "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
-"decide_buyer_transfer":
-{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"request_buyer_transfer":
-{ Args: { "p_address": string,"p_birth_date"?: string,"p_birth_place"?: string,"p_deal": string,"p_email"?: string,"p_fee_path"?: string,"p_full_name": string,"p_nik": string,"p_occupation"?: string,"p_phone": string,"p_reason": string }; Returns: string
-                           },
-"buyer_transfer_request_details":
-{ Args: { "p_ids": string[] }; Returns: { "buyer_name": string,"buyer_nik": string,"buyer_phone": string,"created_at": string,"deal_code": string,"deal_id": string,"fee_amount": number,"has_fee_proof": boolean,"id": string,"old_buyer_name": string,"project_name": string,"reason": string,"requested_by_name": string,"unit_code": string }[]
-                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -2320,6 +2313,11 @@ isOneToOne: false
                            },
 "book_unit":
 { Args: { "p_lead": string,"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_unit": string }; Returns: string
+                           },
+"buyer_transfer_request_details":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "buyer_name": string,"buyer_nik": string,"buyer_phone": string,"created_at": string,"deal_code": string,"deal_id": string,"fee_amount": number,"has_fee_proof": boolean,"id": string,"old_buyer_name": string,"project_name": string,"reason": string,"requested_by_name": string,"unit_code": string
+            }[]
                            },
 "cancel_agent_claim":
 { Args: { "p_claim": string,"p_reason": string }; Returns: undefined
@@ -2365,6 +2363,9 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_attendance_exception":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
+"decide_buyer_transfer":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_cancellation":
@@ -2504,6 +2505,9 @@ isOneToOne: false
                            },
 "request_attendance_exception":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string,"p_reason": string }; Returns: string
+                           },
+"request_buyer_transfer":
+{ Args: { "p_address": string,"p_birth_date"?: string,"p_birth_place"?: string,"p_deal": string,"p_email"?: string,"p_fee_path"?: string,"p_full_name": string,"p_nik": string,"p_occupation"?: string,"p_phone": string,"p_reason": string }; Returns: string
                            },
 "request_cancellation":
 { Args: { "p_deal": string,"p_reason": string }; Returns: string
