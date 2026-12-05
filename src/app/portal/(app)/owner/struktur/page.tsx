@@ -13,8 +13,6 @@ export default async function StructurePage() {
   return (
     <div className="tone-blue grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/owner"
-        backLabel="Kembali ke dashboard"
         title="Struktur perusahaan"
         description={`${String(chart.positions.length)} jabatan, ${String(vacant)} belum terisi`}
       />

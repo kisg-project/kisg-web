@@ -26,8 +26,6 @@ export default async function WorkLocationsPage() {
   return (
     <div className="tone-blue grid gap-4">
       <PageHeader
-        backHref="/portal/owner"
-        backLabel="Kembali ke beranda"
         title="Titik absensi"
         description={`Radius default ${String(DEFAULT_RADIUS_M)} meter`}
         actions={<WorkLocationDialog projects={projects} />}

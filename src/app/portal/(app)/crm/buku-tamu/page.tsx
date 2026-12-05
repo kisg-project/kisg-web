@@ -17,8 +17,6 @@ export default async function GuestBookLinksPage() {
   return (
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/crm"
-        backLabel="Kembali ke CRM"
         title="Buku tamu show unit"
         description="Buka di tablet show unit. Tamu yang mengisi langsung masuk CRM sebagai walk in."
       />

@@ -74,75 +74,56 @@ export default async function CrmPage() {
     : [[], [], 0, true, []];
   const agendaList = worksLeads ? <AgendaList items={agenda} /> : null;
 
+  const chip =
+    "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800";
+  const menu = [
+    { href: "/portal/crm/unit", label: "Stok unit", icon: Home04Icon, show: true },
+    { href: "/portal/crm/booking", label: "Booking", icon: Agreement01Icon, show: true },
+    { href: "/portal/crm/buku-tamu", label: "Buku tamu", icon: Notebook01Icon, show: true },
+    {
+      href: "/portal/crm/klaim-agen",
+      label: "Klaim agen",
+      icon: UserStar01Icon,
+      show: seesAgentClaims,
+    },
+    {
+      href: "/portal/crm/komisi-agen",
+      label: "Komisi agen",
+      icon: Coins01Icon,
+      show: seesAgentClaims,
+    },
+    { href: "/portal/crm/referral", label: "Referral", icon: GiftIcon, show: seesReferral },
+    {
+      href: "/portal/crm/distribusi",
+      label: "Pembagian lead",
+      icon: UserSwitchIcon,
+      show: manager,
+    },
+    {
+      href: "/portal/crm/template-wa",
+      label: "Template WhatsApp",
+      icon: MessageEdit01Icon,
+      show: manager,
+    },
+  ].filter((item) => item.show);
+
+  const shortcuts = worksLeads ? (
+    <nav
+      aria-label="Menu CRM"
+      className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 lg:-mx-6 lg:px-6 [&::-webkit-scrollbar]:hidden"
+    >
+      {menu.map((item) => (
+        <Link key={item.href} href={item.href} className={chip}>
+          <Icon icon={item.icon} size={18} />
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+  ) : null;
+
   const actions = worksLeads ? (
     <>
       {receivesLeads ? <AvailabilitySwitch acceptsLeads={available} /> : null}
-      <Link
-        href="/portal/crm/unit"
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-      >
-        <Icon icon={Home04Icon} size={18} />
-        Stok unit
-      </Link>
-      <Link
-        href="/portal/crm/booking"
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-      >
-        <Icon icon={Agreement01Icon} size={18} />
-        Booking
-      </Link>
-      <Link
-        href="/portal/crm/buku-tamu"
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-      >
-        <Icon icon={Notebook01Icon} size={18} />
-        Buku tamu
-      </Link>
-      {seesAgentClaims ? (
-        <Link
-          href="/portal/crm/klaim-agen"
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-        >
-          <Icon icon={UserStar01Icon} size={18} />
-          Klaim agen
-        </Link>
-      ) : null}
-      {seesAgentClaims ? (
-        <Link
-          href="/portal/crm/komisi-agen"
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-        >
-          <Icon icon={Coins01Icon} size={18} />
-          Komisi agen
-        </Link>
-      ) : null}
-      {seesReferral ? (
-        <Link
-          href="/portal/crm/referral"
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-        >
-          <Icon icon={GiftIcon} size={18} />
-          Referral
-        </Link>
-      ) : null}
-      {manager ? (
-        <Link
-          href="/portal/crm/distribusi"
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-        >
-          <Icon icon={UserSwitchIcon} size={18} />
-          Pembagian lead
-        </Link>
-      ) : null}
-      {manager ? (
-        <Link
-          href="/portal/crm/template-wa"
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-        >
-          <Icon icon={MessageEdit01Icon} size={18} />
-          Template WhatsApp
-        </Link>
-      ) : null}
       {canSetSla ? <SlaDialog minutes={slaMinutes} /> : null}
       <AddLeadDialog projects={projects} />
     </>
@@ -154,6 +135,7 @@ export default async function CrmPage() {
     return (
       <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-5">
         <HomeIntro roles={user.ownRoles} duties={user.duties} userId={user.id} label="CRM" />
+        {shortcuts}
         {agendaList}
         {board ? (
           <section aria-labelledby="crm-lead" className="grid gap-3">
@@ -178,6 +160,7 @@ export default async function CrmPage() {
         description="Lead, tahap, dan aktivitas marketing."
         actions={actions}
       />
+      {shortcuts}
       {agendaList}
       {board}
     </div>

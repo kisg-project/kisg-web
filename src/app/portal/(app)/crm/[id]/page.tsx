@@ -128,8 +128,6 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
   return (
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/crm"
-        backLabel="Kembali ke CRM"
         title={lead.fullName}
         description={lead.projectName ?? LEAD_SOURCE_LABEL[lead.source]}
         actions={

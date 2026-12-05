@@ -22,12 +22,7 @@ export default async function ClockPage({ params }: PageProps<"/portal/absensi/[
   const label = ATTENDANCE_KIND_LABEL[jenis];
   return (
     <div className="tone-green grid gap-4">
-      <PageHeader
-        backHref="/portal/absensi"
-        backLabel="Kembali ke absensi"
-        title={label}
-        description="Pastikan GPS aktif dan wajah terlihat jelas."
-      />
+      <PageHeader title={label} description="Pastikan GPS aktif dan wajah terlihat jelas." />
       <div className="mx-auto grid w-full max-w-lg">
         <ClockFlow
           kind={jenis}
