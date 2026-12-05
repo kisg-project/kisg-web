@@ -27,7 +27,7 @@ Lead
 - [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](chat-jaka.md))
 
 Analisa dan penawaran
-- [ ] Form Analisa Konsumen: data diri, pekerjaan, penghasilan, cicilan berjalan, rasio cicilan, kemampuan DP, rekomendasi skema, PDF, persetujuan marketing lalu manajer lalu owner
+- [x] Form Analisa Konsumen: data diri, pekerjaan, penghasilan, cicilan berjalan, rasio cicilan, kemampuan DP, rekomendasi skema, PDF, persetujuan marketing lalu manajer lalu owner (batas rasio cicilan diatur owner di aturan pembayaran, hasil analisa langsung terlihat saat mengisi, satu analisa menunggu per lead)
 - [x] Simulasi pembayaran per unit (cash keras, cash bertahap, KPR, inhouse) dan penawaran PDF untuk konsumen (dialog Simulasi di stok unit dan detail lead, rincian bayar langsung terlihat, penawaran bernomor berlaku 14 hari atau sampai promo berakhir)
 - [x] Diskon dan promo dengan batas per role dan persetujuan
 

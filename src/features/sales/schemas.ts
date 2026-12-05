@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { CUSTOMER_DOCUMENT_KINDS, KPR_STAGES, PAYMENT_METHODS } from "@/config/sales";
+import {
+  CUSTOMER_DOCUMENT_KINDS,
+  EMPLOYMENT_TYPES,
+  KPR_STAGES,
+  MARITAL_STATUSES,
+  PAYMENT_METHODS,
+} from "@/config/sales";
 import { normalizePhoneID } from "@/lib/format";
 
 export const bookUnitSchema = z.object({
@@ -191,6 +197,10 @@ export const paymentRulesSchema = z.object({
     .int()
     .min(1, "Minimal 1 bulan.")
     .max(120, "Maksimal 120 bulan."),
+  analysisMaxRatio: z.coerce
+    .number({ error: "Isi batas rasio cicilan." })
+    .min(1, "Minimal 1%.")
+    .max(100, "Maksimal 100%."),
 });
 export type PaymentRulesInput = z.input<typeof paymentRulesSchema>;
 
@@ -649,3 +659,95 @@ export const offerSchema = z
   });
 export type OfferFormInput = z.input<typeof offerSchema>;
 export type OfferFormValues = z.output<typeof offerSchema>;
+
+const money = (message: string) =>
+  z.preprocess(
+    (value) =>
+      typeof value === "string"
+        ? value.trim()
+          ? Number(value.replace(/\D/g, ""))
+          : 0
+        : (value ?? 0),
+    z.number(message).int(message).min(0, message),
+  );
+
+export const consumerAnalysisSchema = z
+  .object({
+    leadId: z.uuid(),
+    unitId: z
+      .union([z.uuid(), z.literal("")])
+      .nullish()
+      .transform((value) => value || null),
+    price: money("Isi harga rumah dalam rupiah."),
+    fullName: z.string().trim().min(2, "Isi nama sesuai KTP.").max(120, "Nama maksimal 120 huruf."),
+    nik: z
+      .string()
+      .trim()
+      .regex(/^(\d{16})?$/, "NIK harus 16 angka.")
+      .nullish()
+      .transform((value) => value || null),
+    birthDate: z
+      .string()
+      .regex(/^(\d{4}-\d{2}-\d{2})?$/, "Tanggal lahir tidak valid.")
+      .nullish()
+      .transform((value) => value || null),
+    maritalStatus: z.enum(MARITAL_STATUSES, "Pilih status pernikahan."),
+    dependents: z.coerce
+      .number({ error: "Isi jumlah tanggungan." })
+      .int("Jumlah tanggungan tanpa koma.")
+      .min(0, "Tanggungan 0 sampai 20 orang.")
+      .max(20, "Tanggungan 0 sampai 20 orang."),
+    address: optionalText(300, "Alamat maksimal 300 huruf."),
+    employmentType: z.enum(EMPLOYMENT_TYPES, "Pilih jenis pekerjaan."),
+    employer: optionalText(120, "Nama tempat kerja maksimal 120 huruf."),
+    jobTitle: optionalText(80, "Jabatan maksimal 80 huruf."),
+    workYears: z.preprocess(
+      (value) =>
+        typeof value === "string"
+          ? value.trim()
+            ? Number(value.replace(",", "."))
+            : undefined
+          : value,
+      z
+        .number("Isi lama bekerja dalam tahun.")
+        .min(0, "Lama bekerja 0 sampai 60 tahun.")
+        .max(60, "Lama bekerja 0 sampai 60 tahun.")
+        .optional(),
+    ),
+    monthlyIncome: money("Isi penghasilan per bulan.").refine((value) => value > 0, {
+      message: "Isi penghasilan per bulan.",
+    }),
+    spouseIncome: money("Isi penghasilan pasangan dalam rupiah."),
+    otherIncome: money("Isi penghasilan lain dalam rupiah."),
+    existingInstallments: money("Isi cicilan berjalan dalam rupiah."),
+    livingCost: money("Isi biaya hidup dalam rupiah."),
+    dpCapacity: money("Isi kemampuan uang muka dalam rupiah."),
+    kprTenorYears: z.coerce
+      .number({ error: "Isi tenor dalam tahun." })
+      .int("Tenor tanpa koma.")
+      .min(1, "Tenor KPR 1 sampai 30 tahun.")
+      .max(30, "Tenor KPR 1 sampai 30 tahun."),
+    kprRatePercent: z.preprocess(
+      (value) => (typeof value === "string" ? Number(value.replace(",", ".")) : value),
+      z
+        .number("Isi bunga KPR.")
+        .min(0, "Bunga KPR 0 sampai 30 persen.")
+        .max(30, "Bunga KPR 0 sampai 30 persen."),
+    ),
+    conclusion: z
+      .string()
+      .trim()
+      .min(10, "Tulis kesimpulan marketing, minimal 10 huruf.")
+      .max(1000, "Kesimpulan maksimal 1000 huruf."),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.unitId && value.price <= 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["price"],
+        message: "Pilih unit atau isi harga rumah.",
+      });
+    }
+  });
+export type ConsumerAnalysisInput = z.input<typeof consumerAnalysisSchema>;
+export type ConsumerAnalysisValues = z.output<typeof consumerAnalysisSchema>;

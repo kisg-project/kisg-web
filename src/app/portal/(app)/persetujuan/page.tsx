@@ -29,12 +29,14 @@ import { requirePortalUser } from "@/features/auth";
 import {
   BuyerTransferCard,
   CancellationCard,
+  ConsumerAnalysisCard,
   DiscountCard,
   PpjbCard,
   SprCard,
   TransferCard,
 } from "@/features/sales";
 import {
+  getAnalysisRequestsByIds,
   getBuyerTransferRequestsByIds,
   getCancellationRequestsByIds,
   getDiscountRequestsByIds,
@@ -124,6 +126,7 @@ export default async function ApprovalInboxPage() {
     transfers,
     discounts,
     buyerTransfers,
+    analyses,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -133,7 +136,9 @@ export default async function ApprovalInboxPage() {
     getTransferRequestsByIds(idsOf("pindah_unit")),
     getDiscountRequestsByIds(idsOf("diskon")),
     getBuyerTransferRequestsByIds(idsOf("alih_nama")),
+    getAnalysisRequestsByIds(idsOf("analisa_konsumen")),
   ]);
+  const analysisOf = new Map(analyses.map((item) => [item.id, item]));
   const buyerTransferOf = new Map(buyerTransfers.map((item) => [item.id, item]));
   const discountOf = new Map(discounts.map((item) => [item.id, item]));
   const transferOf = new Map(transfers.map((item) => [item.id, item]));
@@ -164,6 +169,20 @@ export default async function ApprovalInboxPage() {
         return item
           ? [
               <BuyerTransferCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "analisa_konsumen") {
+        const item = analysisOf.get(task.docId);
+        return item
+          ? [
+              <ConsumerAnalysisCard
                 key={task.id}
                 item={item}
                 fingerprint={fingerprint}

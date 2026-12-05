@@ -1,16 +1,21 @@
 import "server-only";
 import { z } from "zod";
-import type {
-  BookingFeeStatus,
-  CustomerDocumentKind,
-  CustomerDocumentStatus,
-  CustomerPaymentStatus,
-  KprDisbursementKind,
-  KprStage,
-  DealStatus,
-  InstallmentStatus,
-  PaymentMethod,
-  ScheduleKind,
+import {
+  EMPLOYMENT_TYPES,
+  MARITAL_STATUSES,
+  PAYMENT_METHODS,
+  type BookingFeeStatus,
+  type CustomerDocumentKind,
+  type CustomerDocumentStatus,
+  type CustomerPaymentStatus,
+  type EmploymentType,
+  type KprDisbursementKind,
+  type KprStage,
+  type DealStatus,
+  type InstallmentStatus,
+  type MaritalStatus,
+  type PaymentMethod,
+  type ScheduleKind,
 } from "@/config/sales";
 import type { SprStatus } from "./schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -319,6 +324,7 @@ export interface PaymentRules {
   cashKerasDays: number;
   maxCashBertahapMonths: number;
   maxInhouseMonths: number;
+  analysisMaxRatio: number;
 }
 
 export interface DealDetail {
@@ -335,7 +341,9 @@ export async function getPaymentRules(): Promise<PaymentRules> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("sales_settings")
-    .select("dp_min_percent, cash_keras_days, max_cash_bertahap_months, max_inhouse_months")
+    .select(
+      "dp_min_percent, cash_keras_days, max_cash_bertahap_months, max_inhouse_months, analysis_max_ratio",
+    )
     .eq("id", true)
     .maybeSingle();
   return {
@@ -343,6 +351,7 @@ export async function getPaymentRules(): Promise<PaymentRules> {
     cashKerasDays: data?.cash_keras_days ?? 30,
     maxCashBertahapMonths: data?.max_cash_bertahap_months ?? 12,
     maxInhouseMonths: data?.max_inhouse_months ?? 36,
+    analysisMaxRatio: data?.analysis_max_ratio ?? 35,
   };
 }
 
@@ -1513,5 +1522,203 @@ export async function listOffers(leadId: string): Promise<SalesOffer[]> {
     createdAt: row.created_at,
     marketingName: row.creator?.full_name ?? null,
     marketingPhone: row.creator?.phone ?? null,
+  }));
+}
+
+export interface AnalysisStamp {
+  decision: "disetujui" | "ditolak";
+  signerName: string;
+  signerRole: string;
+  signedAt: string;
+  verifyCode: string;
+  note: string | null;
+}
+
+export interface ConsumerAnalysis {
+  id: string;
+  number: string;
+  leadName: string;
+  leadPhone: string;
+  unitCode: string | null;
+  projectName: string | null;
+  price: number;
+  fullName: string;
+  nik: string | null;
+  birthDate: string | null;
+  maritalStatus: MaritalStatus;
+  dependents: number;
+  address: string | null;
+  employmentType: EmploymentType;
+  employer: string | null;
+  jobTitle: string | null;
+  workYears: number | null;
+  monthlyIncome: number;
+  spouseIncome: number;
+  otherIncome: number;
+  existingInstallments: number;
+  livingCost: number;
+  dpCapacity: number;
+  kprTenorYears: number;
+  kprRatePercent: number;
+  totalIncome: number;
+  currentRatio: number;
+  maxRatio: number;
+  maxInstallment: number;
+  kprInstallment: number;
+  kprRatio: number;
+  recommendation: PaymentMethod | "belum_layak";
+  reasons: string[];
+  conclusion: string;
+  status: "menunggu" | "disetujui" | "ditolak";
+  decisionNote: string | null;
+  requestedByName: string | null;
+  createdAt: string;
+  stamps: AnalysisStamp[];
+}
+
+const analysisEnums = z.object({
+  marital: z.enum(MARITAL_STATUSES).catch("lajang"),
+  employment: z.enum(EMPLOYMENT_TYPES).catch("lainnya"),
+  recommendation: z.enum([...PAYMENT_METHODS, "belum_layak"]).catch("belum_layak"),
+});
+
+export async function getAnalysisRules(): Promise<AnalysisRulesData> {
+  const rules = await getPaymentRules();
+  return {
+    maxRatioPercent: rules.analysisMaxRatio,
+    dpMinPercent: rules.dpMinPercent,
+    maxCashBertahapMonths: rules.maxCashBertahapMonths,
+    maxInhouseMonths: rules.maxInhouseMonths,
+  };
+}
+
+export interface AnalysisRulesData {
+  maxRatioPercent: number;
+  dpMinPercent: number;
+  maxCashBertahapMonths: number;
+  maxInhouseMonths: number;
+}
+
+export async function listAnalyses(leadId: string): Promise<ConsumerAnalysis[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("consumer_analyses")
+    .select(
+      "*, lead:leads(full_name, phone), unit:units(code, project:projects(name)), requester:profiles!consumer_analyses_requested_by_fkey(full_name)",
+    )
+    .eq("lead_id", leadId)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) throw new Error(`Gagal memuat analisa konsumen: ${error.message}`);
+  const ids = data.map((row) => row.id);
+  const { data: stamps } = ids.length
+    ? await supabase
+        .from("approval_stamps")
+        .select("doc_id, decision, signer_name, signer_role, signed_at, verify_code, note")
+        .eq("doc_type", "analisa_konsumen")
+        .in("doc_id", ids)
+        .order("signed_at")
+    : { data: [] };
+  return data.map((row) => {
+    const enums = analysisEnums.parse({
+      marital: row.marital_status,
+      employment: row.employment_type,
+      recommendation: row.recommendation,
+    });
+    return {
+      id: row.id,
+      number: row.number,
+      leadName: row.lead.full_name,
+      leadPhone: row.lead.phone,
+      unitCode: row.unit?.code ?? null,
+      projectName: row.unit?.project.name ?? null,
+      price: row.price,
+      fullName: row.full_name,
+      nik: row.nik,
+      birthDate: row.birth_date,
+      maritalStatus: enums.marital,
+      dependents: row.dependents,
+      address: row.address,
+      employmentType: enums.employment,
+      employer: row.employer,
+      jobTitle: row.job_title,
+      workYears: row.work_years,
+      monthlyIncome: row.monthly_income,
+      spouseIncome: row.spouse_income,
+      otherIncome: row.other_income,
+      existingInstallments: row.existing_installments,
+      livingCost: row.living_cost,
+      dpCapacity: row.dp_capacity,
+      kprTenorYears: row.kpr_tenor_years,
+      kprRatePercent: row.kpr_rate_percent,
+      totalIncome: row.total_income,
+      currentRatio: row.current_ratio,
+      maxRatio: row.max_ratio,
+      maxInstallment: row.max_installment,
+      kprInstallment: row.kpr_installment,
+      kprRatio: row.kpr_ratio,
+      recommendation: enums.recommendation,
+      reasons: row.reasons,
+      conclusion: row.conclusion,
+      status: row.status,
+      decisionNote: row.decision_note,
+      requestedByName: row.requester.full_name,
+      createdAt: row.created_at,
+      stamps: (stamps ?? [])
+        .filter((stamp) => stamp.doc_id === row.id)
+        .map((stamp) => ({
+          decision: stamp.decision,
+          signerName: stamp.signer_name,
+          signerRole: stamp.signer_role,
+          signedAt: stamp.signed_at,
+          verifyCode: stamp.verify_code,
+          note: stamp.note,
+        })),
+    };
+  });
+}
+
+export interface AnalysisRequestDetail {
+  id: string;
+  number: string;
+  leadId: string;
+  fullName: string;
+  unitCode: string | null;
+  projectName: string | null;
+  price: number;
+  totalIncome: number;
+  dpCapacity: number;
+  kprInstallment: number;
+  kprRatio: number;
+  maxRatio: number;
+  recommendation: PaymentMethod | "belum_layak";
+  conclusion: string;
+  requestedByName: string | null;
+  createdAt: string;
+}
+
+export async function getAnalysisRequestsByIds(
+  ids: readonly string[],
+): Promise<AnalysisRequestDetail[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("consumer_analysis_details", { p_ids: [...ids] });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    number: row.number,
+    leadId: row.lead_id,
+    fullName: row.full_name,
+    unitCode: row.unit_code,
+    projectName: row.project_name,
+    price: row.price,
+    totalIncome: row.total_income,
+    dpCapacity: row.dp_capacity,
+    kprInstallment: row.kpr_installment,
+    kprRatio: row.kpr_ratio,
+    maxRatio: row.max_ratio,
+    recommendation: analysisEnums.shape.recommendation.parse(row.recommendation),
+    conclusion: row.conclusion,
+    requestedByName: row.requested_by_name,
+    createdAt: row.created_at,
   }));
 }
