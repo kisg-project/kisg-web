@@ -23,7 +23,7 @@ export const trackingSchema = z
 
 export type Tracking = z.infer<typeof trackingSchema>;
 
-export const LEAD_FORM_KINDS = ["minat", "kontak", "brosur"] as const;
+export const LEAD_FORM_KINDS = ["minat", "kontak", "brosur", "buku_tamu"] as const;
 
 export const leadFormSchema = z.object({
   fullName: z
@@ -49,7 +49,6 @@ export const leadFormSchema = z.object({
   consent: z.boolean().refine((value) => value, {
     message: "Centang persetujuan supaya marketing boleh menghubungi Anda.",
   }),
-  // Honeypot: tidak terlihat oleh manusia. Bot yang mengisinya ditolak diam-diam.
   website: z.string().max(200).optional(),
   formKind: z.enum(LEAD_FORM_KINDS),
   projectSlug: z.string().max(120).optional(),
