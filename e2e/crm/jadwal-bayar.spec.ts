@@ -78,7 +78,14 @@ test.describe("Jadwal bayar konsumen", () => {
     const data = await approvedDeal(marketing);
     const page = await login(browser, marketing);
     await page.goto("/portal/crm/booking");
-    await page.getByRole("link", { name: new RegExp(`^${data.code}`) }).click();
+    await page
+      .getByRole("listitem", { name: `Booking ${data.code}` })
+      .getByRole("button", { name: /^Lihat detail/ })
+      .click();
+    await page
+      .getByRole("dialog", { name: `Booking ${data.code}` })
+      .getByRole("link", { name: "Buka detail booking" })
+      .click();
     await expect(page).toHaveURL(`/portal/crm/booking/${data.dealId}`);
     await expect(page.getByText("Jadwal bayar belum dibuat")).toBeVisible();
     await expectNoA11yViolations(page);

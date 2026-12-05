@@ -7,6 +7,8 @@ import {
   Money03Icon,
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
+import { DetailCard, DetailRows, DetailSection } from "@/components/shared/detail-card";
+import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { EmptyState } from "@/components/shared/state-message";
@@ -157,86 +159,91 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
           }
         />
       ) : (
-        <ul aria-label="Daftar unit" className="grid gap-3 lg:grid-cols-2">
-          {stock.units.map((unit) => (
-            <li
-              key={unit.id}
-              aria-label={`Unit ${unit.code}`}
-              className="grid gap-2 rounded-xl border border-(--line-strong) bg-card p-3.5"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">
-                    {unit.code}
-                    {unit.cluster ? (
-                      <span className="font-normal text-muted-foreground">, {unit.cluster}</span>
-                    ) : null}
+        <ul
+          aria-label="Daftar unit"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+        >
+          {stock.units.map((unit) => {
+            const canBook =
+              unit.status === "tersedia" ||
+              (unit.status === "hold" && (unit.heldBy === user.id || manager));
+            const canRelease = unit.status === "hold" && (unit.heldBy === user.id || manager);
+            const actions = [
+              unit.status === "tersedia" ? (
+                <HoldDialog
+                  key="hold"
+                  unit={unit}
+                  hours={stock.settings.holdHours}
+                  leads={leadOptions}
+                />
+              ) : null,
+              canBook ? (
+                <BookUnitDialog
+                  key="booking"
+                  unit={{ id: unit.id, code: unit.code, price: unit.price }}
+                  leads={leadOptions}
+                  bookingFee={stock.settings.bookingFee}
+                  proofHours={stock.settings.bookingProofHours}
+                />
+              ) : null,
+              canRelease ? <ReleaseHoldButton key="lepas" unit={unit} /> : null,
+              manager ? (
+                <UnitDialog key="ubah" unit={unit} projects={stock.projects} types={stock.types} />
+              ) : null,
+            ].filter(Boolean);
+            return (
+              <DetailCard
+                key={unit.id}
+                itemLabel={`Unit ${unit.code}`}
+                title={unit.cluster ? `${unit.code}, ${unit.cluster}` : unit.code}
+                meta={`${unit.projectName}, ${unit.price ? formatRupiah(unit.price) : "harga belum diisi"}`}
+                leading={
+                  <span className="flex size-9 items-center justify-center rounded-full bg-violet-100 text-violet-700">
+                    <Icon icon={Home04Icon} className="size-4" />
+                  </span>
+                }
+                status={
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                      TONE[unit.status],
+                    )}
+                  >
+                    {UNIT_STATUS_META[unit.status].label}
+                  </span>
+                }
+                dialogTitle={`Unit ${unit.code}`}
+                dialogDescription={`${unit.projectName}${unit.typeName ? `, tipe ${unit.typeName}` : ""}`}
+                dialogIcon={Home04Icon}
+              >
+                <DetailRows
+                  rows={[
+                    ["Status", UNIT_STATUS_META[unit.status].label],
+                    ["Harga", unit.price ? formatRupiah(unit.price) : "Belum diisi"],
+                    [
+                      "LT / LB",
+                      `${String(unit.landArea ?? "-")} / ${String(unit.buildingArea ?? "-")} m2`,
+                    ],
+                    ["Posisi", UNIT_POSITION_LABEL[unit.position]],
+                    ["Hadap", unit.facing ?? "-"],
+                    ["Tipe", unit.typeName ?? "-"],
+                  ]}
+                />
+                {unit.status === "hold" ? (
+                  <p className="rounded-lg bg-warning-50 p-3 text-xs text-warning-800 dark:bg-warning-950 dark:text-warning-200">
+                    Di-hold {unit.heldByName ?? "marketing"} sampai{" "}
+                    {unit.holdExpiresAt ? formatDateTimeWIB(unit.holdExpiresAt) : "-"}
+                    {unit.holdNote ? `. ${unit.holdNote}` : ""}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {unit.projectName}
-                    {unit.typeName ? `, tipe ${unit.typeName}` : ""}
-                  </p>
-                </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
-                    TONE[unit.status],
-                  )}
-                >
-                  {UNIT_STATUS_META[unit.status].label}
-                </span>
-              </div>
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
-                <div>
-                  <dt className="text-muted-foreground">Harga</dt>
-                  <dd className="font-semibold tabular-nums">
-                    {unit.price ? formatRupiah(unit.price) : "Belum diisi"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">LT / LB</dt>
-                  <dd className="tabular-nums">
-                    {unit.landArea ?? "-"} / {unit.buildingArea ?? "-"} m2
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Posisi</dt>
-                  <dd>{UNIT_POSITION_LABEL[unit.position]}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Hadap</dt>
-                  <dd>{unit.facing ?? "-"}</dd>
-                </div>
-              </dl>
-              {unit.status === "hold" ? (
-                <p className="rounded-lg bg-warning-50 px-2.5 py-1.5 text-xs text-warning-800 dark:bg-warning-950 dark:text-warning-200">
-                  Di-hold {unit.heldByName ?? "marketing"} sampai{" "}
-                  {unit.holdExpiresAt ? formatDateTimeWIB(unit.holdExpiresAt) : "-"}
-                  {unit.holdNote ? `. ${unit.holdNote}` : ""}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap justify-end gap-2">
-                {unit.status === "tersedia" ? (
-                  <HoldDialog unit={unit} hours={stock.settings.holdHours} leads={leadOptions} />
                 ) : null}
-                {unit.status === "tersedia" ||
-                (unit.status === "hold" && (unit.heldBy === user.id || manager)) ? (
-                  <BookUnitDialog
-                    unit={{ id: unit.id, code: unit.code, price: unit.price }}
-                    leads={leadOptions}
-                    bookingFee={stock.settings.bookingFee}
-                    proofHours={stock.settings.bookingProofHours}
-                  />
+                {actions.length > 0 ? (
+                  <DetailSection title="Aksi">
+                    <div className="flex flex-wrap gap-2">{actions}</div>
+                  </DetailSection>
                 ) : null}
-                {unit.status === "hold" && (unit.heldBy === user.id || manager) ? (
-                  <ReleaseHoldButton unit={unit} />
-                ) : null}
-                {manager ? (
-                  <UnitDialog unit={unit} projects={stock.projects} types={stock.types} />
-                ) : null}
-              </div>
-            </li>
-          ))}
+              </DetailCard>
+            );
+          })}
         </ul>
       )}
     </div>

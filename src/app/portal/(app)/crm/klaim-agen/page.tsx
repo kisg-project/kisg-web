@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { UserAccountIcon } from "@hugeicons/core-free-icons";
+import { DetailCard, DetailRows, DetailSection } from "@/components/shared/detail-card";
+import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/state-message";
 import { LEAD_STAGE_LABEL } from "@/config/crm";
@@ -69,79 +72,79 @@ export default async function AgentClaimsAdminPage({
           description="Konsumen yang didaftarkan agen muncul di sini dan langsung masuk CRM."
         />
       ) : (
-        <ul aria-label="Daftar klaim agen" className="grid gap-3 lg:grid-cols-2">
+        <ul
+          aria-label="Daftar klaim agen"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+        >
           {claims.map((claim) => {
             const meta = CLAIM_STATUS_META[claim.status];
             const label = claim.leadName ?? "konsumen";
             const open = claim.status === "aktif" || claim.status === "kedaluwarsa";
             return (
-              <li
+              <DetailCard
                 key={claim.id}
-                aria-label={`Klaim ${label}`}
-                className="grid gap-2 rounded-xl border border-(--line-strong) bg-card p-3.5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    {claim.leadName ? (
-                      <Link
-                        href={`/portal/crm/${claim.leadId}`}
-                        className="truncate text-sm font-semibold hover:underline"
-                      >
-                        {claim.leadName}
-                      </Link>
-                    ) : (
-                      <p className="text-sm font-semibold">Konsumen tim lain</p>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      {claim.agentName} ({claim.agentCode})
-                      {claim.officeName ? `, ${claim.officeName}` : ""}
-                    </p>
-                  </div>
+                itemLabel={`Klaim ${label}`}
+                title={claim.leadName ?? "Konsumen tim lain"}
+                meta={`${claim.agentName} (${claim.agentCode})`}
+                leading={
+                  <span className="flex size-9 items-center justify-center rounded-full bg-violet-100 text-violet-700">
+                    <Icon icon={UserAccountIcon} className="size-4" />
+                  </span>
+                }
+                status={
                   <span
                     className={cn(
-                      "shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                      "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
                       meta.tone,
                     )}
                   >
                     {meta.label}
                   </span>
-                </div>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
-                  <div>
-                    <dt className="text-muted-foreground">Tahap</dt>
-                    <dd>{claim.leadStage ? LEAD_STAGE_LABEL[claim.leadStage] : "-"}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Marketing</dt>
-                    <dd>{claim.marketingName ?? "Antrean"}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Didaftarkan</dt>
-                    <dd>{formatDateWIB(claim.createdAt)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">
-                      {claim.status === "aktif" ? "Berlaku sampai" : "Selesai"}
-                    </dt>
-                    <dd>
-                      {claim.status === "aktif" || claim.status === "kedaluwarsa"
+                }
+                dialogTitle={`Klaim ${label}`}
+                dialogDescription={`${claim.agentName} (${claim.agentCode})${claim.officeName ? `, ${claim.officeName}` : ""}`}
+                dialogIcon={UserAccountIcon}
+              >
+                <DetailRows
+                  rows={[
+                    ["Status", meta.label],
+                    ["Tahap", claim.leadStage ? LEAD_STAGE_LABEL[claim.leadStage] : "-"],
+                    ["Marketing", claim.marketingName ?? "Antrean"],
+                    ["Didaftarkan", formatDateWIB(claim.createdAt)],
+                    [
+                      claim.status === "aktif" ? "Berlaku sampai" : "Selesai",
+                      open
                         ? formatDateTimeWIB(claim.expiresAt)
                         : claim.closedAt
                           ? formatDateWIB(claim.closedAt)
-                          : "-"}
-                    </dd>
-                  </div>
-                </dl>
-                {claim.cancelReason ? (
-                  <p className="text-xs text-muted-foreground">Alasan: {claim.cancelReason}</p>
-                ) : null}
+                          : "-",
+                    ],
+                    ...(claim.cancelReason ? ([["Alasan", claim.cancelReason]] as const) : []),
+                    ...(claim.leadName
+                      ? ([
+                          [
+                            "Konsumen",
+                            <Link
+                              key="lead"
+                              href={`/portal/crm/${claim.leadId}`}
+                              className="font-medium text-primary underline-offset-2 hover:underline"
+                            >
+                              Buka data lead
+                            </Link>,
+                          ],
+                        ] as const)
+                      : []),
+                  ]}
+                />
                 {canManage && open ? (
-                  <div className="flex flex-wrap justify-end gap-2">
-                    <ExtendClaimDialog claimId={claim.id} label={label} />
-                    <CancelClaimDialog claimId={claim.id} label={label} />
-                  </div>
+                  <DetailSection title="Aksi">
+                    <div className="flex flex-wrap gap-2">
+                      <ExtendClaimDialog claimId={claim.id} label={label} />
+                      <CancelClaimDialog claimId={claim.id} label={label} />
+                    </div>
+                  </DetailSection>
                 ) : null}
-              </li>
+              </DetailCard>
             );
           })}
         </ul>

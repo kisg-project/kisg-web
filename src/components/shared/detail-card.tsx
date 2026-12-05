@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function DetailCard({
+  itemLabel,
   title,
   meta,
   leading,
@@ -19,6 +20,7 @@ export function DetailCard({
   className,
   children,
 }: {
+  itemLabel?: string;
   title: string;
   meta?: ReactNode;
   leading?: ReactNode;
@@ -32,7 +34,7 @@ export function DetailCard({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className={cn("min-w-0 list-none", className)}>
+    <li aria-label={itemLabel} className={cn("min-w-0 list-none", className)}>
       <FormDialog
         open={open}
         onOpenChange={setOpen}
@@ -68,12 +70,11 @@ export function DetailCard({
         }
       >
         <div className="grid gap-4 pb-1">{children}</div>
-        <div className="sticky bottom-0 -mx-5 mt-5 flex flex-wrap justify-end gap-2.5 border-t border-border bg-popover px-5 py-3.5 sm:-mx-6 sm:px-6 sm:py-4">
+        <div className="sticky bottom-0 -mx-5 mt-5 flex flex-wrap justify-end gap-2.5 border-t border-border bg-popover px-5 py-3.5 *:h-10 *:flex-1 *:px-4 *:text-sm sm:-mx-6 sm:px-6 sm:py-4 sm:*:min-w-28 sm:*:flex-none">
           {actions}
           <Button
             type="button"
             variant="outline"
-            className="flex-1 sm:min-w-28 sm:flex-none"
             onClick={() => {
               setOpen(false);
             }}

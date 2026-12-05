@@ -6,6 +6,8 @@ import {
   Clock01Icon,
   Upload04Icon,
 } from "@hugeicons/core-free-icons";
+import { DetailCard, DetailRows, DetailSection } from "@/components/shared/detail-card";
+import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { EmptyState } from "@/components/shared/state-message";
@@ -134,158 +136,153 @@ export default async function BookingPage() {
           }
         />
       ) : (
-        <ul aria-label="Daftar booking" className="grid gap-3 lg:grid-cols-2">
+        <ul
+          aria-label="Daftar booking"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+        >
           {deals.map((deal) => {
             const fee = BOOKING_FEE_STATUS_META[deal.bookingFeeStatus];
+            const spr = sprs.get(deal.id);
+            const sprMeta = SPR_STATUS_META[spr?.status ?? "draf"];
             const mine = deal.marketingId === user.id;
             const awaitingProof =
               deal.status === "booking" &&
               (deal.bookingFeeStatus === "menunggu_bukti" || deal.bookingFeeStatus === "ditolak");
+            const status =
+              deal.status === "batal"
+                ? { label: DEAL_STATUS_LABEL.batal, tone: "bg-danger-100 text-danger-700" }
+                : deal.bookingFeeStatus === "terverifikasi"
+                  ? sprMeta
+                  : fee;
+            const sprDoc = documents.get(deal.id);
+            const actions = [
+              awaitingProof && (mine || manager) ? (
+                <BookingProofDialog
+                  key="bukti"
+                  dealId={deal.id}
+                  code={deal.code}
+                  fee={deal.bookingFee}
+                />
+              ) : null,
+              deal.status === "booking" &&
+              deal.bookingFeeStatus === "terverifikasi" &&
+              (mine || manager) &&
+              (spr?.status === "draf" || spr?.status === "ditolak") ? (
+                <SprRequestDialog
+                  key="spr"
+                  dealId={deal.id}
+                  code={deal.code}
+                  leadName={deal.leadName}
+                  resubmit={spr.status === "ditolak"}
+                />
+              ) : null,
+              sprDoc ? (
+                <SprPdfButton key="pdf" document={sprDoc} verifyBase={env.NEXT_PUBLIC_SITE_URL} />
+              ) : null,
+              sprDoc && (mine || manager || finance) ? (
+                <SprSignedDialog key="ttd" dealId={deal.id} sprNumber={sprDoc.sprNumber} />
+              ) : null,
+              finance &&
+              deal.status === "booking" &&
+              deal.bookingFeeStatus === "menunggu_verifikasi" ? (
+                <VerifyBookingButtons key="verifikasi" dealId={deal.id} code={deal.code} />
+              ) : null,
+              manager && deal.status === "booking" && deal.bookingFeeStatus !== "terverifikasi" ? (
+                <CancelBookingDialog key="batal" dealId={deal.id} code={deal.code} />
+              ) : null,
+            ].filter(Boolean);
+            const link =
+              "inline-flex min-h-6 items-center font-medium text-primary underline-offset-2 hover:underline";
             return (
-              <li
+              <DetailCard
                 key={deal.id}
-                aria-label={`Booking ${deal.code}`}
-                className={cn(
-                  "grid gap-2 rounded-xl border border-(--line-strong) bg-card p-3.5",
-                  deal.status === "batal" && "opacity-70",
-                )}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/portal/crm/booking/${deal.id}`}
-                      className="inline-flex min-h-6 items-center text-sm font-semibold hover:underline"
-                    >
-                      {deal.code}, unit {deal.unitCode}
-                    </Link>
-                    <p className="text-xs text-muted-foreground">
-                      <Link
-                        href={`/portal/crm/${deal.leadId}`}
-                        className="inline-flex min-h-6 items-center hover:underline"
-                      >
-                        {deal.leadName}
-                      </Link>
-                      , {formatPhoneDisplay(deal.leadPhone)}
-                    </p>
-                  </div>
+                itemLabel={`Booking ${deal.code}`}
+                title={`${deal.code}, unit ${deal.unitCode}`}
+                meta={`${deal.leadName}, ${formatRupiah(deal.finalPrice)}`}
+                leading={
+                  <span className="flex size-9 items-center justify-center rounded-full bg-violet-100 text-violet-700">
+                    <Icon icon={Agreement01Icon} className="size-4" />
+                  </span>
+                }
+                status={
                   <span
                     className={cn(
-                      "shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
-                      deal.status === "batal" ? "bg-danger-100 text-danger-700" : fee.tone,
+                      "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                      status.tone,
                     )}
                   >
-                    {deal.status === "batal" ? DEAL_STATUS_LABEL.batal : fee.label}
+                    {status.label}
                   </span>
-                </div>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
-                  <div>
-                    <dt className="text-muted-foreground">Harga</dt>
-                    <dd className="font-semibold tabular-nums">{formatRupiah(deal.finalPrice)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Booking fee</dt>
-                    <dd className="tabular-nums">{formatRupiah(deal.bookingFee)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Cara bayar</dt>
-                    <dd>{PAYMENT_METHOD_LABEL[deal.paymentMethod]}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Marketing</dt>
-                    <dd>{deal.marketingName ?? "-"}</dd>
-                  </div>
-                </dl>
+                }
+                className={deal.status === "batal" ? "opacity-70" : undefined}
+                dialogTitle={`Booking ${deal.code}`}
+                dialogDescription={`Unit ${deal.unitCode}, ${deal.leadName}`}
+                dialogIcon={Agreement01Icon}
+              >
+                <DetailRows
+                  rows={[
+                    [
+                      "Pembeli",
+                      <Link key="lead" href={`/portal/crm/${deal.leadId}`} className={link}>
+                        {deal.leadName}
+                      </Link>,
+                    ],
+                    ["Nomor HP", formatPhoneDisplay(deal.leadPhone)],
+                    ["Harga", formatRupiah(deal.finalPrice)],
+                    ["Booking fee", `${formatRupiah(deal.bookingFee)}, ${fee.label.toLowerCase()}`],
+                    ["Cara bayar", PAYMENT_METHOD_LABEL[deal.paymentMethod]],
+                    ["Marketing", deal.marketingName ?? "-"],
+                    ["SPR", `${sprMeta.label}${spr?.number ? `, ${spr.number}` : ""}`],
+                  ]}
+                />
                 {awaitingProof ? (
-                  <p className="text-xs text-warning-800 dark:text-warning-200">
+                  <p className="rounded-lg bg-warning-50 p-3 text-xs text-warning-800 dark:bg-warning-950 dark:text-warning-200">
                     {deal.bookingRejectReason ? `Ditolak: ${deal.bookingRejectReason}. ` : ""}
                     Kirim bukti sebelum {formatDateTimeWIB(deal.bookingDueAt)} atau booking batal
                     otomatis.
                   </p>
                 ) : null}
-                {deal.hasProof ? (
-                  <p className="text-xs text-muted-foreground">
-                    Transfer {deal.bookingPaidOn ? formatDateWIB(deal.bookingPaidOn) : "-"}.{" "}
-                    <a
-                      href={`/portal/crm/booking/bukti?booking=${deal.id}`}
-                      target="_blank"
-                      rel="noopener"
-                      className="font-medium text-primary underline-offset-2 hover:underline"
-                    >
-                      Lihat bukti
-                    </a>
-                  </p>
-                ) : null}
-                {deal.status !== "batal" && deal.bookingFeeStatus === "terverifikasi" ? (
-                  <p className="text-xs">
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
-                        SPR_STATUS_META[sprs.get(deal.id)?.status ?? "draf"].tone,
-                      )}
-                    >
-                      {SPR_STATUS_META[sprs.get(deal.id)?.status ?? "draf"].label}
-                    </span>
-                    {sprs.get(deal.id)?.number ? ` ${sprs.get(deal.id)?.number ?? ""}` : ""}
-                    {sprs.get(deal.id)?.hasSigned ? (
-                      <>
-                        {", "}
-                        <a
-                          href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=spr`}
-                          target="_blank"
-                          rel="noopener"
-                          className="font-medium text-primary underline-offset-2 hover:underline"
-                        >
-                          lihat SPR bermeterai
-                        </a>
-                      </>
-                    ) : null}
-                  </p>
-                ) : null}
                 {deal.cancelReason ? (
                   <p className="text-xs text-muted-foreground">Alasan batal: {deal.cancelReason}</p>
                 ) : null}
-                <div className="flex flex-wrap justify-end gap-2">
-                  {awaitingProof && (mine || manager) ? (
-                    <BookingProofDialog dealId={deal.id} code={deal.code} fee={deal.bookingFee} />
+                <ul aria-label="Dokumen booking" className="grid gap-1.5 text-xs">
+                  {deal.hasProof ? (
+                    <li>
+                      Transfer {deal.bookingPaidOn ? formatDateWIB(deal.bookingPaidOn) : "-"}.{" "}
+                      <a
+                        href={`/portal/crm/booking/bukti?booking=${deal.id}`}
+                        target="_blank"
+                        rel="noopener"
+                        className={link}
+                      >
+                        Lihat bukti
+                      </a>
+                    </li>
                   ) : null}
-                  {deal.status === "booking" &&
-                  deal.bookingFeeStatus === "terverifikasi" &&
-                  (mine || manager) &&
-                  (sprs.get(deal.id)?.status === "draf" ||
-                    sprs.get(deal.id)?.status === "ditolak") ? (
-                    <SprRequestDialog
-                      dealId={deal.id}
-                      code={deal.code}
-                      leadName={deal.leadName}
-                      resubmit={sprs.get(deal.id)?.status === "ditolak"}
-                    />
+                  {spr?.hasSigned ? (
+                    <li>
+                      <a
+                        href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=spr`}
+                        target="_blank"
+                        rel="noopener"
+                        className={link}
+                      >
+                        Lihat SPR bermeterai
+                      </a>
+                    </li>
                   ) : null}
-                  {documents.get(deal.id) ? (
-                    <>
-                      <SprPdfButton
-                        document={documents.get(deal.id) as SprDocument}
-                        verifyBase={env.NEXT_PUBLIC_SITE_URL}
-                      />
-                      {mine || manager || finance ? (
-                        <SprSignedDialog
-                          dealId={deal.id}
-                          sprNumber={documents.get(deal.id)?.sprNumber ?? deal.code}
-                        />
-                      ) : null}
-                    </>
-                  ) : null}
-                  {finance &&
-                  deal.status === "booking" &&
-                  deal.bookingFeeStatus === "menunggu_verifikasi" ? (
-                    <VerifyBookingButtons dealId={deal.id} code={deal.code} />
-                  ) : null}
-                  {manager &&
-                  deal.status === "booking" &&
-                  deal.bookingFeeStatus !== "terverifikasi" ? (
-                    <CancelBookingDialog dealId={deal.id} code={deal.code} />
-                  ) : null}
-                </div>
-              </li>
+                  <li>
+                    <Link href={`/portal/crm/booking/${deal.id}`} className={link}>
+                      Buka detail booking
+                    </Link>
+                  </li>
+                </ul>
+                {actions.length > 0 ? (
+                  <DetailSection title="Aksi">
+                    <div className="flex flex-wrap gap-2">{actions}</div>
+                  </DetailSection>
+                ) : null}
+              </DetailCard>
             );
           })}
         </ul>

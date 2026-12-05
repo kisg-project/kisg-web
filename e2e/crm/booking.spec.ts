@@ -69,7 +69,9 @@ test.describe("Booking unit", () => {
     const page = await login(browser, marketing);
     await page.goto("/portal/crm/unit");
     const card = page.getByRole("listitem", { name: `Unit ${data.unitCode}` });
-    await card.getByRole("button", { name: `Booking unit ${data.unitCode}` }).click();
+    await card.getByRole("button", { name: /^Lihat detail/ }).click();
+    const unitBox = page.getByRole("dialog", { name: `Unit ${data.unitCode}` });
+    await unitBox.getByRole("button", { name: `Booking unit ${data.unitCode}` }).click();
     const dialog = page.getByRole("dialog", { name: `Booking unit ${data.unitCode}` });
     await dialog.getByRole("button", { name: "Buat booking" }).click();
     await expect(dialog.getByText("Pilih lead pembeli.")).toBeVisible();
@@ -77,7 +79,7 @@ test.describe("Booking unit", () => {
     await page.getByRole("option", { name: data.leadName }).click();
     await dialog.getByRole("button", { name: "Buat booking" }).click();
     await expect(page.getByText(new RegExp(`Unit ${data.unitCode} dibooking`))).toBeVisible();
-    await expect(card.getByText("Booking", { exact: true })).toBeVisible();
+    await expect(unitBox.getByText("Booking", { exact: true }).first()).toBeVisible();
 
     const { data: deal } = await adminClient()
       .from("deals")
@@ -102,7 +104,11 @@ test.describe("Booking unit", () => {
     await expectNoA11yViolations(page);
     await expectResponsive(page);
     const item = page.getByRole("listitem", { name: `Booking ${code}` });
-    await item.getByRole("button", { name: `Kirim bukti booking ${code}` }).click();
+    await expect(item.getByText("Menunggu bukti")).toBeVisible();
+    await item.getByRole("button", { name: /^Lihat detail/ }).click();
+    const box = page.getByRole("dialog", { name: `Booking ${code}` });
+    await expectNoA11yViolations(page);
+    await box.getByRole("button", { name: `Kirim bukti booking ${code}` }).click();
     const proof = page.getByRole("dialog", { name: `Kirim bukti booking ${code}` });
     await proof.getByRole("button", { name: "Kirim bukti" }).click();
     await expect(proof.getByText("Unggah bukti transfer dulu.")).toBeVisible();
@@ -111,14 +117,20 @@ test.describe("Booking unit", () => {
       .setInputFiles({ name: "bukti.pdf", mimeType: "application/pdf", buffer: PDF });
     await proof.getByRole("button", { name: "Kirim bukti" }).click();
     await expect(page.getByText("Bukti booking terkirim ke keuangan.")).toBeVisible();
-    await expect(item.getByText("Dicek keuangan")).toBeVisible();
+    await expect(box.getByText(/dicek keuangan/)).toBeVisible();
     await page.context().close();
 
     const financeContext = await browser.newContext({ storageState: storageStateFor("finance") });
     const finance = await financeContext.newPage();
     await finance.goto("/portal/crm/booking");
-    const row = finance.getByRole("listitem", { name: `Booking ${code}` });
-    await row.getByRole("button", { name: `Terima booking fee ${code}` }).click();
+    await finance
+      .getByRole("listitem", { name: `Booking ${code}` })
+      .getByRole("button", { name: /^Lihat detail/ })
+      .click();
+    await finance
+      .getByRole("dialog", { name: `Booking ${code}` })
+      .getByRole("button", { name: `Terima booking fee ${code}` })
+      .click();
     await finance
       .getByRole("dialog", { name: `Terima booking fee ${code}?` })
       .getByRole("button", { name: "Ya, terima" })
@@ -164,6 +176,10 @@ test.describe("Booking unit", () => {
     await owner.goto("/portal/crm/booking");
     await owner
       .getByRole("listitem", { name: `Booking ${code}` })
+      .getByRole("button", { name: /^Lihat detail/ })
+      .click();
+    await owner
+      .getByRole("dialog", { name: `Booking ${code}` })
       .getByRole("button", { name: `Batalkan booking ${code}` })
       .click();
     const dialog = owner.getByRole("dialog", { name: `Batalkan booking ${code}?` });
