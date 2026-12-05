@@ -159,6 +159,7 @@ export const decideExceptionSchema = z
         "pindah_unit",
         "diskon",
         "alih_nama",
+        "analisa_konsumen",
       ])
       .default("absen_luar_lokasi"),
     id: z.uuid(),

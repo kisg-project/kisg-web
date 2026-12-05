@@ -33,6 +33,7 @@ const TABLES = [
   "discount_requests",
   "buyer_transfer_requests",
   "sales_offers",
+  "consumer_analyses",
   "kpr_banks",
   "kpr_applications",
   "kpr_events",

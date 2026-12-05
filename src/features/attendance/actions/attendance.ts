@@ -297,6 +297,12 @@ const DECISION = {
     key: "alih-nama",
     table: "buyer_transfer_requests",
   },
+  analisa_konsumen: {
+    rpc: "decide_consumer_analysis",
+    label: "Analisa konsumen",
+    key: "analisa-konsumen",
+    table: "consumer_analyses",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -402,6 +408,26 @@ export const decideExceptionAction = authActionClient
             parsedInput.note ?? (approved ? "Harga jual sudah diperbarui." : "Harga jual tetap."),
           href: `/portal/crm/booking/${request.deal_id}`,
           dedupeKey: `diskon:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "analisa_konsumen") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("consumer_analyses")
+        .select("requested_by, lead_id, number")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.requested_by], {
+          kind: "analisa_konsumen_diputuskan",
+          title: `Analisa konsumen ${request.number} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved ? "Lanjutkan penawaran sesuai skema." : "Perbaiki analisa lalu ajukan lagi."),
+          href: `/portal/crm/${request.lead_id}`,
+          dedupeKey: `analisa-konsumen:${parsedInput.id}:diputuskan`,
           email: true,
         });
       }

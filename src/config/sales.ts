@@ -172,3 +172,38 @@ export const KPR_VIEW_ROLES = [
   "finance",
   "finance_manager",
 ] as const;
+
+export const EMPLOYMENT_TYPES = [
+  "karyawan_tetap",
+  "karyawan_kontrak",
+  "wiraswasta",
+  "profesional",
+  "lainnya",
+] as const;
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
+export const EMPLOYMENT_LABEL: Record<EmploymentType, string> = {
+  karyawan_tetap: "Karyawan tetap",
+  karyawan_kontrak: "Karyawan kontrak",
+  wiraswasta: "Wiraswasta",
+  profesional: "Profesional",
+  lainnya: "Lainnya",
+};
+
+export const MARITAL_STATUSES = ["lajang", "menikah", "cerai"] as const;
+export type MaritalStatus = (typeof MARITAL_STATUSES)[number];
+export const MARITAL_LABEL: Record<MaritalStatus, string> = {
+  lajang: "Belum menikah",
+  menikah: "Menikah",
+  cerai: "Cerai",
+};
+
+export const RECOMMENDATION_LABEL: Record<PaymentMethod | "belum_layak", string> = {
+  ...PAYMENT_METHOD_LABEL,
+  belum_layak: "Belum layak",
+};
+
+export const ANALYSIS_STATUS_META = {
+  menunggu: { label: "Menunggu persetujuan", tone: "bg-warning-100 text-warning-800" },
+  disetujui: { label: "Disetujui", tone: "bg-success-100 text-success-800" },
+  ditolak: { label: "Ditolak", tone: "bg-danger-100 text-danger-700" },
+} as const;

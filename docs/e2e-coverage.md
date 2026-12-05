@@ -469,6 +469,13 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Simulasi cash bertahap dari stok unit: lead wajib, bulan di atas batas ditolak, rincian 6 angsuran, penawaran tersimpan dengan total sama dengan harga | `crm/penawaran.spec.ts` | PWA | Ditulis |
 | Database penawaran: hanya lead milik sendiri, uang muka minimal, rincian harus sama dengan harga, unit yang sudah dibooking ditolak, jumlah bulan hanya untuk cicilan, promo dan booking fee dari database, RLS per lead, riwayat lead | `supabase/tests/database/42_sales_offers.test.sql` | PWA | Ditulis |
 
+### Analisa konsumen (`e2e/crm/analisa-konsumen.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Marketing mengajukan analisa dari detail lead: penghasilan, harga atau unit, dan kesimpulan wajib, NIK 16 angka, hasil analisa (total penghasilan, angsuran KPR, rasio, rekomendasi) langsung terlihat, tersimpan dengan rasio dari database dan tugas persetujuan, tombol hilang selama menunggu, owner menyetujui dengan cap wajah, detail menampilkan cap, PDF terunduh, axe dan responsif | `crm/analisa-konsumen.spec.ts` | PWA | Ditulis |
+| Analisa belum layak tanpa unit: alasan uang muka kurang dan pekerjaan tanpa bukti penghasilan tampil, owner menolak dengan alasan, notifikasi ke marketing, marketing bisa mengajukan ulang | `crm/analisa-konsumen.spec.ts` | PWA | Ditulis |
+| Database analisa: hanya lead milik sendiri, kesimpulan wajib, harga dari unit, rasio dan batas cicilan dihitung database, tidak dobel selama menunggu, langkah pertama ke manajer marketing, pengaju tidak memutuskan sendiri, manajer lalu Direktur Utama, cap cocok dengan isi | `supabase/tests/database/43_consumer_analysis.test.sql` | PWA | Ditulis |
 ### Alih nama pembeli (`e2e/crm/alih-nama.spec.ts`)
 
 | Skenario | Spec | Area | Status |

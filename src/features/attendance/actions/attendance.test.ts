@@ -792,6 +792,40 @@ describe("keputusan persetujuan absensi", () => {
     expect(notifications.notify).not.toHaveBeenCalled();
   });
 
+  it("analisa konsumen disetujui dan ditolak memberi tahu pengaju", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = { requested_by: USER, lead_id: "lead-9", number: "AK/KIS/2026/12/0001" };
+    await decideExceptionAction({ ...decision, docType: "analisa_konsumen" });
+    expect(admin.rpcCalls[0]?.name).toBe("decide_consumer_analysis");
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        kind: "analisa_konsumen_diputuskan",
+        title: "Analisa konsumen AK/KIS/2026/12/0001 disetujui",
+        body: "Lanjutkan penawaran sesuai skema.",
+        href: "/portal/crm/lead-9",
+      }),
+    );
+    notifications.notify.mockClear();
+    await decideExceptionAction({
+      ...decision,
+      docType: "analisa_konsumen",
+      decision: "ditolak",
+      note: "Slip gaji belum dilampirkan.",
+    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        title: "Analisa konsumen AK/KIS/2026/12/0001 ditolak",
+        body: "Slip gaji belum dilampirkan.",
+      }),
+    );
+    notifications.notify.mockClear();
+    admin.request = null;
+    await decideExceptionAction({ ...decision, docType: "analisa_konsumen" });
+    expect(notifications.notify).not.toHaveBeenCalled();
+  });
+
   it("pembatalan tanpa catatan ditolak memakai pesan bawaan", async () => {
     admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
     admin.request = { requested_by: USER, deal: { code: "BK-202612-0004" } };

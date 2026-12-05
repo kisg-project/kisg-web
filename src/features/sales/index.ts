@@ -45,6 +45,8 @@ export {
 } from "./components/discount-dialogs";
 export { OfferDialog, OfferPdfButton } from "./components/offer-dialogs";
 export { OfferSection } from "./components/offer-section";
+export { AnalysisSection } from "./components/analysis-section";
+export { ConsumerAnalysisCard } from "./components/analysis-card";
 export { promoLabel, promoValueLabel } from "./utils/promo";
 export {
   SprPdfButton,
@@ -54,7 +56,10 @@ export {
 } from "./components/spr-dialogs";
 export { PPJB_STATUS_META, SPR_STATUS_META, type SprStatus } from "./schemas";
 export type {
+  AnalysisRequestDetail,
+  AnalysisRulesData,
   BastDocument,
+  ConsumerAnalysis,
   BuyerTransfer,
   BuyerTransferDetail,
   Cancellation,

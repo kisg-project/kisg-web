@@ -8,13 +8,16 @@ import {
   CUSTOMER_DOCUMENT_REVIEW_ROLES,
   KPR_CREATE_ROLES,
   KPR_MANAGE_ROLES,
+  RECOMMENDATION_LABEL,
 } from "@/config/sales";
 import { openApprovalAssignees } from "@/features/approvals/server";
 import { notify } from "@/features/notifications/server";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
-import { getOfferRules } from "./queries";
+import { getAnalysisRules, getOfferRules } from "./queries";
+import { analyzeConsumer } from "./utils/analysis";
 import { calculateOffer } from "./utils/offer";
 import {
+  consumerAnalysisSchema,
   offerSchema,
   bookingProofSchema,
   bookUnitSchema,
@@ -209,6 +212,7 @@ export const savePaymentRulesAction = roleActionClient(["owner"])
         cash_keras_days: parsedInput.cashKerasDays,
         max_cash_bertahap_months: parsedInput.maxCashBertahapMonths,
         max_inhouse_months: parsedInput.maxInhouseMonths,
+        analysis_max_ratio: parsedInput.analysisMaxRatio,
         updated_by: ctx.userId,
       })
       .eq("id", true);
@@ -649,4 +653,72 @@ export const createOfferAction = salesClient
     });
     if (error) throw rpcError(error, "Penawaran gagal dibuat");
     return { offerId: data };
+  });
+
+export const requestAnalysisAction = salesClient
+  .inputSchema(consumerAnalysisSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const [{ data: unit }, rules] = await Promise.all([
+      parsedInput.unitId
+        ? ctx.supabase.from("units").select("price").eq("id", parsedInput.unitId).maybeSingle()
+        : Promise.resolve({ data: null }),
+      getAnalysisRules(),
+    ]);
+    if (parsedInput.unitId && !unit?.price) {
+      throw new ActionError("Unit tidak ditemukan atau harganya belum diisi.");
+    }
+    const price = unit?.price ?? parsedInput.price;
+    const result = analyzeConsumer(
+      {
+        price,
+        employment: parsedInput.employmentType,
+        monthlyIncome: parsedInput.monthlyIncome,
+        spouseIncome: parsedInput.spouseIncome,
+        otherIncome: parsedInput.otherIncome,
+        existingInstallments: parsedInput.existingInstallments,
+        livingCost: parsedInput.livingCost,
+        dpCapacity: parsedInput.dpCapacity,
+        kprTenorYears: parsedInput.kprTenorYears,
+        kprRatePercent: parsedInput.kprRatePercent,
+      },
+      rules,
+    );
+    const { data, error } = await ctx.supabase.rpc("request_consumer_analysis", {
+      p_lead: parsedInput.leadId,
+      p_price: price,
+      p_full_name: parsedInput.fullName,
+      p_marital_status: parsedInput.maritalStatus,
+      p_employment_type: parsedInput.employmentType,
+      p_monthly_income: parsedInput.monthlyIncome,
+      p_kpr_tenor_years: parsedInput.kprTenorYears,
+      p_kpr_rate_percent: parsedInput.kprRatePercent,
+      p_kpr_installment: result.kprInstallment,
+      p_recommendation: result.recommendation,
+      p_conclusion: parsedInput.conclusion,
+      p_dependents: parsedInput.dependents,
+      p_spouse_income: parsedInput.spouseIncome,
+      p_other_income: parsedInput.otherIncome,
+      p_existing_installments: parsedInput.existingInstallments,
+      p_living_cost: parsedInput.livingCost,
+      p_dp_capacity: parsedInput.dpCapacity,
+      p_reasons: result.reasons,
+      ...(parsedInput.unitId ? { p_unit: parsedInput.unitId } : {}),
+      ...(parsedInput.nik ? { p_nik: parsedInput.nik } : {}),
+      ...(parsedInput.birthDate ? { p_birth_date: parsedInput.birthDate } : {}),
+      ...(parsedInput.address ? { p_address: parsedInput.address } : {}),
+      ...(parsedInput.employer ? { p_employer: parsedInput.employer } : {}),
+      ...(parsedInput.jobTitle ? { p_job_title: parsedInput.jobTitle } : {}),
+      ...(parsedInput.workYears !== undefined ? { p_work_years: parsedInput.workYears } : {}),
+    });
+    if (error) throw rpcError(error, "Analisa konsumen gagal diajukan");
+    const assignees = await openApprovalAssignees("analisa_konsumen", data);
+    await notify(assignees, {
+      kind: "persetujuan_baru",
+      title: "Analisa konsumen menunggu persetujuan Anda",
+      body: `${parsedInput.fullName}, rekomendasi ${RECOMMENDATION_LABEL[result.recommendation].toLowerCase()}.`,
+      href: "/portal/persetujuan",
+      dedupeKey: `analisa-konsumen:${data}:diajukan`,
+      email: true,
+    });
+    return { analysisId: data };
   });

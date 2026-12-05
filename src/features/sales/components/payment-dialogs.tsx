@@ -460,7 +460,7 @@ export function PaymentRulesDialog({ rules }: { rules: PaymentRules }) {
         setOpen(next);
       }}
       title="Aturan pembayaran"
-      description="Batas uang muka dan tenor untuk jadwal bayar konsumen."
+      description="Batas uang muka, tenor, dan rasio cicilan untuk jadwal bayar dan analisa konsumen."
       icon={Settings02Icon}
       busy={isExecuting}
       trigger={
@@ -504,6 +504,12 @@ export function PaymentRulesDialog({ rules }: { rules: PaymentRules }) {
             inputMode="numeric"
             error={errors.maxInhouseMonths?.message}
             {...form.register("maxInhouseMonths")}
+          />
+          <TextField
+            label="Rasio cicilan maksimal analisa (%)"
+            inputMode="decimal"
+            error={errors.analysisMaxRatio?.message}
+            {...form.register("analysisMaxRatio")}
           />
         </div>
         <ServerError message={result.serverError} />

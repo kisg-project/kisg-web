@@ -8,10 +8,12 @@ import { CLAIM_STATUS_META } from "@/features/agents";
 import { claimForLead } from "@/features/agents/server";
 import { BOOKING_FEE_STATUS_META, REQUIRED_CUSTOMER_DOCUMENTS } from "@/config/sales";
 import { requirePortalUser } from "@/features/auth";
-import { CustomerDocuments, OfferSection } from "@/features/sales";
+import { AnalysisSection, CustomerDocuments, OfferSection } from "@/features/sales";
 import {
+  getAnalysisRules,
   getOfferRules,
   listActivePromos,
+  listAnalyses,
   listCustomerDocuments,
   listDeals,
   listOfferUnits,
@@ -43,6 +45,7 @@ import {
   listWaTemplates,
   mergedTarget,
 } from "@/features/crm/server";
+import { env } from "@/env";
 import { formatDateTimeWIB, formatPhoneDisplay } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Detail lead" };
@@ -75,6 +78,8 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
     offerUnits,
     promos,
     offerRules,
+    analyses,
+    analysisRules,
   ] = await Promise.all([
     manager ? listAssignableMarketing() : Promise.resolve([]),
     listWaTemplates(),
@@ -90,7 +95,10 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
     listOfferUnits(lead.id, user.id),
     listActivePromos(),
     getOfferRules(),
+    listAnalyses(lead.id),
+    getAnalysisRules(),
   ]);
+  const canSell = lead.stage !== "batal" && (manager || lead.ownerId === user.id);
   const openDeal = deals.find((deal) => deal.status !== "batal");
   const canAttachReferral =
     referralSettings.enabled &&
@@ -249,13 +257,21 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
 
         <div className="grid content-start gap-4">
           <LeadAgenda leadId={lead.id} appointments={lead.appointments} tasks={lead.tasks} />
+          <AnalysisSection
+            lead={{ id: lead.id, name: lead.fullName }}
+            analyses={analyses}
+            units={offerUnits}
+            rules={analysisRules}
+            canCreate={canSell}
+            verifyBase={env.NEXT_PUBLIC_SITE_URL}
+          />
           <OfferSection
             lead={{ id: lead.id, name: lead.fullName }}
             offers={offers}
             units={offerUnits}
             promos={promos}
             rules={offerRules}
-            canCreate={lead.stage !== "batal" && (manager || lead.ownerId === user.id)}
+            canCreate={canSell}
             today={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
               new Date(),
             )}
