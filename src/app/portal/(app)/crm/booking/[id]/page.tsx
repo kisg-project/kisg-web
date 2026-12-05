@@ -77,8 +77,6 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
   return (
     <div className="tone-violet grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
-        backHref="/portal/crm/booking"
-        backLabel="Kembali ke booking"
         title={`${deal.code}, unit ${deal.unitCode}`}
         description={`${deal.leadName}, ${formatPhoneDisplay(deal.leadPhone)}. ${DEAL_STATUS_LABEL[deal.status]}, ${PAYMENT_METHOD_LABEL[deal.paymentMethod]}.`}
         actions={
