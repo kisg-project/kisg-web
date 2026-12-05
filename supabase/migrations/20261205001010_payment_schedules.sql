@@ -84,7 +84,6 @@ declare
   v_each bigint;
   v_count integer := 0;
   v_months smallint := greatest(coalesce(p_months, 1), 1);
-  i integer;
 begin
   select * into v_deal from public.deals where id = p_deal for update;
   if v_deal.id is null or not (

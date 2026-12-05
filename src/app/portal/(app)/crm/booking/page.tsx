@@ -156,12 +156,15 @@ export default async function BookingPage() {
                   <div className="min-w-0">
                     <Link
                       href={`/portal/crm/booking/${deal.id}`}
-                      className="text-sm font-semibold hover:underline"
+                      className="inline-flex min-h-6 items-center text-sm font-semibold hover:underline"
                     >
                       {deal.code}, unit {deal.unitCode}
                     </Link>
                     <p className="text-xs text-muted-foreground">
-                      <Link href={`/portal/crm/${deal.leadId}`} className="hover:underline">
+                      <Link
+                        href={`/portal/crm/${deal.leadId}`}
+                        className="inline-flex min-h-6 items-center hover:underline"
+                      >
                         {deal.leadName}
                       </Link>
                       , {formatPhoneDisplay(deal.leadPhone)}
