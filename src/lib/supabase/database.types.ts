@@ -1829,16 +1829,17 @@ isOneToOne: false
                   ]
                 },"sales_offers": {
                   Row: {
-                    "booking_fee": number,"created_at": string,"created_by": string | null,"discount": number,"down_payment": number,"final_price": number,"id": string,"kpr_rate_percent": number | null,"kpr_tenor_years": number | null,"lead_id": string,"list_price": number,"monthly_estimate": number | null,"months": number | null,"note": string | null,"number": string,"payment_method": Database["public"]['Enums']["payment_method"],"project_id": string,"promo_id": string | null,"promo_name": string | null,"schedule": Json,"unit_id": string,"valid_until": string
+                    "booking_fee": number,"created_at": string,"created_by": string | null,"discount": number,"down_payment": number,"final_price": number,"id": string,"kpr_rate_percent": number | null,"kpr_tenor_years": number | null,"lead_id": string,"list_price": number,"monthly_estimate": number | null,"months": number | null,"note": string | null,"number": string,"payment_method": Database["public"]['Enums']["payment_method"],"project_id": string,"promo_id": string | null,"promo_name": string | null,"schedule": NonNullable<Json>,"unit_id": string,"valid_until": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "booking_fee": number,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"down_payment"?: number,"final_price": number,"id"?: string,"kpr_rate_percent"?: number | null,"kpr_tenor_years"?: number | null,"lead_id": string,"list_price": number,"monthly_estimate"?: number | null,"months"?: number | null,"note"?: string | null,"number": string,"payment_method": Database["public"]['Enums']["payment_method"],"project_id": string,"promo_id"?: string | null,"promo_name"?: string | null,"schedule": Json,"unit_id": string,"valid_until": string
+                    "booking_fee": number,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"down_payment"?: number,"final_price": number,"id"?: string,"kpr_rate_percent"?: number | null,"kpr_tenor_years"?: number | null,"lead_id": string,"list_price": number,"monthly_estimate"?: number | null,"months"?: number | null,"note"?: string | null,"number": string,"payment_method": Database["public"]['Enums']["payment_method"],"project_id": string,"promo_id"?: string | null,"promo_name"?: string | null,"schedule": NonNullable<Json>,"unit_id": string,"valid_until": string
                   }
                   Update: {
-                    "booking_fee"?: number,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"down_payment"?: number,"final_price"?: number,"id"?: string,"kpr_rate_percent"?: number | null,"kpr_tenor_years"?: number | null,"lead_id"?: string,"list_price"?: number,"monthly_estimate"?: number | null,"months"?: number | null,"note"?: string | null,"number"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"project_id"?: string,"promo_id"?: string | null,"promo_name"?: string | null,"schedule"?: Json,"unit_id"?: string,"valid_until"?: string
+                    "booking_fee"?: number,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"down_payment"?: number,"final_price"?: number,"id"?: string,"kpr_rate_percent"?: number | null,"kpr_tenor_years"?: number | null,"lead_id"?: string,"list_price"?: number,"monthly_estimate"?: number | null,"months"?: number | null,"note"?: string | null,"number"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"project_id"?: string,"promo_id"?: string | null,"promo_name"?: string | null,"schedule"?: NonNullable<Json>,"unit_id"?: string,"valid_until"?: string
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "sales_offers_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -1868,7 +1869,8 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "units"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"sales_promos": {
                   Row: {
                     "amount": number | null,"created_at": string,"created_by": string | null,"ends_on": string,"id": string,"is_active": boolean,"kind": string,"name": string,"percent": number | null,"project_id": string | null,"starts_on": string,"updated_at": string
@@ -2316,9 +2318,6 @@ isOneToOne: false
             "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
-"create_sales_offer":
-{ Args: { "p_down_payment"?: number,"p_lead": string,"p_method": Database["public"]['Enums']["payment_method"],"p_monthly"?: number,"p_months"?: number,"p_note"?: string,"p_promo"?: string,"p_rate"?: number,"p_schedule": Json,"p_tenor"?: number,"p_unit": string,"p_valid_until": string }; Returns: string
-                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -2386,6 +2385,9 @@ isOneToOne: false
                            },
 "create_referral_code":
 { Args: { "p_holder_name": string,"p_holder_phone": string,"p_lead"?: string }; Returns: string
+                           },
+"create_sales_offer":
+{ Args: { "p_down_payment"?: number,"p_lead": string,"p_method": Database["public"]['Enums']["payment_method"],"p_monthly"?: number,"p_months"?: number,"p_note"?: string,"p_promo"?: string,"p_rate"?: number,"p_schedule": Json,"p_tenor"?: number,"p_unit": string,"p_valid_until": string }; Returns: string
                            },
 "crm_agenda_sweep":
 { Args: Record<PropertyKey, never>; Returns: number
