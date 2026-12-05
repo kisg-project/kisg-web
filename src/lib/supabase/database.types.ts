@@ -660,7 +660,8 @@ isOneToOne: false
                   Update: {
                     "booking_due_at"?: string,"booking_fee"?: number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price"?: number,"id"?: string,"lead_id"?: string,"list_price"?: number,"marketing_id"?: string | null,"note"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"project_id"?: string,"status"?: Database["public"]['Enums']["deal_status"],"unit_id"?: string,"updated_at"?: string
                   }
-                  Relationships: [{
+                  Relationships: [
+                    {
       foreignKeyName: "deals_booking_verified_by_fkey"
       columns: ["booking_verified_by"]
 isOneToOne: false
@@ -696,7 +697,8 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "units"
       referencedColumns: ["id"]
-    }]
+    }
+                  ]
                 },"departments": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"name": string,"sort_order": number,"updated_at": string
@@ -1770,8 +1772,14 @@ isOneToOne: false
 "attendance_clock_out_sweep":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"book_unit":
+{ Args: { "p_lead": string,"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_unit": string }; Returns: string
+                           },
 "cancel_agent_claim":
 { Args: { "p_claim": string,"p_reason": string }; Returns: undefined
+                           },
+"cancel_booking":
+{ Args: { "p_deal": string,"p_reason": string }; Returns: undefined
                            },
 "chat_record_usage":
 { Args: { "p_input_tokens": number,"p_output_tokens": number }; Returns: undefined
@@ -1794,6 +1802,11 @@ isOneToOne: false
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
                            },
+"deal_list":
+{ Args: { "p_lead"?: string }; Returns: {
+              "booking_due_at": string,"booking_fee": number,"booking_fee_status": Database["public"]['Enums']["booking_fee_status"],"booking_paid_on": string,"booking_reject_reason": string,"cancel_reason": string,"code": string,"created_at": string,"final_price": number,"has_proof": boolean,"id": string,"lead_id": string,"lead_name": string,"lead_phone": string,"marketing_id": string,"marketing_name": string,"payment_method": Database["public"]['Enums']["payment_method"],"project_name": string,"status": Database["public"]['Enums']["deal_status"],"unit_code": string
+            }[]
+                           },
 "decide_attendance_correction":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
@@ -1804,6 +1817,9 @@ isOneToOne: false
 { Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string
                            },
 "expire_agent_claims":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"expire_unpaid_bookings":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "extend_agent_claim":
@@ -1833,24 +1849,6 @@ isOneToOne: false
                            },
 "my_face_enrolled":
 { Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"book_unit":
-{ Args: { "p_lead": string,"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_unit": string }; Returns: string
-                           },
-"cancel_booking":
-{ Args: { "p_deal": string,"p_reason": string }; Returns: undefined
-                           },
-"expire_unpaid_bookings":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
-"submit_booking_proof":
-{ Args: { "p_deal": string,"p_paid_on": string,"p_path": string }; Returns: undefined
-                           },
-"verify_booking_fee":
-{ Args: { "p_accept": boolean,"p_deal": string,"p_reason"?: string }; Returns: undefined
-                           },
-"deal_list":
-{ Args: { "p_lead"?: string }; Returns: { "booking_due_at": string,"booking_fee": number,"booking_fee_status": Database["public"]['Enums']["booking_fee_status"],"booking_paid_on": string | null,"booking_reject_reason": string | null,"cancel_reason": string | null,"code": string,"created_at": string,"final_price": number,"has_proof": boolean,"id": string,"lead_id": string,"lead_name": string,"lead_phone": string,"marketing_id": string | null,"marketing_name": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"project_name": string,"status": Database["public"]['Enums']["deal_status"],"unit_code": string }[]
                            },
 "my_inherited_duties":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1913,6 +1911,9 @@ isOneToOne: false
 "set_user_roles":
 { Args: { "p_primary": Database["public"]['Enums']["app_role"],"p_roles": (Database["public"]['Enums']["app_role"])[],"p_user": string }; Returns: undefined
                            },
+"submit_booking_proof":
+{ Args: { "p_deal": string,"p_paid_on": string,"p_path": string }; Returns: undefined
+                           },
 "submit_work_report":
 { Args: { "p_attachments"?: Json,"p_content": string,"p_kind": Database["public"]['Enums']["work_report_kind"] }; Returns: string
                            },
@@ -1923,10 +1924,13 @@ isOneToOne: false
                            },
 "verify_approval":
 { Args: { "p_code": string }; Returns: Json
+                           },
+"verify_booking_fee":
+{ Args: { "p_accept": boolean,"p_deal": string,"p_reason"?: string }; Returns: undefined
                            }
           }
           Enums: {
-            "agent_claim_status": "aktif"|"closing"|"kedaluwarsa"|"dibatalkan","agent_kind": "perorangan"|"kantor","booking_fee_status": "menunggu_bukti"|"menunggu_verifikasi"|"terverifikasi"|"ditolak","deal_status": "booking"|"spr"|"ppjb"|"akad"|"serah_terima"|"batal","payment_method": "cash_keras"|"cash_bertahap"|"kpr"|"inhouse","app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor"|"agen","application_status": "baru"|"diproses"|"wawancara"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi"|"koreksi_absen","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","attendance_kind": "masuk"|"pulang","attendance_liveness": "warna"|"kedip","audit_action": "insert"|"update"|"delete"|"soft_delete","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","commission_basis": "persen"|"nominal","commission_stage": "booking"|"akad","commission_status": "perlu_harga"|"berjalan"|"selesai"|"batal","content_status": "draft"|"terjadwal"|"terbit"|"arsip","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat"|"buku_tamu","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_appointment_kind": "survei"|"pertemuan","lead_appointment_status": "terjadwal"|"selesai"|"tidak_datang"|"batal","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_lost_reason": "harga"|"lokasi"|"kpr_ditolak"|"dana_belum_siap"|"beli_di_tempat_lain"|"tidak_bisa_dihubungi"|"batal_rencana"|"lainnya","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral"|"agen","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","lead_temperature": "panas"|"hangat"|"dingin","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat"|"absen_belum_pulang"|"koreksi_absen_diajukan"|"koreksi_absen_diputuskan"|"janji_temu_pengingat"|"tugas_jatuh_tempo"|"hold_unit_berakhir"|"klaim_agen_berakhir"|"konsumen_agen_closing"|"komisi_agen_siap"|"komisi_agen_dibayar"|"referral_hadiah_siap"|"booking_perlu_verifikasi"|"booking_diverifikasi"|"booking_dibatalkan","payout_status": "menunggu"|"siap"|"disetujui"|"dibayar"|"batal","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan"|"wajah","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_position": "standar"|"hook"|"depan_taman","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
+            "agent_claim_status": "aktif"|"closing"|"kedaluwarsa"|"dibatalkan","agent_kind": "perorangan"|"kantor","app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor"|"agen","application_status": "baru"|"diproses"|"wawancara"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi"|"koreksi_absen","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","attendance_kind": "masuk"|"pulang","attendance_liveness": "warna"|"kedip","audit_action": "insert"|"update"|"delete"|"soft_delete","booking_fee_status": "menunggu_bukti"|"menunggu_verifikasi"|"terverifikasi"|"ditolak","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","commission_basis": "persen"|"nominal","commission_stage": "booking"|"akad","commission_status": "perlu_harga"|"berjalan"|"selesai"|"batal","content_status": "draft"|"terjadwal"|"terbit"|"arsip","deal_status": "booking"|"spr"|"ppjb"|"akad"|"serah_terima"|"batal","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat"|"buku_tamu","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_appointment_kind": "survei"|"pertemuan","lead_appointment_status": "terjadwal"|"selesai"|"tidak_datang"|"batal","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_lost_reason": "harga"|"lokasi"|"kpr_ditolak"|"dana_belum_siap"|"beli_di_tempat_lain"|"tidak_bisa_dihubungi"|"batal_rencana"|"lainnya","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral"|"agen","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","lead_temperature": "panas"|"hangat"|"dingin","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat"|"absen_belum_pulang"|"koreksi_absen_diajukan"|"koreksi_absen_diputuskan"|"janji_temu_pengingat"|"tugas_jatuh_tempo"|"hold_unit_berakhir"|"klaim_agen_berakhir"|"konsumen_agen_closing"|"komisi_agen_siap"|"komisi_agen_dibayar"|"referral_hadiah_siap"|"booking_perlu_verifikasi"|"booking_diverifikasi"|"booking_dibatalkan","payment_method": "cash_keras"|"cash_bertahap"|"kpr"|"inhouse","payout_status": "menunggu"|"siap"|"disetujui"|"dibayar"|"batal","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan"|"wajah","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_position": "standar"|"hook"|"depan_taman","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2042,7 +2046,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "agent_claim_status": ["aktif", "closing", "kedaluwarsa", "dibatalkan"],"agent_kind": ["perorangan", "kantor"],"booking_fee_status": ["menunggu_bukti", "menunggu_verifikasi", "terverifikasi", "ditolak"],"deal_status": ["booking", "spr", "ppjb", "akad", "serah_terima", "batal"],"payment_method": ["cash_keras", "cash_bertahap", "kpr", "inhouse"],"app_role": ["owner", "admin", "marketing_manager", "marketing", "site_manager", "site_supervisor", "finance", "cms", "direktur", "general_manager", "marketing_supervisor", "marketing_admin", "kpr_officer", "finance_manager", "cashier", "collection_staff", "tax_staff", "purchasing_staff", "warehouse_staff", "project_manager", "quantity_surveyor", "drafter", "qc_staff", "legal_manager", "legal_staff", "hr_manager", "hr_staff", "ga_staff", "customer_service", "estate_manager", "auditor", "agen"],"application_status": ["baru", "diproses", "wawancara", "diterima", "ditolak"],"approval_decision": ["disetujui", "ditolak"],"approval_doc_type": ["absen_luar_lokasi", "koreksi_absen"],"approval_step_kind": ["atasan", "jabatan"],"approval_task_status": ["menunggu", "disetujui", "ditolak", "dilewati", "dieskalasi", "dibatalkan"],"attendance_kind": ["masuk", "pulang"],"attendance_liveness": ["warna", "kedip"],"audit_action": ["insert", "update", "delete", "soft_delete"],"career_level": ["berpengalaman", "lulusan_baru", "lapangan", "magang"],"commission_basis": ["persen", "nominal"],"commission_stage": ["booking", "akad"],"commission_status": ["perlu_harga", "berjalan", "selesai", "batal"],"content_status": ["draft", "terjadwal", "terbit", "arsip"],"form_kind": ["minat", "kontak", "brosur", "landing_page", "karir", "chat", "buku_tamu"],"lead_activity_type": ["telepon", "whatsapp", "email", "survei", "pertemuan", "catatan", "perubahan_tahap", "dokumen", "sistem"],"lead_appointment_kind": ["survei", "pertemuan"],"lead_appointment_status": ["terjadwal", "selesai", "tidak_datang", "batal"],"lead_assignment_reason": ["giliran", "manual", "sla_lewat", "tanpa_marketing", "dibuat_sendiri"],"lead_lost_reason": ["harga", "lokasi", "kpr_ditolak", "dana_belum_siap", "beli_di_tempat_lain", "tidak_bisa_dihubungi", "batal_rencana", "lainnya"],"lead_source_kind": ["website", "landing_page", "meta_lead_ads", "chat", "manual", "walk_in", "instagram", "whatsapp", "referral", "agen"],"lead_stage": ["baru", "dihubungi", "prospek", "jadwal_survei", "sudah_survei", "negosiasi", "booking_fee", "proses_berkas", "akad", "batal"],"lead_temperature": ["panas", "hangat", "dingin"],"media_kind": ["foto", "video", "siteplan", "denah", "brosur"],"notification_kind": ["absen_luar_lokasi_diajukan", "absen_luar_lokasi_diputuskan", "sidik_jari_direset", "lead_baru", "lead_antrean", "lead_sla_lewat", "persetujuan_baru", "persetujuan_pengingat", "absen_belum_pulang", "koreksi_absen_diajukan", "koreksi_absen_diputuskan", "janji_temu_pengingat", "tugas_jatuh_tempo", "hold_unit_berakhir", "klaim_agen_berakhir", "konsumen_agen_closing", "komisi_agen_siap", "komisi_agen_dibayar", "referral_hadiah_siap", "booking_perlu_verifikasi", "booking_diverifikasi", "booking_dibatalkan"],"payout_status": ["menunggu", "siap", "disetujui", "dibayar", "batal"],"project_role": ["supervisor", "manager", "marketing"],"project_status": ["segera", "tersedia", "sold_out"],"request_status": ["menunggu", "disetujui", "ditolak"],"schedule_scope": ["perusahaan", "lokasi", "karyawan", "role"],"signature_method": ["password", "biometrik", "cadangan", "wajah"],"submission_status": ["diterima", "ditolak_validasi", "ditolak_honeypot", "ditolak_rate_limit", "ditolak_turnstile"],"team_kind": ["marketing", "lapangan"],"unit_position": ["standar", "hook", "depan_taman"],"unit_status": ["tersedia", "hold", "booking", "terjual"],"work_location_kind": ["kantor", "proyek"],"work_report_kind": ["rencana", "hasil"]
+            "agent_claim_status": ["aktif", "closing", "kedaluwarsa", "dibatalkan"],"agent_kind": ["perorangan", "kantor"],"app_role": ["owner", "admin", "marketing_manager", "marketing", "site_manager", "site_supervisor", "finance", "cms", "direktur", "general_manager", "marketing_supervisor", "marketing_admin", "kpr_officer", "finance_manager", "cashier", "collection_staff", "tax_staff", "purchasing_staff", "warehouse_staff", "project_manager", "quantity_surveyor", "drafter", "qc_staff", "legal_manager", "legal_staff", "hr_manager", "hr_staff", "ga_staff", "customer_service", "estate_manager", "auditor", "agen"],"application_status": ["baru", "diproses", "wawancara", "diterima", "ditolak"],"approval_decision": ["disetujui", "ditolak"],"approval_doc_type": ["absen_luar_lokasi", "koreksi_absen"],"approval_step_kind": ["atasan", "jabatan"],"approval_task_status": ["menunggu", "disetujui", "ditolak", "dilewati", "dieskalasi", "dibatalkan"],"attendance_kind": ["masuk", "pulang"],"attendance_liveness": ["warna", "kedip"],"audit_action": ["insert", "update", "delete", "soft_delete"],"booking_fee_status": ["menunggu_bukti", "menunggu_verifikasi", "terverifikasi", "ditolak"],"career_level": ["berpengalaman", "lulusan_baru", "lapangan", "magang"],"commission_basis": ["persen", "nominal"],"commission_stage": ["booking", "akad"],"commission_status": ["perlu_harga", "berjalan", "selesai", "batal"],"content_status": ["draft", "terjadwal", "terbit", "arsip"],"deal_status": ["booking", "spr", "ppjb", "akad", "serah_terima", "batal"],"form_kind": ["minat", "kontak", "brosur", "landing_page", "karir", "chat", "buku_tamu"],"lead_activity_type": ["telepon", "whatsapp", "email", "survei", "pertemuan", "catatan", "perubahan_tahap", "dokumen", "sistem"],"lead_appointment_kind": ["survei", "pertemuan"],"lead_appointment_status": ["terjadwal", "selesai", "tidak_datang", "batal"],"lead_assignment_reason": ["giliran", "manual", "sla_lewat", "tanpa_marketing", "dibuat_sendiri"],"lead_lost_reason": ["harga", "lokasi", "kpr_ditolak", "dana_belum_siap", "beli_di_tempat_lain", "tidak_bisa_dihubungi", "batal_rencana", "lainnya"],"lead_source_kind": ["website", "landing_page", "meta_lead_ads", "chat", "manual", "walk_in", "instagram", "whatsapp", "referral", "agen"],"lead_stage": ["baru", "dihubungi", "prospek", "jadwal_survei", "sudah_survei", "negosiasi", "booking_fee", "proses_berkas", "akad", "batal"],"lead_temperature": ["panas", "hangat", "dingin"],"media_kind": ["foto", "video", "siteplan", "denah", "brosur"],"notification_kind": ["absen_luar_lokasi_diajukan", "absen_luar_lokasi_diputuskan", "sidik_jari_direset", "lead_baru", "lead_antrean", "lead_sla_lewat", "persetujuan_baru", "persetujuan_pengingat", "absen_belum_pulang", "koreksi_absen_diajukan", "koreksi_absen_diputuskan", "janji_temu_pengingat", "tugas_jatuh_tempo", "hold_unit_berakhir", "klaim_agen_berakhir", "konsumen_agen_closing", "komisi_agen_siap", "komisi_agen_dibayar", "referral_hadiah_siap", "booking_perlu_verifikasi", "booking_diverifikasi", "booking_dibatalkan"],"payment_method": ["cash_keras", "cash_bertahap", "kpr", "inhouse"],"payout_status": ["menunggu", "siap", "disetujui", "dibayar", "batal"],"project_role": ["supervisor", "manager", "marketing"],"project_status": ["segera", "tersedia", "sold_out"],"request_status": ["menunggu", "disetujui", "ditolak"],"schedule_scope": ["perusahaan", "lokasi", "karyawan", "role"],"signature_method": ["password", "biometrik", "cadangan", "wajah"],"submission_status": ["diterima", "ditolak_validasi", "ditolak_honeypot", "ditolak_rate_limit", "ditolak_turnstile"],"team_kind": ["marketing", "lapangan"],"unit_position": ["standar", "hook", "depan_taman"],"unit_status": ["tersedia", "hold", "booking", "terjual"],"work_location_kind": ["kantor", "proyek"],"work_report_kind": ["rencana", "hasil"]
           }
         }
 } as const
