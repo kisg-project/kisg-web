@@ -440,3 +440,36 @@ export const bastSignedSchema = z.object({
   dealId: z.uuid(),
   path: z.string().min(1, "Unggah PDF BAST bertanda tangan dulu."),
 });
+
+export const cancellationRequestSchema = z.object({
+  dealId: z.uuid(),
+  reason: z
+    .string()
+    .trim()
+    .min(10, "Tulis alasan pembatalan, minimal 10 huruf.")
+    .max(500, "Alasan maksimal 500 huruf."),
+});
+export type CancellationRequestInput = z.input<typeof cancellationRequestSchema>;
+
+const percent = (message: string) =>
+  z.preprocess(
+    (value) => (typeof value === "string" ? Number(value.replace(",", ".")) : value),
+    z
+      .number(message)
+      .min(0, "Penalti antara 0 dan 100 persen.")
+      .max(100, "Penalti antara 0 dan 100 persen."),
+  );
+
+export const cancellationRulesSchema = z.object({
+  feeForfeit: z.boolean(),
+  penaltyBooking: percent("Isi penalti tahap booking."),
+  penaltySpr: percent("Isi penalti tahap SPR."),
+  penaltyPpjb: percent("Isi penalti tahap PPJB."),
+});
+export type CancellationRulesInput = z.input<typeof cancellationRulesSchema>;
+
+export const refundSchema = z.object({
+  requestId: z.uuid(),
+  paidOn: z.iso.date("Isi tanggal transfer."),
+  path: z.string().min(1, "Unggah bukti transfer refund dulu."),
+});

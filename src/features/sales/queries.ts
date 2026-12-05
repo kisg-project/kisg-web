@@ -810,3 +810,121 @@ export function ajbScanUrl(dealId: string): Promise<string | null> {
 export function bastSignedUrl(dealId: string): Promise<string | null> {
   return dealFileUrl(dealId, "bast_signed_path");
 }
+
+export interface CancellationRules {
+  feeForfeit: boolean | null;
+  penaltyBooking: number | null;
+  penaltySpr: number | null;
+  penaltyPpjb: number | null;
+}
+
+export async function getCancellationRules(): Promise<CancellationRules> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("sales_settings")
+    .select("cancel_fee_forfeit, cancel_penalty_booking, cancel_penalty_spr, cancel_penalty_ppjb")
+    .eq("id", true)
+    .maybeSingle();
+  return {
+    feeForfeit: data?.cancel_fee_forfeit ?? null,
+    penaltyBooking: data?.cancel_penalty_booking ?? null,
+    penaltySpr: data?.cancel_penalty_spr ?? null,
+    penaltyPpjb: data?.cancel_penalty_ppjb ?? null,
+  };
+}
+
+export interface Cancellation {
+  id: string;
+  reason: string;
+  stage: DealStatus;
+  paidTotal: number;
+  forfeit: number;
+  penalty: number;
+  refundAmount: number;
+  status: "menunggu" | "disetujui" | "ditolak";
+  decisionNote: string | null;
+  refundPaidOn: string | null;
+  hasRefundProof: boolean;
+  createdAt: string;
+}
+
+export async function listCancellations(dealId: string): Promise<Cancellation[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("cancellation_requests")
+    .select(
+      "id, reason, stage, paid_total, forfeit, penalty, refund_amount, status, decision_note, refund_paid_on, refund_proof_path, created_at",
+    )
+    .eq("deal_id", dealId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Gagal memuat pembatalan: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    reason: row.reason,
+    stage: row.stage,
+    paidTotal: row.paid_total,
+    forfeit: row.forfeit,
+    penalty: row.penalty,
+    refundAmount: row.refund_amount,
+    status: row.status,
+    decisionNote: row.decision_note,
+    refundPaidOn: row.refund_paid_on,
+    hasRefundProof: Boolean(row.refund_proof_path),
+    createdAt: row.created_at,
+  }));
+}
+
+export interface CancellationRequestDetail {
+  id: string;
+  dealId: string;
+  dealCode: string;
+  unitCode: string;
+  projectName: string;
+  buyerName: string;
+  reason: string;
+  stage: DealStatus;
+  paidTotal: number;
+  forfeit: number;
+  penalty: number;
+  refundAmount: number;
+  requestedByName: string | null;
+  createdAt: string;
+}
+
+export async function getCancellationRequestsByIds(
+  ids: readonly string[],
+): Promise<CancellationRequestDetail[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("cancellation_request_details", { p_ids: [...ids] });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    dealId: row.deal_id,
+    dealCode: row.deal_code,
+    unitCode: row.unit_code,
+    projectName: row.project_name,
+    buyerName: row.buyer_name,
+    reason: row.reason,
+    stage: row.stage,
+    paidTotal: row.paid_total,
+    forfeit: row.forfeit,
+    penalty: row.penalty,
+    refundAmount: row.refund_amount,
+    requestedByName: row.requested_by_name,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function refundProofUrl(requestId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("cancellation_requests")
+    .select("refund_proof_path")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (!data?.refund_proof_path) return null;
+  const { data: signed } = await supabase.storage
+    .from("sales-documents")
+    .createSignedUrl(data.refund_proof_path, 60);
+  return signed?.signedUrl ?? null;
+}

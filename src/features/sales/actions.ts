@@ -17,6 +17,9 @@ import {
   cancelBookingSchema,
   akadSchema,
   bastSignedSchema,
+  cancellationRequestSchema,
+  cancellationRulesSchema,
+  refundSchema,
   customerDocumentSchema,
   handoverSchema,
   customerPaymentSchema,
@@ -392,5 +395,54 @@ export const recordBastSignedAction = roleActionClient([...BOOKING_MANAGER_ROLES
       p_path: parsedInput.path,
     });
     if (error) throw rpcError(error, "BAST bertanda tangan gagal disimpan");
+    return { saved: true };
+  });
+
+export const requestCancellationAction = salesClient
+  .inputSchema(cancellationRequestSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("request_cancellation", {
+      p_deal: parsedInput.dealId,
+      p_reason: parsedInput.reason,
+    });
+    if (error) throw rpcError(error, "Pembatalan gagal diajukan");
+    const approvers = await openApprovalAssignees("pembatalan", data);
+    await notify(approvers, {
+      kind: "persetujuan_baru",
+      title: "Pembatalan booking menunggu persetujuan Anda",
+      body: "Periksa alasan dan hitungan refund sebelum memutuskan.",
+      href: "/portal/persetujuan",
+      dedupeKey: `pembatalan:${data}:diajukan`,
+      email: true,
+    });
+    return { requestId: data };
+  });
+
+export const saveCancellationRulesAction = roleActionClient(["owner"])
+  .inputSchema(cancellationRulesSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase
+      .from("sales_settings")
+      .update({
+        cancel_fee_forfeit: parsedInput.feeForfeit,
+        cancel_penalty_booking: parsedInput.penaltyBooking,
+        cancel_penalty_spr: parsedInput.penaltySpr,
+        cancel_penalty_ppjb: parsedInput.penaltyPpjb,
+        updated_by: ctx.userId,
+      })
+      .eq("id", true);
+    if (error) throw new Error(`Aturan pembatalan gagal disimpan: ${error.message}`);
+    return { saved: true };
+  });
+
+export const recordRefundAction = financeClient
+  .inputSchema(refundSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("record_refund", {
+      p_request: parsedInput.requestId,
+      p_paid_on: parsedInput.paidOn,
+      p_path: parsedInput.path,
+    });
+    if (error) throw rpcError(error, "Refund gagal dicatat");
     return { saved: true };
   });

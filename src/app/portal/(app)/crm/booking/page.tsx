@@ -23,6 +23,7 @@ import { env } from "@/env";
 import {
   BookingProofDialog,
   CancelBookingDialog,
+  CancellationRulesDialog,
   PaymentRulesDialog,
   PPJB_STATUS_META,
   PpjbPdfButton,
@@ -39,6 +40,7 @@ import {
   type SprDocument,
 } from "@/features/sales";
 import {
+  getCancellationRules,
   getPaymentRules,
   getPpjbDocument,
   getPpjbSettings,
@@ -61,11 +63,12 @@ export default async function BookingPage() {
     "finance",
   ]);
   const deals = await listDeals();
-  const [sprs, terms, rules, ppjbSettings] = await Promise.all([
+  const [sprs, terms, rules, ppjbSettings, cancellationRules] = await Promise.all([
     sprStates(deals.map((deal) => deal.id)),
     getSprTerms(),
     getPaymentRules(),
     getPpjbSettings(),
+    getCancellationRules(),
   ]);
   const ppjbReady = deals.filter((deal) => {
     const status = sprs.get(deal.id)?.ppjb.status;
@@ -107,6 +110,7 @@ export default async function BookingPage() {
               <PaymentRulesDialog rules={rules} />
               <SprTermsDialog terms={terms} />
               <PpjbSettingsDialog settings={ppjbSettings} />
+              <CancellationRulesDialog rules={cancellationRules} />
             </>
           ) : undefined
         }

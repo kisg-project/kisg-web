@@ -273,6 +273,12 @@ const DECISION = {
     key: "ppjb",
     table: "ppjb_requests",
   },
+  pembatalan: {
+    rpc: "decide_cancellation",
+    label: "Pembatalan booking",
+    key: "pembatalan",
+    table: "cancellation_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -359,6 +365,28 @@ export const decideExceptionAction = authActionClient
               : "Periksa data lalu ajukan lagi."),
           href: "/portal/crm/booking",
           dedupeKey: `ppjb:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "pembatalan") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("cancellation_requests")
+        .select("requested_by, deal:deals(code)")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.requested_by], {
+          kind: "pembatalan_diputuskan",
+          title: `Pembatalan ${request.deal.code} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved
+              ? "Unit kembali tersedia. Keuangan memproses refund."
+              : "Booking tetap berjalan."),
+          href: "/portal/crm/booking",
+          dedupeKey: `pembatalan:${parsedInput.id}:diputuskan`,
           email: true,
         });
       }

@@ -6,6 +6,7 @@ import {
   bookingProofUrl,
   paymentProofUrl,
   ppjbSignedUrl,
+  refundProofUrl,
   sprSignedUrl,
 } from "@/features/sales/server";
 import { loadAccountRoles } from "@/lib/auth/account-roles";
@@ -15,7 +16,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 const TYPES = { "application/pdf": "pdf", "image/webp": "webp", "image/jpeg": "jpg" } as const;
 const UUID = /^[0-9a-f-]{36}$/;
 const MAX_BYTES = 5 * 1024 * 1024;
-const DOCUMENT_KINDS = ["spr", "ppjb", "bayar", "ajb", "bast"] as const;
+const DOCUMENT_KINDS = ["spr", "ppjb", "bayar", "ajb", "bast", "refund"] as const;
 const PDF_ONLY = new Set<string>(["spr", "ppjb", "ajb", "bast"]);
 
 function fail(message: string, status = 400) {
@@ -77,6 +78,7 @@ export async function GET(request: NextRequest) {
   if (!UUID.test(dealId)) return fail("Booking tidak dikenal.");
   const kind = request.nextUrl.searchParams.get("jenis");
   const payment = request.nextUrl.searchParams.get("pembayaran") ?? "";
+  const cancellation = request.nextUrl.searchParams.get("pembatalan") ?? "";
   const url =
     kind === "spr"
       ? await sprSignedUrl(dealId)
@@ -86,9 +88,11 @@ export async function GET(request: NextRequest) {
           ? await ajbScanUrl(dealId)
           : kind === "bast"
             ? await bastSignedUrl(dealId)
-            : kind === "bayar" && UUID.test(payment)
-              ? await paymentProofUrl(payment)
-              : await bookingProofUrl(dealId);
+            : kind === "refund" && UUID.test(cancellation)
+              ? await refundProofUrl(cancellation)
+              : kind === "bayar" && UUID.test(payment)
+                ? await paymentProofUrl(payment)
+                : await bookingProofUrl(dealId);
   if (!url) return fail("Bukti belum tersedia.", 404);
   return NextResponse.redirect(url);
 }

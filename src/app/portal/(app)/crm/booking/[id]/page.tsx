@@ -24,11 +24,13 @@ import {
   AkadDialog,
   BastPdfButton,
   BastSignedDialog,
+  CancellationRequestDialog,
   CustomerDocuments,
   HandoverDialog,
   CustomerPaymentDialog,
   KprCreateDialog,
   KprList,
+  RefundDialog,
   SPR_STATUS_META,
   ScheduleDialog,
   VerifyPaymentButtons,
@@ -37,6 +39,7 @@ import {
   getBastDocument,
   getDealClosing,
   getDealDetail,
+  listCancellations,
   listCustomerDocuments,
   listKprApplications,
   listKprBanks,
@@ -65,13 +68,15 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
   const { deal, spr, schedule, payments, rules } = detail;
   const kpr = deal.paymentMethod === "kpr";
   const closingStage = ["ppjb", "akad", "serah_terima"].includes(deal.status);
-  const [documents, applications, banks, closing, bast] = await Promise.all([
+  const [documents, applications, banks, closing, bast, cancellations] = await Promise.all([
     listCustomerDocuments(deal.leadId),
     kpr ? listKprApplications(deal.id) : Promise.resolve([]),
     kpr ? listKprBanks() : Promise.resolve([]),
     closingStage ? getDealClosing(deal.id) : Promise.resolve(null),
     deal.status === "serah_terima" ? getBastDocument(deal.id) : Promise.resolve(null),
+    listCancellations(deal.id),
   ]);
+  const pendingCancellation = cancellations.some((item) => item.status === "menunggu");
   const manager = user.roles.some((role) =>
     (BOOKING_MANAGER_ROLES as readonly string[]).includes(role),
   );
@@ -390,6 +395,104 @@ export default async function DealPage({ params }: PageProps<"/portal/crm/bookin
               ) : null}
             </ul>
           ) : null}
+        </section>
+      ) : null}
+      {cancellations.length > 0 ||
+      (["booking", "spr", "ppjb"].includes(deal.status) &&
+        deal.bookingFeeStatus === "terverifikasi" &&
+        (mine || manager)) ? (
+        <section
+          aria-labelledby="pembatalan"
+          className="grid gap-3 rounded-xl border border-(--line-strong) bg-card p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="pembatalan" className="text-sm font-semibold">
+              Pembatalan
+            </h2>
+            {["booking", "spr", "ppjb"].includes(deal.status) &&
+            deal.bookingFeeStatus === "terverifikasi" &&
+            !pendingCancellation &&
+            (mine || manager) ? (
+              <CancellationRequestDialog dealId={deal.id} code={deal.code} />
+            ) : null}
+          </div>
+          {cancellations.length === 0 ? null : (
+            <ul aria-label="Pengajuan pembatalan" className="grid gap-2">
+              {cancellations.map((item) => (
+                <li
+                  key={item.id}
+                  aria-label={`Pembatalan ${formatDateWIB(item.createdAt)}`}
+                  className="grid gap-2 rounded-lg border border-(--line-strong) p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold">Diajukan {formatDateWIB(item.createdAt)}</span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                        item.status === "menunggu"
+                          ? "bg-warning-100 text-warning-800"
+                          : item.status === "disetujui"
+                            ? "bg-danger-100 text-danger-700"
+                            : "bg-neutral-100 text-neutral-700",
+                      )}
+                    >
+                      {item.status === "menunggu"
+                        ? "Menunggu persetujuan"
+                        : item.status === "disetujui"
+                          ? "Disetujui"
+                          : "Ditolak"}
+                    </span>
+                  </div>
+                  <p>{item.reason}</p>
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-4">
+                    {(
+                      [
+                        ["Dibayar", item.paidTotal],
+                        ["Booking fee hangus", item.forfeit],
+                        ["Penalti", item.penalty],
+                        ["Refund", item.refundAmount],
+                      ] as const
+                    ).map(([label, value]) => (
+                      <div key={label}>
+                        <dt className="text-muted-foreground">{label}</dt>
+                        <dd className="font-semibold tabular-nums">{formatRupiah(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {item.decisionNote ? (
+                    <p className="text-muted-foreground">Catatan: {item.decisionNote}</p>
+                  ) : null}
+                  {item.status === "disetujui" && item.refundAmount > 0 ? (
+                    item.refundPaidOn ? (
+                      <p className="text-muted-foreground">
+                        Refund ditransfer {formatDateWIB(item.refundPaidOn)}.{" "}
+                        {item.hasRefundProof ? (
+                          <a
+                            href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=refund&pembatalan=${item.id}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="inline-flex min-h-6 items-center font-medium text-primary underline-offset-2 hover:underline"
+                          >
+                            Lihat bukti refund
+                          </a>
+                        ) : null}
+                      </p>
+                    ) : finance ? (
+                      <div className="flex justify-end">
+                        <RefundDialog
+                          dealId={deal.id}
+                          requestId={item.id}
+                          amount={item.refundAmount}
+                        />
+                      </div>
+                    ) : (
+                      <p className="text-muted-foreground">Refund menunggu transfer keuangan.</p>
+                    )
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ) : null}
       <CustomerDocuments

@@ -175,3 +175,4 @@ Kunci rahasia tidak pernah ditempel di chat. Owner mengisinya langsung di Vercel
 | Aturan pembayaran konsumen (DP minimal, batas pelunasan cash keras, tenor cash bertahap dan inhouse) | Bawaan 10%, 30 hari, 12 bulan, 36 bulan, diatur owner di Booking, Aturan bayar | Perlu | Jadwal bayar |
 - Daftar bank KPR mitra (nama, cabang, kontak): diisi owner di menu CRM, KPR, Tambah bank. Selama kosong, marketing belum bisa mengajukan KPR.
 - Isi PPJB resmi (pasal dari notaris atau legal) serta nama dan jabatan penandatangan perusahaan: diisi owner di Booking, Isi PPJB. Selama kosong, PPJB belum bisa diajukan.
+- Aturan pembatalan (booking fee hangus atau tidak, persen penalti tahap booking, SPR, dan PPJB): diisi owner di Booking, Aturan pembatalan. Selama kosong, pembatalan berbayar belum bisa diajukan.

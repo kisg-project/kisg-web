@@ -150,7 +150,7 @@ export const decideExceptionSchema = z
   .object({
     ...signatureFields,
     docType: z
-      .enum(["absen_luar_lokasi", "koreksi_absen", "spr", "ppjb"])
+      .enum(["absen_luar_lokasi", "koreksi_absen", "spr", "ppjb", "pembatalan"])
       .default("absen_luar_lokasi"),
     id: z.uuid(),
     decision: z.enum(APPROVAL_DECISIONS),

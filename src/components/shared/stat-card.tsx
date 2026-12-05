@@ -50,7 +50,9 @@ export function StatCard({
           <Icon icon={icon} className="size-5" />
         </span>
         <span className="min-w-0">
-          <span className="block text-xl leading-tight font-semibold tabular-nums">{value}</span>
+          <span className="block text-xl leading-tight font-semibold [overflow-wrap:anywhere] tabular-nums">
+            {value}
+          </span>
           <span className="block text-xs leading-snug text-muted-foreground">{label}</span>
         </span>
       </div>
