@@ -19,6 +19,7 @@ import {
   leadTaskSchema,
   logActivitySchema,
   logWhatsappSchema,
+  mergeLeadsSchema,
   reassignLeadSchema,
   removeWaTemplateSchema,
   waTemplateSchema,
@@ -428,4 +429,18 @@ export const completeLeadTaskAction = crmClient
       meta: { task: task.id },
     });
     return { ok: true as const };
+  });
+
+export const mergeLeadsAction = managerClient
+  .inputSchema(mergeLeadsSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("merge_leads", {
+      p_primary: parsedInput.primaryId,
+      p_duplicate: parsedInput.duplicateId,
+    });
+    if (error) {
+      if (error.code === "22023" || error.code === "42501") throw new ActionError(error.message);
+      throw new Error(`Lead gagal digabung: ${error.message}`);
+    }
+    return { merged: true };
   });

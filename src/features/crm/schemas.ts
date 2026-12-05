@@ -198,3 +198,9 @@ export const leadTaskDoneSchema = z.object({ id: z.uuid() });
 export function agendaInstant(date: string, time: string): string {
   return `${date}T${time}:00+07:00`;
 }
+
+export const mergeLeadsSchema = z.object({
+  primaryId: z.uuid(),
+  duplicateId: z.uuid("Pilih lead yang akan digabung."),
+});
+export type MergeLeadsInput = z.input<typeof mergeLeadsSchema>;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Call02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
@@ -14,6 +14,7 @@ import {
   LeadAgenda,
   LeadLabelsDialog,
   LeadTimeline,
+  MergeLeadDialog,
   ReassignDialog,
   SlaChip,
   StageBadge,
@@ -23,7 +24,15 @@ import {
   WhatsAppDialog,
   lostReasonText,
 } from "@/features/crm";
-import { getLead, listAssignableMarketing, listWaTemplates } from "@/features/crm/server";
+import {
+  getLead,
+  listAssignableMarketing,
+  listDuplicates,
+  listLeads,
+  listMerges,
+  listWaTemplates,
+  mergedTarget,
+} from "@/features/crm/server";
 import { formatDateTimeWIB, formatPhoneDisplay } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Detail lead" };
@@ -34,18 +43,24 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const user = await requirePortalUser(["owner", "admin", "marketing_manager", "marketing"]);
+  const target = await mergedTarget(id);
+  if (target) redirect(`/portal/crm/${target}`);
   const lead = await getLead(id);
   if (!lead) notFound();
   const manager = user.roles.some((role) =>
     (CRM_MANAGER_ROLES as readonly string[]).includes(role),
   );
-  const [marketing, templates, claim, referral, referralSettings] = await Promise.all([
-    manager ? listAssignableMarketing() : Promise.resolve([]),
-    listWaTemplates(),
-    lead.source === "agen" ? claimForLead(lead.id) : Promise.resolve(null),
-    referralForLead(lead.id),
-    getReferralSettings(),
-  ]);
+  const [marketing, templates, claim, referral, referralSettings, duplicates, merges, candidates] =
+    await Promise.all([
+      manager ? listAssignableMarketing() : Promise.resolve([]),
+      listWaTemplates(),
+      lead.source === "agen" ? claimForLead(lead.id) : Promise.resolve(null),
+      referralForLead(lead.id),
+      getReferralSettings(),
+      manager ? listDuplicates(lead.id) : Promise.resolve([]),
+      manager ? listMerges(lead.id) : Promise.resolve([]),
+      manager ? listLeads(300) : Promise.resolve([]),
+    ]);
   const canAttachReferral =
     referralSettings.enabled &&
     !referral &&
@@ -172,6 +187,25 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
                 marketing={marketing}
               />
             ) : null}
+            {manager ? (
+              <MergeLeadDialog
+                leadId={lead.id}
+                leadName={lead.fullName}
+                suggestions={duplicates.map((item) => ({
+                  id: item.id,
+                  fullName: item.fullName,
+                  phone: item.phone,
+                  stage: item.stage,
+                  hint: item.reason === "email" ? "email sama" : "nama sama",
+                }))}
+                candidates={candidates.map((item) => ({
+                  id: item.id,
+                  fullName: item.fullName,
+                  phone: item.phone,
+                  stage: item.stage,
+                }))}
+              />
+            ) : null}
           </div>
         </section>
 
@@ -189,6 +223,25 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
             </div>
             <LeadTimeline items={lead.timeline} />
           </section>
+          {merges.length > 0 ? (
+            <section
+              aria-labelledby="lead-gabungan"
+              className="grid content-start gap-2 rounded-xl border border-(--line-strong) bg-card p-4"
+            >
+              <h2 id="lead-gabungan" className="text-sm font-semibold">
+                Riwayat penggabungan
+              </h2>
+              <ul className="grid gap-1.5 text-xs">
+                {merges.map((item) => (
+                  <li key={item.id}>
+                    {item.fullName} ({formatPhoneDisplay(item.phone)}) digabung{" "}
+                    {formatDateTimeWIB(item.createdAt)}
+                    {item.mergedByName ? ` oleh ${item.mergedByName}` : ""}.
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       </div>
     </div>

@@ -404,3 +404,9 @@ Agen membaca konsumennya lewat `my_agent_claims()` dan unit siap jual lewat `age
 | `referral_rewards` | `code_id`, `lead_id` (unik), `amount`, `status payout_status`, `paid_on`, `transfer_ref`, `proof_path` | dibuat saat kode ditautkan (`attach_referral_from_form` dari form website, `attach_referral_code` dari detail lead). Siap saat akad (trigger `referral_reward_stage`), disetujui lewat `approve_referral_reward`, dibayar lewat `pay_referral_reward` |
 
 `leads.referral_code_id` menandai lead dari referral. `referral_lead_names()` memberi nama lead referral ke owner, manajer marketing, dan keuangan.
+
+## Gabung lead
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `lead_merges` | `primary_id`, `merged_id` (unik), `merged_by`, `snapshot` (data lead lama) | dibuat lewat `merge_leads` (owner, manajer marketing): aktivitas, janji temu, tugas, jejak UTM, kiriman form, dan klaim agen pindah ke lead utama, data kosong diisi, tag digabung, lead lama ditandai `merged_into_id`. Saran duplikat lewat `lead_duplicates` (email atau nama sama) |

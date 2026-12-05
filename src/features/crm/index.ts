@@ -7,6 +7,7 @@ export {
   StageDialog,
 } from "./components/lead-dialogs";
 export { LeadTimeline } from "./components/lead-timeline";
+export { MergeLeadDialog, type MergeCandidate } from "./components/lead-merge";
 export { LeadAgenda } from "./components/lead-agenda";
 export { AgendaList } from "./components/agenda-list";
 export {
