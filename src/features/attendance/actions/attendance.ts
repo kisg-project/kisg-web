@@ -248,6 +248,12 @@ const DECISION = {
     key: "koreksi-absen",
     table: "attendance_corrections",
   },
+  spr: {
+    rpc: "decide_spr",
+    label: "SPR",
+    key: "spr",
+    table: "spr_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -295,6 +301,28 @@ export const decideExceptionAction = authActionClient
     }
     const approved = parsedInput.decision === "disetujui";
     const verdict = approved ? "disetujui" : "ditolak";
+    if (docType === "spr") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("spr_requests")
+        .select("requested_by, deal:deals(code)")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.requested_by], {
+          kind: "spr_diputuskan",
+          title: `SPR ${request.deal.code} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved
+              ? "Cetak SPR dan minta tanda tangan pembeli."
+              : "Perbaiki data lalu ajukan lagi."),
+          href: "/portal/crm/booking",
+          dedupeKey: `spr:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
     if (docType === "koreksi_absen") {
       const { data: request } = await createSupabaseAdminClient()
         .from("attendance_corrections")

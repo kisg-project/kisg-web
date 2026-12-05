@@ -418,3 +418,13 @@ Agen membaca konsumennya lewat `my_agent_claims()` dan unit siap jual lewat `age
 | `deals` | `code` (BK-YYYYMM-0001), `lead_id`, `unit_id`, `project_id`, `marketing_id`, `list_price`, `discount`, `final_price`, `payment_method`, `booking_fee`, `booking_fee_status` (menunggu_bukti, menunggu_verifikasi, terverifikasi, ditolak), `booking_due_at`, `booking_proof_path` (bucket privat `sales-documents`), `status deal_status` (booking, spr, ppjb, akad, serah_terima, batal) | satu booking terbuka per unit. Dibuat lewat `book_unit` (kunci baris unit, unit jadi booking, lead jadi booking fee). Bukti lewat `submit_booking_proof`, verifikasi lewat `verify_booking_fee` (keuangan), batal lewat `cancel_booking` (manajer, sebelum terverifikasi) dan `expire_unpaid_bookings` (pg_cron tiap 15 menit). Daftar lewat `deal_list` sesuai peran |
 
 `unit_settings` juga menyimpan `booking_fee` dan `booking_proof_hours` (diatur owner).
+
+## SPR
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `deal_buyers` | `deal_id` (PK), `full_name`, `nik` (16 angka), `birth_place`, `birth_date`, `address`, `occupation`, `phone` (E.164 dari lead), `email` | satu baris per booking, mengikuti akses booking. Diisi lewat `request_spr` |
+| `spr_requests` | `deal_id`, `requested_by`, `status request_status`, `decided_by`, `decided_at`, `decision_note` | satu pengajuan terbuka per booking. Dokumen persetujuan jenis `spr` (rantai bawaan: atasan marketing, Direktur Utama bisa memutuskan langsung). Diputuskan lewat `decide_spr` (server, setelah tanda tangan sidik jari, wajah, atau password) |
+| `sales_settings` | `spr_terms` | satu baris, dibaca staf, diubah owner. SPR tidak bisa diajukan sebelum syarat diisi |
+
+`deals` juga menyimpan `spr_status` (draf, menunggu_persetujuan, ditolak, disetujui, ditandatangani), `spr_number` (SPR/KIS/YYYY/MM/0001, dibuat saat disetujui), `spr_signed_path`, `spr_meterai_serial`, `spr_signed_at`, `spr_signed_by` (jalur e-Meterai manual lewat `record_spr_signed`).
