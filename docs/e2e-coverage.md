@@ -361,6 +361,14 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Skenario | Spec | Fase | Status |
 |---|---|---|---|
 | Marketing membuka tampilan papan, memindahkan lead lewat menu tahap dan lewat seret, riwayat perubahan tahap tercatat, axe dan responsif | `crm/kanban.spec.ts` | PWA | Ditulis |
+### Referral konsumen (`e2e/crm/referral.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Program nonaktif tersembunyi dari marketing, owner mengaktifkan dengan validasi nominal, marketing membuat kode (validasi, tersimpan di database), axe dan responsif | `crm/referral.spec.ts` | PWA | Ditulis |
+| Lead dari tautan `?ref=` di form website tertaut ke kode, akad membuat hadiah siap, owner menyetujui, keuangan mentransfer dengan bukti PDF | `crm/referral.spec.ts` | PWA | Ditulis |
+| Owner menautkan kode referral ke lead walk in dari detail lead (validasi format) | `crm/referral.spec.ts` | PWA | Ditulis |
+| Database referral: kode hanya saat program aktif, satu kode per nomor, marketing tidak melihat hadiah dan tidak bisa menautkan manual, tautan dari form, kode ganda dan kode salah diabaikan, akad memberi tahu owner, hanya owner menyetujui, bukti wajib | `supabase/tests/database/29_referrals.test.sql` | PWA | Ditulis |
 ### Gabung lead duplikat (`e2e/crm/merge.spec.ts`)
 
 | Skenario | Spec | Fase | Status |

@@ -395,6 +395,15 @@ Agen membaca konsumennya lewat `my_agent_claims()` dan unit siap jual lewat `age
 | `agent_commission_payouts` | `stage commission_stage` (booking, akad), `share`, `gross`, `pph_rate`, `pph`, `net`, `status payout_status` (menunggu, siap, disetujui, dibayar, batal), `paid_on`, `transfer_ref`, `proof_path` | satu per termin. Disetujui lewat `approve_commission_payout` (owner), dibayar lewat `pay_commission_payout` (owner, keuangan, bukti wajib di folder agen). Termin akad siap lewat trigger `commission_akad_ready` |
 
 `agent_settings` juga menyimpan tarif PPh komisi: `pph_individual_rate`, `pph_individual_no_npwp_rate`, `pph_company_rate`, `pph_company_no_npwp_rate`.
+## Referral konsumen
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `referral_settings` | `enabled` (bawaan `false`), `reward_amount`, `terms` | satu baris, dibaca staf, diubah owner |
+| `referral_codes` | `code` (KIS + 5 karakter, unik), `holder_name`, `holder_phone`, `lead_id`, `is_active` | satu kode aktif per nomor HP. Dibuat lewat `create_referral_code` (owner, manajer marketing, marketing) |
+| `referral_rewards` | `code_id`, `lead_id` (unik), `amount`, `status payout_status`, `paid_on`, `transfer_ref`, `proof_path` | dibuat saat kode ditautkan (`attach_referral_from_form` dari form website, `attach_referral_code` dari detail lead). Siap saat akad (trigger `referral_reward_stage`), disetujui lewat `approve_referral_reward`, dibayar lewat `pay_referral_reward` |
+
+`leads.referral_code_id` menandai lead dari referral. `referral_lead_names()` memberi nama lead referral ke owner, manajer marketing, dan keuangan.
 
 ## Gabung lead
 
