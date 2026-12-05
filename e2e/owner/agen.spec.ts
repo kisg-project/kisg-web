@@ -405,7 +405,9 @@ test.describe("Klaim konsumen agen", () => {
     await expectResponsive(manager);
 
     const keptCard = manager.getByRole("listitem", { name: `Klaim Klaim Perpanjang ${tag}` });
-    await keptCard
+    await keptCard.getByRole("button", { name: /^Lihat detail/ }).click();
+    await manager
+      .getByRole("dialog", { name: `Klaim Klaim Perpanjang ${tag}` })
       .getByRole("button", { name: `Perpanjang klaim Klaim Perpanjang ${tag}` })
       .click();
     const extend = manager.getByRole("dialog", {
@@ -426,15 +428,21 @@ test.describe("Klaim konsumen agen", () => {
       13 * 86_400_000,
     );
 
+    await manager
+      .getByRole("dialog", { name: `Klaim Klaim Perpanjang ${tag}` })
+      .getByRole("button", { name: "Tutup" })
+      .click();
     const cancelCard = manager.getByRole("listitem", { name: `Klaim Klaim Batal ${tag}` });
-    await cancelCard.getByRole("button", { name: `Batalkan klaim Klaim Batal ${tag}` }).click();
+    await cancelCard.getByRole("button", { name: /^Lihat detail/ }).click();
+    const cancelBox = manager.getByRole("dialog", { name: `Klaim Klaim Batal ${tag}` });
+    await cancelBox.getByRole("button", { name: `Batalkan klaim Klaim Batal ${tag}` }).click();
     const cancel = manager.getByRole("dialog", { name: `Batalkan klaim Klaim Batal ${tag}?` });
     await cancel.getByRole("button", { name: "Batalkan klaim" }).click();
     await expect(cancel.getByText("Tulis alasan pembatalan, minimal 5 huruf.")).toBeVisible();
     await cancel.getByLabel("Alasan").fill("Konsumen sudah ditangani marketing internal.");
     await cancel.getByRole("button", { name: "Batalkan klaim" }).click();
     await expect(manager.getByText("Klaim dibatalkan.")).toBeVisible();
-    await expect(cancelCard.getByText("Dibatalkan", { exact: true })).toBeVisible();
+    await expect(cancelBox.getByText("Dibatalkan", { exact: true }).first()).toBeVisible();
 
     await adminClient().from("leads").update({ stage: "booking_fee" }).eq("id", booked.leadId);
     const { data: locked } = await adminClient()
@@ -553,22 +561,28 @@ test.describe("Komisi agen", () => {
     await expect(finance.getByRole("heading", { level: 1, name: "Komisi agen" })).toBeVisible();
     await expectNoA11yViolations(finance);
     await expectResponsive(finance);
-    const card = finance.getByRole("listitem", { name: `Komisi ${name}` });
-    await expect(card.getByText("Perlu harga jual")).toBeVisible();
-    await card.getByRole("button", { name: `Tetapkan harga jual ${name}` }).click();
+    const card = finance.getByRole("button", { name: `Lihat detail ${name}` });
+    await expect(card).toContainText("Perlu harga jual");
+    await expect(finance.getByRole("listitem", { name: `Termin booking ${name}` })).toHaveCount(0);
+    await card.click();
+    const detail = finance.getByRole("dialog", { name: `Komisi ${name}` });
+    await detail.getByRole("button", { name: `Tetapkan harga jual ${name}` }).click();
     const price = finance.getByRole("dialog", { name: `Harga jual ${name}` });
     await price.getByLabel("Harga jual (Rp)").fill("500000000");
     await price.getByLabel("Kode unit (opsional)").fill("B-12");
     await price.getByRole("button", { name: "Hitung komisi" }).click();
     await expect(finance.getByText("Komisi dihitung.")).toBeVisible();
-    const booking = card.getByRole("listitem", { name: `Termin booking ${name}` });
+    const booking = detail.getByRole("listitem", { name: `Termin booking ${name}` });
     await expect(booking.getByText("Perlu persetujuan")).toBeVisible();
     await expect(booking.getByText("Rp 4.875.000")).toBeVisible();
+    await expectNoA11yViolations(finance);
 
     const ownerContext = await browser.newContext({ storageState: storageStateFor("owner") });
     const owner = await ownerContext.newPage();
     await owner.goto("/portal/crm/komisi-agen");
+    await owner.getByRole("button", { name: `Lihat detail ${name}` }).click();
     await owner
+      .getByRole("dialog", { name: `Komisi ${name}` })
       .getByRole("listitem", { name: `Termin booking ${name}` })
       .getByRole("button", { name: `Setujui termin booking ${name}` })
       .click();
@@ -580,6 +594,7 @@ test.describe("Komisi agen", () => {
     await ownerContext.close();
 
     await finance.reload();
+    await finance.getByRole("button", { name: `Lihat detail ${name}` }).click();
     await booking.getByRole("button", { name: `Catat transfer termin booking ${name}` }).click();
     const pay = finance.getByRole("dialog", { name: `Catat transfer termin booking ${name}` });
     await pay.getByRole("button", { name: "Simpan pembayaran" }).click();

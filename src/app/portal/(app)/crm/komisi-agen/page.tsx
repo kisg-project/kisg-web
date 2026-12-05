@@ -7,6 +7,8 @@ import {
   MoneySend01Icon,
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
+import { DetailCard, DetailRows, DetailSection } from "@/components/shared/detail-card";
+import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { EmptyState } from "@/components/shared/state-message";
@@ -80,143 +82,155 @@ export default async function AgentCommissionsPage() {
           description="Komisi muncul otomatis saat konsumen agen membayar booking fee."
         />
       ) : (
-        <ul aria-label="Daftar komisi agen" className="grid gap-3 lg:grid-cols-2">
+        <ul
+          aria-label="Daftar komisi agen"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+        >
           {commissions.map((item) => {
             const meta = COMMISSION_STATUS_META[item.status];
             const label = item.leadName ?? "konsumen";
+            const canPrice =
+              finance &&
+              (item.status === "perlu_harga" || item.status === "berjalan") &&
+              !item.payouts.some(
+                (payout) => payout.status === "disetujui" || payout.status === "dibayar",
+              );
             return (
-              <li
+              <DetailCard
                 key={item.id}
-                aria-label={`Komisi ${label}`}
-                className="grid gap-3 rounded-xl border border-(--line-strong) bg-card p-3.5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    {item.leadName ? (
-                      <Link
-                        href={`/portal/crm/${item.leadId}`}
-                        className="truncate text-sm font-semibold hover:underline"
-                      >
-                        {item.leadName}
-                      </Link>
-                    ) : (
-                      <p className="text-sm font-semibold">Konsumen tim lain</p>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      {item.agentName} ({item.agentCode})
-                      {item.schemeLabel ? `, ${item.schemeLabel}` : ", belum ada skema"}
-                    </p>
-                  </div>
+                title={item.leadName ?? "Konsumen tim lain"}
+                meta={`${item.agentName} (${item.agentCode})${item.gross ? `, ${formatRupiah(item.gross)}` : ""}`}
+                leading={
+                  <span className="bg-amber-100 text-amber-800 flex size-9 items-center justify-center rounded-full">
+                    <Icon icon={Coins01Icon} className="size-4" />
+                  </span>
+                }
+                status={
                   <span
                     className={cn(
-                      "shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                      "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
                       meta.tone,
                     )}
                   >
                     {meta.label}
                   </span>
-                </div>
-                {item.salePrice ? (
-                  <dl className="grid grid-cols-2 gap-x-3 text-xs">
-                    <div>
-                      <dt className="text-muted-foreground">Harga jual</dt>
-                      <dd className="tabular-nums">
-                        {formatRupiah(item.salePrice)}
-                        {item.unitCode ? `, unit ${item.unitCode}` : ""}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-muted-foreground">Komisi bruto</dt>
-                      <dd className="font-semibold tabular-nums">
-                        {formatRupiah(item.gross ?? 0)}
-                      </dd>
-                    </div>
-                  </dl>
-                ) : null}
-                {item.payouts.length > 0 ? (
-                  <ul aria-label={`Termin komisi ${label}`} className="grid gap-2">
-                    {item.payouts.map((payout) => {
-                      const status = PAYOUT_STATUS_META[payout.status];
-                      return (
-                        <li
-                          key={payout.id}
-                          aria-label={`${COMMISSION_STAGE_LABEL[payout.stage]} ${label}`}
-                          className="grid gap-2 rounded-lg border border-dashed border-(--line-strong) p-2.5"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="font-medium">
-                              {COMMISSION_STAGE_LABEL[payout.stage]} ({payout.share}%)
-                            </span>
-                            <span
-                              className={cn(
-                                "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
-                                status.tone,
-                              )}
-                            >
-                              {status.label}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted-foreground tabular-nums">
-                            Bruto {formatRupiah(payout.gross)}, PPh{" "}
-                            {String(payout.pphRate).replace(".", ",")}% {formatRupiah(payout.pph)},
-                            diterima{" "}
-                            <span className="font-semibold text-foreground">
-                              {formatRupiah(payout.net)}
-                            </span>
-                          </p>
-                          {payout.status === "dibayar" ? (
-                            <p className="text-xs text-muted-foreground">
-                              Ditransfer {payout.paidOn ? formatDateWIB(payout.paidOn) : "-"}
-                              {payout.transferRef ? `, ref ${payout.transferRef}` : ""}.{" "}
-                              {payout.hasProof ? (
-                                <a
-                                  href={`komisi-agen/bukti?termin=${payout.id}`}
-                                  target="_blank"
-                                  rel="noopener"
-                                  className="font-medium text-primary underline-offset-2 hover:underline"
-                                >
-                                  Lihat bukti
-                                </a>
-                              ) : null}
-                            </p>
-                          ) : null}
-                          <div className="flex flex-wrap justify-end gap-2">
-                            {owner && payout.status === "siap" ? (
-                              <ApprovePayoutButton
-                                payoutId={payout.id}
-                                label={label}
-                                stage={payout.stage}
-                              />
-                            ) : null}
-                            {finance && payout.status === "disetujui" ? (
-                              <PayPayoutDialog
-                                payoutId={payout.id}
-                                label={label}
-                                stage={payout.stage}
-                                net={formatRupiah(payout.net)}
-                              />
-                            ) : null}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null}
-                {finance &&
-                (item.status === "perlu_harga" || item.status === "berjalan") &&
-                !item.payouts.some(
-                  (payout) => payout.status === "disetujui" || payout.status === "dibayar",
-                ) ? (
-                  <div className="flex justify-end">
+                }
+                dialogTitle={`Komisi ${label}`}
+                dialogDescription={`${item.agentName} (${item.agentCode})`}
+                dialogIcon={Coins01Icon}
+                actions={
+                  canPrice ? (
                     <PriceCommissionDialog
                       commissionId={item.id}
                       label={label}
                       salePrice={item.salePrice}
                       unitCode={item.unitCode}
                     />
-                  </div>
+                  ) : null
+                }
+              >
+                <DetailRows
+                  rows={[
+                    ["Status", meta.label],
+                    ["Skema", item.schemeLabel ?? "Belum ada skema"],
+                    [
+                      "Harga jual",
+                      item.salePrice
+                        ? `${formatRupiah(item.salePrice)}${item.unitCode ? `, unit ${item.unitCode}` : ""}`
+                        : "Belum ditetapkan",
+                    ],
+                    ["Komisi bruto", item.gross ? formatRupiah(item.gross) : "-"],
+                    [
+                      "Konsumen",
+                      item.leadName ? (
+                        <Link
+                          key="lead"
+                          href={`/portal/crm/${item.leadId}`}
+                          className="font-medium text-primary underline-offset-2 hover:underline"
+                        >
+                          Buka data lead
+                        </Link>
+                      ) : (
+                        "Konsumen tim lain"
+                      ),
+                    ],
+                  ]}
+                />
+                {item.payouts.length > 0 ? (
+                  <DetailSection title="Termin komisi">
+                    <ul aria-label={`Termin komisi ${label}`} className="grid gap-2">
+                      {item.payouts.map((payout) => {
+                        const status = PAYOUT_STATUS_META[payout.status];
+                        return (
+                          <li
+                            key={payout.id}
+                            aria-label={`${COMMISSION_STAGE_LABEL[payout.stage]} ${label}`}
+                            className="grid gap-2 rounded-lg border border-(--line-strong) p-3"
+                          >
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="font-semibold">
+                                {COMMISSION_STAGE_LABEL[payout.stage]} ({payout.share}%)
+                              </span>
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                                  status.tone,
+                                )}
+                              >
+                                {status.label}
+                              </span>
+                            </div>
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                              Bruto {formatRupiah(payout.gross)}, PPh{" "}
+                              {String(payout.pphRate).replace(".", ",")}% {formatRupiah(payout.pph)}
+                              , diterima{" "}
+                              <span className="font-semibold text-foreground">
+                                {formatRupiah(payout.net)}
+                              </span>
+                            </p>
+                            {payout.status === "dibayar" ? (
+                              <p className="text-xs text-muted-foreground">
+                                Ditransfer {payout.paidOn ? formatDateWIB(payout.paidOn) : "-"}
+                                {payout.transferRef ? `, ref ${payout.transferRef}` : ""}.{" "}
+                                {payout.hasProof ? (
+                                  <a
+                                    href={`/portal/crm/komisi-agen/bukti?termin=${payout.id}`}
+                                    target="_blank"
+                                    rel="noopener"
+                                    className="inline-flex min-h-6 items-center font-medium text-primary underline-offset-2 hover:underline"
+                                  >
+                                    Lihat bukti
+                                  </a>
+                                ) : null}
+                              </p>
+                            ) : null}
+                            {(owner && payout.status === "siap") ||
+                            (finance && payout.status === "disetujui") ? (
+                              <div className="flex flex-wrap justify-end gap-2">
+                                {owner && payout.status === "siap" ? (
+                                  <ApprovePayoutButton
+                                    payoutId={payout.id}
+                                    label={label}
+                                    stage={payout.stage}
+                                  />
+                                ) : null}
+                                {finance && payout.status === "disetujui" ? (
+                                  <PayPayoutDialog
+                                    payoutId={payout.id}
+                                    label={label}
+                                    stage={payout.stage}
+                                    net={formatRupiah(payout.net)}
+                                  />
+                                ) : null}
+                              </div>
+                            ) : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </DetailSection>
                 ) : null}
-              </li>
+              </DetailCard>
             );
           })}
         </ul>
