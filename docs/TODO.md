@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 101 butir selesai, 295 butir tersisa (26% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 105 butir selesai, 291 butir tersisa (27% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -23,8 +23,8 @@ Total: 101 butir selesai, 295 butir tersisa (26% selesai). Urutan kerja ada di [
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 5       | 4    | 56%     |
-| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 10      | 20   | 33%     |
-| 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 3       | 5    | 38%     |
+| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 11      | 19   | 37%     |
+| 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 6       | 2    | 75%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
 | 20  | [Legal dan sertifikat](fitur/legal-sertifikat.md)                                       | 0       | 8    | 0%      |
@@ -227,7 +227,6 @@ Total: 101 butir selesai, 295 butir tersisa (26% selesai). Urutan kerja ada di [
 
 ### 16. CRM dan penjualan
 
-- [ ] Gabung lead duplikat dan riwayat penggabungan
 - [ ] Kanban tahap: seret di desktop, menu di HP, riwayat tahap
 - [ ] Lead dari sumber lain: input manual, walk-in (buku tamu show unit dengan QR), Instagram, WhatsApp, referral, Meta Lead Ads, agen
 - [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](fitur/chat-jaka.md))
@@ -251,10 +250,7 @@ Total: 101 butir selesai, 295 butir tersisa (26% selesai). Urutan kerja ada di [
 ### 17. Agen dan broker
 
 - [ ] Portal agen terpisah dari portal karyawan: daftar unit tersedia, harga, materi promosi, siteplan
-- [ ] Skema komisi agen per proyek dan tipe, cair sesuai pembayaran konsumen, potong PPh
-- [ ] Riwayat dan bukti pembayaran komisi
 - [ ] Program referral konsumen lama: kode referral, hadiah setelah akad
-- [ ] Peringkat dan laporan per agen
 
 ### 18. Marketing dan KPI
 
@@ -453,6 +449,8 @@ Total: 101 butir selesai, 295 butir tersisa (26% selesai). Urutan kerja ada di [
 ### Agen dan broker
 
 - Daftar agen yang sudah bekerja sama, skema komisi agen, masa klaim konsumen.
+
+Aturan komisi: skema per proyek dan tipe (persen dari harga jual atau nominal per unit), dibagi termin booking dan termin akad. Komisi dibuat otomatis saat klaim closing. Keuangan menetapkan harga jual, sistem menghitung termin dan PPh (tarif perorangan atau kantor agen, dengan atau tanpa NPWP, diatur owner; bawaan 2,5%, 3%, 2%, 4%, perlu dicek konsultan pajak). Termin booking langsung siap, termin akad siap saat lead mencapai akad. Owner menyetujui, keuangan mencatat transfer dengan bukti di bucket privat, agen menerima notifikasi dan bisa melihat buktinya. Konsumen batal: termin yang belum dibayar ikut batal. Saat modul jadwal pembayaran konsumen dibangun, termin dihubungkan ke pembayaran nyata. Ekspor PDF dan Excel laporan agen menunggu persetujuan library ekspor (Fase 8).
 
 ### Marketing dan KPI
 

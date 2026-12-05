@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Coins01Icon,
   Home04Icon,
   MessageEdit01Icon,
   UserStar01Icon,
@@ -81,6 +82,15 @@ export default async function CrmPage() {
         >
           <Icon icon={UserStar01Icon} size={18} />
           Klaim agen
+        </Link>
+      ) : null}
+      {seesAgentClaims ? (
+        <Link
+          href="/portal/crm/komisi-agen"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        >
+          <Icon icon={Coins01Icon} size={18} />
+          Komisi agen
         </Link>
       ) : null}
       {manager ? (

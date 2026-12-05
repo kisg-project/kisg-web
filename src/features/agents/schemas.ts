@@ -172,3 +172,116 @@ export const CLAIM_STATUS_META: Record<ClaimStatus, { label: string; tone: strin
 
 export const AGENT_CLAIM_VIEW_ROLES = ["owner", "marketing_manager", "finance"] as const;
 export const AGENT_CLAIM_MANAGER_ROLES = ["owner", "marketing_manager"] as const;
+
+export const COMMISSION_BASES = ["persen", "nominal"] as const;
+export type CommissionBasis = (typeof COMMISSION_BASES)[number];
+export const COMMISSION_BASIS_LABEL: Record<CommissionBasis, string> = {
+  persen: "Persen dari harga jual",
+  nominal: "Nominal tetap per unit",
+};
+
+const optionalNumber = z.preprocess(
+  (value) => (value === "" || value === null || value === undefined ? undefined : value),
+  z.coerce.number().optional(),
+);
+
+export const commissionSchemeSchema = z
+  .object({
+    id: z.uuid().optional(),
+    projectId: z.uuid().nullable(),
+    unitTypeId: z.uuid().nullable(),
+    basis: z.enum(COMMISSION_BASES, "Pilih dasar komisi."),
+    rate: optionalNumber,
+    amount: optionalNumber,
+    bookingShare: z.coerce
+      .number({ error: "Isi porsi termin booking." })
+      .int("Porsi tanpa koma.")
+      .min(0, "Porsi minimal 0%.")
+      .max(100, "Porsi maksimal 100%."),
+    note: optionalText(300, "Catatan maksimal 300 karakter."),
+  })
+  .refine((value) => value.unitTypeId === null || value.projectId !== null, {
+    path: ["unitTypeId"],
+    message: "Pilih proyek dulu sebelum tipe.",
+  })
+  .refine(
+    (value) =>
+      value.basis !== "persen" ||
+      (value.rate !== undefined && value.rate >= 0.01 && value.rate <= 20),
+    { path: ["rate"], message: "Isi persen komisi, 0,01 sampai 20." },
+  )
+  .refine(
+    (value) =>
+      value.basis !== "nominal" ||
+      (value.amount !== undefined &&
+        Number.isInteger(value.amount) &&
+        value.amount >= 100_000 &&
+        value.amount <= 1_000_000_000),
+    { path: ["amount"], message: "Isi nominal komisi, Rp100.000 sampai Rp1.000.000.000." },
+  );
+export type CommissionSchemeInput = z.input<typeof commissionSchemeSchema>;
+export type CommissionSchemeValues = z.output<typeof commissionSchemeSchema>;
+
+export const schemeActiveSchema = z.object({ schemeId: z.uuid(), active: z.boolean() });
+
+const pphRate = (label: string) =>
+  z.coerce
+    .number({ error: `Isi tarif ${label}.` })
+    .min(0, "Tarif minimal 0%.")
+    .max(50, "Tarif maksimal 50%.");
+
+export const pphSettingsSchema = z.object({
+  individual: pphRate("perorangan ber-NPWP"),
+  individualNoNpwp: pphRate("perorangan tanpa NPWP"),
+  company: pphRate("kantor agen ber-NPWP"),
+  companyNoNpwp: pphRate("kantor agen tanpa NPWP"),
+});
+export type PphSettingsInput = z.input<typeof pphSettingsSchema>;
+
+export const priceCommissionSchema = z.object({
+  commissionId: z.uuid(),
+  salePrice: z.coerce
+    .number({ error: "Isi harga jual." })
+    .int("Harga tanpa koma.")
+    .min(1_000_000, "Harga jual minimal Rp1.000.000.")
+    .max(100_000_000_000, "Harga jual terlalu besar."),
+  unitCode: optionalText(40, "Kode unit maksimal 40 karakter."),
+});
+export type PriceCommissionInput = z.input<typeof priceCommissionSchema>;
+export type PriceCommissionValues = z.output<typeof priceCommissionSchema>;
+
+export const payoutIdSchema = z.object({ payoutId: z.uuid() });
+
+export const payPayoutSchema = z.object({
+  payoutId: z.uuid(),
+  paidOn: z
+    .string({ error: "Isi tanggal transfer." })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Isi tanggal transfer."),
+  transferRef: optionalText(80, "Nomor referensi maksimal 80 karakter."),
+  proofPath: z
+    .string({ error: "Unggah bukti transfer dulu." })
+    .min(1, "Unggah bukti transfer dulu."),
+});
+export type PayPayoutValues = z.output<typeof payPayoutSchema>;
+
+export const COMMISSION_STATUS_META = {
+  perlu_harga: { label: "Perlu harga jual", tone: "bg-warning-100 text-warning-800" },
+  berjalan: { label: "Berjalan", tone: "bg-info-100 text-info-800" },
+  selesai: { label: "Lunas", tone: "bg-success-100 text-success-800" },
+  batal: { label: "Batal", tone: "bg-danger-100 text-danger-700" },
+} as const;
+export type CommissionStatus = keyof typeof COMMISSION_STATUS_META;
+
+export const PAYOUT_STATUS_META = {
+  menunggu: { label: "Menunggu akad", tone: "bg-neutral-100 text-neutral-700" },
+  siap: { label: "Perlu persetujuan", tone: "bg-warning-100 text-warning-800" },
+  disetujui: { label: "Siap ditransfer", tone: "bg-info-100 text-info-800" },
+  dibayar: { label: "Sudah ditransfer", tone: "bg-success-100 text-success-800" },
+  batal: { label: "Batal", tone: "bg-danger-100 text-danger-700" },
+} as const;
+export type PayoutStatus = keyof typeof PAYOUT_STATUS_META;
+
+export const COMMISSION_STAGE_LABEL = { booking: "Termin booking", akad: "Termin akad" } as const;
+export type CommissionStage = keyof typeof COMMISSION_STAGE_LABEL;
+
+export const PROOF_MAX_BYTES = 5 * 1024 * 1024;

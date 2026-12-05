@@ -42,6 +42,8 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   hold_unit_berakhir: { icon: Clock01Icon, tone: "bg-info-100 text-info-800" },
   klaim_agen_berakhir: { icon: Clock01Icon, tone: "bg-warning-100 text-warning-800" },
   konsumen_agen_closing: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
+  komisi_agen_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
+  komisi_agen_dibayar: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {
