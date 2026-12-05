@@ -61,3 +61,54 @@ export const CUSTOMER_PAYMENT_STATUS_META = {
   ditolak: { label: "Ditolak", tone: "bg-danger-100 text-danger-700" },
 } as const;
 export type CustomerPaymentStatus = keyof typeof CUSTOMER_PAYMENT_STATUS_META;
+
+export const CUSTOMER_DOCUMENT_KINDS = [
+  "ktp",
+  "ktp_pasangan",
+  "kk",
+  "surat_nikah",
+  "npwp",
+  "slip_gaji",
+  "sk_kerja",
+  "rekening_koran",
+  "izin_usaha",
+  "lainnya",
+] as const;
+export type CustomerDocumentKind = (typeof CUSTOMER_DOCUMENT_KINDS)[number];
+
+export const CUSTOMER_DOCUMENT_LABEL: Record<CustomerDocumentKind, string> = {
+  ktp: "KTP",
+  ktp_pasangan: "KTP pasangan",
+  kk: "Kartu keluarga",
+  surat_nikah: "Surat nikah",
+  npwp: "NPWP",
+  slip_gaji: "Slip gaji",
+  sk_kerja: "Surat keterangan kerja",
+  rekening_koran: "Rekening koran",
+  izin_usaha: "Izin usaha",
+  lainnya: "Berkas lain",
+};
+
+export const CUSTOMER_DOCUMENT_STATUS_META = {
+  menunggu_cek: { label: "Menunggu dicek", tone: "bg-info-100 text-info-800" },
+  valid: { label: "Valid", tone: "bg-success-100 text-success-800" },
+  ditolak: { label: "Ditolak", tone: "bg-danger-100 text-danger-700" },
+} as const;
+export type CustomerDocumentStatus = keyof typeof CUSTOMER_DOCUMENT_STATUS_META;
+
+export const REQUIRED_CUSTOMER_DOCUMENTS: Record<PaymentMethod | "umum", CustomerDocumentKind[]> = {
+  umum: ["ktp", "kk", "npwp"],
+  cash_keras: ["ktp", "kk", "npwp"],
+  cash_bertahap: ["ktp", "kk", "npwp"],
+  kpr: ["ktp", "kk", "npwp", "slip_gaji", "sk_kerja", "rekening_koran"],
+  inhouse: ["ktp", "kk", "npwp", "slip_gaji", "rekening_koran"],
+};
+
+export const CUSTOMER_DOCUMENT_UPLOAD_ROLES = BOOKING_ROLES;
+export const CUSTOMER_DOCUMENT_REVIEW_ROLES = [
+  "owner",
+  "admin",
+  "marketing_manager",
+  "finance",
+  "finance_manager",
+] as const;

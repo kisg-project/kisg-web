@@ -1,6 +1,8 @@
 import "server-only";
 import type {
   BookingFeeStatus,
+  CustomerDocumentKind,
+  CustomerDocumentStatus,
   CustomerPaymentStatus,
   DealStatus,
   InstallmentStatus,
@@ -367,5 +369,50 @@ export async function paymentProofUrl(paymentId: string): Promise<string | null>
   const { data: signed } = await supabase.storage
     .from("sales-documents")
     .createSignedUrl(data.proof_path, 60);
+  return signed?.signedUrl ?? null;
+}
+
+export interface CustomerDocument {
+  id: string;
+  kind: CustomerDocumentKind;
+  note: string | null;
+  mimeType: string;
+  status: CustomerDocumentStatus;
+  reviewNote: string | null;
+  createdAt: string;
+  createdBy: string | null;
+}
+
+export async function listCustomerDocuments(leadId: string): Promise<CustomerDocument[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("customer_documents")
+    .select("id, kind, note, mime_type, status, review_note, created_at, created_by")
+    .eq("lead_id", leadId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Gagal memuat berkas konsumen: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    note: row.note,
+    mimeType: row.mime_type,
+    status: row.status,
+    reviewNote: row.review_note,
+    createdAt: row.created_at,
+    createdBy: row.created_by,
+  }));
+}
+
+export async function customerDocumentUrl(documentId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("customer_documents")
+    .select("path")
+    .eq("id", documentId)
+    .maybeSingle();
+  if (!data?.path) return null;
+  const { data: signed } = await supabase.storage
+    .from("customer-documents")
+    .createSignedUrl(data.path, 60);
   return signed?.signedUrl ?? null;
 }

@@ -403,3 +403,11 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 |---|---|---|---|
 | Marketing membuka detail booking, membuat jadwal KPR (validasi DP minimal), mencatat bayar uang muka sebagian dengan bukti, keuangan menerima, status tagihan sebagian, axe dan responsif | `crm/jadwal-bayar.spec.ts` | PWA | Ditulis |
 | Database jadwal: DP minimal KPR, nominal jadwal KPR, tenor cash bertahap dibatasi, total sama dengan harga, nominal tidak melebihi sisa, jadwal terkunci setelah ada pembayaran, hanya keuangan memverifikasi, pembayaran sebagian | `supabase/tests/database/33_payment_schedules.test.sql` | PWA | Ditulis |
+
+### Berkas konsumen (`e2e/crm/berkas-konsumen.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Marketing mengunggah KTP (foto dikompres di bawah 800 KB) dan NPWP (PDF) di detail lead, keuangan menolak KTP dengan alasan (notifikasi ke marketing), owner memvalidasi NPWP, hitungan berkas wajib KPR, axe dan responsif | `crm/berkas-konsumen.spec.ts` | PWA | Ditulis |
+| Marketing lain mendapat 404 saat membuka atau mengunggah berkas lead orang lain, file selain foto atau PDF ditolak, pemilik lead dialihkan ke signed URL | `crm/berkas-konsumen.spec.ts` | PWA | Ditulis |
+| Database jadwal: DP minimal KPR, nominal jadwal KPR, tenor cash bertahap dibatasi, total sama dengan harga, nominal tidak melebihi sisa, jadwal terkunci setelah ada pembayaran, hanya keuangan memverifikasi, pembayaran sebagian | `supabase/tests/database/33_payment_schedules.test.sql` | PWA | Ditulis |
