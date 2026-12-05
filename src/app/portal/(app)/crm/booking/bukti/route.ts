@@ -9,6 +9,7 @@ import {
   ppjbSignedUrl,
   refundProofUrl,
   sprSignedUrl,
+  salesCommissionProofUrl,
 } from "@/features/sales/server";
 import { loadAccountRoles } from "@/lib/auth/account-roles";
 import { hitRateLimit } from "@/lib/security/rate-limit";
@@ -17,7 +18,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 const TYPES = { "application/pdf": "pdf", "image/webp": "webp", "image/jpeg": "jpg" } as const;
 const UUID = /^[0-9a-f-]{36}$/;
 const MAX_BYTES = 5 * 1024 * 1024;
-const DOCUMENT_KINDS = ["spr", "ppjb", "bayar", "ajb", "bast", "refund", "alih_nama"] as const;
+const DOCUMENT_KINDS = [
+  "spr",
+  "ppjb",
+  "bayar",
+  "ajb",
+  "bast",
+  "refund",
+  "alih_nama",
+  "komisi",
+] as const;
 const PDF_ONLY = new Set<string>(["spr", "ppjb", "ajb", "bast"]);
 
 function fail(message: string, status = 400) {
@@ -56,6 +66,9 @@ export async function POST(request: NextRequest) {
   const file = form?.get("file");
   const requested = form?.get("jenis");
   const kind = DOCUMENT_KINDS.find((item) => item === requested) ?? "booking";
+  if (kind === "komisi" && !roles.some((role) => role === "owner" || role === "finance")) {
+    return fail("Hanya owner atau keuangan yang bisa mengunggah bukti komisi.", 403);
+  }
   if (typeof dealId !== "string" || !UUID.test(dealId)) return fail("Booking tidak dikenal.");
   if (!(file instanceof File) || file.size === 0) return fail("Pilih bukti transfer.");
   if (!isAllowed(file.type)) return fail("Bukti harus foto atau PDF.");
@@ -81,6 +94,7 @@ export async function GET(request: NextRequest) {
   const payment = request.nextUrl.searchParams.get("pembayaran") ?? "";
   const cancellation = request.nextUrl.searchParams.get("pembatalan") ?? "";
   const transfer = request.nextUrl.searchParams.get("pengalihan") ?? "";
+  const payout = request.nextUrl.searchParams.get("termin") ?? "";
   const transferFile =
     kind === "alih_nama"
       ? "biaya"
@@ -90,21 +104,23 @@ export async function GET(request: NextRequest) {
           ? "ppjb"
           : null;
   const url =
-    transferFile && UUID.test(transfer)
-      ? await buyerTransferFileUrl(transfer, transferFile)
-      : kind === "spr"
-        ? await sprSignedUrl(dealId)
-        : kind === "ppjb"
-          ? await ppjbSignedUrl(dealId)
-          : kind === "ajb"
-            ? await ajbScanUrl(dealId)
-            : kind === "bast"
-              ? await bastSignedUrl(dealId)
-              : kind === "refund" && UUID.test(cancellation)
-                ? await refundProofUrl(cancellation)
-                : kind === "bayar" && UUID.test(payment)
-                  ? await paymentProofUrl(payment)
-                  : await bookingProofUrl(dealId);
+    kind === "komisi" && UUID.test(payout)
+      ? await salesCommissionProofUrl(payout)
+      : transferFile && UUID.test(transfer)
+        ? await buyerTransferFileUrl(transfer, transferFile)
+        : kind === "spr"
+          ? await sprSignedUrl(dealId)
+          : kind === "ppjb"
+            ? await ppjbSignedUrl(dealId)
+            : kind === "ajb"
+              ? await ajbScanUrl(dealId)
+              : kind === "bast"
+                ? await bastSignedUrl(dealId)
+                : kind === "refund" && UUID.test(cancellation)
+                  ? await refundProofUrl(cancellation)
+                  : kind === "bayar" && UUID.test(payment)
+                    ? await paymentProofUrl(payment)
+                    : await bookingProofUrl(dealId);
   if (!url) return fail("Bukti belum tersedia.", 404);
   return NextResponse.redirect(url);
 }
