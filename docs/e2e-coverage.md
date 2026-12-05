@@ -390,3 +390,10 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Marketing booking unit dari stok (validasi pembeli), unit terkunci dan lead tahap booking fee, mengirim bukti PDF, keuangan menerima booking fee, axe dan responsif | `crm/booking.spec.ts` | PWA | Ditulis |
 | Manajer membatalkan booking yang belum dibayar (validasi alasan), unit tersedia lagi | `crm/booking.spec.ts` | PWA | Ditulis |
 | Database booking: hanya lead milik sendiri, unit terkunci, harga dan booking fee dari pengaturan, kode otomatis, unit tidak bisa dibooking dua kali, marketing lain tidak melihat, bukti wajib di folder booking, hanya keuangan memverifikasi, booking terverifikasi tidak bisa dibatalkan langsung, kedaluwarsa otomatis | `supabase/tests/database/31_bookings.test.sql` | PWA | Ditulis |
+
+### SPR (`e2e/crm/spr.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Marketing mengajukan SPR dengan data pembeli (validasi NIK dan alamat), owner menyetujui dengan tanda tangan wajah, nomor SPR terbit, PDF berkop terunduh, SPR bertanda tangan dan bermeterai diunggah dengan nomor seri | `crm/spr.spec.ts` | PWA | Ditulis |
+| Database SPR: menunggu booking fee diterima, butuh syarat dari owner, NIK 16 angka, tidak bisa diajukan dua kali, tugas persetujuan terbuat, pengaju tidak menyetujui sendiri, nomor SPR, cap terverifikasi, PDF bermeterai wajib di folder booking | `supabase/tests/database/32_spr.test.sql` | PWA | Ditulis |

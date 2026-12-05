@@ -19,7 +19,7 @@ export function ExceptionDecision({
   summary: ReactNode;
   fingerprint: boolean;
   face?: boolean;
-  docType?: "absen_luar_lokasi" | "koreksi_absen";
+  docType?: "absen_luar_lokasi" | "koreksi_absen" | "spr";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState<ApprovalDecision | null>(null);

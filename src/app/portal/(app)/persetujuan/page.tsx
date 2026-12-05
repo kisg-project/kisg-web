@@ -26,6 +26,8 @@ import {
   type ApprovalTaskView,
 } from "@/features/approvals/server";
 import { requirePortalUser } from "@/features/auth";
+import { SprCard } from "@/features/sales";
+import { getSprRequestsByIds } from "@/features/sales/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -99,15 +101,31 @@ export default async function ApprovalInboxPage() {
   const open = [...inbox.waiting, ...inbox.others];
   const idsOf = (docType: ApprovalTaskView["docType"]) =>
     open.filter((task) => task.docType === docType).map((task) => task.docId);
-  const [exceptions, corrections] = await Promise.all([
+  const [exceptions, corrections, sprs] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
+    getSprRequestsByIds(idsOf("spr")),
   ]);
+  const sprOf = new Map(sprs.map((item) => [item.id, item]));
   const exceptionOf = new Map(exceptions.map((item) => [item.id, item]));
   const correctionOf = new Map(corrections.map((item) => [item.id, item]));
   const fingerprint = Boolean(credential);
   const cards = (tasks: readonly ApprovalTaskView[], context: (task: ApprovalTaskView) => string) =>
     tasks.flatMap((task) => {
+      if (task.docType === "spr") {
+        const item = sprOf.get(task.docId);
+        return item
+          ? [
+              <SprCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
       if (task.docType === "koreksi_absen") {
         const item = correctionOf.get(task.docId);
         return item

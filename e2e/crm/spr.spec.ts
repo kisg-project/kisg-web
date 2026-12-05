@@ -1,0 +1,187 @@
+import { randomInt, randomUUID } from "node:crypto";
+import type { Browser, Page } from "@playwright/test";
+import { createPortalUser, type TestUser } from "../factories/users";
+import { adminClient } from "../fixtures/supabase";
+import { expectNoA11yViolations } from "../fixtures/test";
+import { expect, loginViaForm, test } from "../fixtures/portal";
+
+const PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+
+async function fakeCamera(page: Page) {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 640;
+      const context = canvas.getContext("2d");
+      const draw = () => {
+        if (!context) return;
+        context.fillStyle = "#556677";
+        context.fillRect(0, 0, 640, 640);
+        context.fillStyle = "#e8c3a0";
+        context.beginPath();
+        context.arc(320, 300, 170, 0, Math.PI * 2);
+        context.fill();
+        requestAnimationFrame(draw);
+      };
+      draw();
+      return Promise.resolve(canvas.captureStream(15));
+    };
+  });
+}
+
+async function login(browser: Browser, user: TestUser, camera = false): Promise<Page> {
+  const context = await browser.newContext({ storageState: undefined });
+  const page = await context.newPage();
+  if (camera) await fakeCamera(page);
+  await page.goto("/portal/login");
+  await loginViaForm(page, user);
+  await expect(page).not.toHaveURL(/\/portal\/login/);
+  return page;
+}
+
+async function verifiedDeal(marketing: TestUser) {
+  const slug = `uji-spr-${randomUUID().slice(0, 6)}`;
+  const { data: project } = await adminClient()
+    .from("projects")
+    .insert({ slug, name: `Proyek ${slug}`, status: "tersedia" })
+    .select("id")
+    .single();
+  const code = `S${String(randomInt(100, 999))}-1`;
+  const { data: unit } = await adminClient()
+    .from("units")
+    .insert({
+      project_id: project?.id ?? "",
+      block: "S",
+      number: code,
+      code,
+      price: 620_000_000,
+      status: "booking",
+    })
+    .select("id")
+    .single();
+  const leadName = `Pembeli SPR ${randomUUID().slice(0, 6)}`;
+  const { data: lead } = await adminClient()
+    .from("leads")
+    .insert({
+      full_name: leadName,
+      phone: `+62813${String(randomInt(10_000_000, 99_999_999))}`,
+      source_kind: "manual",
+      owner_id: marketing.id,
+      first_response_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
+  const { data: deal } = await adminClient()
+    .from("deals")
+    .insert({
+      lead_id: lead?.id ?? "",
+      unit_id: unit?.id ?? "",
+      project_id: project?.id ?? "",
+      marketing_id: marketing.id,
+      list_price: 620_000_000,
+      final_price: 620_000_000,
+      payment_method: "kpr",
+      booking_fee: 5_000_000,
+      booking_due_at: new Date(Date.now() + 86_400_000).toISOString(),
+      booking_fee_status: "terverifikasi",
+    })
+    .select("id, code")
+    .single();
+  return { dealId: deal?.id ?? "", code: deal?.code ?? "", leadName };
+}
+
+test.describe("SPR", () => {
+  test("marketing mengajukan SPR, owner menyetujui, PDF terunduh, SPR bermeterai diunggah", async ({
+    browser,
+  }) => {
+    await adminClient()
+      .from("sales_settings")
+      .update({
+        spr_terms:
+          "1. Harga mengikat setelah SPR ditandatangani.\n2. Booking fee tidak dapat dikembalikan.",
+      })
+      .eq("id", true);
+    const marketing = await createPortalUser({ role: "marketing", prefix: "spr" });
+    const data = await verifiedDeal(marketing);
+
+    const page = await login(browser, marketing);
+    await page.goto("/portal/crm/booking");
+    const card = page.getByRole("listitem", { name: `Booking ${data.code}` });
+    await expect(card.getByText("SPR belum dibuat")).toBeVisible();
+    await card.getByRole("button", { name: `Buat SPR ${data.code}` }).click();
+    const dialog = page.getByRole("dialog", { name: `Buat SPR ${data.code}` });
+    await dialog.getByLabel("NIK").fill("12345");
+    await dialog.getByRole("button", { name: "Ajukan SPR" }).click();
+    await expect(dialog.getByText("NIK harus 16 angka.")).toBeVisible();
+    await expect(dialog.getByText("Isi alamat sesuai KTP.")).toBeVisible();
+    await dialog.getByLabel("NIK").fill("3216 0101 0101 0001");
+    await dialog.getByLabel("Alamat sesuai KTP").fill("Jl. Melati No. 5, Tambun Selatan, Bekasi");
+    await dialog.getByLabel("Pekerjaan (opsional)").fill("Karyawan swasta");
+    await dialog.getByRole("button", { name: "Ajukan SPR" }).click();
+    await expect(page.getByText("SPR diajukan untuk persetujuan.")).toBeVisible();
+    await expect(card.getByText("SPR menunggu persetujuan")).toBeVisible();
+    const { data: buyer } = await adminClient()
+      .from("deal_buyers")
+      .select("nik, occupation")
+      .eq("deal_id", data.dealId)
+      .single();
+    expect(buyer).toEqual({ nik: "3216010101010001", occupation: "Karyawan swasta" });
+
+    const owner = await createPortalUser({ role: "owner", prefix: "owner-spr" });
+    const ownerPage = await login(browser, owner, true);
+    await ownerPage.goto("/portal/persetujuan");
+    const request = ownerPage.getByRole("listitem", { name: `SPR ${data.code}` });
+    await expect(request).toBeVisible();
+    await expectNoA11yViolations(ownerPage);
+    await request.getByRole("button", { name: "Setujui" }).click();
+    await ownerPage
+      .getByRole("dialog", { name: "Setujui pengajuan" })
+      .getByRole("button", { name: "Setujui" })
+      .click();
+    await ownerPage
+      .getByRole("dialog", { name: "Kamera tanda tangan wajah" })
+      .getByRole("button", { name: "Ambil foto (mode uji)" })
+      .click();
+    await expect(ownerPage.getByText("Pengajuan disetujui.")).toBeVisible();
+    await ownerPage.context().close();
+
+    const { data: approved } = await adminClient()
+      .from("deals")
+      .select("status, spr_status, spr_number")
+      .eq("id", data.dealId)
+      .single();
+    expect(approved?.status).toBe("spr");
+    expect(approved?.spr_status).toBe("disetujui");
+    const sprNumber = approved?.spr_number ?? "";
+    expect(sprNumber).toMatch(/^SPR\/KIS\/\d{4}\/\d{2}\/\d{4}$/);
+
+    await page.reload();
+    const download = page.waitForEvent("download");
+    await card.getByRole("button", { name: `Unduh PDF ${sprNumber}` }).click();
+    expect((await download).suggestedFilename()).toMatch(/^spr-kis-.+\.pdf$/);
+
+    await card.getByRole("button", { name: `Unggah ${sprNumber} bertanda tangan` }).click();
+    const signed = page.getByRole("dialog", { name: `Unggah ${sprNumber} bertanda tangan` });
+    await signed.getByRole("button", { name: "Simpan SPR" }).click();
+    await expect(signed.getByText("Isi nomor seri e-Meterai.")).toBeVisible();
+    await signed.getByLabel("Nomor seri e-Meterai").fill("EMT-2026-0001234");
+    await signed.getByLabel("File SPR bertanda tangan").setInputFiles({
+      name: "spr-bertanda-tangan.pdf",
+      mimeType: "application/pdf",
+      buffer: PDF,
+    });
+    await signed.getByRole("button", { name: "Simpan SPR" }).click();
+    await expect(page.getByText(`${sprNumber} tersimpan dengan e-Meterai.`)).toBeVisible();
+    await expect(card.getByText("SPR bermeterai", { exact: true })).toBeVisible();
+    const { data: final } = await adminClient()
+      .from("deals")
+      .select("spr_status, spr_meterai_serial, spr_signed_path")
+      .eq("id", data.dealId)
+      .single();
+    expect(final?.spr_status).toBe("ditandatangani");
+    expect(final?.spr_meterai_serial).toBe("EMT-2026-0001234");
+    expect(final?.spr_signed_path).toMatch(new RegExp(`^${data.dealId}/spr-.+\\.pdf$`));
+    await page.context().close();
+  });
+});

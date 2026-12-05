@@ -163,3 +163,12 @@ Kunci rahasia tidak pernah ditempel di chat. Owner mengisinya langsung di Vercel
 5. Di Brevo, SMTP and API: salin SMTP login, buat SMTP key, dan buat API key. Simpan di `accounts.env` sebagai `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, `BREVO_API_KEY`.
 6. Buka sesi Claude Code baru supaya hook memuat nilai baru, lalu kabari. Sisanya saya kerjakan: record DNS Brevo (verifikasi, DKIM, SPF, DMARC), forwarding `marketing@` dan `corporate@`, konfigurasi SMTP Supabase, dan secret Vercel/GitHub.
 
+
+## Penjualan
+
+| Data | Nilai | Status | Dibutuhkan di |
+|---|---|---|---|
+| Syarat dan ketentuan SPR resmi | Belum ada, diisi owner di CRM, Booking, Syarat SPR | Perlu | SPR PDF |
+| Booking fee dan batas kirim bukti | Bawaan Rp0 dan 24 jam, diatur owner di Stok unit, Aturan hold dan booking | Perlu | Booking unit |
+| Distributor e-Meterai | Belum dipilih, sementara jalur manual (unggah PDF bermeterai) | Perlu | SPR, PPJB |
+

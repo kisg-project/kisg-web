@@ -54,7 +54,7 @@ Persetujuan
 - [ ] Snapshot versi per tanda tangan (JSON dan hash), PDF hanya versi final
 
 e-Meterai
-- [ ] Jalur manual: PDF dibuat PWA, admin membubuhi meterai di portal distributor, unggah PDF bermeterai, PWA mencatat nomor seri, pembubuh, dan waktu
+- [x] Jalur manual: PDF dibuat PWA, admin membubuhi meterai di portal distributor, unggah PDF bermeterai, PWA mencatat nomor seri, pembubuh, dan waktu
 - [ ] Jalur API distributor: bubuhi meterai dengan satu tombol, saldo prabayar tampil, riwayat pemakaian, peringatan saldo menipis. Aktif dengan mengisi kredensial di env tanpa ubah kode
 - [ ] Daftar jenis dokumen yang wajib meterai (UU 10/2020): surat perjanjian (SPR, PPJB, kontrak kerja, SPK kontraktor) dan dokumen yang menyebut uang di atas Rp 5 juta
 

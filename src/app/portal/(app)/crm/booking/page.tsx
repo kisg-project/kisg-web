@@ -17,8 +17,19 @@ import {
   PAYMENT_METHOD_LABEL,
 } from "@/config/sales";
 import { requirePortalUser } from "@/features/auth";
-import { BookingProofDialog, CancelBookingDialog, VerifyBookingButtons } from "@/features/sales";
-import { listDeals } from "@/features/sales/server";
+import { env } from "@/env";
+import {
+  BookingProofDialog,
+  CancelBookingDialog,
+  SPR_STATUS_META,
+  SprPdfButton,
+  SprRequestDialog,
+  SprSignedDialog,
+  SprTermsDialog,
+  VerifyBookingButtons,
+  type SprDocument,
+} from "@/features/sales";
+import { getSprDocument, getSprTerms, listDeals, sprStates } from "@/features/sales/server";
 import { formatDateTimeWIB, formatDateWIB, formatPhoneDisplay, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +44,16 @@ export default async function BookingPage() {
     "finance",
   ]);
   const deals = await listDeals();
+  const [sprs, terms] = await Promise.all([sprStates(deals.map((deal) => deal.id)), getSprTerms()]);
+  const approved = deals.filter((deal) => sprs.get(deal.id)?.status === "disetujui");
+  const documents = new Map(
+    (
+      await Promise.all(
+        approved.map(async (deal) => [deal.id, await getSprDocument(deal.id)] as const),
+      )
+    ).filter((entry): entry is readonly [string, SprDocument] => entry[1] !== null),
+  );
+  const owner = user.roles.includes("owner");
   const manager = user.roles.some((role) =>
     (BOOKING_MANAGER_ROLES as readonly string[]).includes(role),
   );
@@ -48,7 +69,8 @@ export default async function BookingPage() {
         backHref="/portal/crm"
         backLabel="Kembali ke CRM"
         title="Booking"
-        description="Booking unit, bukti booking fee, dan verifikasi keuangan."
+        description="Booking unit, bukti booking fee, SPR, dan verifikasi keuangan."
+        actions={owner ? <SprTermsDialog terms={terms} /> : undefined}
       />
       <section aria-labelledby="ringkasan-booking" className="grid gap-3">
         <h2 id="ringkasan-booking" className="sr-only">
@@ -171,12 +193,64 @@ export default async function BookingPage() {
                     </a>
                   </p>
                 ) : null}
+                {deal.status !== "batal" && deal.bookingFeeStatus === "terverifikasi" ? (
+                  <p className="text-xs">
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                        SPR_STATUS_META[sprs.get(deal.id)?.status ?? "draf"].tone,
+                      )}
+                    >
+                      {SPR_STATUS_META[sprs.get(deal.id)?.status ?? "draf"].label}
+                    </span>
+                    {sprs.get(deal.id)?.number ? ` ${sprs.get(deal.id)?.number ?? ""}` : ""}
+                    {sprs.get(deal.id)?.hasSigned ? (
+                      <>
+                        {", "}
+                        <a
+                          href={`/portal/crm/booking/bukti?booking=${deal.id}&jenis=spr`}
+                          target="_blank"
+                          rel="noopener"
+                          className="font-medium text-primary underline-offset-2 hover:underline"
+                        >
+                          lihat SPR bermeterai
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
+                ) : null}
                 {deal.cancelReason ? (
                   <p className="text-xs text-muted-foreground">Alasan batal: {deal.cancelReason}</p>
                 ) : null}
                 <div className="flex flex-wrap justify-end gap-2">
                   {awaitingProof && (mine || manager) ? (
                     <BookingProofDialog dealId={deal.id} code={deal.code} fee={deal.bookingFee} />
+                  ) : null}
+                  {deal.status === "booking" &&
+                  deal.bookingFeeStatus === "terverifikasi" &&
+                  (mine || manager) &&
+                  (sprs.get(deal.id)?.status === "draf" ||
+                    sprs.get(deal.id)?.status === "ditolak") ? (
+                    <SprRequestDialog
+                      dealId={deal.id}
+                      code={deal.code}
+                      leadName={deal.leadName}
+                      resubmit={sprs.get(deal.id)?.status === "ditolak"}
+                    />
+                  ) : null}
+                  {documents.get(deal.id) ? (
+                    <>
+                      <SprPdfButton
+                        document={documents.get(deal.id) as SprDocument}
+                        verifyBase={env.NEXT_PUBLIC_SITE_URL}
+                      />
+                      {mine || manager || finance ? (
+                        <SprSignedDialog
+                          dealId={deal.id}
+                          sprNumber={documents.get(deal.id)?.sprNumber ?? deal.code}
+                        />
+                      ) : null}
+                    </>
                   ) : null}
                   {finance &&
                   deal.status === "booking" &&

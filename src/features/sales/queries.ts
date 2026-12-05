@@ -1,5 +1,6 @@
 import "server-only";
 import type { BookingFeeStatus, DealStatus, PaymentMethod } from "@/config/sales";
+import type { SprStatus } from "./schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface Deal {
@@ -64,5 +65,181 @@ export async function bookingProofUrl(dealId: string): Promise<string | null> {
   const { data: signed } = await supabase.storage
     .from("sales-documents")
     .createSignedUrl(data.booking_proof_path, 60);
+  return signed?.signedUrl ?? null;
+}
+
+export interface DealSpr {
+  status: SprStatus;
+  number: string | null;
+  hasSigned: boolean;
+  meteraiSerial: string | null;
+}
+
+export async function sprStates(dealIds: readonly string[]): Promise<Map<string, DealSpr>> {
+  if (dealIds.length === 0) return new Map();
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("deals")
+    .select("id, spr_status, spr_number, spr_signed_path, spr_meterai_serial")
+    .in("id", [...dealIds]);
+  return new Map(
+    (data ?? []).map((row) => [
+      row.id,
+      {
+        status: row.spr_status,
+        number: row.spr_number,
+        hasSigned: Boolean(row.spr_signed_path),
+        meteraiSerial: row.spr_meterai_serial,
+      },
+    ]),
+  );
+}
+
+export async function getSprTerms(): Promise<string> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("sales_settings")
+    .select("spr_terms")
+    .eq("id", true)
+    .maybeSingle();
+  return data?.spr_terms ?? "";
+}
+
+export interface SprRequestDetail {
+  id: string;
+  dealId: string;
+  dealCode: string;
+  unitCode: string;
+  projectName: string;
+  buyerName: string | null;
+  buyerNik: string | null;
+  finalPrice: number;
+  bookingFee: number;
+  paymentMethod: PaymentMethod;
+  requestedByName: string | null;
+  createdAt: string;
+}
+
+export async function getSprRequestsByIds(ids: readonly string[]): Promise<SprRequestDetail[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("spr_request_details", { p_ids: [...ids] });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    dealId: row.deal_id,
+    dealCode: row.deal_code,
+    unitCode: row.unit_code,
+    projectName: row.project_name,
+    buyerName: row.buyer_name,
+    buyerNik: row.buyer_nik,
+    finalPrice: row.final_price,
+    bookingFee: row.booking_fee,
+    paymentMethod: row.payment_method,
+    requestedByName: row.requested_by_name,
+    createdAt: row.created_at,
+  }));
+}
+
+export interface SprDocument {
+  sprNumber: string;
+  dealCode: string;
+  projectName: string;
+  unitCode: string;
+  typeName: string | null;
+  landArea: number | null;
+  buildingArea: number | null;
+  finalPrice: number;
+  bookingFee: number;
+  paymentMethod: PaymentMethod;
+  buyer: {
+    fullName: string;
+    nik: string;
+    address: string;
+    birthPlace: string | null;
+    birthDate: string | null;
+    occupation: string | null;
+    phone: string;
+    email: string | null;
+  };
+  terms: string;
+  approval: { signerName: string; signerRole: string; signedAt: string; verifyCode: string } | null;
+}
+
+export async function getSprDocument(dealId: string): Promise<SprDocument | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data: deal } = await supabase
+    .from("deals")
+    .select(
+      "id, code, spr_number, final_price, booking_fee, payment_method, unit:units(code, land_area, building_area, unit_type:unit_types(name)), project:projects(name), buyer:deal_buyers(full_name, nik, address, birth_place, birth_date, occupation, phone, email)",
+    )
+    .eq("id", dealId)
+    .maybeSingle();
+  if (!deal?.spr_number || !deal.buyer) return null;
+  const [{ data: request }, terms] = await Promise.all([
+    supabase
+      .from("spr_requests")
+      .select("id")
+      .eq("deal_id", dealId)
+      .eq("status", "disetujui")
+      .order("decided_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    getSprTerms(),
+  ]);
+  const { data: stamp } = request
+    ? await supabase
+        .from("approval_stamps")
+        .select("signer_name, signer_role, signed_at, verify_code")
+        .eq("doc_type", "spr")
+        .eq("doc_id", request.id)
+        .eq("decision", "disetujui")
+        .order("signed_at", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null };
+  return {
+    sprNumber: deal.spr_number,
+    dealCode: deal.code,
+    projectName: deal.project.name,
+    unitCode: deal.unit.code,
+    typeName: deal.unit.unit_type?.name ?? null,
+    landArea: deal.unit.land_area,
+    buildingArea: deal.unit.building_area,
+    finalPrice: deal.final_price,
+    bookingFee: deal.booking_fee,
+    paymentMethod: deal.payment_method,
+    buyer: {
+      fullName: deal.buyer.full_name,
+      nik: deal.buyer.nik,
+      address: deal.buyer.address,
+      birthPlace: deal.buyer.birth_place,
+      birthDate: deal.buyer.birth_date,
+      occupation: deal.buyer.occupation,
+      phone: deal.buyer.phone,
+      email: deal.buyer.email,
+    },
+    terms,
+    approval: stamp
+      ? {
+          signerName: stamp.signer_name,
+          signerRole: stamp.signer_role,
+          signedAt: stamp.signed_at,
+          verifyCode: stamp.verify_code,
+        }
+      : null,
+  };
+}
+
+export async function sprSignedUrl(dealId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("deals")
+    .select("spr_signed_path")
+    .eq("id", dealId)
+    .maybeSingle();
+  if (!data?.spr_signed_path) return null;
+  const { data: signed } = await supabase.storage
+    .from("sales-documents")
+    .createSignedUrl(data.spr_signed_path, 60);
   return signed?.signedUrl ?? null;
 }

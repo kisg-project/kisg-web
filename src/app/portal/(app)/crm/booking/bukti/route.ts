@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { bookingProofUrl } from "@/features/sales/server";
+import { bookingProofUrl, sprSignedUrl } from "@/features/sales/server";
 import { loadAccountRoles } from "@/lib/auth/account-roles";
 import { hitRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -30,7 +30,11 @@ export async function POST(request: NextRequest) {
   const userId = data?.claims.sub;
   if (!userId) return fail("Sesi berakhir. Silakan masuk lagi.", 401);
   const { roles } = await loadAccountRoles(supabase, userId);
-  if (!roles.some((role) => ["owner", "admin", "marketing_manager", "marketing"].includes(role))) {
+  if (
+    !roles.some((role) =>
+      ["owner", "admin", "marketing_manager", "marketing", "finance"].includes(role),
+    )
+  ) {
     return fail("Hanya tim penjualan yang bisa mengunggah bukti booking.", 403);
   }
   if (!(await hitRateLimit("bukti-booking", userId, 60 * 60, 60))) {
@@ -39,15 +43,18 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const dealId = form?.get("booking");
   const file = form?.get("file");
+  const kind = form?.get("jenis") === "spr" ? "spr" : "booking";
   if (typeof dealId !== "string" || !UUID.test(dealId)) return fail("Booking tidak dikenal.");
   if (!(file instanceof File) || file.size === 0) return fail("Pilih bukti transfer.");
   if (!isAllowed(file.type)) return fail("Bukti harus foto atau PDF.");
+  if (kind === "spr" && file.type !== "application/pdf")
+    return fail("SPR bertanda tangan harus PDF.");
   if (file.size > MAX_BYTES) return fail("Ukuran bukti maksimal 5 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!looksValid(bytes, file.type)) return fail("File bukti tidak valid.");
   const { data: deal } = await supabase.from("deals").select("id").eq("id", dealId).maybeSingle();
   if (!deal) return fail("Booking tidak ditemukan.", 404);
-  const path = `${dealId}/booking-${randomUUID()}.${TYPES[file.type]}`;
+  const path = `${dealId}/${kind}-${randomUUID()}.${TYPES[file.type]}`;
   const upload = await supabase.storage
     .from("sales-documents")
     .upload(path, bytes, { contentType: file.type, upsert: false });
@@ -58,7 +65,10 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const dealId = request.nextUrl.searchParams.get("booking") ?? "";
   if (!UUID.test(dealId)) return fail("Booking tidak dikenal.");
-  const url = await bookingProofUrl(dealId);
+  const url =
+    request.nextUrl.searchParams.get("jenis") === "spr"
+      ? await sprSignedUrl(dealId)
+      : await bookingProofUrl(dealId);
   if (!url) return fail("Bukti belum tersedia.", 404);
   return NextResponse.redirect(url);
 }

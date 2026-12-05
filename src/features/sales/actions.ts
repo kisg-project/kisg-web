@@ -1,11 +1,16 @@
 "use server";
 
 import { BOOKING_FINANCE_ROLES, BOOKING_MANAGER_ROLES, BOOKING_ROLES } from "@/config/sales";
+import { openApprovalAssignees } from "@/features/approvals/server";
+import { notify } from "@/features/notifications/server";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
 import {
   bookingProofSchema,
   bookUnitSchema,
   cancelBookingSchema,
+  sprRequestSchema,
+  sprSignedSchema,
+  sprTermsSchema,
   verifyBookingSchema,
 } from "./schemas";
 
@@ -65,4 +70,53 @@ export const cancelBookingAction = managerClient
     });
     if (error) throw rpcError(error, "Booking gagal dibatalkan");
     return { cancelled: true };
+  });
+
+export const requestSprAction = salesClient
+  .inputSchema(sprRequestSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("request_spr", {
+      p_deal: parsedInput.dealId,
+      p_full_name: parsedInput.fullName,
+      p_nik: parsedInput.nik,
+      p_address: parsedInput.address,
+      ...(parsedInput.birthPlace ? { p_birth_place: parsedInput.birthPlace } : {}),
+      ...(parsedInput.birthDate ? { p_birth_date: parsedInput.birthDate } : {}),
+      ...(parsedInput.occupation ? { p_occupation: parsedInput.occupation } : {}),
+      ...(parsedInput.email ? { p_email: parsedInput.email } : {}),
+    });
+    if (error) throw rpcError(error, "SPR gagal diajukan");
+    const approvers = await openApprovalAssignees("spr", data);
+    await notify(approvers, {
+      kind: "persetujuan_baru",
+      title: `SPR ${parsedInput.fullName} menunggu persetujuan Anda`,
+      body: "Periksa data pembeli dan unit sebelum menyetujui.",
+      href: "/portal/persetujuan",
+      dedupeKey: `spr:${data}:diajukan`,
+      email: true,
+    });
+    return { requestId: data };
+  });
+
+export const recordSprSignedAction = roleActionClient([...BOOKING_ROLES, "finance"])
+  .inputSchema(sprSignedSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("record_spr_signed", {
+      p_deal: parsedInput.dealId,
+      p_path: parsedInput.path,
+      p_meterai_serial: parsedInput.meteraiSerial,
+    });
+    if (error) throw rpcError(error, "SPR bertanda tangan gagal disimpan");
+    return { saved: true };
+  });
+
+export const saveSprTermsAction = roleActionClient(["owner"])
+  .inputSchema(sprTermsSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase
+      .from("sales_settings")
+      .update({ spr_terms: parsedInput.terms, updated_by: ctx.userId })
+      .eq("id", true);
+    if (error) throw new Error(`Syarat SPR gagal disimpan: ${error.message}`);
+    return { saved: true };
   });

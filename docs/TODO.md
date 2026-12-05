@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 107 butir selesai, 289 butir tersisa (27% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 109 butir selesai, 287 butir tersisa (28% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -15,7 +15,7 @@ Total: 107 butir selesai, 289 butir tersisa (27% selesai). Urutan kerja ada di [
 | 5   | [Panel CMS](fitur/cms.md)                                                               | 6       | 13   | 32%     |
 | 6   | [Akun, role, dan jabatan](fitur/akun-keamanan.md)                                       | 12      | 8    | 60%     |
 | 7   | [Platform PWA (navigasi, realtime, notifikasi, offline, ekspor)](fitur/platform-pwa.md) | 9       | 10   | 47%     |
-| 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 11      | 8    | 58%     |
+| 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 12      | 7    | 63%     |
 | 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 12      | 7    | 63%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
 | 11  | [HR dan karyawan](fitur/hr.md)                                                          | 1       | 16   | 6%      |
@@ -23,7 +23,7 @@ Total: 107 butir selesai, 289 butir tersisa (27% selesai). Urutan kerja ada di [
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 5       | 4    | 56%     |
-| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 12      | 18   | 40%     |
+| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 13      | 17   | 43%     |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 7       | 1    | 88%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
@@ -126,7 +126,6 @@ Total: 107 butir selesai, 289 butir tersisa (27% selesai). Urutan kerja ada di [
 - [ ] QR lintas perangkat (setujui dari HP terdaftar saat bekerja di laptop)
 - [ ] Stempel tinta basah di PDF resmi yang disetujui
 - [ ] Snapshot versi per tanda tangan (JSON dan hash), PDF hanya versi final
-- [ ] Jalur manual: PDF dibuat PWA, admin membubuhi meterai di portal distributor, unggah PDF bermeterai, PWA mencatat nomor seri, pembubuh, dan waktu
 - [ ] Jalur API distributor: bubuhi meterai dengan satu tombol, saldo prabayar tampil, riwayat pemakaian, peringatan saldo menipis. Aktif dengan mengisi kredensial di env tanpa ubah kode
 - [ ] Daftar jenis dokumen yang wajib meterai (UU 10/2020): surat perjanjian (SPR, PPJB, kontrak kerja, SPK kontraktor) dan dokumen yang menyebut uang di atas Rp 5 juta
 
@@ -233,7 +232,6 @@ Total: 107 butir selesai, 289 butir tersisa (27% selesai). Urutan kerja ada di [
 - [ ] Simulasi pembayaran per unit (cash keras, cash bertahap, KPR, inhouse) dan penawaran PDF untuk konsumen
 - [ ] Diskon dan promo dengan batas per role dan persetujuan
 - [ ] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](fitur/produk-kavling.md))
-- [ ] SPR (Surat Pemesanan Rumah) PDF bermeterai dan bertanda tangan
 - [ ] Jadwal pembayaran otomatis sesuai metode bayar, tagihan ke konsumen (lihat [keuangan-akuntansi.md](fitur/keuangan-akuntansi.md))
 - [ ] PPJB PDF
 - [ ] Proses KPR per bank: berkas, BI checking atau SLIK, appraisal, SP3K, akad kredit, pencairan bertahap dan retensi
