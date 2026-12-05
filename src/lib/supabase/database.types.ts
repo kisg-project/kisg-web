@@ -746,18 +746,24 @@ isOneToOne: false
     }
                   ]
                 },"deals": {
-                  Row: {"ajb_date": string | null,"ajb_number": string | null,"ajb_path": string | null,"akad_date": string | null,"akad_recorded_at": string | null,"akad_recorded_by": string | null,"bast_keys": number | null,"bast_meter_electric": string | null,"bast_meter_water": string | null,"bast_note": string | null,"bast_number": string | null,"bast_signed_path": string | null,"handover_date": string | null,"handover_recorded_at": string | null,"handover_recorded_by": string | null,"ppat_name": string | null,
-                    "booking_due_at": string,"booking_fee": number,"booking_fee_status": Database["public"]['Enums']["booking_fee_status"],"booking_paid_on": string | null,"booking_proof_path": string | null,"booking_reject_reason": string | null,"booking_verified_at": string | null,"booking_verified_by": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"code": string,"created_at": string,"created_by": string | null,"discount": number,"final_price": number,"id": string,"lead_id": string,"list_price": number,"marketing_id": string | null,"note": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"ppjb_approved_at": string | null,"ppjb_meterai_serial": string | null,"ppjb_number": string | null,"ppjb_signed_at": string | null,"ppjb_signed_by": string | null,"ppjb_signed_path": string | null,"ppjb_status": Database["public"]['Enums']["spr_status"],"project_id": string,"spr_approved_at": string | null,"spr_meterai_serial": string | null,"spr_number": string | null,"spr_signed_at": string | null,"spr_signed_by": string | null,"spr_signed_path": string | null,"spr_status": Database["public"]['Enums']["spr_status"],"status": Database["public"]['Enums']["deal_status"],"unit_id": string,"updated_at": string
+                  Row: {
+                    "ajb_date": string | null,"ajb_number": string | null,"ajb_path": string | null,"akad_date": string | null,"akad_recorded_at": string | null,"akad_recorded_by": string | null,"bast_keys": number | null,"bast_meter_electric": string | null,"bast_meter_water": string | null,"bast_note": string | null,"bast_number": string | null,"bast_signed_path": string | null,"booking_due_at": string,"booking_fee": number,"booking_fee_status": Database["public"]['Enums']["booking_fee_status"],"booking_paid_on": string | null,"booking_proof_path": string | null,"booking_reject_reason": string | null,"booking_verified_at": string | null,"booking_verified_by": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"code": string,"created_at": string,"created_by": string | null,"discount": number,"final_price": number,"handover_date": string | null,"handover_recorded_at": string | null,"handover_recorded_by": string | null,"id": string,"lead_id": string,"list_price": number,"marketing_id": string | null,"note": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"ppat_name": string | null,"ppjb_approved_at": string | null,"ppjb_meterai_serial": string | null,"ppjb_number": string | null,"ppjb_signed_at": string | null,"ppjb_signed_by": string | null,"ppjb_signed_path": string | null,"ppjb_status": Database["public"]['Enums']["spr_status"],"project_id": string,"spr_approved_at": string | null,"spr_meterai_serial": string | null,"spr_number": string | null,"spr_signed_at": string | null,"spr_signed_by": string | null,"spr_signed_path": string | null,"spr_status": Database["public"]['Enums']["spr_status"],"status": Database["public"]['Enums']["deal_status"],"unit_id": string,"updated_at": string
                   }
                   ComputedFields: never
-                  Insert: {"ajb_date"?: string | null,"ajb_number"?: string | null,"ajb_path"?: string | null,"akad_date"?: string | null,"akad_recorded_at"?: string | null,"akad_recorded_by"?: string | null,"bast_keys"?: number | null,"bast_meter_electric"?: string | null,"bast_meter_water"?: string | null,"bast_note"?: string | null,"bast_number"?: string | null,"bast_signed_path"?: string | null,"handover_date"?: string | null,"handover_recorded_at"?: string | null,"handover_recorded_by"?: string | null,"ppat_name"?: string | null,
-                    "booking_due_at": string,"booking_fee": number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price": number,"id"?: string,"lead_id": string,"list_price": number,"marketing_id"?: string | null,"note"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"ppjb_approved_at"?: string | null,"ppjb_meterai_serial"?: string | null,"ppjb_number"?: string | null,"ppjb_signed_at"?: string | null,"ppjb_signed_by"?: string | null,"ppjb_signed_path"?: string | null,"ppjb_status"?: Database["public"]['Enums']["spr_status"],"project_id": string,"spr_approved_at"?: string | null,"spr_meterai_serial"?: string | null,"spr_number"?: string | null,"spr_signed_at"?: string | null,"spr_signed_by"?: string | null,"spr_signed_path"?: string | null,"spr_status"?: Database["public"]['Enums']["spr_status"],"status"?: Database["public"]['Enums']["deal_status"],"unit_id": string,"updated_at"?: string
+                  Insert: {
+                    "ajb_date"?: string | null,"ajb_number"?: string | null,"ajb_path"?: string | null,"akad_date"?: string | null,"akad_recorded_at"?: string | null,"akad_recorded_by"?: string | null,"bast_keys"?: number | null,"bast_meter_electric"?: string | null,"bast_meter_water"?: string | null,"bast_note"?: string | null,"bast_number"?: string | null,"bast_signed_path"?: string | null,"booking_due_at": string,"booking_fee": number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price": number,"handover_date"?: string | null,"handover_recorded_at"?: string | null,"handover_recorded_by"?: string | null,"id"?: string,"lead_id": string,"list_price": number,"marketing_id"?: string | null,"note"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"ppat_name"?: string | null,"ppjb_approved_at"?: string | null,"ppjb_meterai_serial"?: string | null,"ppjb_number"?: string | null,"ppjb_signed_at"?: string | null,"ppjb_signed_by"?: string | null,"ppjb_signed_path"?: string | null,"ppjb_status"?: Database["public"]['Enums']["spr_status"],"project_id": string,"spr_approved_at"?: string | null,"spr_meterai_serial"?: string | null,"spr_number"?: string | null,"spr_signed_at"?: string | null,"spr_signed_by"?: string | null,"spr_signed_path"?: string | null,"spr_status"?: Database["public"]['Enums']["spr_status"],"status"?: Database["public"]['Enums']["deal_status"],"unit_id": string,"updated_at"?: string
                   }
-                  Update: {"ajb_date"?: string | null,"ajb_number"?: string | null,"ajb_path"?: string | null,"akad_date"?: string | null,"akad_recorded_at"?: string | null,"akad_recorded_by"?: string | null,"bast_keys"?: number | null,"bast_meter_electric"?: string | null,"bast_meter_water"?: string | null,"bast_note"?: string | null,"bast_number"?: string | null,"bast_signed_path"?: string | null,"handover_date"?: string | null,"handover_recorded_at"?: string | null,"handover_recorded_by"?: string | null,"ppat_name"?: string | null,
-                    "booking_due_at"?: string,"booking_fee"?: number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price"?: number,"id"?: string,"lead_id"?: string,"list_price"?: number,"marketing_id"?: string | null,"note"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"ppjb_approved_at"?: string | null,"ppjb_meterai_serial"?: string | null,"ppjb_number"?: string | null,"ppjb_signed_at"?: string | null,"ppjb_signed_by"?: string | null,"ppjb_signed_path"?: string | null,"ppjb_status"?: Database["public"]['Enums']["spr_status"],"project_id"?: string,"spr_approved_at"?: string | null,"spr_meterai_serial"?: string | null,"spr_number"?: string | null,"spr_signed_at"?: string | null,"spr_signed_by"?: string | null,"spr_signed_path"?: string | null,"spr_status"?: Database["public"]['Enums']["spr_status"],"status"?: Database["public"]['Enums']["deal_status"],"unit_id"?: string,"updated_at"?: string
+                  Update: {
+                    "ajb_date"?: string | null,"ajb_number"?: string | null,"ajb_path"?: string | null,"akad_date"?: string | null,"akad_recorded_at"?: string | null,"akad_recorded_by"?: string | null,"bast_keys"?: number | null,"bast_meter_electric"?: string | null,"bast_meter_water"?: string | null,"bast_note"?: string | null,"bast_number"?: string | null,"bast_signed_path"?: string | null,"booking_due_at"?: string,"booking_fee"?: number,"booking_fee_status"?: Database["public"]['Enums']["booking_fee_status"],"booking_paid_on"?: string | null,"booking_proof_path"?: string | null,"booking_reject_reason"?: string | null,"booking_verified_at"?: string | null,"booking_verified_by"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"discount"?: number,"final_price"?: number,"handover_date"?: string | null,"handover_recorded_at"?: string | null,"handover_recorded_by"?: string | null,"id"?: string,"lead_id"?: string,"list_price"?: number,"marketing_id"?: string | null,"note"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"ppat_name"?: string | null,"ppjb_approved_at"?: string | null,"ppjb_meterai_serial"?: string | null,"ppjb_number"?: string | null,"ppjb_signed_at"?: string | null,"ppjb_signed_by"?: string | null,"ppjb_signed_path"?: string | null,"ppjb_status"?: Database["public"]['Enums']["spr_status"],"project_id"?: string,"spr_approved_at"?: string | null,"spr_meterai_serial"?: string | null,"spr_number"?: string | null,"spr_signed_at"?: string | null,"spr_signed_by"?: string | null,"spr_signed_path"?: string | null,"spr_status"?: Database["public"]['Enums']["spr_status"],"status"?: Database["public"]['Enums']["deal_status"],"unit_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "deals_akad_recorded_by_fkey"
+      columns: ["akad_recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "deals_booking_verified_by_fkey"
       columns: ["booking_verified_by"]
 isOneToOne: false
@@ -766,6 +772,12 @@ isOneToOne: false
     },{
       foreignKeyName: "deals_created_by_fkey"
       columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deals_handover_recorded_by_fkey"
+      columns: ["handover_recorded_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -2078,15 +2090,6 @@ isOneToOne: false
             "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
-"record_akad":
-{ Args: { "p_ajb_date": string,"p_ajb_number": string,"p_akad_date": string,"p_deal": string,"p_path"?: string,"p_ppat_name": string }; Returns: undefined
-                           },
-"record_bast_signed":
-{ Args: { "p_deal": string,"p_path": string }; Returns: undefined
-                           },
-"record_handover":
-{ Args: { "p_date": string,"p_deal": string,"p_keys": number,"p_meter_electric"?: string,"p_meter_water"?: string,"p_note"?: string }; Returns: string
-                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -2256,6 +2259,15 @@ isOneToOne: false
                            },
 "reassign_lead":
 { Args: { "p_lead": string,"p_to"?: string }; Returns: undefined
+                           },
+"record_akad":
+{ Args: { "p_ajb_date": string,"p_ajb_number": string,"p_akad_date": string,"p_deal": string,"p_path"?: string,"p_ppat_name": string }; Returns: undefined
+                           },
+"record_bast_signed":
+{ Args: { "p_deal": string,"p_path": string }; Returns: undefined
+                           },
+"record_handover":
+{ Args: { "p_date": string,"p_deal": string,"p_keys": number,"p_meter_electric"?: string,"p_meter_water"?: string,"p_note"?: string }; Returns: string
                            },
 "record_ppjb_signed":
 { Args: { "p_deal": string,"p_meterai_serial": string,"p_path": string }; Returns: undefined
