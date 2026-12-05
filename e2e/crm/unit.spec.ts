@@ -62,23 +62,30 @@ test.describe("Stok unit", () => {
     const pageA = await loginAs(browser, first);
     await pageA.goto("/portal/crm/unit");
     const cardA = pageA.getByRole("listitem", { name: `Unit ${code}` });
-    await cardA.getByRole("button", { name: `Hold unit ${code}` }).click();
+    await cardA.getByRole("button", { name: /^Lihat detail/ }).click();
+    const boxA = pageA.getByRole("dialog", { name: `Unit ${code}` });
+    await expectNoA11yViolations(pageA);
+    await boxA.getByRole("button", { name: `Hold unit ${code}` }).click();
     const hold = pageA.getByRole("dialog", { name: `Hold unit ${code}` });
     await hold.getByLabel("Catatan (opsional)").fill("Konsumen survei besok pagi.");
     await hold.getByRole("button", { name: "Hold unit" }).click();
     await expect(pageA.getByText(new RegExp(`Unit ${code} di-hold \\d+ jam\\.`))).toBeVisible();
-    await expect(cardA.getByText("Hold", { exact: true })).toBeVisible();
+    await expect(boxA.getByText(/Di-hold .* sampai/)).toBeVisible();
     expect(await unitOf(code)).toMatchObject({ status: "hold", held_by: first.id });
 
     const pageB = await loginAs(browser, second);
     await pageB.goto("/portal/crm/unit");
     const cardB = pageB.getByRole("listitem", { name: `Unit ${code}` });
-    await expect(cardB.getByText(/Di-hold .* sampai/)).toBeVisible();
-    await expect(cardB.getByRole("button", { name: `Hold unit ${code}` })).toHaveCount(0);
-    await expect(cardB.getByRole("button", { name: `Lepas hold ${code}` })).toHaveCount(0);
+    await expect(cardB.getByText("Hold", { exact: true })).toBeVisible();
+    await cardB.getByRole("button", { name: /^Lihat detail/ }).click();
+    const boxB = pageB.getByRole("dialog", { name: `Unit ${code}` });
+    await expect(boxB.getByText(/Di-hold .* sampai/)).toBeVisible();
+    await expect(boxB.getByRole("button", { name: `Hold unit ${code}` })).toHaveCount(0);
+    await expect(boxB.getByRole("button", { name: `Lepas hold ${code}` })).toHaveCount(0);
 
     await pageA.reload();
-    await cardA.getByRole("button", { name: `Lepas hold ${code}` }).click();
+    await cardA.getByRole("button", { name: /^Lihat detail/ }).click();
+    await boxA.getByRole("button", { name: `Lepas hold ${code}` }).click();
     await pageA
       .getByRole("dialog", { name: `Lepas hold ${code}?` })
       .getByRole("button", { name: "Ya, lepas" })

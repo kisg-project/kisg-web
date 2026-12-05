@@ -109,7 +109,9 @@ test.describe("SPR", () => {
     await page.goto("/portal/crm/booking");
     const card = page.getByRole("listitem", { name: `Booking ${data.code}` });
     await expect(card.getByText("SPR belum dibuat")).toBeVisible();
-    await card.getByRole("button", { name: `Buat SPR ${data.code}` }).click();
+    await card.getByRole("button", { name: /^Lihat detail/ }).click();
+    const box = page.getByRole("dialog", { name: `Booking ${data.code}` });
+    await box.getByRole("button", { name: `Buat SPR ${data.code}` }).click();
     const dialog = page.getByRole("dialog", { name: `Buat SPR ${data.code}` });
     await dialog.getByLabel("NIK").fill("12345");
     await dialog.getByRole("button", { name: "Ajukan SPR" }).click();
@@ -120,7 +122,7 @@ test.describe("SPR", () => {
     await dialog.getByLabel("Pekerjaan (opsional)").fill("Karyawan swasta");
     await dialog.getByRole("button", { name: "Ajukan SPR" }).click();
     await expect(page.getByText("SPR diajukan untuk persetujuan.")).toBeVisible();
-    await expect(card.getByText("SPR menunggu persetujuan")).toBeVisible();
+    await expect(box.getByText(/SPR menunggu persetujuan/)).toBeVisible();
     const { data: buyer } = await adminClient()
       .from("deal_buyers")
       .select("nik, occupation")
@@ -157,11 +159,12 @@ test.describe("SPR", () => {
     expect(sprNumber).toMatch(/^SPR\/KIS\/\d{4}\/\d{2}\/\d{4}$/);
 
     await page.reload();
+    await card.getByRole("button", { name: /^Lihat detail/ }).click();
     const download = page.waitForEvent("download");
-    await card.getByRole("button", { name: `Unduh PDF ${sprNumber}` }).click();
+    await box.getByRole("button", { name: `Unduh PDF ${sprNumber}` }).click();
     expect((await download).suggestedFilename()).toMatch(/^spr-kis-.+\.pdf$/);
 
-    await card.getByRole("button", { name: `Unggah ${sprNumber} bertanda tangan` }).click();
+    await box.getByRole("button", { name: `Unggah ${sprNumber} bertanda tangan` }).click();
     const signed = page.getByRole("dialog", { name: `Unggah ${sprNumber} bertanda tangan` });
     await signed.getByRole("button", { name: "Simpan SPR" }).click();
     await expect(signed.getByText("Isi nomor seri e-Meterai.")).toBeVisible();
@@ -173,7 +176,7 @@ test.describe("SPR", () => {
     });
     await signed.getByRole("button", { name: "Simpan SPR" }).click();
     await expect(page.getByText(`${sprNumber} tersimpan dengan e-Meterai.`)).toBeVisible();
-    await expect(card.getByText("SPR bermeterai", { exact: true })).toBeVisible();
+    await expect(box.getByText(/SPR bermeterai/).first()).toBeVisible();
     const { data: final } = await adminClient()
       .from("deals")
       .select("spr_status, spr_meterai_serial, spr_signed_path")
