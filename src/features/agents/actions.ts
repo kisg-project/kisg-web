@@ -13,8 +13,14 @@ import {
   agentSchema,
   agentSettingsSchema,
   cancelClaimSchema,
+  commissionSchemeSchema,
   extendClaimSchema,
+  payoutIdSchema,
+  payPayoutSchema,
+  pphSettingsSchema,
+  priceCommissionSchema,
   registerClaimSchema,
+  schemeActiveSchema,
 } from "./schemas";
 
 const ownerClient = roleActionClient(["owner"]);
@@ -299,4 +305,108 @@ export const cancelClaimAction = claimManagerClient
     });
     if (error) throw rpcError(error, "Klaim gagal dibatalkan");
     return { cancelled: true };
+  });
+
+const financeClient = roleActionClient(["owner", "finance"]);
+
+function schemeError(error: { code?: string; message: string }): Error {
+  if (error.code === "23505") {
+    return new ActionError("Skema aktif untuk proyek dan tipe ini sudah ada. Ubah skema itu saja.");
+  }
+  return new Error(`Skema komisi gagal disimpan: ${error.message}`);
+}
+
+export const saveCommissionSchemeAction = ownerClient
+  .inputSchema(commissionSchemeSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const value = {
+      basis: parsedInput.basis,
+      rate: parsedInput.basis === "persen" ? (parsedInput.rate ?? null) : null,
+      amount: parsedInput.basis === "nominal" ? (parsedInput.amount ?? null) : null,
+      booking_share: parsedInput.bookingShare,
+      note: parsedInput.note,
+    };
+    if (parsedInput.id) {
+      const { error } = await ctx.supabase
+        .from("agent_commission_schemes")
+        .update(value)
+        .eq("id", parsedInput.id);
+      if (error) throw schemeError(error);
+      return { id: parsedInput.id };
+    }
+    const { data, error } = await ctx.supabase
+      .from("agent_commission_schemes")
+      .insert({
+        ...value,
+        project_id: parsedInput.projectId,
+        unit_type_id: parsedInput.unitTypeId,
+        created_by: ctx.userId,
+      })
+      .select("id")
+      .single();
+    if (error) throw schemeError(error);
+    return { id: data.id };
+  });
+
+export const setSchemeActiveAction = ownerClient
+  .inputSchema(schemeActiveSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase
+      .from("agent_commission_schemes")
+      .update({ is_active: parsedInput.active })
+      .eq("id", parsedInput.schemeId);
+    if (error) throw schemeError(error);
+    return { active: parsedInput.active };
+  });
+
+export const savePphSettingsAction = ownerClient
+  .inputSchema(pphSettingsSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase
+      .from("agent_settings")
+      .update({
+        pph_individual_rate: parsedInput.individual,
+        pph_individual_no_npwp_rate: parsedInput.individualNoNpwp,
+        pph_company_rate: parsedInput.company,
+        pph_company_no_npwp_rate: parsedInput.companyNoNpwp,
+        updated_by: ctx.userId,
+      })
+      .eq("id", true);
+    if (error) throw new Error(`Tarif PPh gagal disimpan: ${error.message}`);
+    return { saved: true };
+  });
+
+export const priceCommissionAction = financeClient
+  .inputSchema(priceCommissionSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("price_agent_commission", {
+      p_commission: parsedInput.commissionId,
+      p_sale_price: parsedInput.salePrice,
+      ...(parsedInput.unitCode ? { p_unit_code: parsedInput.unitCode } : {}),
+    });
+    if (error) throw rpcError(error, "Komisi gagal dihitung");
+    return { gross: data };
+  });
+
+export const approvePayoutAction = ownerClient
+  .inputSchema(payoutIdSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("approve_commission_payout", {
+      p_payout: parsedInput.payoutId,
+    });
+    if (error) throw rpcError(error, "Termin gagal disetujui");
+    return { approved: true };
+  });
+
+export const payPayoutAction = financeClient
+  .inputSchema(payPayoutSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("pay_commission_payout", {
+      p_payout: parsedInput.payoutId,
+      p_paid_on: parsedInput.paidOn,
+      p_transfer_ref: parsedInput.transferRef ?? "",
+      p_proof_path: parsedInput.proofPath,
+    });
+    if (error) throw rpcError(error, "Pembayaran gagal dicatat");
+    return { paid: true };
   });

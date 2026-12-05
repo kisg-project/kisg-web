@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Coins01Icon,
   DashboardSquare01Icon,
   Home04Icon,
   Image01Icon,
@@ -22,6 +23,7 @@ const AGENT: ShellConfig = {
 const ITEMS: PortalNavItem[] = [
   { href: "/agen", label: "Beranda", icon: DashboardSquare01Icon, home: true },
   { href: "/agen/konsumen", label: "Konsumen saya", icon: UserMultiple02Icon, home: false },
+  { href: "/agen/komisi", label: "Komisi saya", icon: Coins01Icon, home: false },
   { href: "/agen/unit", label: "Unit tersedia", icon: Home04Icon, home: false },
   { href: "/agen/materi", label: "Materi promosi", icon: Image01Icon, home: false },
   { href: "/agen/notifikasi", label: "Notifikasi", icon: Notification03Icon, home: false },
