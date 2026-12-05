@@ -45,7 +45,11 @@ export function DetailCard({
             className="group flex min-h-16 w-full items-center gap-3 rounded-xl border border-(--line-strong) bg-card px-3.5 py-3 text-left transition-colors hover:bg-(--band-soft) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-safe:active:scale-[0.99]"
           >
             <span className="sr-only">Lihat detail </span>
-            {leading ? <span className="shrink-0">{leading}</span> : null}
+            {leading ? (
+              <span aria-hidden="true" className="shrink-0">
+                {leading}
+              </span>
+            ) : null}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[0.8125rem] font-semibold">{title}</span>
               {meta ? (
