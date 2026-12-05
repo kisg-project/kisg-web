@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 99 butir selesai, 297 butir tersisa (25% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 101 butir selesai, 295 butir tersisa (26% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -24,7 +24,7 @@ Total: 99 butir selesai, 297 butir tersisa (25% selesai). Urutan kerja ada di [k
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 5       | 4    | 56%     |
 | 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 10      | 20   | 33%     |
-| 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 1       | 7    | 13%     |
+| 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 3       | 5    | 38%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
 | 20  | [Legal dan sertifikat](fitur/legal-sertifikat.md)                                       | 0       | 8    | 0%      |
@@ -251,8 +251,6 @@ Total: 99 butir selesai, 297 butir tersisa (25% selesai). Urutan kerja ada di [k
 ### 17. Agen dan broker
 
 - [ ] Portal agen terpisah dari portal karyawan: daftar unit tersedia, harga, materi promosi, siteplan
-- [ ] Daftarkan calon pembeli dengan perlindungan klaim: nomor HP yang sudah ada di CRM ditolak, masa klaim berlaku sekian hari
-- [ ] Pantau status konsumen yang didaftarkan (tanpa melihat data lead lain)
 - [ ] Skema komisi agen per proyek dan tipe, cair sesuai pembayaran konsumen, potong PPh
 - [ ] Riwayat dan bukti pembayaran komisi
 - [ ] Program referral konsumen lama: kode referral, hadiah setelah akad

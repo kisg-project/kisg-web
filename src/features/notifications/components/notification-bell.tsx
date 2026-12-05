@@ -4,11 +4,17 @@ import { Icon } from "@/components/shared/icon";
 import { unreadCount } from "../queries";
 import { unreadBadge } from "../utils";
 
-export async function NotificationBell({ userId }: { userId: string }) {
+export async function NotificationBell({
+  userId,
+  href = "/portal/notifikasi",
+}: {
+  userId: string;
+  href?: string;
+}) {
   const badge = unreadBadge(await unreadCount(userId));
   return (
     <Link
-      href="/portal/notifikasi"
+      href={href}
       className="hit-44 relative flex size-9 items-center justify-center rounded-lg border border-(--line-strong) bg-card transition-colors hover:bg-(--band-soft) motion-safe:active:scale-95"
     >
       <Icon icon={Notification03Icon} size={18} />

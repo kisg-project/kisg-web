@@ -1,8 +1,9 @@
 const PORTAL_PATH = /^\/portal(?=\/|$)/;
+const APP_PATH = /^\/(portal|agen)(?=\/|$)/;
 
 export function safePortalHref(href: string | null | undefined): string {
-  if (!href || !PORTAL_PATH.test(href) || href.includes("//") || href.includes("\\"))
-    return "/portal";
+  if (!href || !APP_PATH.test(href) || href.includes("//") || href.includes("\\"))
+    return href?.startsWith("/agen") ? "/agen" : "/portal";
   return href;
 }
 

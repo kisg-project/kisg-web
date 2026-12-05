@@ -20,15 +20,17 @@ Agen properti dan freelance ikut menjual dengan aturan jelas, tanpa rebutan kons
 ## Cakupan
 - [x] Pendaftaran agen (kantor agen atau perorangan) dengan data, rekening, NPWP, perjanjian kerja sama PDF, persetujuan owner
 - [ ] Portal agen terpisah dari portal karyawan: daftar unit tersedia, harga, materi promosi, siteplan
-- [ ] Daftarkan calon pembeli dengan perlindungan klaim: nomor HP yang sudah ada di CRM ditolak, masa klaim berlaku sekian hari
-- [ ] Pantau status konsumen yang didaftarkan (tanpa melihat data lead lain)
+- [x] Daftarkan calon pembeli dengan perlindungan klaim: nomor HP yang sudah ada di CRM ditolak, masa klaim berlaku sekian hari
+- [x] Pantau status konsumen yang didaftarkan (tanpa melihat data lead lain)
 - [ ] Skema komisi agen per proyek dan tipe, cair sesuai pembayaran konsumen, potong PPh
 - [ ] Riwayat dan bukti pembayaran komisi
 - [ ] Program referral konsumen lama: kode referral, hadiah setelah akad
 - [ ] Peringkat dan laporan per agen
 
 ## Data
-Sudah ada: `agent_settings`, `agents`, `agent_finance` (lihat `docs/data-model.md`). Rencana: `agent_claims`, `referral_codes`, `commissions` (bersama CRM).
+Sudah ada: `agent_settings`, `agents`, `agent_finance`, `agent_claims` (lihat `docs/data-model.md`). Rencana: `referral_codes`, `commissions` (bersama CRM).
+
+Aturan klaim: nomor HP yang sudah ada di CRM ditolak, maksimal 30 konsumen per agen per hari, klaim terkunci (closing) saat lead masuk tahap booking fee, batal saat lead batal, kedaluwarsa otomatis lewat `expire_agent_claims` (pg_cron tiap jam, pengingat ke agen 3 hari sebelum berakhir). Owner dan manajer marketing bisa memperpanjang (1 sampai 90 hari) atau membatalkan klaim dengan alasan. Siteplan di portal agen menyusul fitur siteplan interaktif di `produk-kavling.md`.
 
 ## Data dari owner
 - Daftar agen yang sudah bekerja sama, skema komisi agen, masa klaim konsumen.

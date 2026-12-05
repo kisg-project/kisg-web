@@ -1,3 +1,12 @@
 import "server-only";
 export { AGREEMENT_MAX_BYTES } from "./schemas";
-export { getAgentAdmin, getAgentSettings, requireAgentUser } from "./queries";
+export {
+  claimForLead,
+  getAgentAdmin,
+  getAgentSettings,
+  listAgentClaims,
+  listAvailableUnits,
+  listMyClaims,
+  listSellingProjects,
+  requireAgentUser,
+} from "./queries";

@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { loadAccountRoles } from "@/lib/auth/account-roles";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { AgentKind } from "./schemas";
+import type { Database } from "@/lib/supabase/database.types";
+import type { AgentKind, ClaimStatus } from "./schemas";
 
 export type AgentAccountStatus = "belum_diundang" | "menunggu_aktivasi" | "aktif" | "nonaktif";
 
@@ -206,4 +207,172 @@ export async function agreementPathFor(agentId: string): Promise<string | null> 
     .is("deleted_at", null)
     .maybeSingle();
   return data?.agreement_path ?? null;
+}
+
+export interface AgentClaim {
+  id: string;
+  leadId: string;
+  fullName: string;
+  phone: string;
+  projectName: string | null;
+  stage: Database["public"]["Enums"]["lead_stage"];
+  status: ClaimStatus;
+  expiresAt: string;
+  closedAt: string | null;
+  cancelReason: string | null;
+  marketingName: string | null;
+  createdAt: string;
+}
+
+export async function listMyClaims(): Promise<AgentClaim[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("my_agent_claims");
+  if (error) throw new Error(`Gagal memuat konsumen: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    leadId: row.lead_id,
+    fullName: row.full_name,
+    phone: row.phone,
+    projectName: row.project_name,
+    stage: row.stage,
+    status: row.status,
+    expiresAt: row.expires_at,
+    closedAt: row.closed_at,
+    cancelReason: row.cancel_reason,
+    marketingName: row.marketing_name,
+    createdAt: row.created_at,
+  }));
+}
+
+export interface AgentUnit {
+  id: string;
+  projectId: string;
+  projectName: string;
+  projectSlug: string;
+  code: string;
+  cluster: string | null;
+  typeName: string | null;
+  landArea: number | null;
+  buildingArea: number | null;
+  position: Database["public"]["Enums"]["unit_position"];
+  facing: string | null;
+  price: number | null;
+}
+
+export async function listAvailableUnits(projectId?: string): Promise<AgentUnit[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc(
+    "agent_available_units",
+    projectId ? { p_project: projectId } : {},
+  );
+  if (error) throw new Error(`Gagal memuat unit: ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    projectId: row.project_id,
+    projectName: row.project_name,
+    projectSlug: row.project_slug,
+    code: row.code,
+    cluster: row.cluster,
+    typeName: row.type_name,
+    landArea: row.land_area,
+    buildingArea: row.building_area,
+    position: row.position,
+    facing: row.facing,
+    price: row.price,
+  }));
+}
+
+export interface SellingProject {
+  id: string;
+  name: string;
+  slug: string;
+  city: string | null;
+}
+
+export async function listSellingProjects(): Promise<SellingProject[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("projects")
+    .select("id, name, slug, city")
+    .eq("status", "tersedia")
+    .eq("content_status", "terbit")
+    .is("deleted_at", null)
+    .order("sort_order");
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    city: row.city,
+  }));
+}
+
+export interface StaffClaim {
+  id: string;
+  status: ClaimStatus;
+  expiresAt: string;
+  closedAt: string | null;
+  cancelReason: string | null;
+  createdAt: string;
+  agentName: string;
+  agentCode: string;
+  officeName: string | null;
+  leadId: string;
+  leadName: string | null;
+  leadStage: Database["public"]["Enums"]["lead_stage"] | null;
+  marketingName: string | null;
+}
+
+export async function listAgentClaims(status?: ClaimStatus): Promise<StaffClaim[]> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from("agent_claims")
+    .select(
+      "id, status, expires_at, closed_at, cancel_reason, created_at, lead_id, agent:agents(name, code, office_name)",
+    )
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (status) query = query.eq("status", status);
+  const { data, error } = await query;
+  if (error) throw new Error(`Gagal memuat klaim agen: ${error.message}`);
+  const { data: leads } = await supabase.rpc("agent_lead_names", {
+    p_leads: data.map((row) => row.lead_id),
+  });
+  const byId = new Map((leads ?? []).map((lead) => [lead.id, lead]));
+  return data.map((row) => {
+    const lead = byId.get(row.lead_id);
+    return {
+      id: row.id,
+      status: row.status,
+      expiresAt: row.expires_at,
+      closedAt: row.closed_at,
+      cancelReason: row.cancel_reason,
+      createdAt: row.created_at,
+      agentName: row.agent.name,
+      agentCode: row.agent.code,
+      officeName: row.agent.office_name,
+      leadId: row.lead_id,
+      leadName: lead?.full_name ?? null,
+      leadStage: lead?.stage ?? null,
+      marketingName: lead?.marketing_name ?? null,
+    };
+  });
+}
+
+export async function claimForLead(leadId: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("agent_claims")
+    .select("status, expires_at, agent:agents(name, code, office_name)")
+    .eq("lead_id", leadId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    status: data.status,
+    expiresAt: data.expires_at,
+    agentName: data.agent.name,
+    agentCode: data.agent.code,
+    officeName: data.agent.office_name,
+  };
 }

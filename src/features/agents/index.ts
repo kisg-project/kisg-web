@@ -7,7 +7,21 @@ export {
   PortalSwitch,
 } from "./components/agent-admin";
 export { AgentActivationForm } from "./components/agent-activation-form";
-export { AGENT_KIND_LABEL, AGREEMENT_MAX_BYTES, type AgentKind } from "./schemas";
+export {
+  CancelClaimDialog,
+  ExtendClaimDialog,
+  RegisterClaimDialog,
+} from "./components/agent-claims";
+export {
+  AGENT_CLAIM_MANAGER_ROLES,
+  AGENT_CLAIM_VIEW_ROLES,
+  AGENT_KIND_LABEL,
+  AGREEMENT_MAX_BYTES,
+  CLAIM_STATUS_META,
+  CLAIM_STATUSES,
+  type AgentKind,
+  type ClaimStatus,
+} from "./schemas";
 export type {
   AgentAccountStatus,
   AgentAdmin,

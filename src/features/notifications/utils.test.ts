@@ -7,6 +7,11 @@ describe("safePortalHref", () => {
     expect(safePortalHref("/portal")).toBe("/portal");
   });
 
+  it("menerima halaman portal agen", () => {
+    expect(safePortalHref("/agen/konsumen")).toBe("/agen/konsumen");
+    expect(safePortalHref("/agen//contoh.test")).toBe("/agen");
+  });
+
   it("menolak tautan keluar portal", () => {
     expect(safePortalHref("https://contoh.test")).toBe("/portal");
     expect(safePortalHref("/portalx")).toBe("/portal");

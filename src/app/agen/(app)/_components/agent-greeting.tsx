@@ -1,4 +1,5 @@
 import { requireAgentUser } from "@/features/agents/server";
+import { NotificationBell } from "@/features/notifications";
 import { greetingFor, greetingName } from "@/lib/format/greeting";
 
 export async function AgentGreeting() {
@@ -16,4 +17,9 @@ export async function AgentGreeting() {
       </span>
     </p>
   );
+}
+
+export async function AgentBell() {
+  const user = await requireAgentUser();
+  return <NotificationBell userId={user.userId} href="/agen/notifikasi" />;
 }
