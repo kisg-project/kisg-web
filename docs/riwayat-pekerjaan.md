@@ -4,6 +4,15 @@ Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terba
 
 ## 5 Desember 2026
 
+- CRM: buku tamu show unit di tablet, tamu yang mengisi masuk CRM sebagai lead walk in dan dibagikan ke marketing yang bertugas, tautan per proyek di menu CRM (#89)
+- CRM: gabung lead duplikat dengan saran otomatis (email atau nama sama), aktivitas, janji temu, dan tugas pindah ke lead utama, riwayat penggabungan, alamat lead lama dialihkan (#88)
+- Referral konsumen lama: program bisa dinyalakan owner (bawaan mati), kode KIS per konsumen lama, tautan `?ref=` di website tertaut otomatis ke lead, hadiah setelah akad dengan persetujuan owner dan bukti transfer (#87)
+- CRM: papan kanban tahap lead, seret di desktop dan menu pindah tahap di HP (#86)
+- Komisi agen: skema per proyek dan tipe, termin booking dan akad, PPh otomatis, persetujuan owner, transfer dengan bukti, peringkat agen (#85)
+- PWA: kartu statistik bisa digeser ke samping di HP, efek hover tidak menempel setelah disentuh, jarak kartu maskot dirapikan, file tanpa BOM (#84)
+- Klaim konsumen agen: agen mendaftarkan calon pembeli (nomor yang sudah ada di CRM ditolak), klaim terlindungi 30 hari, terkunci saat booking, kedaluwarsa otomatis, halaman unit tersedia, materi promosi, dan notifikasi di portal agen (#83)
+- Portal agen di alamat terpisah (bawaan mati, dinyalakan owner): daftar agen perorangan atau kantor, rekening dan NPWP, perjanjian PDF di bucket privat, undangan email dan aktivasi, nonaktifkan agen (#82)
+- Stok unit: hold dengan batas waktu dan pelepasan otomatis, posisi hook dan kelebihan tanah, aturan hold diatur owner (#81)
 - Persetujuan dengan verifikasi wajah selain sidik jari, cap mencatat metode wajah, semua akun termasuk owner bisa mendaftarkan wajah dari Akun saya (#79)
 - CRM: jadwal survei dan janji temu dengan pengingat dan hasil, tugas follow-up dengan tenggat, agenda 7 hari di halaman CRM (#74)
 - Perbaikan unggah foto Daftar wajah di alamat company.kisgroup.co.id (#78)
