@@ -7,6 +7,8 @@ import { CRM_MANAGER_ROLES, LEAD_SOURCE_LABEL } from "@/config/crm";
 import { CLAIM_STATUS_META } from "@/features/agents";
 import { claimForLead } from "@/features/agents/server";
 import { requirePortalUser } from "@/features/auth";
+import { AttachCodeDialog, REFERRAL_MANAGER_ROLES, REWARD_STATUS_META } from "@/features/referrals";
+import { getReferralSettings, referralForLead } from "@/features/referrals/server";
 import {
   ActivityDialog,
   LeadAgenda,
@@ -37,11 +39,20 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
   const manager = user.roles.some((role) =>
     (CRM_MANAGER_ROLES as readonly string[]).includes(role),
   );
-  const [marketing, templates, claim] = await Promise.all([
+  const [marketing, templates, claim, referral, referralSettings] = await Promise.all([
     manager ? listAssignableMarketing() : Promise.resolve([]),
     listWaTemplates(),
     lead.source === "agen" ? claimForLead(lead.id) : Promise.resolve(null),
+    referralForLead(lead.id),
+    getReferralSettings(),
   ]);
+  const canAttachReferral =
+    referralSettings.enabled &&
+    !referral &&
+    lead.source !== "agen" &&
+    lead.stage !== "akad" &&
+    lead.stage !== "batal" &&
+    user.roles.some((role) => (REFERRAL_MANAGER_ROLES as readonly string[]).includes(role));
   const lostReason = lostReasonText(lead.lostReasonCode, lead.lostReason);
   const contact =
     "hit-44 flex h-9 items-center gap-1.5 rounded-full border border-(--line-strong) bg-card px-3 text-xs font-medium transition-colors hover:bg-(--band-soft) motion-safe:active:scale-95";
@@ -63,6 +74,14 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
             `${claim.agentName} (${claim.agentCode}), ${CLAIM_STATUS_META[claim.status].label}${
               claim.status === "aktif" ? ` sampai ${formatDateTimeWIB(claim.expiresAt)}` : ""
             }`,
+          ],
+        ] satisfies [string, string][])
+      : []),
+    ...(referral
+      ? ([
+          [
+            "Referral",
+            `${referral.code} dari ${referral.holderName}, hadiah ${REWARD_STATUS_META[referral.status].label.toLowerCase()}`,
           ],
         ] satisfies [string, string][])
       : []),
@@ -145,6 +164,7 @@ export default async function LeadPage({ params }: PageProps<"/portal/crm/[id]">
           <div className="flex flex-wrap gap-2 border-t border-(--line-strong) pt-3">
             <StageDialog leadId={lead.id} stage={lead.stage} />
             <LeadLabelsDialog leadId={lead.id} temperature={lead.temperature} tags={lead.tags} />
+            {canAttachReferral ? <AttachCodeDialog leadId={lead.id} /> : null}
             {manager ? (
               <ReassignDialog
                 leadId={lead.id}

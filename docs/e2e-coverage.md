@@ -355,3 +355,11 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Owner menambah skema komisi per proyek (validasi persen) dan mengubah tarif PPh (validasi 50%) | `owner/agen.spec.ts` | PWA | Ditulis |
 | Keuangan menetapkan harga jual, owner menyetujui termin booking, keuangan mencatat transfer dengan bukti PDF, agen melihat komisi dan bukti, axe dan responsif | `owner/agen.spec.ts` | PWA | Ditulis |
 | Database komisi: komisi otomatis saat closing, skema dipilih otomatis, perhitungan termin dan PPh, hanya owner menyetujui, bukti di folder agen, notifikasi transfer, termin akad siap saat akad, batal membatalkan termin yang belum dibayar | `supabase/tests/database/28_agent_commissions.test.sql` | PWA | Ditulis |
+### Referral konsumen (`e2e/crm/referral.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Program nonaktif tersembunyi dari marketing, owner mengaktifkan dengan validasi nominal, marketing membuat kode (validasi, tersimpan di database), axe dan responsif | `crm/referral.spec.ts` | PWA | Ditulis |
+| Lead dari tautan `?ref=` di form website tertaut ke kode, akad membuat hadiah siap, owner menyetujui, keuangan mentransfer dengan bukti PDF | `crm/referral.spec.ts` | PWA | Ditulis |
+| Owner menautkan kode referral ke lead walk in dari detail lead (validasi format) | `crm/referral.spec.ts` | PWA | Ditulis |
+| Database referral: kode hanya saat program aktif, satu kode per nomor, marketing tidak melihat hadiah dan tidak bisa menautkan manual, tautan dari form, kode ganda dan kode salah diabaikan, akad memberi tahu owner, hanya owner menyetujui, bukti wajib | `supabase/tests/database/29_referrals.test.sql` | PWA | Ditulis |

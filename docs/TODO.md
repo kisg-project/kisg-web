@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 104 butir selesai, 292 butir tersisa (26% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 105 butir selesai, 291 butir tersisa (27% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -24,7 +24,7 @@ Total: 104 butir selesai, 292 butir tersisa (26% selesai). Urutan kerja ada di [
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 5       | 4    | 56%     |
 | 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 10      | 20   | 33%     |
-| 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 6       | 2    | 75%     |
+| 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 7       | 1    | 88%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
 | 20  | [Legal dan sertifikat](fitur/legal-sertifikat.md)                                       | 0       | 8    | 0%      |
@@ -251,7 +251,6 @@ Total: 104 butir selesai, 292 butir tersisa (26% selesai). Urutan kerja ada di [
 ### 17. Agen dan broker
 
 - [ ] Portal agen terpisah dari portal karyawan: daftar unit tersedia, harga, materi promosi, siteplan
-- [ ] Program referral konsumen lama: kode referral, hadiah setelah akad
 
 ### 18. Marketing dan KPI
 
@@ -452,6 +451,7 @@ Total: 104 butir selesai, 292 butir tersisa (26% selesai). Urutan kerja ada di [
 - Daftar agen yang sudah bekerja sama, skema komisi agen, masa klaim konsumen.
 
 Aturan komisi: skema per proyek dan tipe (persen dari harga jual atau nominal per unit), dibagi termin booking dan termin akad. Komisi dibuat otomatis saat klaim closing. Keuangan menetapkan harga jual, sistem menghitung termin dan PPh (tarif perorangan atau kantor agen, dengan atau tanpa NPWP, diatur owner; bawaan 2,5%, 3%, 2%, 4%, perlu dicek konsultan pajak). Termin booking langsung siap, termin akad siap saat lead mencapai akad. Owner menyetujui, keuangan mencatat transfer dengan bukti di bucket privat, agen menerima notifikasi dan bisa melihat buktinya. Konsumen batal: termin yang belum dibayar ikut batal. Saat modul jadwal pembayaran konsumen dibangun, termin dihubungkan ke pembayaran nyata. Ekspor PDF dan Excel laporan agen menunggu persetujuan library ekspor (Fase 8).
+Aturan referral (keputusan teknis, menunggu nominal hadiah dari owner): program bawaan mati, owner menyalakan dan menentukan hadiah per pembeli yang akad. Marketing membuat kode untuk konsumen lama (satu nomor HP satu kode aktif, format KIS + 5 karakter) dan membagikan tautan `kisgroup.co.id/?ref=KODE`. Lead baru dari website yang membawa kode itu tertaut otomatis. Owner atau manajer marketing bisa menautkan kode manual dari detail lead (walk in). Lead agen, lead yang sudah akad atau batal, dan pemilik kode sendiri tidak bisa memakai kode. Hadiah siap saat lead akad, disetujui owner, dibayar keuangan dengan bukti di bucket privat `referral-proofs`, batal kalau lead batal.
 
 ### Marketing dan KPI
 
