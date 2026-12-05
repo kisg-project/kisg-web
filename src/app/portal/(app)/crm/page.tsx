@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   Coins01Icon,
   Notebook01Icon,
+  GiftIcon,
   Home04Icon,
   MessageEdit01Icon,
   UserStar01Icon,
@@ -15,6 +16,8 @@ import { PORTAL_AREAS, ROLE_HOME } from "@/config/portal";
 import { AGENT_CLAIM_VIEW_ROLES } from "@/features/agents";
 import { getAgentSettings } from "@/features/agents/server";
 import { requirePortalUser } from "@/features/auth";
+import { REFERRAL_VIEW_ROLES } from "@/features/referrals";
+import { getReferralSettings } from "@/features/referrals/server";
 import {
   AddLeadDialog,
   AgendaList,
@@ -50,6 +53,10 @@ export default async function CrmPage() {
     (CRM_MANAGER_ROLES as readonly string[]).includes(role),
   );
   const canSetSla = user.roles.includes("owner") || user.roles.includes("admin");
+  const referral = await getReferralSettings();
+  const seesReferral =
+    user.roles.some((role) => (REFERRAL_VIEW_ROLES as readonly string[]).includes(role)) &&
+    (referral.enabled || user.roles.includes("owner"));
   const seesAgentClaims =
     user.roles.some((role) => (AGENT_CLAIM_VIEW_ROLES as readonly string[]).includes(role)) &&
     (await getAgentSettings()).enabled;
@@ -99,6 +106,15 @@ export default async function CrmPage() {
         >
           <Icon icon={Coins01Icon} size={18} />
           Komisi agen
+        </Link>
+      ) : null}
+      {seesReferral ? (
+        <Link
+          href="/portal/crm/referral"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        >
+          <Icon icon={GiftIcon} size={18} />
+          Referral
         </Link>
       ) : null}
       {manager ? (

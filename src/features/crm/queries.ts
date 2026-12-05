@@ -361,3 +361,66 @@ export async function listWaTemplates(): Promise<WaTemplate[]> {
     sortOrder: row.sort_order,
   }));
 }
+
+export interface DuplicateLead {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  stage: LeadSummary["stage"];
+  reason: "email" | "nama";
+  createdAt: string;
+}
+
+export async function listDuplicates(leadId: string): Promise<DuplicateLead[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("lead_duplicates", { p_lead: leadId });
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    fullName: row.full_name,
+    phone: row.phone,
+    email: row.email,
+    stage: row.stage,
+    reason: row.reason === "email" ? "email" : "nama",
+    createdAt: row.created_at,
+  }));
+}
+
+export interface LeadMerge {
+  id: string;
+  fullName: string;
+  phone: string;
+  mergedByName: string | null;
+  createdAt: string;
+}
+
+export async function listMerges(leadId: string): Promise<LeadMerge[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("lead_merges")
+    .select("id, snapshot, created_at, merged_by")
+    .eq("primary_id", leadId)
+    .order("created_at", { ascending: false });
+  const rows = data ?? [];
+  const names = await namesOf(rows.map((row) => row.merged_by));
+  return rows.map((row) => {
+    const snapshot = row.snapshot as { full_name?: string; phone?: string } | null;
+    return {
+      id: row.id,
+      fullName: snapshot?.full_name ?? "Lead",
+      phone: snapshot?.phone ?? "",
+      mergedByName: row.merged_by ? (names.get(row.merged_by) ?? null) : null,
+      createdAt: row.created_at,
+    };
+  });
+}
+
+export async function mergedTarget(leadId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("leads")
+    .select("merged_into_id")
+    .eq("id", leadId)
+    .maybeSingle();
+  return data?.merged_into_id ?? null;
+}

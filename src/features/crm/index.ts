@@ -8,6 +8,7 @@ export {
 } from "./components/lead-dialogs";
 export { LeadTimeline } from "./components/lead-timeline";
 export { CopyLinkButtons } from "./components/copy-link";
+export { MergeLeadDialog, type MergeCandidate } from "./components/lead-merge";
 export { LeadAgenda } from "./components/lead-agenda";
 export { AgendaList } from "./components/agenda-list";
 export {

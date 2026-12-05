@@ -18,6 +18,7 @@ export const trackingSchema = z
     fbclid: z.string().max(500).optional(),
     referrer: z.string().max(500).optional(),
     landingPath: z.string().max(300).optional(),
+    referralCode: z.string().max(20).optional(),
   })
   .optional();
 

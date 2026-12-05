@@ -114,6 +114,12 @@ export const submitLeadAction = actionClient
     const { data: rows, error } = await admin.rpc("upsert_lead", args);
     const lead = rows?.[0];
     if (error || !lead) throw new Error(`Lead gagal disimpan: ${error?.message ?? "tanpa data"}`);
+    if (lead.is_new && input.tracking?.referralCode) {
+      await admin.rpc("attach_referral_from_form", {
+        p_lead: lead.lead_id,
+        p_code: input.tracking.referralCode,
+      });
+    }
     if (lead.is_new) await notifyLeadEntry(lead.lead_id);
 
     const tracking = input.tracking;

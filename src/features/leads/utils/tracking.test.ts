@@ -22,6 +22,20 @@ describe("trackingFromUrl", () => {
   });
 });
 
+describe("kode referral", () => {
+  it("mengambil kode referral yang valid dari tautan", () => {
+    const url = new URL("https://kisgroup.co.id/?ref=kis7q2ma");
+    expect(trackingFromUrl(url, "")).toEqual({ landingPath: "/", referralCode: "KIS7Q2MA" });
+    expect(trackingFromUrl(new URL("https://kisgroup.co.id/?ref=bukan"), "")).toEqual({
+      landingPath: "/",
+    });
+  });
+
+  it("kunjungan dari tautan referral menimpa jejak lama", () => {
+    expect(shouldReplace({ referralCode: "KIS7Q2MA" }, { utmSource: "facebook" })).toBe(true);
+  });
+});
+
 describe("shouldReplace", () => {
   it("jejak pertama selalu disimpan", () => {
     expect(shouldReplace({ landingPath: "/" }, null)).toBe(true);
