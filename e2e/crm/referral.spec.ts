@@ -170,12 +170,12 @@ test.describe("Referral konsumen", () => {
     await owner.goto(`/portal/crm/${lead?.id ?? ""}`);
     await owner.getByRole("button", { name: "Kode referral" }).click();
     const dialog = owner.getByRole("dialog", { name: "Tautkan kode referral" });
-    await dialog.getByLabel("Kode referral").fill("salah");
+    await dialog.getByLabel("Kode referral", { exact: true }).fill("salah");
     await dialog.getByRole("button", { name: "Tautkan kode" }).click();
     await expect(
       dialog.getByText("Kode referral berbentuk KIS diikuti 5 huruf atau angka."),
     ).toBeVisible();
-    await dialog.getByLabel("Kode referral").fill(code.toLowerCase());
+    await dialog.getByLabel("Kode referral", { exact: true }).fill(code.toLowerCase());
     await dialog.getByRole("button", { name: "Tautkan kode" }).click();
     await expect(owner.getByText("Kode referral ditautkan.")).toBeVisible();
     await expect(owner.getByText(`${code} dari Bu Rina Lama`)).toBeVisible();
