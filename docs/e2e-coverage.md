@@ -352,3 +352,9 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Agen mendaftarkan konsumen (validasi, lead sumber agen dan klaim 30 hari di database), nomor yang sudah ada di CRM ditolak, halaman unit, materi, dan notifikasi lolos axe | `owner/agen.spec.ts` | PWA | Ditulis |
 | Manajer membuka klaim agen dari CRM, memperpanjang (validasi 90 hari) dan membatalkan dengan alasan, booking mengunci klaim dan memberi tahu agen lewat lonceng | `owner/agen.spec.ts` | PWA | Ditulis |
 | Database klaim: nomor CRM ditolak, persetujuan wajib, agen lain tidak melihat dan tidak bisa mengklaim ulang, karyawan tidak bisa mendaftarkan, hanya manajer yang memperpanjang, booking mengunci dan memberi notifikasi, kedaluwarsa otomatis hanya oleh sistem | `supabase/tests/database/27_agent_claims.test.sql` | PWA | Ditulis |
+
+### Papan tahap lead (`e2e/crm/kanban.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Marketing membuka tampilan papan, memindahkan lead lewat menu tahap dan lewat seret, riwayat perubahan tahap tercatat, axe dan responsif | `crm/kanban.spec.ts` | PWA | Ditulis |
