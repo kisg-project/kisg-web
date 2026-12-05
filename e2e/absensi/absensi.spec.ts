@@ -471,10 +471,7 @@ test.describe("Pengenal wajah", () => {
     if (error) throw new Error(`Gagal menyalakan pencocokan wajah: ${error.message}`);
   });
 
-  test("karyawan baru wajib daftar wajah dengan persetujuan sebelum absen", async ({
-    page,
-    context,
-  }) => {
+  test("absen pertama karyawan baru sekaligus mendaftarkan wajah", async ({ page, context }) => {
     const user = await createPortalUser({ role: "marketing", prefix: "daftar-wajah", face: false });
     const point = randomPoint();
     await createWorkLocation(point);
@@ -482,24 +479,18 @@ test.describe("Pengenal wajah", () => {
     await standAt(context, point);
     await loginEmployee(page, user);
 
-    await page.goto("/portal");
-    await expect(page.getByText("Daftarkan wajah dulu", { exact: true })).toBeVisible();
     await page.goto("/portal/absensi");
-    await page.getByRole("link", { name: "Daftarkan wajah dulu" }).click();
-    await expect(page).toHaveURL(/\/portal\/absensi\/wajah\?next=/);
+    await expect(page.getByText(/Daftarkan wajah/)).toHaveCount(0);
     await page.goto("/portal/absensi/masuk");
-    await expect(page).toHaveURL(/\/portal\/absensi\/wajah\?next=/);
-    await expect(page.getByRole("heading", { level: 1, name: "Daftar wajah" })).toBeVisible();
-    const open = page.getByRole("button", { name: "Buka kamera" });
-    await expect(open).toBeDisabled();
+    await expect(page).toHaveURL("/portal/absensi/masuk");
     await expectNoA11yViolations(page);
     await expectResponsive(page);
-    await page.getByLabel(/Saya setuju foto wajah saya dipakai/).check();
-    await open.click();
-    const camera = page.getByRole("dialog", { name: "Kamera daftar wajah" });
-    await camera.getByRole("button", { name: "Ambil foto (mode uji)" }).click();
-    await expect(page.getByText("Wajah terdaftar", { exact: true })).toBeVisible();
-    await expect(page).toHaveURL("/portal/absensi/masuk");
+    await expect(page.getByText(/Lokasi ditemukan/)).toBeVisible();
+    await takeSelfie(page);
+    await page.getByRole("button", { name: "Kirim clock in" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: /Clock in tercatat pukul/ }),
+    ).toBeVisible();
 
     const [{ data: template }, { data: checks }] = await Promise.all([
       adminClient()
@@ -510,18 +501,11 @@ test.describe("Pengenal wajah", () => {
       adminClient().from("face_checks").select("purpose, matched").eq("user_id", user.id),
     ]);
     expect(template?.model).toBe("sface-2021dec-int8");
-    expect(template?.photo_path).toMatch(new RegExp(`^${user.id}/wajah/daftar-`));
+    expect(template?.photo_path).toMatch(new RegExp(`^${user.id}/`));
     expect(template?.template).toMatch(/^v1\./);
     expect(checks).toContainEqual({ purpose: "daftar", matched: true });
-
-    await expect(page.getByText(/Lokasi ditemukan/)).toBeVisible();
-    await takeSelfie(page);
-    await page.getByRole("button", { name: "Kirim clock in" }).click();
-    await expect(
-      page.getByRole("status").filter({ hasText: /Clock in tercatat pukul/ }),
-    ).toBeVisible();
+    expect(checks).toContainEqual({ purpose: "absen", matched: true });
   });
-
   test("wajah yang sudah terdaftar di akun lain ditolak", async ({ page, context }) => {
     const owner = await createPortalUser({ role: "marketing", prefix: "wajah-asli" });
     const user = await createPortalUser({ role: "marketing", prefix: "wajah-titip", face: false });

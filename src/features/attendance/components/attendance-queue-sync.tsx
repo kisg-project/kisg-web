@@ -39,10 +39,6 @@ export function AttendanceQueueSync() {
             toast.warning(`${label} ditolak: wajah tidak cocok`, {
               description: "Buka Absensi untuk mengambil ulang foto atau mengajukan ke atasan.",
             });
-          } else if (outcome.kind === "perlu_daftar_wajah") {
-            toast.warning("Daftarkan wajah dulu", {
-              description: "Buka Absensi untuk mendaftarkan wajah, lalu absen lagi.",
-            });
           } else {
             toast.error(outcome.message);
           }

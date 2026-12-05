@@ -621,12 +621,26 @@ describe("keputusan persetujuan absensi", () => {
 });
 
 describe("pengenal wajah", () => {
-  it("tanpa wajah terdaftar, absen tidak dikirim ke database", async () => {
+  it("absen pertama tanpa wajah terdaftar langsung mendaftarkan wajah lalu absen", async () => {
     state.faceRequired = true;
-    face.verifyFace.mockResolvedValue({ kind: "perlu_daftar" });
-    const result = await clockAction(clockInput);
-    expect(result.data).toEqual({ status: "perlu_daftar_wajah" });
-    expect(face.verifyFace).toHaveBeenCalledWith(USER, PHOTO);
+    face.verifyFace
+      .mockResolvedValueOnce({ kind: "perlu_daftar" })
+      .mockResolvedValueOnce({ kind: "cocok", score: 1 });
+    face.enrollFace.mockResolvedValueOnce({ kind: "ok" });
+    await clockAction(clockInput);
+    expect(face.enrollFace).toHaveBeenCalledWith(USER, PHOTO);
+    expect(face.verifyFace).toHaveBeenCalledTimes(2);
+    expect(rpcCalls.length).toBeGreaterThan(0);
+  });
+
+  it("absen pertama dengan wajah milik akun lain ditolak tanpa absen", async () => {
+    state.faceRequired = true;
+    face.verifyFace.mockResolvedValueOnce({ kind: "perlu_daftar" });
+    face.enrollFace.mockResolvedValueOnce({ kind: "wajah_terdaftar" });
+    expect((await clockAction(clockInput)).data).toEqual({
+      status: "wajah_tidak_cocok",
+      reason: "wajah_terdaftar",
+    });
     expect(rpcCalls).toHaveLength(0);
   });
 

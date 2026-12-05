@@ -105,13 +105,11 @@ export function ClockFlow({
   kind,
   homeHref,
   nextHref,
-  enrollHref,
   serverNow,
 }: {
   kind: AttendanceKind;
   homeHref: string;
   nextHref: string;
-  enrollHref: string;
   serverNow: number;
 }) {
   const geo = useGeolocation();
@@ -242,7 +240,6 @@ export function ClockFlow({
 
   const outside = phase.kind === "di_luar_radius" ? phase : null;
   const face = phase.kind === "wajah_tidak_cocok" ? phase : null;
-  const needsEnroll = phase.kind === "perlu_daftar_wajah";
   const busy = phase.kind === "mengirim";
 
   return (
@@ -409,7 +406,9 @@ export function ClockFlow({
               ? "Wajah di foto tidak cocok dengan wajah terdaftar."
               : face.reason === "banyak_wajah"
                 ? "Terlihat lebih dari satu wajah."
-                : "Wajah tidak terlihat jelas."}{" "}
+                : face.reason === "wajah_terdaftar"
+                  ? "Wajah ini sudah terdaftar di akun lain. Hubungi owner."
+                  : "Wajah tidak terlihat jelas."}{" "}
             Ambil ulang menghadap kamera di tempat terang, atau ajukan ke atasan.
           </p>
           <Button
@@ -466,30 +465,13 @@ export function ClockFlow({
         </section>
       ) : null}
 
-      {needsEnroll ? (
-        <section
-          aria-labelledby="perlu-daftar-wajah"
-          className="grid gap-3 rounded-3xl border border-info-300 bg-info-50 p-4 sm:p-5 dark:bg-info-950"
-        >
-          <h2 id="perlu-daftar-wajah" className="font-bold">
-            Daftarkan wajah dulu
-          </h2>
-          <p className="text-sm">
-            Sekali saja, sekitar satu menit. Setelah itu absen seperti biasa.
-          </p>
-          <Button asChild>
-            <Link href={enrollHref}>Daftarkan wajah</Link>
-          </Button>
-        </section>
-      ) : null}
-
       {phase.kind === "ditolak" ? (
         <p role="alert" className="text-sm text-destructive">
           {phase.message}
         </p>
       ) : null}
 
-      {outside || waiting || face || needsEnroll ? null : (
+      {outside || waiting || face ? null : (
         <Button
           type="button"
           size="lg"
