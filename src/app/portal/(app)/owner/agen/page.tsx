@@ -16,12 +16,21 @@ import {
   ClaimSettingsDialog,
   InviteAgentButton,
   PortalSwitch,
+  PphSettingsDialog,
+  SchemeActiveButton,
+  SchemeDialog,
+  COMMISSION_BASIS_LABEL,
   type AgentAccountStatus,
 } from "@/features/agents";
-import { getAgentAdmin } from "@/features/agents/server";
+import {
+  getAgentAdmin,
+  getPphSettings,
+  listCommissionSchemes,
+  listSchemeTargets,
+} from "@/features/agents/server";
 import { todayWib } from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
-import { formatDateWIB, formatPhoneDisplay } from "@/lib/format";
+import { formatDateWIB, formatPhoneDisplay, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Agen dan broker" };
@@ -40,7 +49,12 @@ function maskAccount(value: string | null): string {
 export default async function AgentAdminPage() {
   await requirePortalUser(["owner"]);
   const today = todayWib();
-  const { settings, agents, summary } = await getAgentAdmin(today);
+  const [{ settings, agents, summary }, schemes, targets, pph] = await Promise.all([
+    getAgentAdmin(today),
+    listCommissionSchemes(),
+    listSchemeTargets(),
+    getPphSettings(),
+  ]);
   return (
     <div className="tone-gold grid grid-cols-[minmax(0,1fr)] gap-4">
       <PageHeader
@@ -48,7 +62,6 @@ export default async function AgentAdminPage() {
         description="Agen mitra, perjanjian, dan akses portal agen."
         actions={<AgentDialog />}
       />
-
       <section
         aria-labelledby="status-portal-agen"
         className="flex flex-col gap-3 rounded-xl border border-(--line-strong) bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -65,10 +78,10 @@ export default async function AgentAdminPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <ClaimSettingsDialog settings={settings} />
+          <PphSettingsDialog rates={pph} />
           <PortalSwitch settings={settings} />
         </div>
       </section>
-
       <section aria-labelledby="ringkasan-agen" className="grid gap-3">
         <h2 id="ringkasan-agen" className="sr-only">
           Ringkasan agen
@@ -100,7 +113,6 @@ export default async function AgentAdminPage() {
           />
         </StatStrip>
       </section>
-
       {agents.length === 0 ? (
         <EmptyState
           title="Belum ada agen"
@@ -179,6 +191,71 @@ export default async function AgentAdminPage() {
           })}
         </ul>
       )}
+      <section aria-labelledby="skema-komisi" className="grid gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="skema-komisi" className="text-sm font-semibold">
+            Skema komisi
+          </h2>
+          <SchemeDialog projects={targets.projects} types={targets.types} />
+        </div>
+        {schemes.length === 0 ? (
+          <EmptyState
+            title="Belum ada skema komisi"
+            description="Atur komisi per proyek atau tipe sebelum agen closing."
+          />
+        ) : (
+          <ul aria-label="Daftar skema komisi" className="grid gap-3 lg:grid-cols-2">
+            {schemes.map((scheme) => {
+              const label = `${scheme.projectName ?? "semua proyek"}${
+                scheme.unitTypeName ? `, tipe ${scheme.unitTypeName}` : ""
+              }`;
+              return (
+                <li
+                  key={scheme.id}
+                  aria-label={`Skema ${label}`}
+                  className={cn(
+                    "grid gap-2 rounded-xl border border-(--line-strong) bg-card p-3.5",
+                    !scheme.isActive && "opacity-70",
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold first-letter:uppercase">{label}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {COMMISSION_BASIS_LABEL[scheme.basis]}:{" "}
+                        {scheme.basis === "persen"
+                          ? `${String(scheme.rate ?? 0).replace(".", ",")}%`
+                          : formatRupiah(scheme.amount ?? 0)}
+                        . Booking {scheme.bookingShare}%, akad {100 - scheme.bookingShare}%.
+                      </p>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                        scheme.isActive
+                          ? "bg-success-100 text-success-800"
+                          : "bg-neutral-100 text-neutral-700",
+                      )}
+                    >
+                      {scheme.isActive ? "Aktif" : "Nonaktif"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <SchemeActiveButton scheme={scheme} label={label} />
+                    {scheme.isActive ? (
+                      <SchemeDialog
+                        scheme={scheme}
+                        projects={targets.projects}
+                        types={targets.types}
+                      />
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>{" "}
     </div>
   );
 }

@@ -138,7 +138,7 @@ test.describe("Portal agen", () => {
       new RegExp(`^${agent?.id ?? ""}/perjanjian-.+\\.pdf$`),
     );
 
-    await card.getByRole("button", { name: `Undang ${name}` }).click();
+    await card.getByRole("button", { name: `Undang akun ${name}` }).click();
     await expect(owner.getByText(`Undangan terkirim ke ${email}.`)).toBeVisible();
     await expect(card.getByText("Menunggu aktivasi")).toBeVisible();
     const { data: linked } = await adminClient()
@@ -461,5 +461,157 @@ test.describe("Klaim konsumen agen", () => {
     await expect(agentPage.getByText(`Klaim Booking ${tag} sudah booking`)).toBeVisible();
     await agentPage.context().close();
     await managerContext.close();
+  });
+});
+
+async function seedProject(label: string) {
+  const slug = `uji-komisi-${String(randomInt(10_000, 99_999))}`;
+  const { data, error } = await adminClient()
+    .from("projects")
+    .insert({ slug, name: `${label} ${slug.slice(-5)}`, status: "tersedia" })
+    .select("id, name")
+    .single();
+  if (error) throw new Error(`Gagal membuat proyek: ${error.message}`);
+  return data;
+}
+
+test.describe("Komisi agen", () => {
+  test("owner mengatur skema komisi dan tarif PPh", async ({ browser }) => {
+    await setPortal(true);
+    const project = await seedProject("Proyek Skema");
+    const ownerContext = await browser.newContext({ storageState: storageStateFor("owner") });
+    const owner = await ownerContext.newPage();
+    await owner.goto("/portal/owner/agen");
+    await owner.getByRole("button", { name: "Tambah skema" }).click();
+    const dialog = owner.getByRole("dialog", { name: "Tambah skema komisi" });
+    await dialog.getByRole("combobox", { name: "Proyek" }).click();
+    await owner.getByRole("option", { name: project.name }).click();
+    await dialog.getByRole("button", { name: "Simpan skema" }).click();
+    await expect(dialog.getByText("Isi persen komisi, 0,01 sampai 20.")).toBeVisible();
+    await dialog.getByLabel("Komisi (%)").fill("2.5");
+    await dialog.getByLabel("Termin booking (%)").fill("40");
+    await dialog.getByRole("button", { name: "Simpan skema" }).click();
+    await expect(owner.getByText("Skema komisi ditambahkan.")).toBeVisible();
+    const { data: scheme } = await adminClient()
+      .from("agent_commission_schemes")
+      .select("basis, rate, booking_share, is_active")
+      .eq("project_id", project.id)
+      .single();
+    expect(scheme).toEqual({ basis: "persen", rate: 2.5, booking_share: 40, is_active: true });
+    await expectNoA11yViolations(owner);
+
+    await owner.getByRole("button", { name: "Tarif PPh" }).click();
+    const pph = owner.getByRole("dialog", { name: "Tarif PPh komisi" });
+    await pph.getByLabel("Perorangan tanpa NPWP (%)").fill("60");
+    await pph.getByRole("button", { name: "Simpan tarif" }).click();
+    await expect(pph.getByText("Tarif maksimal 50%.")).toBeVisible();
+    await pph.getByLabel("Perorangan tanpa NPWP (%)").fill("3");
+    await pph.getByRole("button", { name: "Simpan tarif" }).click();
+    await expect(owner.getByText("Tarif PPh tersimpan.")).toBeVisible();
+    await ownerContext.close();
+  });
+
+  test("keuangan menghitung, owner menyetujui, keuangan mentransfer, agen melihat buktinya", async ({
+    browser,
+  }) => {
+    await setPortal(true);
+    const project = await seedProject("Proyek Komisi");
+    await adminClient()
+      .from("agent_commission_schemes")
+      .insert({ project_id: project.id, basis: "persen", rate: 2, booking_share: 50 });
+    const { user, agentId } = await createAgent();
+    await adminClient()
+      .from("agent_finance")
+      .upsert({ agent_id: agentId, npwp: "012345678901000" });
+    const name = `Konsumen Komisi ${String(randomInt(100, 999))}`;
+    const { data: lead } = await adminClient()
+      .from("leads")
+      .insert({
+        full_name: name,
+        phone: `+62813${String(randomInt(10_000_000, 99_999_999))}`,
+        source_kind: "agen",
+        agent_id: agentId,
+        project_id: project.id,
+      })
+      .select("id")
+      .single();
+    await adminClient()
+      .from("agent_claims")
+      .insert({
+        agent_id: agentId,
+        lead_id: lead?.id ?? "",
+        expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+      });
+    await adminClient()
+      .from("leads")
+      .update({ stage: "booking_fee" })
+      .eq("id", lead?.id ?? "");
+
+    const financeContext = await browser.newContext({ storageState: storageStateFor("finance") });
+    const finance = await financeContext.newPage();
+    await finance.goto("/portal/crm/komisi-agen");
+    await expect(finance.getByRole("heading", { level: 1, name: "Komisi agen" })).toBeVisible();
+    await expectNoA11yViolations(finance);
+    await expectResponsive(finance);
+    const card = finance.getByRole("listitem", { name: `Komisi ${name}` });
+    await expect(card.getByText("Perlu harga jual")).toBeVisible();
+    await card.getByRole("button", { name: `Tetapkan harga jual ${name}` }).click();
+    const price = finance.getByRole("dialog", { name: `Harga jual ${name}` });
+    await price.getByLabel("Harga jual (Rp)").fill("500000000");
+    await price.getByLabel("Kode unit (opsional)").fill("B-12");
+    await price.getByRole("button", { name: "Hitung komisi" }).click();
+    await expect(finance.getByText("Komisi dihitung.")).toBeVisible();
+    const booking = card.getByRole("listitem", { name: `Termin booking ${name}` });
+    await expect(booking.getByText("Perlu persetujuan")).toBeVisible();
+    await expect(booking.getByText("Rp 4.875.000")).toBeVisible();
+
+    const ownerContext = await browser.newContext({ storageState: storageStateFor("owner") });
+    const owner = await ownerContext.newPage();
+    await owner.goto("/portal/crm/komisi-agen");
+    await owner
+      .getByRole("listitem", { name: `Termin booking ${name}` })
+      .getByRole("button", { name: `Setujui termin booking ${name}` })
+      .click();
+    await owner
+      .getByRole("dialog", { name: `Setujui termin booking ${name}?` })
+      .getByRole("button", { name: "Ya, setujui" })
+      .click();
+    await expect(owner.getByText("Termin disetujui.")).toBeVisible();
+    await ownerContext.close();
+
+    await finance.reload();
+    await booking.getByRole("button", { name: `Catat transfer termin booking ${name}` }).click();
+    const pay = finance.getByRole("dialog", { name: `Catat transfer termin booking ${name}` });
+    await pay.getByRole("button", { name: "Simpan pembayaran" }).click();
+    await expect(pay.getByText("Unggah bukti transfer dulu.")).toBeVisible();
+    await pay.getByLabel("Nomor referensi (opsional)").fill("TRF-0001");
+    await pay.getByLabel("File bukti transfer").setInputFiles({
+      name: "bukti.pdf",
+      mimeType: "application/pdf",
+      buffer: PDF,
+    });
+    await pay.getByRole("button", { name: "Simpan pembayaran" }).click();
+    await expect(finance.getByText("Pembayaran komisi tercatat.")).toBeVisible();
+    await expect(booking.getByText("Sudah ditransfer")).toBeVisible();
+    const { data: paid } = await adminClient()
+      .from("agent_commission_payouts")
+      .select("status, transfer_ref, proof_path, net")
+      .eq("stage", "booking")
+      .eq("transfer_ref", "TRF-0001")
+      .single();
+    expect(paid?.status).toBe("dibayar");
+    expect(paid?.net).toBe(4_875_000);
+    expect(paid?.proof_path).toMatch(new RegExp(`^${agentId}/komisi-.+\\.pdf$`));
+    await financeContext.close();
+
+    const agentPage = await agentLogin(browser, user);
+    await agentPage.goto("/agen/komisi");
+    await expect(agentPage.getByRole("heading", { level: 1, name: "Komisi saya" })).toBeVisible();
+    const mine = agentPage.getByRole("listitem", { name: `Komisi ${name}` });
+    await expect(mine.getByText("Sudah ditransfer")).toBeVisible();
+    await expect(mine.getByRole("link", { name: "Lihat bukti transfer" })).toBeVisible();
+    await expectNoA11yViolations(agentPage);
+    await expectResponsive(agentPage);
+    await agentPage.context().close();
   });
 });
