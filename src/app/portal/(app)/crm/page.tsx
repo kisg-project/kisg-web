@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Coins01Icon,
+  Notebook01Icon,
   GiftIcon,
   Home04Icon,
   MessageEdit01Icon,
@@ -81,6 +82,13 @@ export default async function CrmPage() {
       >
         <Icon icon={Home04Icon} size={18} />
         Stok unit
+      </Link>
+      <Link
+        href="/portal/crm/buku-tamu"
+        className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
+      >
+        <Icon icon={Notebook01Icon} size={18} />
+        Buku tamu
       </Link>
       {seesAgentClaims ? (
         <Link
