@@ -4,6 +4,12 @@ export {
   CancelBookingDialog,
   VerifyBookingButtons,
 } from "./components/booking-dialogs";
+export {
+  CustomerPaymentDialog,
+  PaymentRulesDialog,
+  ScheduleDialog,
+  VerifyPaymentButtons,
+} from "./components/payment-dialogs";
 export { SprCard } from "./components/spr-card";
 export {
   SprPdfButton,
@@ -12,4 +18,13 @@ export {
   SprTermsDialog,
 } from "./components/spr-dialogs";
 export { SPR_STATUS_META, type SprStatus } from "./schemas";
-export type { Deal, DealSpr, SprDocument, SprRequestDetail } from "./queries";
+export type {
+  CustomerPayment,
+  Deal,
+  DealDetail,
+  DealSpr,
+  PaymentRules,
+  ScheduleItem,
+  SprDocument,
+  SprRequestDetail,
+} from "./queries";

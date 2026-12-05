@@ -8,6 +8,10 @@ import {
   bookingProofSchema,
   bookUnitSchema,
   cancelBookingSchema,
+  customerPaymentSchema,
+  paymentRulesSchema,
+  scheduleSchema,
+  verifyPaymentSchema,
   sprRequestSchema,
   sprSignedSchema,
   sprTermsSchema,
@@ -118,5 +122,63 @@ export const saveSprTermsAction = roleActionClient(["owner"])
       .update({ spr_terms: parsedInput.terms, updated_by: ctx.userId })
       .eq("id", true);
     if (error) throw new Error(`Syarat SPR gagal disimpan: ${error.message}`);
+    return { saved: true };
+  });
+
+export const createScheduleAction = salesClient
+  .inputSchema(scheduleSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("create_payment_schedule", {
+      p_deal: parsedInput.dealId,
+      p_down_payment: parsedInput.downPayment,
+      p_months: parsedInput.months,
+      p_start: parsedInput.start,
+    });
+    if (error) throw rpcError(error, "Jadwal bayar gagal dibuat");
+    return { count: data };
+  });
+
+export const submitCustomerPaymentAction = roleActionClient([
+  ...BOOKING_ROLES,
+  ...BOOKING_FINANCE_ROLES,
+])
+  .inputSchema(customerPaymentSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("submit_customer_payment", {
+      p_schedule: parsedInput.scheduleId,
+      p_amount: parsedInput.amount,
+      p_paid_on: parsedInput.paidOn,
+      p_path: parsedInput.path,
+    });
+    if (error) throw rpcError(error, "Pembayaran gagal dikirim");
+    return { sent: true };
+  });
+
+export const verifyCustomerPaymentAction = financeClient
+  .inputSchema(verifyPaymentSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("verify_customer_payment", {
+      p_payment: parsedInput.paymentId,
+      p_accept: parsedInput.accept,
+      ...(parsedInput.reason ? { p_reason: parsedInput.reason } : {}),
+    });
+    if (error) throw rpcError(error, "Verifikasi pembayaran gagal");
+    return { accepted: parsedInput.accept };
+  });
+
+export const savePaymentRulesAction = roleActionClient(["owner"])
+  .inputSchema(paymentRulesSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase
+      .from("sales_settings")
+      .update({
+        dp_min_percent: parsedInput.dpMinPercent,
+        cash_keras_days: parsedInput.cashKerasDays,
+        max_cash_bertahap_months: parsedInput.maxCashBertahapMonths,
+        max_inhouse_months: parsedInput.maxInhouseMonths,
+        updated_by: ctx.userId,
+      })
+      .eq("id", true);
+    if (error) throw new Error(`Aturan pembayaran gagal disimpan: ${error.message}`);
     return { saved: true };
   });

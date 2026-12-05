@@ -130,3 +130,65 @@ export const SPR_STATUS_META = {
   ditandatangani: { label: "SPR bermeterai", tone: "bg-success-100 text-success-800" },
 } as const;
 export type SprStatus = keyof typeof SPR_STATUS_META;
+
+export const scheduleSchema = z.object({
+  dealId: z.uuid(),
+  downPayment: z.coerce
+    .number({ error: "Isi uang muka." })
+    .int("Uang muka tanpa koma.")
+    .min(0, "Uang muka tidak boleh minus."),
+  months: z.coerce
+    .number({ error: "Isi jumlah bulan." })
+    .int("Jumlah bulan tanpa koma.")
+    .min(1, "Minimal 1 bulan.")
+    .max(120, "Maksimal 120 bulan."),
+  start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Isi tanggal jatuh tempo pertama."),
+});
+export type ScheduleInput = z.input<typeof scheduleSchema>;
+export type ScheduleValues = z.output<typeof scheduleSchema>;
+
+export const customerPaymentSchema = z.object({
+  scheduleId: z.uuid(),
+  amount: z.coerce.number().int().positive("Isi nominal pembayaran."),
+  paidOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Isi tanggal transfer."),
+  path: z.string().min(1, "Unggah bukti transfer dulu."),
+});
+
+export const verifyPaymentSchema = z
+  .object({
+    paymentId: z.uuid(),
+    accept: z.boolean(),
+    reason: z
+      .string()
+      .trim()
+      .max(300, "Alasan maksimal 300 karakter.")
+      .nullish()
+      .transform((value) => value || null),
+  })
+  .refine((value) => value.accept || (value.reason?.length ?? 0) >= 5, {
+    path: ["reason"],
+    message: "Tulis alasan penolakan, minimal 5 huruf.",
+  });
+
+export const paymentRulesSchema = z.object({
+  dpMinPercent: z.coerce
+    .number({ error: "Isi DP minimal." })
+    .min(0, "Minimal 0%.")
+    .max(100, "Maksimal 100%."),
+  cashKerasDays: z.coerce
+    .number({ error: "Isi batas pelunasan." })
+    .int()
+    .min(1, "Minimal 1 hari.")
+    .max(365, "Maksimal 365 hari."),
+  maxCashBertahapMonths: z.coerce
+    .number({ error: "Isi tenor cash bertahap." })
+    .int()
+    .min(1, "Minimal 1 bulan.")
+    .max(60, "Maksimal 60 bulan."),
+  maxInhouseMonths: z.coerce
+    .number({ error: "Isi tenor inhouse." })
+    .int()
+    .min(1, "Minimal 1 bulan.")
+    .max(120, "Maksimal 120 bulan."),
+});
+export type PaymentRulesInput = z.input<typeof paymentRulesSchema>;

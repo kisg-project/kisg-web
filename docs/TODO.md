@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 109 butir selesai, 287 butir tersisa (28% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 110 butir selesai, 286 butir tersisa (28% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -29,7 +29,7 @@ Total: 109 butir selesai, 287 butir tersisa (28% selesai). Urutan kerja ada di [
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
 | 20  | [Legal dan sertifikat](fitur/legal-sertifikat.md)                                       | 0       | 8    | 0%      |
 | 21  | [Expense dan pembelian](fitur/expense-pembelian.md)                                     | 0       | 33   | 0%      |
-| 22  | [Keuangan dan akuntansi](fitur/keuangan-akuntansi.md)                                   | 0       | 21   | 0%      |
+| 22  | [Keuangan dan akuntansi](fitur/keuangan-akuntansi.md)                                   | 1       | 20   | 5%      |
 | 23  | [Portal konsumen](fitur/portal-konsumen.md)                                             | 0       | 9    | 0%      |
 | 24  | [After-sales dan estate](fitur/after-sales-estate.md)                                   | 0       | 10   | 0%      |
 | 25  | [Administrasi kantor](fitur/administrasi.md)                                            | 0       | 9    | 0%      |
@@ -326,7 +326,6 @@ Total: 109 butir selesai, 287 butir tersisa (28% selesai). Urutan kerja ada di [
 
 ### 22. Keuangan dan akuntansi
 
-- [ ] Tagihan dari jadwal pembayaran (booking fee, DP bertahap, cicilan inhouse, pelunasan, pencairan KPR)
 - [ ] Unggah bukti transfer, verifikasi keuangan, kuitansi PDF bermeterai kalau di atas Rp 5 juta
 - [ ] Umur piutang, denda keterlambatan sesuai perjanjian, pengingat jatuh tempo (email dan notifikasi, WhatsApp setelah WAHA)
 - [ ] Pencairan KPR dari bank: bertahap dan retensi

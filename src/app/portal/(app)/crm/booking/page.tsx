@@ -21,6 +21,7 @@ import { env } from "@/env";
 import {
   BookingProofDialog,
   CancelBookingDialog,
+  PaymentRulesDialog,
   SPR_STATUS_META,
   SprPdfButton,
   SprRequestDialog,
@@ -29,7 +30,13 @@ import {
   VerifyBookingButtons,
   type SprDocument,
 } from "@/features/sales";
-import { getSprDocument, getSprTerms, listDeals, sprStates } from "@/features/sales/server";
+import {
+  getPaymentRules,
+  getSprDocument,
+  getSprTerms,
+  listDeals,
+  sprStates,
+} from "@/features/sales/server";
 import { formatDateTimeWIB, formatDateWIB, formatPhoneDisplay, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +51,11 @@ export default async function BookingPage() {
     "finance",
   ]);
   const deals = await listDeals();
-  const [sprs, terms] = await Promise.all([sprStates(deals.map((deal) => deal.id)), getSprTerms()]);
+  const [sprs, terms, rules] = await Promise.all([
+    sprStates(deals.map((deal) => deal.id)),
+    getSprTerms(),
+    getPaymentRules(),
+  ]);
   const approved = deals.filter((deal) => sprs.get(deal.id)?.status === "disetujui");
   const documents = new Map(
     (
@@ -70,7 +81,14 @@ export default async function BookingPage() {
         backLabel="Kembali ke CRM"
         title="Booking"
         description="Booking unit, bukti booking fee, SPR, dan verifikasi keuangan."
-        actions={owner ? <SprTermsDialog terms={terms} /> : undefined}
+        actions={
+          owner ? (
+            <>
+              <PaymentRulesDialog rules={rules} />
+              <SprTermsDialog terms={terms} />
+            </>
+          ) : undefined
+        }
       />
       <section aria-labelledby="ringkasan-booking" className="grid gap-3">
         <h2 id="ringkasan-booking" className="sr-only">
@@ -136,9 +154,12 @@ export default async function BookingPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold">
+                    <Link
+                      href={`/portal/crm/booking/${deal.id}`}
+                      className="text-sm font-semibold hover:underline"
+                    >
                       {deal.code}, unit {deal.unitCode}
-                    </p>
+                    </Link>
                     <p className="text-xs text-muted-foreground">
                       <Link href={`/portal/crm/${deal.leadId}`} className="hover:underline">
                         {deal.leadName}

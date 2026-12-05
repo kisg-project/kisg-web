@@ -428,3 +428,9 @@ Agen membaca konsumennya lewat `my_agent_claims()` dan unit siap jual lewat `age
 | `sales_settings` | `spr_terms` | satu baris, dibaca staf, diubah owner. SPR tidak bisa diajukan sebelum syarat diisi |
 
 `deals` juga menyimpan `spr_status` (draf, menunggu_persetujuan, ditolak, disetujui, ditandatangani), `spr_number` (SPR/KIS/YYYY/MM/0001, dibuat saat disetujui), `spr_signed_path`, `spr_meterai_serial`, `spr_signed_at`, `spr_signed_by` (jalur e-Meterai manual lewat `record_spr_signed`).
+## Jadwal bayar konsumen
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `payment_schedules` | `deal_id`, `seq`, `kind schedule_kind` (booking_fee, uang_muka, angsuran, pelunasan, pencairan_kpr), `label`, `amount`, `due_date` (kosong untuk pencairan KPR), `paid_amount`, `status installment_status` | dibuat lewat `create_payment_schedule` setelah SPR disetujui, sesuai cara bayar dan aturan owner (`sales_settings.dp_min_percent`, `cash_keras_days`, `max_cash_bertahap_months`, `max_inhouse_months`). Terkunci setelah ada pembayaran. Pengingat jatuh tempo lewat `payment_due_reminders` (pg_cron harian) |
+| `customer_payments` | `schedule_id`, `deal_id`, `amount`, `paid_on`, `proof_path` (bucket `sales-documents`), `status customer_payment_status`, `reject_reason`, `verified_by` | dikirim lewat `submit_customer_payment` (tidak melebihi sisa tagihan), diverifikasi lewat `verify_customer_payment` (keuangan), yang menambah `paid_amount` dan status tagihan |

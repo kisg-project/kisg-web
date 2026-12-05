@@ -1,5 +1,12 @@
 import "server-only";
-import type { BookingFeeStatus, DealStatus, PaymentMethod } from "@/config/sales";
+import type {
+  BookingFeeStatus,
+  CustomerPaymentStatus,
+  DealStatus,
+  InstallmentStatus,
+  PaymentMethod,
+  ScheduleKind,
+} from "@/config/sales";
 import type { SprStatus } from "./schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -241,5 +248,124 @@ export async function sprSignedUrl(dealId: string): Promise<string | null> {
   const { data: signed } = await supabase.storage
     .from("sales-documents")
     .createSignedUrl(data.spr_signed_path, 60);
+  return signed?.signedUrl ?? null;
+}
+
+export interface ScheduleItem {
+  id: string;
+  seq: number;
+  kind: ScheduleKind;
+  label: string;
+  amount: number;
+  dueDate: string | null;
+  paidAmount: number;
+  status: InstallmentStatus;
+}
+
+export interface CustomerPayment {
+  id: string;
+  scheduleId: string;
+  amount: number;
+  paidOn: string;
+  status: CustomerPaymentStatus;
+  rejectReason: string | null;
+  createdAt: string;
+}
+
+export interface PaymentRules {
+  dpMinPercent: number;
+  cashKerasDays: number;
+  maxCashBertahapMonths: number;
+  maxInhouseMonths: number;
+}
+
+export interface DealDetail {
+  deal: Deal;
+  spr: DealSpr | null;
+  buyerName: string | null;
+  schedule: ScheduleItem[];
+  payments: CustomerPayment[];
+  rules: PaymentRules;
+}
+
+export async function getPaymentRules(): Promise<PaymentRules> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("sales_settings")
+    .select("dp_min_percent, cash_keras_days, max_cash_bertahap_months, max_inhouse_months")
+    .eq("id", true)
+    .maybeSingle();
+  return {
+    dpMinPercent: data?.dp_min_percent ?? 10,
+    cashKerasDays: data?.cash_keras_days ?? 30,
+    maxCashBertahapMonths: data?.max_cash_bertahap_months ?? 12,
+    maxInhouseMonths: data?.max_inhouse_months ?? 36,
+  };
+}
+
+export async function getDealDetail(dealId: string): Promise<DealDetail | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data: own } = await supabase
+    .from("deals")
+    .select("lead_id")
+    .eq("id", dealId)
+    .maybeSingle();
+  if (!own) return null;
+  const deals = await listDeals(own.lead_id);
+  const deal = deals.find((item) => item.id === dealId);
+  if (!deal) return null;
+  const [spr, buyer, schedule, payments, rules] = await Promise.all([
+    sprStates([dealId]),
+    supabase.from("deal_buyers").select("full_name").eq("deal_id", dealId).maybeSingle(),
+    supabase
+      .from("payment_schedules")
+      .select("id, seq, kind, label, amount, due_date, paid_amount, status")
+      .eq("deal_id", dealId)
+      .order("seq"),
+    supabase
+      .from("customer_payments")
+      .select("id, schedule_id, amount, paid_on, status, reject_reason, created_at")
+      .eq("deal_id", dealId)
+      .order("created_at", { ascending: false }),
+    getPaymentRules(),
+  ]);
+  return {
+    deal,
+    spr: spr.get(dealId) ?? null,
+    buyerName: buyer.data?.full_name ?? null,
+    schedule: (schedule.data ?? []).map((row) => ({
+      id: row.id,
+      seq: row.seq,
+      kind: row.kind,
+      label: row.label,
+      amount: row.amount,
+      dueDate: row.due_date,
+      paidAmount: row.paid_amount,
+      status: row.status,
+    })),
+    payments: (payments.data ?? []).map((row) => ({
+      id: row.id,
+      scheduleId: row.schedule_id,
+      amount: row.amount,
+      paidOn: row.paid_on,
+      status: row.status,
+      rejectReason: row.reject_reason,
+      createdAt: row.created_at,
+    })),
+    rules,
+  };
+}
+
+export async function paymentProofUrl(paymentId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("customer_payments")
+    .select("proof_path")
+    .eq("id", paymentId)
+    .maybeSingle();
+  if (!data?.proof_path) return null;
+  const { data: signed } = await supabase.storage
+    .from("sales-documents")
+    .createSignedUrl(data.proof_path, 60);
   return signed?.signedUrl ?? null;
 }
