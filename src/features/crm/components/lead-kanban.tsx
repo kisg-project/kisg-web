@@ -25,7 +25,7 @@ export function LeadKanban({ leads }: { leads: readonly LeadSummary[] }) {
   const [moved, setMoved] = useState<Record<string, LeadStage>>({});
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<LeadStage | null>(null);
-  const { execute, isPending } = useAction(changeStageAction, {
+  const { execute } = useAction(changeStageAction, {
     onSuccess() {
       toast.success("Tahap lead diperbarui.");
       router.refresh();
@@ -39,7 +39,7 @@ export function LeadKanban({ leads }: { leads: readonly LeadSummary[] }) {
   });
   const stageOf = (lead: LeadSummary) => moved[lead.id] ?? lead.stage;
   const move = (lead: LeadSummary, stage: LeadStage) => {
-    if (stageOf(lead) === stage || isPending) return;
+    if (stageOf(lead) === stage) return;
     setMoved((current) => ({ ...current, [lead.id]: stage }));
     execute({ leadId: lead.id, stage });
   };

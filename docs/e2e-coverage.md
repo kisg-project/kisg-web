@@ -169,7 +169,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Owner menambah titik absensi dengan "Pakai lokasi saya sekarang", validasi nama, data tersimpan | `absensi/absensi.spec.ts` | PWA | Ditulis |
 | Jam kerja: jam pulang sebelum jam masuk ditolak, jam khusus per titik disimpan lalu dihapus | `absensi/absensi.spec.ts` | PWA | Ditulis |
 | Database: jarak, titik terdekat, jam berlapis (karyawan, titik, perusahaan), foto milik sendiri, radius, pengajuan ganda, owner dan CMS tanpa absensi, RLS keuangan | `supabase/tests/database/07_attendance.test.sql` | PWA | Ditulis |
-| Dashboard owner: grafik kehadiran 14 hari dan laporan harian, tombol Lihat tabel menampilkan 14 baris, rekap kehadiran per tanggal dengan terlambat dan rencana kerja, axe dan responsif | `owner/kehadiran.spec.ts` | PWA | Ditulis |
+| Dashboard owner: grafik kehadiran 14 hari dan laporan harian, tombol Lihat tabel menampilkan 14 baris, rekap kehadiran per tanggal dengan terlambat dan rencana kerja, axe dan responsif, kartu karyawan ringkas dengan detail rencana di dialog, hitungan libur mengikuti jadwal kerja | `owner/kehadiran.spec.ts` | PWA | Ditulis |
 | Persetujuan absen di luar lokasi: password salah ditolak, password benar menyetujui (absen tercatat dari pengajuan, cap tersimpan), halaman verifikasi cocok lalu tidak cocok setelah isi diubah | `owner/kehadiran.spec.ts` | PWA | Ditulis |
 | Penolakan wajib alasan dan tidak mencatat absen, kode verifikasi tidak dikenal 404, karyawan biasa ditolak dari rekap | `owner/kehadiran.spec.ts` | PWA | Ditulis |
 | Rantai persetujuan: Direktur Utama menambah langkah jabatan (validasi jabatan kosong dan pengingat setelah batas), atasan menyetujui lalu diteruskan ke Manajer Keuangan (tugas, notifikasi, cap), keputusan final mencatat absen, pengaju melihat status di Pengajuan saya | `owner/persetujuan.spec.ts` | PWA | Ditulis |
@@ -402,6 +402,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Skenario | Spec | Fase | Status |
 |---|---|---|---|
 | Marketing membuka detail booking, membuat jadwal KPR (validasi DP minimal), mencatat bayar uang muka sebagian dengan bukti, keuangan menerima, status tagihan sebagian, axe dan responsif | `crm/jadwal-bayar.spec.ts` | PWA | Ditulis |
+| Database jadwal: DP minimal KPR, nominal jadwal KPR, tenor cash bertahap dibatasi, total sama dengan harga, nominal tidak melebihi sisa, jadwal terkunci setelah ada pembayaran, hanya keuangan memverifikasi, pembayaran sebagian | `supabase/tests/database/33_payment_schedules.test.sql` | PWA | Ditulis |
 
 ### Berkas konsumen (`e2e/crm/berkas-konsumen.spec.ts`)
 

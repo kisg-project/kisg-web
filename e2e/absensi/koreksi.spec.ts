@@ -184,8 +184,12 @@ test.describe("Koreksi jam pulang", () => {
     await expect(page.getByRole("link", { name: /Lupa clock out 1 hari/ })).toHaveCount(0);
 
     await ownerPage.goto(`/portal/owner/absensi?tanggal=${workDate}`);
-    const row = ownerPage.getByRole("listitem").filter({ hasText: employee.fullName });
-    await expect(row.getByText("Jam pulang dikoreksi", { exact: true })).toBeVisible();
+    await ownerPage.getByRole("button", { name: `Lihat detail ${employee.fullName}` }).click();
+    await expect(
+      ownerPage
+        .getByRole("dialog", { name: employee.fullName })
+        .getByText("Jam pulang dikoreksi", { exact: true }),
+    ).toBeVisible();
 
     await ownerContext.close();
     await employeeContext.close();

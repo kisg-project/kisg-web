@@ -16,7 +16,7 @@ export function WorkHoursWidget({
 }: {
   schedule: { startTime: string; endTime: string } | null;
   workday: boolean;
-  summary: { total: number; present: number; late: number; absent: number };
+  summary: { total: number; present: number; late: number; absent: number; off: number };
 }) {
   return (
     <Widget
@@ -55,6 +55,7 @@ export function WorkHoursWidget({
           <Pill tone="green">{`Hadir ${String(summary.present)} dari ${String(summary.total)}`}</Pill>
           <Pill tone="orange">{`Terlambat ${String(summary.late)}`}</Pill>
           <Pill tone="gray">{`Belum absen ${String(summary.absent)}`}</Pill>
+          {summary.off > 0 ? <Pill tone="gray">{`Libur ${String(summary.off)}`}</Pill> : null}
         </span>
       </div>
     </Widget>
