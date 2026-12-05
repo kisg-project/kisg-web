@@ -557,3 +557,38 @@ export const promoSchema = z
       });
   });
 export type PromoInput = z.input<typeof promoSchema>;
+
+export const buyerTransferSchema = sprRequestSchema.extend({
+  phone: z
+    .string({ error: "Isi nomor HP pembeli baru." })
+    .trim()
+    .transform((value, ctx) => {
+      const phone = normalizePhoneID(value);
+      if (!phone) {
+        ctx.addIssue({ code: "custom", message: "Nomor HP tidak valid." });
+        return z.NEVER;
+      }
+      return phone;
+    }),
+  reason: z
+    .string()
+    .trim()
+    .min(10, "Tulis alasan alih nama, minimal 10 huruf.")
+    .max(500, "Alasan maksimal 500 huruf."),
+  path: z.string().nullish(),
+});
+export type BuyerTransferInput = z.input<typeof buyerTransferSchema>;
+export type BuyerTransferValues = z.output<typeof buyerTransferSchema>;
+
+export const nameTransferFeeSchema = z.object({
+  fee: z.preprocess(
+    (value) =>
+      typeof value === "string"
+        ? value.trim()
+          ? Number(value.replace(/\D/g, ""))
+          : undefined
+        : value,
+    z.number("Isi biaya alih nama, boleh 0.").int().min(0, "Biaya tidak boleh negatif."),
+  ),
+});
+export type NameTransferFeeInput = z.input<typeof nameTransferFeeSchema>;

@@ -24,6 +24,7 @@ import {
   BookingProofDialog,
   CancelBookingDialog,
   CancellationRulesDialog,
+  NameTransferFeeDialog,
   PaymentRulesDialog,
   PPJB_STATUS_META,
   PpjbPdfButton,
@@ -41,6 +42,7 @@ import {
 } from "@/features/sales";
 import {
   getCancellationRules,
+  getNameTransferFee,
   getPaymentRules,
   getPpjbDocument,
   getPpjbSettings,
@@ -63,12 +65,13 @@ export default async function BookingPage() {
     "finance",
   ]);
   const deals = await listDeals();
-  const [sprs, terms, rules, ppjbSettings, cancellationRules] = await Promise.all([
+  const [sprs, terms, rules, ppjbSettings, cancellationRules, nameTransferFee] = await Promise.all([
     sprStates(deals.map((deal) => deal.id)),
     getSprTerms(),
     getPaymentRules(),
     getPpjbSettings(),
     getCancellationRules(),
+    getNameTransferFee(),
   ]);
   const ppjbReady = deals.filter((deal) => {
     const status = sprs.get(deal.id)?.ppjb.status;
@@ -111,6 +114,7 @@ export default async function BookingPage() {
               <SprTermsDialog terms={terms} />
               <PpjbSettingsDialog settings={ppjbSettings} />
               <CancellationRulesDialog rules={cancellationRules} />
+              <NameTransferFeeDialog fee={nameTransferFee} />
             </>
           ) : undefined
         }
@@ -167,6 +171,7 @@ export default async function BookingPage() {
         >
           {deals.map((deal) => {
             const fee = BOOKING_FEE_STATUS_META[deal.bookingFeeStatus];
+            const buyerName = deal.buyer?.fullName ?? deal.leadName;
             const spr = sprs.get(deal.id);
             const sprMeta = SPR_STATUS_META[spr?.status ?? "draf"];
             const mine = deal.marketingId === user.id;
@@ -208,6 +213,7 @@ export default async function BookingPage() {
                   dealId={deal.id}
                   code={deal.code}
                   leadName={deal.leadName}
+                  buyer={deal.buyer}
                   resubmit={spr.status === "ditolak"}
                 />
               ) : null,
@@ -254,7 +260,7 @@ export default async function BookingPage() {
                 key={deal.id}
                 itemLabel={`Booking ${deal.code}`}
                 title={`${deal.code}, unit ${deal.unitCode}`}
-                meta={`${deal.leadName}, ${formatRupiah(deal.finalPrice)}`}
+                meta={`${buyerName}, ${formatRupiah(deal.finalPrice)}`}
                 leading={
                   <span className="flex size-9 items-center justify-center rounded-full bg-violet-100 text-violet-700">
                     <Icon icon={Agreement01Icon} className="size-4" />
@@ -271,7 +277,7 @@ export default async function BookingPage() {
                   </span>
                 }
                 dialogTitle={`Booking ${deal.code}`}
-                dialogDescription={`Unit ${deal.unitCode}, ${deal.leadName}`}
+                dialogDescription={`Unit ${deal.unitCode}, ${buyerName}`}
                 dialogIcon={Agreement01Icon}
               >
                 <DetailRows
@@ -279,10 +285,10 @@ export default async function BookingPage() {
                     [
                       "Pembeli",
                       <Link key="lead" href={`/portal/crm/${deal.leadId}`} className={link}>
-                        {deal.leadName}
+                        {buyerName}
                       </Link>,
                     ],
-                    ["Nomor HP", formatPhoneDisplay(deal.leadPhone)],
+                    ["Nomor HP", formatPhoneDisplay(deal.buyer?.phone ?? deal.leadPhone)],
                     ["Harga", formatRupiah(deal.finalPrice)],
                     ["Booking fee", `${formatRupiah(deal.bookingFee)}, ${fee.label.toLowerCase()}`],
                     ["Cara bayar", PAYMENT_METHOD_LABEL[deal.paymentMethod]],

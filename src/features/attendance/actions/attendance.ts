@@ -291,6 +291,12 @@ const DECISION = {
     key: "diskon",
     table: "discount_requests",
   },
+  alih_nama: {
+    rpc: "decide_buyer_transfer",
+    label: "Alih nama pembeli",
+    key: "alih-nama",
+    table: "buyer_transfer_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -396,6 +402,28 @@ export const decideExceptionAction = authActionClient
             parsedInput.note ?? (approved ? "Harga jual sudah diperbarui." : "Harga jual tetap."),
           href: `/portal/crm/booking/${request.deal_id}`,
           dedupeKey: `diskon:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "alih_nama") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("buyer_transfer_requests")
+        .select("requested_by, deal_id, deal:deals(code)")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.requested_by], {
+          kind: "alih_nama_diputuskan",
+          title: `Alih nama ${request.deal.code} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved
+              ? "Ajukan SPR baru atas nama pembeli baru."
+              : "Pembeli tetap atas nama lama."),
+          href: `/portal/crm/booking/${request.deal_id}`,
+          dedupeKey: `alih-nama:${parsedInput.id}:diputuskan`,
           email: true,
         });
       }

@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { recordSprSignedAction, requestSprAction, saveSprTermsAction } from "../actions";
-import type { SprDocument } from "../queries";
+import type { DealBuyer, SprDocument } from "../queries";
 import {
   PROOF_MAX_BYTES,
   sprRequestSchema,
@@ -47,24 +47,26 @@ export function SprRequestDialog({
   dealId,
   code,
   leadName,
+  buyer,
   resubmit,
 }: {
   dealId: string;
   code: string;
   leadName: string;
+  buyer?: DealBuyer | null;
   resubmit: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const blank = (): SprRequestInput => ({
     dealId,
-    fullName: leadName,
-    nik: "",
-    address: "",
-    birthPlace: "",
-    birthDate: "",
-    occupation: "",
-    email: "",
+    fullName: buyer?.fullName ?? leadName,
+    nik: buyer?.nik ?? "",
+    address: buyer?.address ?? "",
+    birthPlace: buyer?.birthPlace ?? "",
+    birthDate: buyer?.birthDate ?? "",
+    occupation: buyer?.occupation ?? "",
+    email: buyer?.email ?? "",
   });
   const form = useForm<SprRequestInput, unknown, SprRequestValues>({
     resolver: zodResolver(sprRequestSchema),

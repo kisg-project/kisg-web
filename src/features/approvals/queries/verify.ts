@@ -14,6 +14,7 @@ const verificationSchema = z.object({
   signed_at: z.string(),
   method: z.enum(["password", "biometrik", "cadangan", "wajah"]).catch("password"),
   matches: z.boolean(),
+  superseded: z.boolean().catch(false),
 });
 
 export type ApprovalVerification = z.infer<typeof verificationSchema>;

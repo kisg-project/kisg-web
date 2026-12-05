@@ -40,7 +40,7 @@ Booking sampai akad
 - [x] Berkas konsumen di bucket privat (KTP, KK, NPWP, slip gaji, rekening koran) dengan signed URL
 - [x] Akad jual beli, AJB, serah terima kunci dengan BAST PDF (lihat [legal-sertifikat.md](legal-sertifikat.md))
 - [x] Pembatalan: aturan refund dan penalti, persetujuan, unit kembali tersedia
-- [ ] Pindah unit dan alih nama pembeli dengan persetujuan dan dokumen
+- [x] Pindah unit dan alih nama pembeli dengan persetujuan dan dokumen
 
 Komisi dan laporan
 - [ ] Skema komisi per proyek, tipe, dan peran (marketing internal, manajer, agen), cair bertahap sesuai pembayaran konsumen

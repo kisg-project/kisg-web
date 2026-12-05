@@ -15,6 +15,8 @@ import { ActionError, roleActionClient } from "@/lib/safe-action";
 import {
   bookingProofSchema,
   bookUnitSchema,
+  buyerTransferSchema,
+  nameTransferFeeSchema,
   cancelBookingSchema,
   akadSchema,
   bastSignedSchema,
@@ -532,5 +534,45 @@ export const savePromoAction = roleActionClient(["owner", "admin"])
       ? await ctx.supabase.from("sales_promos").update(row).eq("id", parsedInput.id)
       : await ctx.supabase.from("sales_promos").insert({ ...row, created_by: ctx.userId });
     if (error) throw new Error(`Promo gagal disimpan: ${error.message}`);
+    return { saved: true };
+  });
+
+export const requestBuyerTransferAction = salesClient
+  .inputSchema(buyerTransferSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("request_buyer_transfer", {
+      p_deal: parsedInput.dealId,
+      p_full_name: parsedInput.fullName,
+      p_nik: parsedInput.nik,
+      p_address: parsedInput.address,
+      p_phone: parsedInput.phone,
+      p_reason: parsedInput.reason,
+      ...(parsedInput.birthPlace ? { p_birth_place: parsedInput.birthPlace } : {}),
+      ...(parsedInput.birthDate ? { p_birth_date: parsedInput.birthDate } : {}),
+      ...(parsedInput.occupation ? { p_occupation: parsedInput.occupation } : {}),
+      ...(parsedInput.email ? { p_email: parsedInput.email } : {}),
+      ...(parsedInput.path ? { p_fee_path: parsedInput.path } : {}),
+    });
+    if (error) throw rpcError(error, "Alih nama gagal diajukan");
+    const approvers = await openApprovalAssignees("alih_nama", data);
+    await notify(approvers, {
+      kind: "persetujuan_baru",
+      title: "Alih nama pembeli menunggu persetujuan Anda",
+      body: "Periksa data pembeli baru dan bukti biaya alih nama.",
+      href: "/portal/persetujuan",
+      dedupeKey: `alih-nama:${data}:diajukan`,
+      email: true,
+    });
+    return { requestId: data };
+  });
+
+export const saveNameTransferFeeAction = roleActionClient(["owner"])
+  .inputSchema(nameTransferFeeSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase
+      .from("sales_settings")
+      .update({ name_transfer_fee: parsedInput.fee, updated_by: ctx.userId })
+      .eq("id", true);
+    if (error) throw new Error(`Biaya alih nama gagal disimpan: ${error.message}`);
     return { saved: true };
   });
