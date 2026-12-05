@@ -174,7 +174,6 @@ export default async function ReferralPage() {
                         : "Nonaktif"}
                   </span>
                 }
-                className={code.isActive ? undefined : "opacity-70"}
                 dialogTitle={`Kode ${code.code}`}
                 dialogDescription={`${code.holderName}, ${formatPhoneDisplay(code.holderPhone)}`}
                 dialogIcon={GiftIcon}

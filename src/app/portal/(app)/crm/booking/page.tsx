@@ -261,7 +261,6 @@ export default async function BookingPage() {
                     {status.label}
                   </span>
                 }
-                className={deal.status === "batal" ? "opacity-70" : undefined}
                 dialogTitle={`Booking ${deal.code}`}
                 dialogDescription={`Unit ${deal.unitCode}, ${deal.leadName}`}
                 dialogIcon={Agreement01Icon}
