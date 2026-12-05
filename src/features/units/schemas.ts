@@ -62,6 +62,16 @@ export const unitSettingsSchema = z.object({
     .int()
     .min(1, "Batas hold minimal 1 unit.")
     .max(20, "Batas hold maksimal 20 unit."),
+  bookingFee: z.coerce
+    .number({ error: "Isi booking fee." })
+    .int("Booking fee tanpa koma.")
+    .min(0, "Booking fee tidak boleh minus.")
+    .max(1_000_000_000, "Booking fee terlalu besar."),
+  bookingProofHours: z.coerce
+    .number({ error: "Isi batas kirim bukti." })
+    .int("Batas kirim bukti dalam jam bulat.")
+    .min(1, "Batas kirim bukti minimal 1 jam.")
+    .max(168, "Batas kirim bukti maksimal 168 jam (7 hari)."),
 });
 export type UnitSettingsInput = z.input<typeof unitSettingsSchema>;
 

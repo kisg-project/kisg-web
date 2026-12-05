@@ -22,6 +22,7 @@ const TABLES = [
   "lead_tasks",
   "units",
   "unit_settings",
+  "deals",
   "agents",
   "agent_settings",
   "agent_claims",

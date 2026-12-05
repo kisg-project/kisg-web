@@ -45,6 +45,9 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   komisi_agen_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
   komisi_agen_dibayar: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
   referral_hadiah_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
+  booking_perlu_verifikasi: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
+  booking_diverifikasi: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
+  booking_dibatalkan: { icon: Clock01Icon, tone: "bg-danger-100 text-danger-700" },
 };
 
 function NotificationRow({ item }: { item: NotificationItem }) {

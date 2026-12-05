@@ -382,3 +382,11 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 |---|---|---|---|
 | Owner melihat saran duplikat, validasi pilihan, menggabungkan, aktivitas pindah, riwayat penggabungan tampil, alamat lead lama dialihkan ke lead utama | `crm/merge.spec.ts` | PWA | Ditulis |
 | Database: hanya manajer yang menggabungkan dan melihat saran, data dan tag digabung, aktivitas pindah, snapshot tersimpan | `supabase/tests/database/30_lead_merge.test.sql` | PWA | Ditulis |
+
+### Booking unit (`e2e/crm/booking.spec.ts`)
+
+| Skenario | Spec | Fase | Status |
+|---|---|---|---|
+| Marketing booking unit dari stok (validasi pembeli), unit terkunci dan lead tahap booking fee, mengirim bukti PDF, keuangan menerima booking fee, axe dan responsif | `crm/booking.spec.ts` | PWA | Ditulis |
+| Manajer membatalkan booking yang belum dibayar (validasi alasan), unit tersedia lagi | `crm/booking.spec.ts` | PWA | Ditulis |
+| Database booking: hanya lead milik sendiri, unit terkunci, harga dan booking fee dari pengaturan, kode otomatis, unit tidak bisa dibooking dua kali, marketing lain tidak melihat, bukti wajib di folder booking, hanya keuangan memverifikasi, booking terverifikasi tidak bisa dibatalkan langsung, kedaluwarsa otomatis | `supabase/tests/database/31_bookings.test.sql` | PWA | Ditulis |

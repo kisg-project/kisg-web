@@ -105,7 +105,7 @@ test.describe("Stok unit", () => {
     const owner = await ownerContext.newPage();
     await owner.goto("/portal/crm/unit");
     await owner.getByRole("button", { name: "Aturan hold" }).click();
-    const rules = owner.getByRole("dialog", { name: "Aturan hold unit" });
+    const rules = owner.getByRole("dialog", { name: "Aturan hold dan booking" });
     await rules.getByLabel("Lama hold (jam)").fill("200");
     await rules.getByRole("button", { name: "Simpan aturan" }).click();
     await expect(rules.getByText("Lama hold maksimal 168 jam (7 hari).")).toBeVisible();
