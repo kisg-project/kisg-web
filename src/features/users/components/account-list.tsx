@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { Avatar } from "@/components/shared/avatar";
+import { DetailCard, DetailRows, DetailSection } from "@/components/shared/detail-card";
+import { Button } from "@/components/ui/button";
 import { ConfirmDialog, FormDialog, FormDialogFooter } from "@/components/shared/form-dialog";
 import { ResetFingerprintButton } from "@/features/approvals";
 import { ResetFaceButton } from "@/features/attendance/client";
@@ -74,69 +76,81 @@ export function AccountList({
     cancelAction.result.serverError;
   const busy = activeAction.isExecuting || resendAction.isExecuting || cancelAction.isExecuting;
 
-  const iconButton =
-    "hit-44 flex size-9 items-center justify-center rounded-lg border border-(--line-strong) bg-card transition-colors hover:bg-neutral-50 disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-neutral-800";
+  const [target, setTarget] = useState<string | null>(null);
 
   return (
     <div className="grid gap-3">
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-      {resendAction.result.data ? <InviteResultCard invited={resendAction.result.data} /> : null}
-      <div className="overflow-hidden rounded-xl border border-(--line-strong) bg-card">
-        <div
-          aria-hidden="true"
-          className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_8.5rem_8rem_8.5rem] items-center gap-4 border-b border-(--line-strong) bg-(--band-soft,var(--color-neutral-100)) px-4 py-2.5 text-xs font-medium text-neutral-700 lg:grid dark:text-neutral-300"
-        >
-          <span>Nama karyawan</span>
-          <span>Role</span>
-          <span className="text-center">Status</span>
-          <span className="text-center">Bergabung</span>
-          <span className="text-right">Aksi</span>
-        </div>
-        <ul aria-label="Daftar karyawan" className="divide-y divide-(--line-soft)">
-          {accounts.map((account) => {
-            const name = account.fullName || account.email;
-            const locked =
-              manageProblem({
-                actorId: actor.id,
-                actorRoles: actor.roles,
-                targetId: account.id,
-                targetRoles: account.roles,
-              }) !== null;
-            const pending = account.status === "menunggu_aktivasi";
-            const status = STATUS[account.status];
-            return (
-              <li
-                key={account.id}
-                aria-label={name}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_8.5rem_8rem_8.5rem] lg:gap-4"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <Avatar src={account.avatarUrl} name={name} className="size-9" />
-                  <div className="min-w-0">
-                    <p className="flex min-w-0 items-center gap-1.5 text-[0.8125rem] font-semibold">
-                      <span className="truncate">{account.fullName || "Tanpa nama"}</span>
-                      {account.id === actor.id ? (
-                        <span className="shrink-0 rounded-full border border-(--line-strong) px-1.5 text-[0.625rem] font-medium">
-                          Anda
-                        </span>
-                      ) : null}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">{account.email}</p>
-                  </div>
-                </div>
-                <ul
-                  aria-label={`Role ${name}`}
-                  className="col-span-2 row-start-2 flex flex-wrap gap-1 lg:col-span-1 lg:row-start-auto"
-                >
+      <ul
+        aria-label="Daftar karyawan"
+        className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+      >
+        {accounts.map((account) => {
+          const name = account.fullName || account.email;
+          const locked =
+            manageProblem({
+              actorId: actor.id,
+              actorRoles: actor.roles,
+              targetId: account.id,
+              targetRoles: account.roles,
+            }) !== null;
+          const pending = account.status === "menunggu_aktivasi";
+          const status = STATUS[account.status];
+          const primary = account.roles[0];
+          const self = account.id === actor.id;
+          const chip = (
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
+                status.tone,
+              )}
+            >
+              <span aria-hidden="true" className={cn("size-1.5 rounded-full", status.dot)} />
+              {status.label}
+            </span>
+          );
+          return (
+            <DetailCard
+              key={account.id}
+              itemLabel={name}
+              title={`${account.fullName || "Tanpa nama"}${self ? " (Anda)" : ""}`}
+              meta={
+                primary
+                  ? `${ROLE_LABELS[primary]}${account.roles.length > 1 ? `, +${String(account.roles.length - 1)} role` : ""}`
+                  : account.email
+              }
+              leading={<Avatar src={account.avatarUrl} name={name} className="size-9" />}
+              status={chip}
+              dialogTitle={name}
+              dialogDescription={account.email}
+              dialogIcon={UserCheck01Icon}
+            >
+              {target === account.id && error ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              ) : null}
+              {target === account.id && resendAction.result.data ? (
+                <InviteResultCard invited={resendAction.result.data} />
+              ) : null}
+              <DetailRows
+                rows={[
+                  ["Email", account.email],
+                  ["Status", status.label],
+                  [
+                    pending ? "Diundang" : "Bergabung",
+                    formatDateWIB(
+                      pending && account.invitedAt ? account.invitedAt : account.createdAt,
+                    ),
+                  ],
+                ]}
+              />
+              <DetailSection title="Role">
+                <ul aria-label={`Role ${name}`} className="flex flex-wrap gap-1.5">
                   {account.roles.map((role, index) => (
                     <li
                       key={role}
                       className={cn(
-                        "rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium",
+                        "rounded-md px-2 py-0.5 text-xs font-medium",
                         index === 0
                           ? "bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-100"
                           : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200",
@@ -147,33 +161,22 @@ export function AccountList({
                     </li>
                   ))}
                 </ul>
-                <span
-                  className={cn(
-                    "col-start-2 row-start-1 inline-flex w-fit items-center gap-1.5 justify-self-end rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold lg:col-start-auto lg:row-start-auto lg:justify-self-center",
-                    status.tone,
-                  )}
-                >
-                  <span aria-hidden="true" className={cn("size-1.5 rounded-full", status.dot)} />
-                  {status.label}
-                </span>
-                <span className="hidden text-center text-xs text-muted-foreground tabular-nums lg:block">
-                  {formatDateWIB(
-                    pending && account.invitedAt ? account.invitedAt : account.createdAt,
-                  )}
-                </span>
-                <div className="col-span-2 flex items-center justify-end gap-1.5 lg:col-span-1">
-                  <button
+              </DetailSection>
+              <DetailSection title="Aksi">
+                <div className="flex flex-wrap gap-2">
+                  <Button
                     type="button"
-                    aria-label="Ubah role"
-                    title="Ubah role"
-                    className={iconButton}
+                    size="sm"
+                    variant="outline"
                     disabled={locked || busy}
                     onClick={() => {
+                      setTarget(account.id);
                       setEditing(account);
                     }}
                   >
-                    <Icon icon={PencilEdit01Icon} className="size-4" />
-                  </button>
+                    <Icon icon={PencilEdit01Icon} size={16} />
+                    Ubah role
+                  </Button>
                   {!pending && account.hasFingerprint && !locked ? (
                     <ResetFingerprintButton userId={account.id} name={name} />
                   ) : null}
@@ -182,64 +185,68 @@ export function AccountList({
                   ) : null}
                   {pending ? (
                     <>
-                      <button
+                      <Button
                         type="button"
-                        aria-label="Kirim ulang undangan"
-                        title="Kirim ulang undangan"
-                        className={iconButton}
+                        size="sm"
+                        variant="outline"
                         disabled={locked || busy}
                         onClick={() => {
+                          setTarget(account.id);
                           resendAction.execute({ userId: account.id });
                         }}
                       >
-                        <Icon icon={MailSend01Icon} className="size-4" />
-                      </button>
-                      <button
+                        <Icon icon={MailSend01Icon} size={16} />
+                        Kirim ulang undangan
+                      </Button>
+                      <Button
                         type="button"
-                        aria-label="Batalkan undangan"
-                        title="Batalkan undangan"
-                        className={cn(iconButton, "text-danger-700 hover:bg-danger-50")}
+                        size="sm"
+                        variant="danger-outline"
                         disabled={locked || busy}
                         onClick={() => {
+                          setTarget(account.id);
                           setConfirming({ kind: "batalkan", account });
                         }}
                       >
-                        <Icon icon={MailRemove01Icon} className="size-4" />
-                      </button>
+                        <Icon icon={MailRemove01Icon} size={16} />
+                        Batalkan undangan
+                      </Button>
                     </>
                   ) : account.isActive ? (
-                    <button
+                    <Button
                       type="button"
-                      aria-label="Nonaktifkan"
-                      title="Nonaktifkan"
-                      className={cn(iconButton, "text-danger-700 hover:bg-danger-50")}
+                      size="sm"
+                      variant="danger-outline"
                       disabled={locked || busy}
                       onClick={() => {
+                        setTarget(account.id);
                         setConfirming({ kind: "nonaktifkan", account });
                       }}
                     >
-                      <Icon icon={UserRemove01Icon} className="size-4" />
-                    </button>
+                      <Icon icon={UserRemove01Icon} size={16} />
+                      Nonaktifkan
+                    </Button>
                   ) : (
-                    <button
+                    <Button
                       type="button"
-                      aria-label="Aktifkan"
-                      title="Aktifkan"
-                      className={cn(iconButton, "text-success-700 hover:bg-success-50")}
+                      size="sm"
+                      variant="outline"
                       disabled={locked || busy}
                       onClick={() => {
+                        setTarget(account.id);
                         activeAction.execute({ userId: account.id, active: true });
                       }}
                     >
-                      <Icon icon={UserCheck01Icon} className="size-4" />
-                    </button>
+                      <Icon icon={UserCheck01Icon} size={16} />
+                      Aktifkan
+                    </Button>
                   )}
                 </div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+              </DetailSection>
+            </DetailCard>
+          );
+        })}
+      </ul>{" "}
       {confirming ? (
         <ConfirmDialog
           open

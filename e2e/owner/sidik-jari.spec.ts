@@ -148,7 +148,11 @@ test.describe("Tanda tangan sidik jari", () => {
     await loginOwnerOnLocalhost(page);
     await page.goto(localhostUrl("/portal/owner/karyawan"));
     await page.getByRole("searchbox", { name: "Cari karyawan" }).fill(employee.email);
-    const card = page.getByRole("listitem", { name: employee.fullName });
+    await page
+      .getByRole("listitem", { name: employee.fullName })
+      .getByRole("button", { name: /^Lihat detail/ })
+      .click();
+    const card = page.getByRole("dialog", { name: employee.fullName, exact: true });
     await card.getByRole("button", { name: "Reset sidik jari" }).click();
     await page
       .getByRole("dialog", { name: `Reset sidik jari ${employee.fullName}?` })

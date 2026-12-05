@@ -13,7 +13,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  LEAD_SOURCE_LABEL,
   LEAD_STAGE_LABEL,
   LEAD_STAGE_TONE,
   LEAD_STAGES,
@@ -27,7 +26,6 @@ import { cn } from "@/lib/utils";
 import { LeadKanban } from "./lead-kanban";
 import type { LeadSummary } from "../types";
 import { leadsForView, matchesLead, matchesTemperature, slaState, type LeadView } from "../utils";
-import { TemperatureBadge } from "./lead-quality";
 
 const TICK_MS = 30_000;
 
@@ -88,39 +86,45 @@ export function SlaChip({ lead }: { lead: LeadSummary }) {
   return null;
 }
 
+function LeadStatus({ lead }: { lead: LeadSummary }) {
+  const now = useMinute();
+  const sla = now === 0 ? null : slaState(lead, new Date(now));
+  return sla && (sla.kind === "lewat" || sla.kind === "berjalan") ? (
+    <SlaChip lead={lead} />
+  ) : (
+    <StageBadge stage={lead.stage} />
+  );
+}
+
 function LeadRow({ lead, showOwner }: { lead: LeadSummary; showOwner: boolean }) {
+  const meta = [
+    lead.temperature ? LEAD_TEMPERATURE_LABEL[lead.temperature] : null,
+    formatPhoneDisplay(lead.phone),
+    lead.projectName,
+    showOwner ? (lead.ownerName ?? "Antrean manajer") : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
     <li aria-label={lead.fullName}>
       <Link
         href={`/portal/crm/${lead.id}`}
-        className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-(--band-soft)"
+        className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-(--band-soft)"
       >
-        <span className="grid min-w-0 flex-1 gap-1">
-          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="min-w-0 truncate text-[0.8125rem] font-semibold">{lead.fullName}</span>
-            <StageBadge stage={lead.stage} />
-            <TemperatureBadge temperature={lead.temperature} />
-            <SlaChip lead={lead} />
-          </span>
-          <span className="truncate text-xs text-muted-foreground tabular-nums">
-            {formatPhoneDisplay(lead.phone)}
-            {lead.projectName ? `, ${lead.projectName}` : ""}
-          </span>
-          <span className="text-[0.6875rem] text-muted-foreground">
-            {LEAD_SOURCE_LABEL[lead.source]}
-            {showOwner ? `, ${lead.ownerName ?? "Antrean manajer"}` : ""}
-          </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[0.8125rem] font-semibold">{lead.fullName}</span>
+          <span className="block truncate text-xs text-muted-foreground tabular-nums">{meta}</span>
         </span>
+        <LeadStatus lead={lead} />
         <Icon
           icon={ArrowRight01Icon}
           size={16}
-          className="arrow-nudge mt-1 text-muted-foreground"
+          className="arrow-nudge shrink-0 text-muted-foreground"
         />
       </Link>
     </li>
   );
 }
-
 export function LeadBoard({
   leads,
   userId,

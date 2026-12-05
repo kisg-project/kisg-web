@@ -115,7 +115,13 @@ test.describe("Referral konsumen", () => {
     const ownerContext = await browser.newContext({ storageState: storageStateFor("owner") });
     const owner = await ownerContext.newPage();
     await owner.goto("/portal/crm/referral");
-    const reward = owner.getByRole("listitem", { name: `Hadiah ${name}` });
+    await owner
+      .getByRole("listitem", { name: `Kode ${code}` })
+      .getByRole("button", { name: /^Lihat detail/ })
+      .click();
+    const ownerBox = owner.getByRole("dialog", { name: `Kode ${code}` });
+    await expectNoA11yViolations(owner);
+    const reward = ownerBox.getByRole("listitem", { name: `Hadiah ${name}` });
     await expect(reward.getByText("Perlu persetujuan")).toBeVisible();
     await reward.getByRole("button", { name: `Setujui hadiah ${name}` }).click();
     await owner
@@ -128,7 +134,13 @@ test.describe("Referral konsumen", () => {
     const financeContext = await browser.newContext({ storageState: storageStateFor("finance") });
     const finance = await financeContext.newPage();
     await finance.goto("/portal/crm/referral");
-    const card = finance.getByRole("listitem", { name: `Hadiah ${name}` });
+    await finance
+      .getByRole("listitem", { name: `Kode ${code}` })
+      .getByRole("button", { name: /^Lihat detail/ })
+      .click();
+    const card = finance
+      .getByRole("dialog", { name: `Kode ${code}` })
+      .getByRole("listitem", { name: `Hadiah ${name}` });
     await card.getByRole("button", { name: `Catat transfer hadiah ${name}` }).click();
     const pay = finance.getByRole("dialog", { name: `Catat transfer hadiah ${name}` });
     await pay.getByLabel("File bukti transfer hadiah").setInputFiles({

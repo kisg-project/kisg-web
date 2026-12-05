@@ -578,7 +578,11 @@ test.describe("Pengenal wajah", () => {
     const page = await context.newPage();
     await page.goto("/portal/owner/karyawan");
     await page.getByRole("searchbox", { name: "Cari karyawan" }).fill(user.email);
-    const card = page.getByRole("listitem", { name: user.fullName });
+    await page
+      .getByRole("listitem", { name: user.fullName })
+      .getByRole("button", { name: /^Lihat detail/ })
+      .click();
+    const card = page.getByRole("dialog", { name: user.fullName, exact: true });
     await card.getByRole("button", { name: "Reset wajah" }).click();
     const dialog = page.getByRole("dialog", { name: `Reset wajah ${user.fullName}?` });
     await dialog.getByRole("button", { name: "Ya, reset" }).click();
