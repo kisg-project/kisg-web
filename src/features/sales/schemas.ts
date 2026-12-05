@@ -592,3 +592,60 @@ export const nameTransferFeeSchema = z.object({
   ),
 });
 export type NameTransferFeeInput = z.input<typeof nameTransferFeeSchema>;
+
+const wholeNumber = (message: string) =>
+  z.preprocess(
+    (value) =>
+      typeof value === "string"
+        ? value.trim()
+          ? Number(value.replace(/\D/g, ""))
+          : undefined
+        : value,
+    z.number(message).int(message).min(0, message).optional(),
+  );
+
+export const offerSchema = z
+  .object({
+    leadId: z.uuid("Pilih lead."),
+    unitId: z.uuid("Pilih unit."),
+    method: z.enum(PAYMENT_METHODS),
+    promoId: z
+      .union([z.uuid(), z.literal("")])
+      .nullish()
+      .transform((value) => value || null),
+    downPayment: wholeNumber("Isi uang muka dalam rupiah."),
+    months: wholeNumber("Isi jumlah bulan."),
+    kprTenorYears: wholeNumber("Isi tenor dalam tahun."),
+    kprRatePercent: z.preprocess(
+      (value) =>
+        typeof value === "string"
+          ? value.trim()
+            ? Number(value.replace(",", "."))
+            : undefined
+          : value,
+      z
+        .number("Isi bunga KPR.")
+        .min(0, "Bunga KPR 0 sampai 30 persen.")
+        .max(30, "Bunga KPR 0 sampai 30 persen.")
+        .optional(),
+    ),
+    note: optionalText(500, "Catatan maksimal 500 huruf."),
+  })
+  .superRefine((value, ctx) => {
+    const need = (
+      field: "downPayment" | "months" | "kprTenorYears" | "kprRatePercent",
+      message: string,
+    ) => {
+      if (value[field] === undefined) ctx.addIssue({ code: "custom", path: [field], message });
+    };
+    if (value.method === "kpr" || value.method === "inhouse")
+      need("downPayment", "Isi uang muka dalam rupiah.");
+    if (value.method === "cash_bertahap" || value.method === "inhouse")
+      need("months", "Isi jumlah bulan.");
+    if (value.method === "kpr") {
+      need("kprTenorYears", "Isi tenor dalam tahun.");
+      need("kprRatePercent", "Isi bunga KPR.");
+    }
+  });
+export type OfferFormInput = z.input<typeof offerSchema>;
+export type OfferFormValues = z.output<typeof offerSchema>;

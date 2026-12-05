@@ -461,6 +461,14 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Marketing memberi diskon dalam batas (langsung berlaku), diskon di atas batas menunggu dan disetujui owner dengan wajah, lalu memakai promo proyek; harga jual dan riwayat diskon dicek di database | `crm/diskon.spec.ts` | PWA | Ditulis |
 | Database diskon: alasan wajib, batas peran, satu pengajuan menunggu, pengaju tidak menyetujui sendiri, promo sekali per booking, terkunci setelah jadwal bayar | `supabase/tests/database/40_discounts.test.sql` | PWA | Ditulis |
 
+### Simulasi pembayaran dan penawaran (`e2e/crm/penawaran.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Marketing membuat penawaran KPR dari detail lead: unit wajib, uang muka minimal terisi otomatis dan mengikuti promo, rincian simulasi, uang muka di bawah batas ditolak, penawaran tersimpan dengan rincian dan lead naik ke negosiasi, PDF terunduh, axe dan responsif | `crm/penawaran.spec.ts` | PWA | Ditulis |
+| Simulasi cash bertahap dari stok unit: lead wajib, bulan di atas batas ditolak, rincian 6 angsuran, penawaran tersimpan dengan total sama dengan harga | `crm/penawaran.spec.ts` | PWA | Ditulis |
+| Database penawaran: hanya lead milik sendiri, uang muka minimal, rincian harus sama dengan harga, unit yang sudah dibooking ditolak, jumlah bulan hanya untuk cicilan, promo dan booking fee dari database, RLS per lead, riwayat lead | `supabase/tests/database/42_sales_offers.test.sql` | PWA | Ditulis |
+
 ### Alih nama pembeli (`e2e/crm/alih-nama.spec.ts`)
 
 | Skenario | Spec | Area | Status |

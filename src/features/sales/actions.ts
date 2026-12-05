@@ -12,7 +12,10 @@ import {
 import { openApprovalAssignees } from "@/features/approvals/server";
 import { notify } from "@/features/notifications/server";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
+import { getOfferRules } from "./queries";
+import { calculateOffer } from "./utils/offer";
 import {
+  offerSchema,
   bookingProofSchema,
   bookUnitSchema,
   buyerTransferSchema,
@@ -575,4 +578,75 @@ export const saveNameTransferFeeAction = roleActionClient(["owner"])
       .eq("id", true);
     if (error) throw new Error(`Biaya alih nama gagal disimpan: ${error.message}`);
     return { saved: true };
+  });
+
+export const createOfferAction = salesClient
+  .inputSchema(offerSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const [{ data: unit }, { data: promo }, rules] = await Promise.all([
+      ctx.supabase
+        .from("units")
+        .select("price, project_id")
+        .eq("id", parsedInput.unitId)
+        .maybeSingle(),
+      parsedInput.promoId
+        ? ctx.supabase
+            .from("sales_promos")
+            .select("kind, amount, percent, ends_on, project_id")
+            .eq("id", parsedInput.promoId)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      getOfferRules(),
+    ]);
+    if (!unit?.price) throw new ActionError("Unit tidak ditemukan atau harganya belum diisi.");
+    if (
+      parsedInput.promoId &&
+      (!promo || (promo.project_id && promo.project_id !== unit.project_id))
+    ) {
+      throw new ActionError("Promo tidak berlaku untuk unit ini.");
+    }
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+    const outcome = calculateOffer(
+      {
+        method: parsedInput.method,
+        listPrice: unit.price,
+        promo: promo
+          ? {
+              kind: promo.kind === "persen" ? "persen" : "nominal",
+              amount: promo.amount,
+              percent: promo.percent,
+              endsOn: promo.ends_on,
+            }
+          : null,
+        downPayment: parsedInput.downPayment ?? 0,
+        months: parsedInput.months ?? 0,
+        kprTenorYears: parsedInput.kprTenorYears ?? 0,
+        kprRatePercent: parsedInput.kprRatePercent ?? 0,
+      },
+      rules,
+      today,
+    );
+    if (!outcome.ok) throw new ActionError(outcome.message);
+    const offer = outcome.value;
+    const { data, error } = await ctx.supabase.rpc("create_sales_offer", {
+      p_lead: parsedInput.leadId,
+      p_unit: parsedInput.unitId,
+      p_method: parsedInput.method,
+      p_schedule: offer.lines.map((line) => ({
+        kind: line.kind,
+        label: line.label,
+        amount: line.amount,
+        dueDate: line.dueDate,
+      })),
+      p_valid_until: offer.validUntil,
+      p_down_payment: offer.downPayment,
+      ...(parsedInput.promoId ? { p_promo: parsedInput.promoId } : {}),
+      ...(offer.months !== null ? { p_months: offer.months } : {}),
+      ...(offer.kprTenorYears !== null ? { p_tenor: offer.kprTenorYears } : {}),
+      ...(offer.kprRatePercent !== null ? { p_rate: offer.kprRatePercent } : {}),
+      ...(offer.monthlyEstimate !== null ? { p_monthly: offer.monthlyEstimate } : {}),
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+    });
+    if (error) throw rpcError(error, "Penawaran gagal dibuat");
+    return { offerId: data };
   });
