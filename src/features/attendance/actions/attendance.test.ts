@@ -724,6 +724,40 @@ describe("keputusan persetujuan absensi", () => {
     expect(notifications.notify).not.toHaveBeenCalled();
   });
 
+  it("diskon disetujui dan ditolak memberi tahu pengaju", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = { requested_by: USER, deal_id: "booking-1", deal: { code: "BK-202612-0006" } };
+    await decideExceptionAction({ ...decision, docType: "diskon" });
+    expect(admin.rpcCalls[0]?.name).toBe("decide_discount");
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        kind: "diskon_diputuskan",
+        title: "Diskon BK-202612-0006 disetujui",
+        body: "Harga jual sudah diperbarui.",
+        href: "/portal/crm/booking/booking-1",
+      }),
+    );
+    notifications.notify.mockClear();
+    await decideExceptionAction({
+      ...decision,
+      docType: "diskon",
+      decision: "ditolak",
+      note: "Diskon terlalu besar.",
+    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        title: "Diskon BK-202612-0006 ditolak",
+        body: "Diskon terlalu besar.",
+      }),
+    );
+    notifications.notify.mockClear();
+    admin.request = null;
+    await decideExceptionAction({ ...decision, docType: "diskon" });
+    expect(notifications.notify).not.toHaveBeenCalled();
+  });
+
   it("pembatalan tanpa catatan ditolak memakai pesan bawaan", async () => {
     admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
     admin.request = { requested_by: USER, deal: { code: "BK-202612-0004" } };

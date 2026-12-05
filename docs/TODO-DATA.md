@@ -176,3 +176,5 @@ Kunci rahasia tidak pernah ditempel di chat. Owner mengisinya langsung di Vercel
 - Daftar bank KPR mitra (nama, cabang, kontak): diisi owner di menu CRM, KPR, Tambah bank. Selama kosong, marketing belum bisa mengajukan KPR.
 - Isi PPJB resmi (pasal dari notaris atau legal) serta nama dan jabatan penandatangan perusahaan: diisi owner di Booking, Isi PPJB. Selama kosong, PPJB belum bisa diajukan.
 - Aturan pembatalan (booking fee hangus atau tidak, persen penalti tahap booking, SPR, dan PPJB): diisi owner di Booking, Aturan pembatalan. Selama kosong, pembatalan berbayar belum bisa diajukan.
+- Batas diskon per peran (persen dari harga unit untuk marketing dan manajer marketing) dan program promo yang berjalan: diisi owner di CRM, Promo. Selama batas kosong, setiap diskon khusus perlu persetujuan.
+- Aturan pembatalan (booking fee hangus atau tidak, persen penalti tahap booking, SPR, dan PPJB): diisi owner di Booking, Aturan pembatalan. Selama kosong, pembatalan berbayar belum bisa diajukan.

@@ -26,9 +26,10 @@ import {
   type ApprovalTaskView,
 } from "@/features/approvals/server";
 import { requirePortalUser } from "@/features/auth";
-import { CancellationCard, PpjbCard, SprCard, TransferCard } from "@/features/sales";
+import { CancellationCard, DiscountCard, PpjbCard, SprCard, TransferCard } from "@/features/sales";
 import {
   getCancellationRequestsByIds,
+  getDiscountRequestsByIds,
   getPpjbRequestsByIds,
   getSprRequestsByIds,
   getTransferRequestsByIds,
@@ -106,14 +107,17 @@ export default async function ApprovalInboxPage() {
   const open = [...inbox.waiting, ...inbox.others];
   const idsOf = (docType: ApprovalTaskView["docType"]) =>
     open.filter((task) => task.docType === docType).map((task) => task.docId);
-  const [exceptions, corrections, sprs, ppjbs, cancellations, transfers] = await Promise.all([
-    getExceptionsByIds(idsOf("absen_luar_lokasi")),
-    getCorrectionsByIds(idsOf("koreksi_absen")),
-    getSprRequestsByIds(idsOf("spr")),
-    getPpjbRequestsByIds(idsOf("ppjb")),
-    getCancellationRequestsByIds(idsOf("pembatalan")),
-    getTransferRequestsByIds(idsOf("pindah_unit")),
-  ]);
+  const [exceptions, corrections, sprs, ppjbs, cancellations, transfers, discounts] =
+    await Promise.all([
+      getExceptionsByIds(idsOf("absen_luar_lokasi")),
+      getCorrectionsByIds(idsOf("koreksi_absen")),
+      getSprRequestsByIds(idsOf("spr")),
+      getPpjbRequestsByIds(idsOf("ppjb")),
+      getCancellationRequestsByIds(idsOf("pembatalan")),
+      getTransferRequestsByIds(idsOf("pindah_unit")),
+      getDiscountRequestsByIds(idsOf("diskon")),
+    ]);
+  const discountOf = new Map(discounts.map((item) => [item.id, item]));
   const transferOf = new Map(transfers.map((item) => [item.id, item]));
   const cancellationOf = new Map(cancellations.map((item) => [item.id, item]));
   const ppjbOf = new Map(ppjbs.map((item) => [item.id, item]));
@@ -128,6 +132,20 @@ export default async function ApprovalInboxPage() {
         return item
           ? [
               <SprCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "diskon") {
+        const item = discountOf.get(task.docId);
+        return item
+          ? [
+              <DiscountCard
                 key={task.id}
                 item={item}
                 fingerprint={fingerprint}

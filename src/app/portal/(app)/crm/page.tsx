@@ -6,6 +6,7 @@ import {
   Notebook01Icon,
   GiftIcon,
   BankIcon,
+  DiscountTag01Icon,
   Home04Icon,
   MessageEdit01Icon,
   UserStar01Icon,
@@ -81,6 +82,7 @@ export default async function CrmPage() {
     { href: "/portal/crm/unit", label: "Stok unit", icon: Home04Icon, show: true },
     { href: "/portal/crm/booking", label: "Booking", icon: Agreement01Icon, show: true },
     { href: "/portal/crm/kpr", label: "KPR", icon: BankIcon, show: true },
+    { href: "/portal/crm/promo", label: "Promo", icon: DiscountTag01Icon, show: true },
     { href: "/portal/crm/buku-tamu", label: "Buku tamu", icon: Notebook01Icon, show: true },
     {
       href: "/portal/crm/klaim-agen",

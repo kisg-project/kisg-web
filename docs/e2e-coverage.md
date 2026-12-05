@@ -452,3 +452,12 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 |---|---|---|---|
 | Marketing mengajukan pindah unit (validasi unit tujuan), owner menyetujui dengan wajah, booking lama batal, booking baru di unit tujuan membawa uang masuk, status unit berpindah, tautan ke booking baru, axe | `crm/pindah-unit.spec.ts` | PWA | Ditulis |
 | Database pindah unit: unit tujuan tersedia, alasan, tidak dobel, uang terbawa dan diskon, pengaju tidak menyetujui sendiri, booking lama batal dan booking baru dengan data pembeli | `supabase/tests/database/39_unit_transfer.test.sql` | PWA | Ditulis |
+
+### Diskon dan promo (`e2e/crm/diskon.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Owner mengatur batas diskon per peran (validasi 0 sampai 100 persen), membuat promo persen (validasi nama), menonaktifkan promo dari dialog detail, axe dan responsif | `crm/diskon.spec.ts` | PWA | Ditulis |
+| Marketing memberi diskon dalam batas (langsung berlaku), diskon di atas batas menunggu dan disetujui owner dengan wajah, lalu memakai promo proyek; harga jual dan riwayat diskon dicek di database | `crm/diskon.spec.ts` | PWA | Ditulis |
+| Database diskon: alasan wajib, batas peran, satu pengajuan menunggu, pengaju tidak menyetujui sendiri, promo sekali per booking, terkunci setelah jadwal bayar | `supabase/tests/database/40_discounts.test.sql` | PWA | Ditulis |
+| Database pindah unit: unit tujuan tersedia, alasan, tidak dobel, uang terbawa dan diskon, pengaju tidak menyetujui sendiri, booking lama batal dan booking baru dengan data pembeli | `supabase/tests/database/39_unit_transfer.test.sql` | PWA | Ditulis |

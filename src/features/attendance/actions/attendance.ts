@@ -285,6 +285,12 @@ const DECISION = {
     key: "pindah-unit",
     table: "transfer_requests",
   },
+  diskon: {
+    rpc: "decide_discount",
+    label: "Diskon harga",
+    key: "diskon",
+    table: "discount_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -371,6 +377,25 @@ export const decideExceptionAction = authActionClient
               : "Periksa data lalu ajukan lagi."),
           href: "/portal/crm/booking",
           dedupeKey: `ppjb:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "diskon") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("discount_requests")
+        .select("requested_by, deal_id, deal:deals(code)")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.requested_by], {
+          kind: "diskon_diputuskan",
+          title: `Diskon ${request.deal.code} ${verdict}`,
+          body:
+            parsedInput.note ?? (approved ? "Harga jual sudah diperbarui." : "Harga jual tetap."),
+          href: `/portal/crm/booking/${request.deal_id}`,
+          dedupeKey: `diskon:${parsedInput.id}:diputuskan`,
           email: true,
         });
       }
