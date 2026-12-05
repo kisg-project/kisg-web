@@ -56,8 +56,8 @@ select is(
 );
 select results_eq(
   $$select stage::text, gross, pph, net, status::text from public.agent_commission_payouts order by stage$$,
-  $$values ('booking'::text, 4000000::bigint, 100000::bigint, 3900000::bigint, 'siap'::text),
-           ('akad'::text, 6000000::bigint, 150000::bigint, 5850000::bigint, 'menunggu'::text)$$,
+  $$values ('akad'::text, 6000000::bigint, 150000::bigint, 5850000::bigint, 'menunggu'::text),
+           ('booking'::text, 4000000::bigint, 100000::bigint, 3900000::bigint, 'siap'::text)$$,
   'termin booking siap, akad menunggu, PPh 2,5% untuk perorangan ber-NPWP'
 );
 select throws_ok(
@@ -109,7 +109,7 @@ select is(
 update public.leads set stage = 'batal' where id = '00000000-0000-4000-8000-000000002831';
 select results_eq(
   $$select stage::text, status::text from public.agent_commission_payouts order by stage$$,
-  $$values ('booking'::text, 'dibayar'::text), ('akad'::text, 'batal'::text)$$,
+  $$values ('akad'::text, 'batal'::text), ('booking'::text, 'dibayar'::text)$$,
   'konsumen batal: termin yang belum dibayar ikut batal, yang sudah dibayar tetap'
 );
 

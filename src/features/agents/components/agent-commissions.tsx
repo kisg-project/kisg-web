@@ -457,7 +457,7 @@ export function PriceCommissionDialog({
           type="button"
           size="sm"
           variant={salePrice ? "outline" : "default"}
-          aria-label={`Tetapkan harga jual ${label}`}
+          aria-label={`${salePrice ? "Ubah harga" : "Tetapkan harga"} jual ${label}`}
         >
           <Icon icon={Coins01Icon} size={16} />
           {salePrice ? "Ubah harga" : "Tetapkan harga"}
