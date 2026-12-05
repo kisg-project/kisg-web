@@ -130,7 +130,7 @@ test.describe("Analisa konsumen", () => {
 
     await dialog.getByLabel("NIK (opsional)").fill("3216");
     await dialog.getByRole("combobox", { name: "Status pernikahan" }).click();
-    await page.getByRole("option", { name: "Menikah" }).click();
+    await page.getByRole("option", { name: "Menikah", exact: true }).click();
     await dialog.getByLabel("Jumlah tanggungan").fill("2");
     await dialog.getByLabel("Tempat kerja atau usaha").fill("PT Maju Bersama");
     await dialog.getByLabel("Jabatan").fill("Supervisor");
@@ -240,7 +240,7 @@ test.describe("Analisa konsumen", () => {
     await section.getByRole("button", { name: label }).click();
     const dialog = page.getByRole("dialog", { name: label });
     await dialog.getByRole("combobox", { name: "Jenis pekerjaan" }).click();
-    await page.getByRole("option", { name: "Lainnya" }).click();
+    await page.getByRole("option", { name: "Lainnya", exact: true }).click();
     await dialog.getByLabel("Penghasilan per bulan (Rp)").fill("5000000");
     await dialog.getByLabel("Biaya hidup (Rp)").fill("3000000");
     await dialog.getByLabel("Harga rumah (Rp)").fill("800000000");

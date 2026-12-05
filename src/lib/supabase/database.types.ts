@@ -673,6 +673,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"consumer_analyses": {
+                  Row: {
+                    "address": string | null,"birth_date": string | null,"conclusion": string,"created_at": string,"current_ratio": number,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"dependents": number,"dp_capacity": number,"employer": string | null,"employment_type": string,"existing_installments": number,"full_name": string,"id": string,"job_title": string | null,"kpr_installment": number,"kpr_rate_percent": number,"kpr_ratio": number,"kpr_tenor_years": number,"lead_id": string,"living_cost": number,"marital_status": string,"max_installment": number,"max_ratio": number,"monthly_income": number,"nik": string | null,"number": string,"other_income": number,"price": number,"reasons": (string)[],"recommendation": string,"requested_by": string,"spouse_income": number,"status": Database["public"]['Enums']["request_status"],"total_income": number,"unit_id": string | null,"updated_at": string,"work_years": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"birth_date"?: string | null,"conclusion": string,"created_at"?: string,"current_ratio": number,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"dependents"?: number,"dp_capacity"?: number,"employer"?: string | null,"employment_type": string,"existing_installments"?: number,"full_name": string,"id"?: string,"job_title"?: string | null,"kpr_installment": number,"kpr_rate_percent": number,"kpr_ratio": number,"kpr_tenor_years": number,"lead_id": string,"living_cost"?: number,"marital_status": string,"max_installment": number,"max_ratio": number,"monthly_income": number,"nik"?: string | null,"number": string,"other_income"?: number,"price": number,"reasons"?: (string)[],"recommendation": string,"requested_by": string,"spouse_income"?: number,"status"?: Database["public"]['Enums']["request_status"],"total_income": number,"unit_id"?: string | null,"updated_at"?: string,"work_years"?: number | null
+                  }
+                  Update: {
+                    "address"?: string | null,"birth_date"?: string | null,"conclusion"?: string,"created_at"?: string,"current_ratio"?: number,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"dependents"?: number,"dp_capacity"?: number,"employer"?: string | null,"employment_type"?: string,"existing_installments"?: number,"full_name"?: string,"id"?: string,"job_title"?: string | null,"kpr_installment"?: number,"kpr_rate_percent"?: number,"kpr_ratio"?: number,"kpr_tenor_years"?: number,"lead_id"?: string,"living_cost"?: number,"marital_status"?: string,"max_installment"?: number,"max_ratio"?: number,"monthly_income"?: number,"nik"?: string | null,"number"?: string,"other_income"?: number,"price"?: number,"reasons"?: (string)[],"recommendation"?: string,"requested_by"?: string,"spouse_income"?: number,"status"?: Database["public"]['Enums']["request_status"],"total_income"?: number,"unit_id"?: string | null,"updated_at"?: string,"work_years"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consumer_analyses_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consumer_analyses_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consumer_analyses_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consumer_analyses_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"crm_marketing_settings": {
                   Row: {
                     "accepts_leads": boolean,"daily_quota": number | null,"updated_at": string,"updated_by": string | null,"user_id": string,"weight": number
@@ -719,42 +757,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"consumer_analyses": {
-                  Row: {
-                    "address": string | null,"birth_date": string | null,"conclusion": string,"created_at": string,"current_ratio": number,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"dependents": number,"dp_capacity": number,"employer": string | null,"employment_type": string,"existing_installments": number,"full_name": string,"id": string,"job_title": string | null,"kpr_installment": number,"kpr_rate_percent": number,"kpr_ratio": number,"kpr_tenor_years": number,"lead_id": string,"living_cost": number,"marital_status": string,"max_installment": number,"max_ratio": number,"monthly_income": number,"nik": string | null,"number": string,"other_income": number,"price": number,"reasons": string[],"recommendation": string,"requested_by": string,"spouse_income": number,"status": Database["public"]['Enums']["request_status"],"total_income": number,"unit_id": string | null,"updated_at": string,"work_years": number | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "address"?: string | null,"birth_date"?: string | null,"conclusion": string,"created_at"?: string,"current_ratio": number,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"dependents"?: number,"dp_capacity"?: number,"employer"?: string | null,"employment_type": string,"existing_installments"?: number,"full_name": string,"id"?: string,"job_title"?: string | null,"kpr_installment": number,"kpr_rate_percent": number,"kpr_ratio": number,"kpr_tenor_years": number,"lead_id": string,"living_cost"?: number,"marital_status": string,"max_installment": number,"max_ratio": number,"monthly_income": number,"nik"?: string | null,"number": string,"other_income"?: number,"price": number,"reasons"?: string[],"recommendation": string,"requested_by": string,"spouse_income"?: number,"status"?: Database["public"]['Enums']["request_status"],"total_income": number,"unit_id"?: string | null,"updated_at"?: string,"work_years"?: number | null
-                  }
-                  Update: {
-                    "address"?: string | null,"birth_date"?: string | null,"conclusion"?: string,"created_at"?: string,"current_ratio"?: number,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"dependents"?: number,"dp_capacity"?: number,"employer"?: string | null,"employment_type"?: string,"existing_installments"?: number,"full_name"?: string,"id"?: string,"job_title"?: string | null,"kpr_installment"?: number,"kpr_rate_percent"?: number,"kpr_ratio"?: number,"kpr_tenor_years"?: number,"lead_id"?: string,"living_cost"?: number,"marital_status"?: string,"max_installment"?: number,"max_ratio"?: number,"monthly_income"?: number,"nik"?: string | null,"number"?: string,"other_income"?: number,"price"?: number,"reasons"?: string[],"recommendation"?: string,"requested_by"?: string,"spouse_income"?: number,"status"?: Database["public"]['Enums']["request_status"],"total_income"?: number,"unit_id"?: string | null,"updated_at"?: string,"work_years"?: number | null
-                  }
-                  Relationships: [{
-      foreignKeyName: "consumer_analyses_decided_by_fkey"
-      columns: ["decided_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "consumer_analyses_lead_id_fkey"
-      columns: ["lead_id"]
-isOneToOne: false
-      referencedRelation: "leads"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "consumer_analyses_requested_by_fkey"
-      columns: ["requested_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "consumer_analyses_unit_id_fkey"
-      columns: ["unit_id"]
-isOneToOne: false
-      referencedRelation: "units"
-      referencedColumns: ["id"]
-    }]
                 },"customer_documents": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"kind": Database["public"]['Enums']["customer_document_kind"],"lead_id": string,"mime_type": string,"note": string | null,"path": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"size_bytes": number,"status": Database["public"]['Enums']["customer_document_status"],"updated_at": string
@@ -1934,15 +1936,15 @@ isOneToOne: false
     }
                   ]
                 },"sales_settings": {
-                  Row: {"analysis_max_ratio": number,
-                    "cancel_fee_forfeit": boolean | null,"cancel_penalty_booking": number | null,"cancel_penalty_ppjb": number | null,"cancel_penalty_spr": number | null,"cash_keras_days": number,"discount_max_manager": number | null,"discount_max_marketing": number | null,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"name_transfer_fee": number | null,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
+                  Row: {
+                    "analysis_max_ratio": number,"cancel_fee_forfeit": boolean | null,"cancel_penalty_booking": number | null,"cancel_penalty_ppjb": number | null,"cancel_penalty_spr": number | null,"cash_keras_days": number,"discount_max_manager": number | null,"discount_max_marketing": number | null,"dp_min_percent": number,"id": boolean,"max_cash_bertahap_months": number,"max_inhouse_months": number,"name_transfer_fee": number | null,"ppjb_signer_name": string | null,"ppjb_signer_title": string | null,"ppjb_terms": string | null,"spr_terms": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
-                  Insert: {"analysis_max_ratio"?: number,
-                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"name_transfer_fee"?: number | null,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Insert: {
+                    "analysis_max_ratio"?: number,"cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"name_transfer_fee"?: number | null,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
-                  Update: {"analysis_max_ratio"?: number,
-                    "cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"name_transfer_fee"?: number | null,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  Update: {
+                    "analysis_max_ratio"?: number,"cancel_fee_forfeit"?: boolean | null,"cancel_penalty_booking"?: number | null,"cancel_penalty_ppjb"?: number | null,"cancel_penalty_spr"?: number | null,"cash_keras_days"?: number,"discount_max_manager"?: number | null,"discount_max_marketing"?: number | null,"dp_min_percent"?: number,"id"?: boolean,"max_cash_bertahap_months"?: number,"max_inhouse_months"?: number,"name_transfer_fee"?: number | null,"ppjb_signer_name"?: string | null,"ppjb_signer_title"?: string | null,"ppjb_terms"?: string | null,"spr_terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -2354,15 +2356,6 @@ isOneToOne: false
             "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
-"request_consumer_analysis":
-{ Args: { "p_address"?: string,"p_birth_date"?: string,"p_conclusion": string,"p_dependents"?: number,"p_dp_capacity"?: number,"p_employer"?: string,"p_employment_type": string,"p_existing_installments"?: number,"p_full_name": string,"p_job_title"?: string,"p_kpr_installment": number,"p_kpr_rate_percent": number,"p_kpr_tenor_years": number,"p_lead": string,"p_living_cost"?: number,"p_marital_status": string,"p_monthly_income": number,"p_nik"?: string,"p_other_income"?: number,"p_price": number,"p_reasons"?: string[],"p_recommendation": string,"p_spouse_income"?: number,"p_unit"?: string,"p_work_years"?: number }; Returns: string
-                           },
-"decide_consumer_analysis":
-{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"consumer_analysis_details":
-{ Args: { "p_ids": string[] }; Returns: { "conclusion": string,"created_at": string,"dp_capacity": number,"full_name": string,"id": string,"kpr_installment": number,"kpr_ratio": number,"lead_id": string,"max_ratio": number,"number": string,"price": number,"project_name": string,"recommendation": string,"requested_by_name": string,"total_income": number,"unit_code": string }[]
-                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -2425,6 +2418,11 @@ isOneToOne: false
 "clock_attendance":
 { Args: { "p_accuracy": number,"p_captured_at"?: string,"p_client_id": string,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_liveness"?: Database["public"]['Enums']["attendance_liveness"],"p_lng": number,"p_photo_path": string }; Returns: Json
                            },
+"consumer_analysis_details":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "conclusion": string,"created_at": string,"dp_capacity": number,"full_name": string,"id": string,"kpr_installment": number,"kpr_ratio": number,"lead_id": string,"max_ratio": number,"number": string,"price": number,"project_name": string,"recommendation": string,"requested_by_name": string,"total_income": number,"unit_code": string
+            }[]
+                           },
 "create_payment_schedule":
 { Args: { "p_deal": string,"p_down_payment"?: number,"p_months"?: number,"p_start"?: string }; Returns: number
                            },
@@ -2461,6 +2459,9 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_cancellation":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
+"decide_consumer_analysis":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_discount":
@@ -2606,6 +2607,9 @@ isOneToOne: false
                            },
 "request_clock_out_correction":
 { Args: { "p_clock_out_at": string,"p_reason": string,"p_record": string }; Returns: string
+                           },
+"request_consumer_analysis":
+{ Args: { "p_address"?: string,"p_birth_date"?: string,"p_conclusion": string,"p_dependents"?: number,"p_dp_capacity"?: number,"p_employer"?: string,"p_employment_type": string,"p_existing_installments"?: number,"p_full_name": string,"p_job_title"?: string,"p_kpr_installment": number,"p_kpr_rate_percent": number,"p_kpr_tenor_years": number,"p_lead": string,"p_living_cost"?: number,"p_marital_status": string,"p_monthly_income": number,"p_nik"?: string,"p_other_income"?: number,"p_price": number,"p_reasons"?: (string)[],"p_recommendation": string,"p_spouse_income"?: number,"p_unit"?: string,"p_work_years"?: number }; Returns: string
                            },
 "request_discount":
 { Args: { "p_amount"?: number,"p_deal": string,"p_promo"?: string,"p_reason"?: string }; Returns: Json
