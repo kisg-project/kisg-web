@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { adminClient } from "../fixtures/supabase";
 import { expectNoA11yViolations, expectNotFound, expectResponsive } from "../fixtures/test";
 import { expect, storageStateFor, test } from "../fixtures/portal";
@@ -55,9 +56,20 @@ test.describe("Buku tamu show unit", () => {
     await manager.goto("/portal/crm");
     await manager.getByRole("link", { name: "Buku tamu" }).click();
     await expect(manager).toHaveURL("/portal/crm/buku-tamu");
+    const item = manager.getByRole("listitem", { name: /Buku tamu Sejahtera Green Village/ });
+    await expect(item).toBeVisible();
     await expect(
-      manager.getByRole("listitem", { name: /Buku tamu Sejahtera Green Village/ }),
+      item.getByRole("img", { name: "QR buku tamu Sejahtera Green Village" }),
     ).toBeVisible();
+    await expect(item.locator("svg path").first()).toBeAttached();
+    const download = manager.waitForEvent("download");
+    await item
+      .getByRole("button", { name: "Unduh poster QR buku tamu Sejahtera Green Village" })
+      .click();
+    const poster = await download;
+    expect(poster.suggestedFilename()).toBe("qr-buku-tamu-sejahtera-green-village.pdf");
+    const bytes = await readFile(await poster.path());
+    expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
     await expectNoA11yViolations(manager);
     await context.close();
 
