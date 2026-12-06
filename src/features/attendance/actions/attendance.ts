@@ -60,11 +60,14 @@ const clockResult = z.discriminatedUnion("status", [
 export const clockAction = authActionClient
   .inputSchema(clockSchema)
   .action(async ({ parsedInput, ctx }) => {
-    const { data: faceSettings } = await ctx.supabase
+    const { data: faceSettings, error: faceSettingsError } = await ctx.supabase
       .from("face_settings")
       .select("required")
       .maybeSingle();
-    if (faceSettings?.required) {
+    if (faceSettingsError) {
+      throw new Error(`Pengaturan wajah gagal dibaca: ${faceSettingsError.message}`);
+    }
+    if (faceSettings?.required ?? true) {
       let face = await verifyFace(ctx.userId, parsedInput.photoPath);
       if (face.kind === "perlu_daftar") {
         const enrolled = await enrollFace(ctx.userId, parsedInput.photoPath);
