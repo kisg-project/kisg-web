@@ -12,6 +12,7 @@ const state = {
   writeError: null as { message: string } | null,
   existingSchedule: null as { id: string } | null,
   faceRequired: false,
+  faceSettingsError: null as { message: string } | null,
 };
 const rpcCalls: { name: string; args: Record<string, unknown> }[] = [];
 const writes: { table: string; op: string; values?: unknown; filters: [string, unknown][] }[] = [];
@@ -143,8 +144,8 @@ function from(table: string) {
       }
       if (table === "face_settings") {
         return Promise.resolve({
-          data: state.faceRequired ? { required: true } : null,
-          error: null,
+          data: state.faceSettingsError ? null : { required: state.faceRequired },
+          error: state.faceSettingsError,
         });
       }
       if (table === "work_locations") {
@@ -222,6 +223,7 @@ beforeEach(() => {
   state.writeError = null;
   state.existingSchedule = null;
   state.faceRequired = false;
+  state.faceSettingsError = null;
   admin.faceCheck = null;
   face.verifyFace.mockReset();
   face.enrollFace.mockReset();
@@ -857,6 +859,12 @@ describe("keputusan persetujuan absensi", () => {
 });
 
 describe("pengenal wajah", () => {
+  it("pengaturan wajah gagal dibaca tidak meloloskan absen tanpa cek wajah", async () => {
+    state.faceSettingsError = { message: "permission denied for table face_settings" };
+    expect((await clockAction(clockInput)).serverError).toBeDefined();
+    expect(face.verifyFace).not.toHaveBeenCalled();
+    expect(rpcCalls).toHaveLength(0);
+  });
   it("absen pertama tanpa wajah terdaftar langsung mendaftarkan wajah lalu absen", async () => {
     state.faceRequired = true;
     face.verifyFace
