@@ -367,7 +367,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Skenario | Spec | Fase | Status |
 |---|---|---|---|
 | Tamu mengisi buku tamu (validasi), lead walk in masuk CRM dengan sumber buku tamu, form kosong lagi untuk tamu berikutnya, axe dan responsif | `crm/buku-tamu.spec.ts` | PWA | Ditulis |
-| Manajer membuka daftar tautan buku tamu dari CRM, slug yang tidak ada 404 | `crm/buku-tamu.spec.ts` | PWA | Ditulis |
+| Manajer membuka daftar buku tamu dari CRM, QR tampil per proyek, poster QR terunduh sebagai PDF, slug yang tidak ada 404 | `crm/buku-tamu.spec.ts` | PWA | Ditulis |
 ### Referral konsumen (`e2e/crm/referral.spec.ts`)
 
 | Skenario | Spec | Fase | Status |

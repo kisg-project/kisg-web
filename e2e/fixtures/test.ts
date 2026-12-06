@@ -65,6 +65,7 @@ export async function expectNoA11yViolations(page: Page, options: { exclude?: st
         .every((animation) => animation.playState !== "running"),
     ),
   );
+  await page.waitForFunction(() => document.title.trim() !== "");
   const results = await builder.analyze();
   const summary = results.violations.map(
     (violation) =>
