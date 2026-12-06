@@ -53,7 +53,7 @@ reset role;
 
 update public.deals set status = 'spr' where id = '00000000-0000-4000-8000-000000004451';
 select results_eq(
-  $$select role::text, user_id, status::text, gross from public.sales_commissions order by role$$,
+  $$select role::text, user_id, status::text, gross from public.sales_commissions order by user_id$$,
   $$values ('marketing', '00000000-0000-4000-8000-000000004401'::uuid, 'berjalan', 12500000::bigint),
            ('manajer', '00000000-0000-4000-8000-000000004402'::uuid, 'berjalan', 1000000::bigint)$$,
   'SPR disetujui membuat komisi marketing dan ketua timnya dari skema'
