@@ -1477,6 +1477,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"marketing_spends": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"is_auto": boolean,"month": string,"note": string | null,"project_id": string | null,"source": Database["public"]['Enums']["lead_source_kind"] | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_auto"?: boolean,"month": string,"note"?: string | null,"project_id"?: string | null,"source"?: Database["public"]['Enums']["lead_source_kind"] | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_auto"?: boolean,"month"?: string,"note"?: string | null,"project_id"?: string | null,"source"?: Database["public"]['Enums']["lead_source_kind"] | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "marketing_spends_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "marketing_spends_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"nearby_places": {
                   Row: {
                     "category": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"distance_km": number | null,"id": string,"name": string,"project_id": string,"sort_order": number,"travel_minutes": number | null,"travel_mode": string | null,"updated_at": string
@@ -2537,6 +2563,14 @@ isOneToOne: false
 "crm_managers":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"crm_report":
+{ Args: { "p_from": string,"p_project"?: string,"p_to": string }; Returns: Json
+                           },
+"crm_sales_report":
+{ Args: { "p_from": string,"p_project"?: string,"p_to": string }; Returns: {
+              "buyer_name": string,"closed_at": string,"code": string,"deal_id": string,"discount": number,"final_price": number,"list_price": number,"marketing_name": string,"paid": number,"payment_method": Database["public"]['Enums']["payment_method"],"project_name": string,"status": Database["public"]['Enums']["deal_status"],"unit_code": string
+            }[]
+                           },
 "crm_sla_sweep":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -2574,6 +2608,9 @@ isOneToOne: false
                            },
 "decide_unit_transfer":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
+"delete_marketing_spend":
+{ Args: { "p_spend": string }; Returns: undefined
                            },
 "discount_request_details":
 { Args: { "p_ids": (string)[] }; Returns: {

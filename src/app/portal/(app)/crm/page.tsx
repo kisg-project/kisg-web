@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Agreement01Icon,
+  Analytics01Icon,
   Coins01Icon,
   CoinsDollarIcon,
   Notebook01Icon,
@@ -22,6 +23,7 @@ import { getAgentSettings } from "@/features/agents/server";
 import { requirePortalUser } from "@/features/auth";
 import { REFERRAL_VIEW_ROLES } from "@/features/referrals";
 import { getReferralSettings } from "@/features/referrals/server";
+import { CRM_REPORT_ROLES } from "@/features/reports";
 import { SALES_COMMISSION_FINANCE_ROLES } from "@/features/sales";
 import {
   AddLeadDialog,
@@ -78,6 +80,12 @@ export default async function CrmPage() {
     : [[], [], 0, true, []];
   const agendaList = worksLeads ? <AgendaList items={agenda} /> : null;
 
+  const financeRole = user.roles.some((role) =>
+    (SALES_COMMISSION_FINANCE_ROLES as readonly string[]).includes(role),
+  );
+  const seesReport =
+    financeRole ||
+    user.roles.some((role) => (CRM_REPORT_ROLES as readonly string[]).includes(role));
   const chip =
     "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800";
   const menu = [
@@ -87,6 +95,7 @@ export default async function CrmPage() {
     { href: "/portal/crm/promo", label: "Promo", icon: DiscountTag01Icon, show: true },
     { href: "/portal/crm/buku-tamu", label: "Buku tamu", icon: Notebook01Icon, show: worksLeads },
     { href: "/portal/crm/komisi", label: "Komisi tim", icon: CoinsDollarIcon, show: true },
+    { href: "/portal/crm/laporan", label: "Laporan", icon: Analytics01Icon, show: seesReport },
     {
       href: "/portal/crm/klaim-agen",
       label: "Klaim agen",
@@ -114,11 +123,8 @@ export default async function CrmPage() {
     },
   ].filter((item) => item.show);
 
-  const financeRole = user.roles.some((role) =>
-    (SALES_COMMISSION_FINANCE_ROLES as readonly string[]).includes(role),
-  );
   const shortcuts =
-    worksLeads || financeRole ? (
+    worksLeads || seesReport ? (
       <nav
         aria-label="Menu CRM"
         className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 lg:-mx-6 lg:px-6 [&::-webkit-scrollbar]:hidden"
