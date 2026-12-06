@@ -123,3 +123,11 @@ export const salesPayPayoutSchema = z.object({
     .string({ error: "Unggah bukti transfer dulu." })
     .min(1, "Unggah bukti transfer dulu."),
 });
+
+export function salesSchemeTitle(scheme: {
+  role: SalesCommissionRole;
+  projectName: string | null;
+  unitTypeName: string | null;
+}): string {
+  return `${SALES_COMMISSION_ROLE_LABEL[scheme.role]}, ${scheme.projectName ?? "semua proyek"}${scheme.unitTypeName ? `, tipe ${scheme.unitTypeName}` : ""}`;
+}

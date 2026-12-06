@@ -42,6 +42,7 @@ import {
   SALES_COMMISSION_ROLES,
   SALES_COMMISSION_STAGE_LABEL,
   salesSchemeSchema,
+  salesSchemeTitle,
   type SalesCommissionStage,
   type SalesSchemeInput,
   type SalesSchemeValues,
@@ -94,10 +95,6 @@ function Choice({
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </div>
   );
-}
-
-export function salesSchemeTitle(scheme: SalesScheme): string {
-  return `${SALES_COMMISSION_ROLE_LABEL[scheme.role]}, ${scheme.projectName ?? "semua proyek"}${scheme.unitTypeName ? `, tipe ${scheme.unitTypeName}` : ""}`;
 }
 
 export function SalesSchemeDialog({

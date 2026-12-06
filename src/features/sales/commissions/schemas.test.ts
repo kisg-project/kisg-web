@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { salesPayPayoutSchema, salesSchemeSchema } from "./schemas";
+import { salesPayPayoutSchema, salesSchemeSchema, salesSchemeTitle } from "./schemas";
 
 const base = {
   role: "marketing",
@@ -67,5 +67,16 @@ describe("salesPayPayoutSchema", () => {
       "Isi tanggal transfer.",
       "Unggah bukti transfer dulu.",
     ]);
+  });
+});
+
+describe("salesSchemeTitle", () => {
+  it("menyebut peran, proyek, dan tipe", () => {
+    expect(salesSchemeTitle({ role: "marketing", projectName: "Green", unitTypeName: "36" })).toBe(
+      "Marketing, Green, tipe 36",
+    );
+    expect(salesSchemeTitle({ role: "manajer", projectName: null, unitTypeName: null })).toMatch(
+      /, semua proyek$/,
+    );
   });
 });

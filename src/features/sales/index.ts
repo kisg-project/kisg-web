@@ -53,9 +53,9 @@ export {
   RecomputeSalesCommissionButton,
   SalesSchemeActiveButton,
   SalesSchemeDialog,
-  salesSchemeTitle,
 } from "./commissions/components";
 export {
+  salesSchemeTitle,
   SALES_COMMISSION_FINANCE_ROLES,
   SALES_COMMISSION_ROLE_LABEL,
   SALES_COMMISSION_STAGE_LABEL,
