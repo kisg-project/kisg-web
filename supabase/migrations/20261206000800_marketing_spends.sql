@@ -16,12 +16,7 @@ create table public.marketing_spends (
 );
 
 create unique index marketing_spends_unique
-  on public.marketing_spends (
-    month,
-    coalesce(project_id, '00000000-0000-0000-0000-000000000000'::uuid),
-    coalesce(source::text, ''),
-    is_auto
-  )
+  on public.marketing_spends (month, project_id, source, is_auto) nulls not distinct
   where deleted_at is null;
 create index marketing_spends_month_idx on public.marketing_spends (month) where deleted_at is null;
 
