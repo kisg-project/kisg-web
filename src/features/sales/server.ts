@@ -49,3 +49,9 @@ export {
   sprSignedUrl,
   sprStates,
 } from "./queries";
+export {
+  listSalesCommissions,
+  listSalesSchemeTargets,
+  listSalesSchemes,
+  salesCommissionProofUrl,
+} from "./commissions/queries";
