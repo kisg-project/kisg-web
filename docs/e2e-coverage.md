@@ -476,6 +476,13 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Marketing mengajukan analisa dari detail lead: penghasilan, harga atau unit, dan kesimpulan wajib, NIK 16 angka, hasil analisa (total penghasilan, angsuran KPR, rasio, rekomendasi) langsung terlihat, tersimpan dengan rasio dari database dan tugas persetujuan, tombol hilang selama menunggu, owner menyetujui dengan cap wajah, detail menampilkan cap, PDF terunduh, axe dan responsif | `crm/analisa-konsumen.spec.ts` | PWA | Ditulis |
 | Analisa belum layak tanpa unit: alasan uang muka kurang dan pekerjaan tanpa bukti penghasilan tampil, owner menolak dengan alasan, notifikasi ke marketing, marketing bisa mengajukan ulang | `crm/analisa-konsumen.spec.ts` | PWA | Ditulis |
 | Database analisa: hanya lead milik sendiri, kesimpulan wajib, harga dari unit, rasio dan batas cicilan dihitung database, tidak dobel selama menunggu, langkah pertama ke manajer marketing, pengaju tidak memutuskan sendiri, manajer lalu Direktur Utama, cap cocok dengan isi | `supabase/tests/database/43_consumer_analysis.test.sql` | PWA | Ditulis |
+### Komisi tim (`e2e/crm/komisi-tim.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Owner menambah skema komisi marketing per proyek (persen wajib), SPR disetujui membuat komisi marketing dan ketua tim (ketua tanpa skema berstatus belum ada skema), termin uang muka menunggu pembayaran konsumen lalu siap setelah 10% dibayar, owner menyetujui, keuangan wajib bukti lalu mentransfer, notifikasi ke marketing, marketing hanya melihat komisinya sendiri tanpa tombol skema, axe dan responsif | `crm/komisi-tim.spec.ts` | PWA | Ditulis |
+| Booking batal membatalkan termin komisi yang belum dibayar dengan alasan pembatalan | `crm/komisi-tim.spec.ts` | PWA | Ditulis |
+| Database komisi tim: hanya owner mengatur skema, komisi marketing dan ketua tim dari skema saat SPR, pembagian termin, batas pembayaran konsumen, notifikasi owner, RLS per pemilik dan tim, hanya owner menyetujui, transfer wajib bukti, booking batal | `supabase/tests/database/44_sales_commissions.test.sql` | PWA | Ditulis |
 ### Alih nama pembeli (`e2e/crm/alih-nama.spec.ts`)
 
 | Skenario | Spec | Area | Status |

@@ -228,7 +228,6 @@ Total: 122 butir selesai, 274 butir tersisa (31% selesai). Urutan kerja ada di [
 
 - [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](fitur/chat-jaka.md))
 - [ ] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](fitur/produk-kavling.md))
-- [ ] Skema komisi per proyek, tipe, dan peran (marketing internal, manajer, agen), cair bertahap sesuai pembayaran konsumen
 - [ ] Laporan: funnel per tahap, sumber, konversi, waktu respons, CPL dan CAC, kecepatan terjual, laporan penjualan untuk keuangan
 - [ ] Conversion Leads ke Meta (lihat [meta.md](fitur/meta.md))
 - [ ] Ekspor PDF dan Excel

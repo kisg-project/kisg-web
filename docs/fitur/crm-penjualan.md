@@ -43,7 +43,7 @@ Booking sampai akad
 - [x] Pindah unit dan alih nama pembeli dengan persetujuan dan dokumen
 
 Komisi dan laporan
-- [ ] Skema komisi per proyek, tipe, dan peran (marketing internal, manajer, agen), cair bertahap sesuai pembayaran konsumen
+- [x] Skema komisi per proyek, tipe, dan peran (marketing internal, manajer, agen), cair bertahap sesuai pembayaran konsumen (komisi tim di menu Komisi tim: dibuat otomatis saat SPR disetujui untuk marketing dan ketua timnya, termin uang muka cair setelah pembayaran konsumen mencapai batas skema, termin akad cair saat akad, owner menyetujui, keuangan mentransfer dengan bukti; komisi agen di [agen-broker.md](agen-broker.md))
 - [ ] Laporan: funnel per tahap, sumber, konversi, waktu respons, CPL dan CAC, kecepatan terjual, laporan penjualan untuk keuangan
 - [ ] Conversion Leads ke Meta (lihat [meta.md](meta.md))
 - [ ] Ekspor PDF dan Excel
