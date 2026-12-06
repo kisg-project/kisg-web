@@ -8,6 +8,7 @@ Setiap lead tercatat dan direspons cepat, sampai akad, serah terima, dan komisi.
 - 22 dan 23 November 2026: distribusi lead hybrid. Lead baru dibagi bergiliran ke marketing yang sedang clock in dan berada di jam kerjanya. Kalau proyek punya marketing terdaftar (`project_assignments`), hanya mereka yang ikut giliran. Tanpa marketing bertugas, lead masuk antrean manajer. Lead yang belum direspons sampai batas respons (`crm_settings.sla_minutes`, bawaan 30 menit, diatur owner) kembali ke antrean lewat `crm_sla_sweep` (pg_cron tiap menit). Respons pertama tercatat otomatis saat pemilik mencatat aktivitas atau mengubah tahap. Pemindahan hanya lewat `reassign_lead` oleh manajer marketing atau Direktur Utama, tercatat di `lead_assignments`. Kuota dan bobot per marketing diatur manajer di Pembagian lead (bawaan bobot 1 tanpa kuota, 4 Desember 2026).
 - Konsumen dan pembayaran: 23 November 2026, tanpa payment gateway. Transfer manual, unggah bukti, dicek keuangan.
 - 23 November 2026: pesan WhatsApp lewat tautan `wa.me` dengan template. WAHA dipasang setelah ada VPS (lihat [integrasi-eksternal.md](integrasi-eksternal.md)).
+- 6 Desember 2026: biaya pemasaran dicatat bulanan per proyek dan sumber oleh owner atau manajer marketing, biaya Meta nanti terisi otomatis dari integrasi Meta ke tabel yang sama. Biaya per pembeli (CAC) adalah biaya pemasaran ditambah komisi tim, komisi agen, dan hadiah referral dari closing di periode itu, dibagi jumlah closing (SPR disetujui).
 
 ## Cakupan
 Lead
@@ -44,12 +45,12 @@ Booking sampai akad
 
 Komisi dan laporan
 - [x] Skema komisi per proyek, tipe, dan peran (marketing internal, manajer, agen), cair bertahap sesuai pembayaran konsumen (komisi tim di menu Komisi tim: dibuat otomatis saat SPR disetujui untuk marketing dan ketua timnya, termin uang muka cair setelah pembayaran konsumen mencapai batas skema, termin akad cair saat akad, owner menyetujui, keuangan mentransfer dengan bukti; komisi agen di [agen-broker.md](agen-broker.md))
-- [ ] Laporan: funnel per tahap, sumber, konversi, waktu respons, CPL dan CAC, kecepatan terjual, laporan penjualan untuk keuangan
+- [x] Laporan: funnel per tahap, sumber, konversi, waktu respons, CPL dan CAC, kecepatan terjual, laporan penjualan untuk keuangan (`/portal/crm/laporan` per periode dan proyek, biaya pemasaran bulanan di `/portal/crm/biaya-pemasaran`, keuangan hanya melihat penjualan)
 - [ ] Conversion Leads ke Meta (lihat [meta.md](meta.md))
 - [ ] Ekspor PDF dan Excel
 
 ## Data
-`leads`, `lead_activities`, `lead_assignments`, `lead_rotation`, `crm_settings`, `crm_marketing_settings` (terima lead, bobot 1 sampai 5, kuota harian), `wa_templates` (template pesan per tahap, kosong berarti semua tahap), `utm_touchpoints`. Kolom `leads.temperature`, `leads.tags` (maks 10), `leads.lost_reason_code` (hanya untuk lead batal, `lost_reason` menjadi keterangan). Giliran memilih marketing bertugas dengan beban hari ini dibagi bobot terkecil, lalu yang paling lama tidak menerima lead. Tabel baru (rencana): `appointments`, `tasks`, `deals`, `payment_schedules`, `lead_documents`, `kpr_applications`, `commissions`, `discount_rules`.
+`leads`, `lead_activities`, `lead_assignments`, `lead_rotation`, `crm_settings`, `crm_marketing_settings` (terima lead, bobot 1 sampai 5, kuota harian), `wa_templates` (template pesan per tahap, kosong berarti semua tahap), `utm_touchpoints`, `marketing_spends` (biaya pemasaran bulanan). Kolom `leads.temperature`, `leads.tags` (maks 10), `leads.lost_reason_code` (hanya untuk lead batal, `lost_reason` menjadi keterangan). Giliran memilih marketing bertugas dengan beban hari ini dibagi bobot terkecil, lalu yang paling lama tidak menerima lead. Tabel baru (rencana): `appointments`, `tasks`, `deals`, `payment_schedules`, `lead_documents`, `kpr_applications`, `commissions`, `discount_rules`.
 
 ## Test
 pgTAP `15_crm_distribution`, `18_crm_distribution_controls`, `19_crm_lead_quality`. E2E `e2e/crm/`. Skenario di [`../e2e-coverage.md`](../e2e-coverage.md) bagian CRM.

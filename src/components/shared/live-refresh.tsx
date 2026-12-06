@@ -37,6 +37,7 @@ const TABLES = [
   "sales_commission_schemes",
   "sales_commissions",
   "sales_commission_payouts",
+  "marketing_spends",
   "kpr_banks",
   "kpr_applications",
   "kpr_events",

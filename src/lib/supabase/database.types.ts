@@ -1369,7 +1369,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"lead_rotation": {
+                },"marketing_spends": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"is_auto": boolean,"month": string,"note": string | null,"project_id": string | null,"source": Database["public"]['Enums']["lead_source_kind"] | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_auto"?: boolean,"month": string,"note"?: string | null,"project_id"?: string | null,"source"?: Database["public"]['Enums']["lead_source_kind"] | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_auto"?: boolean,"month"?: string,"note"?: string | null,"project_id"?: string | null,"source"?: Database["public"]['Enums']["lead_source_kind"] | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "marketing_spends_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "marketing_spends_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },
+"lead_rotation": {
                   Row: {
                     "last_assigned_at": string,"user_id": string
                   }
@@ -2449,7 +2476,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_customer_document":
+            "crm_report":
+{ Args: { "p_from": string,"p_project"?: string,"p_to": string }; Returns: Json
+                           },
+"crm_sales_report":
+{ Args: { "p_from": string,"p_project"?: string,"p_to": string }; Returns: {
+              "buyer_name": string,"closed_at": string,"code": string,"deal_id": string,"discount": number,"final_price": number,"list_price": number,"marketing_name": string,"paid": number,"payment_method": Database["public"]['Enums']["payment_method"],"project_name": string,"status": Database["public"]['Enums']["deal_status"],"unit_code": string
+            }[]
+                           },
+"delete_marketing_spend":
+{ Args: { "p_spend": string }; Returns: undefined
+                           },"add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
 "agent_available_units":

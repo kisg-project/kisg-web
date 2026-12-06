@@ -483,6 +483,15 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Owner menambah skema komisi marketing per proyek (persen wajib), SPR disetujui membuat komisi marketing dan ketua tim (ketua tanpa skema berstatus belum ada skema), termin uang muka menunggu pembayaran konsumen lalu siap setelah 10% dibayar, owner menyetujui, keuangan wajib bukti lalu mentransfer, notifikasi ke marketing, marketing hanya melihat komisinya sendiri tanpa tombol skema, axe dan responsif | `crm/komisi-tim.spec.ts` | PWA | Ditulis |
 | Booking batal membatalkan termin komisi yang belum dibayar dengan alasan pembatalan | `crm/komisi-tim.spec.ts` | PWA | Ditulis |
 | Database komisi tim: hanya owner mengatur skema, komisi marketing dan ketua tim dari skema saat SPR, pembagian termin, batas pembayaran konsumen, notifikasi owner, RLS per pemilik dan tim, hanya owner menyetujui, transfer wajib bukti, booking batal | `supabase/tests/database/44_sales_commissions.test.sql` | PWA | Ditulis |
+### Laporan CRM (`e2e/crm/laporan-crm.spec.ts`)
+
+| Skenario | Spec | Area | Status |
+|---|---|---|---|
+| Owner membuka Laporan dari menu CRM, filter proyek, funnel memakai tahap terjauh, biaya per lead, sumber Iklan Meta dengan biaya dan biaya per lead, closing per marketing, alasan batal, penjualan dengan uang diterima dan sisa tagihan, axe dan responsif | `crm/laporan-crm.spec.ts` | PWA | Ditulis |
+| Proyek tanpa data di periode bulan lalu menampilkan keadaan kosong funnel dan penjualan | `crm/laporan-crm.spec.ts` | PWA | Ditulis |
+| Manajer marketing mencatat biaya (validasi jumlah), biaya ganda ditolak, mengubah, lalu menghapus biaya, dicek sampai baris `marketing_spends` | `crm/laporan-crm.spec.ts` | PWA | Ditulis |
+| Keuangan hanya melihat bagian penjualan dan tidak bisa membuka biaya pemasaran, marketing tidak melihat menu Laporan dan mendapat 404 | `crm/laporan-crm.spec.ts` | PWA | Ditulis |
+| Database laporan: hanya owner dan manajer mencatat atau menghapus biaya, biaya ganda ditolak, periode tidak valid ditolak, funnel tahap terjauh, sumber, komisi closing, waktu respons, alasan batal, cakupan per tim, laporan penjualan keuangan | `supabase/tests/database/45_crm_reports.test.sql` | PWA | Ditulis |
 ### Alih nama pembeli (`e2e/crm/alih-nama.spec.ts`)
 
 | Skenario | Spec | Area | Status |
