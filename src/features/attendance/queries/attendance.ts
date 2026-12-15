@@ -15,7 +15,9 @@ export async function getFaceStatus(): Promise<{ required: boolean; enrolled: bo
     supabase.from("face_settings").select("required").maybeSingle(),
     supabase.rpc("my_face_enrolled"),
   ]);
-  return { required: settings.data?.required ?? false, enrolled: enrolled.data === true };
+  if (settings.error) throw new Error(`Pengaturan wajah gagal dibaca: ${settings.error.message}`);
+  if (enrolled.error) throw new Error(`Status wajah gagal dibaca: ${enrolled.error.message}`);
+  return { required: settings.data?.required ?? true, enrolled: enrolled.data };
 }
 
 export function todayWib(at: Date = new Date()): string {
