@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { UNIT_POSITIONS } from "@/config/units";
+import { siteplanPointsSchema } from "@/lib/siteplan";
 
 const area = (label: string) =>
   z.coerce
@@ -50,6 +51,12 @@ export const holdUnitSchema = z.object({
 export type HoldUnitInput = z.input<typeof holdUnitSchema>;
 
 export const releaseHoldSchema = z.object({ unitId: z.uuid() });
+
+export const unitSiteplanSchema = z.object({
+  unitId: z.uuid("Pilih unit."),
+  points: siteplanPointsSchema.nullable(),
+});
+export type UnitSiteplanInput = z.input<typeof unitSiteplanSchema>;
 
 export const unitSettingsSchema = z.object({
   holdHours: z.coerce

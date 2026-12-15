@@ -1,8 +1,6 @@
-// Tag cache konten publik. Halaman website di-cache ("use cache") dan diperbarui lewat revalidateTag
-// saat admin menyimpan perubahan (Fase 4). Satu sumber supaya query dan aksi admin memakai nama sama.
-
 export const CACHE_TAGS = {
   projects: "projects",
+  siteplan: "siteplan",
   banners: "banners",
   posts: "posts",
   promos: "promos",

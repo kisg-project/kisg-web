@@ -1,5 +1,6 @@
 import "server-only";
 import type { UnitPosition, UnitStatus } from "@/config/units";
+import { parseSiteplanPoints, type SiteplanImage, type SiteplanPoint } from "@/lib/siteplan";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface StockUnit {
@@ -23,12 +24,13 @@ export interface StockUnit {
   heldBy: string | null;
   heldByName: string | null;
   holdNote: string | null;
+  siteplanPoints: SiteplanPoint[] | null;
 }
 
 export interface UnitStock {
   units: StockUnit[];
   summary: Record<UnitStatus, number> & { inventoryValue: number };
-  projects: { id: string; name: string }[];
+  projects: { id: string; name: string; siteplan: SiteplanImage | null }[];
   types: { id: string; projectId: string; name: string }[];
   settings: {
     holdHours: number;
@@ -46,7 +48,7 @@ export async function getUnitStock(filter: {
   let query = supabase
     .from("units")
     .select(
-      "id, project_id, code, cluster, block, number, unit_type_id, land_area, building_area, excess_land_area, position, facing, price, status, hold_expires_at, held_by, hold_note",
+      "id, project_id, code, cluster, block, number, unit_type_id, land_area, building_area, excess_land_area, position, facing, price, status, hold_expires_at, held_by, hold_note, siteplan_points",
     )
     .is("deleted_at", null)
     .order("block")
@@ -54,7 +56,11 @@ export async function getUnitStock(filter: {
   if (filter.projectId) query = query.eq("project_id", filter.projectId);
   const [units, projects, types, settings] = await Promise.all([
     query,
-    supabase.from("projects").select("id, name").is("deleted_at", null).order("sort_order"),
+    supabase
+      .from("projects")
+      .select("id, name, siteplan_path, siteplan_width, siteplan_height")
+      .is("deleted_at", null)
+      .order("sort_order"),
     supabase
       .from("unit_types")
       .select("id, project_id, name")
@@ -94,6 +100,7 @@ export async function getUnitStock(filter: {
     heldBy: row.held_by,
     heldByName: row.held_by ? (nameOf.get(row.held_by) ?? null) : null,
     holdNote: row.hold_note,
+    siteplanPoints: parseSiteplanPoints(row.siteplan_points),
   }));
   const summary = { tersedia: 0, hold: 0, booking: 0, terjual: 0, inventoryValue: 0 };
   for (const unit of all) {
@@ -104,7 +111,19 @@ export async function getUnitStock(filter: {
   return {
     units: filter.status ? all.filter((unit) => unit.status === filter.status) : all,
     summary,
-    projects: projects.data ?? [],
+    projects: (projects.data ?? []).map((row) => ({
+      id: row.id,
+      name: row.name,
+      siteplan:
+        row.siteplan_path && row.siteplan_width && row.siteplan_height
+          ? {
+              url: supabase.storage.from("public-assets").getPublicUrl(row.siteplan_path).data
+                .publicUrl,
+              width: row.siteplan_width,
+              height: row.siteplan_height,
+            }
+          : null,
+    })),
     types: (types.data ?? []).map((row) => ({
       id: row.id,
       projectId: row.project_id,

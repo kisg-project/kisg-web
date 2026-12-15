@@ -74,7 +74,7 @@ Hanya Sejahtera Green Village yang ditampilkan di website (keputusan owner, Fase
 | Legalitas proyek: status SHM/SHGB, PBG, nomor izin yang boleh ditampilkan | Fase 3 |
 | Fasilitas lingkungan (taman, musala, keamanan, dsb) | Fase 3 |
 | Brosur PDF | Ada: desain ulang 22 November 2026, `public/brosur/`, diunduh lewat form brosur di halaman proyek |
-| Siteplan (SVG, atau PDF/gambar resolusi tinggi untuk digambar ulang) dan daftar kavling (blok, nomor, luas, hook, status) | Fase 4 |
+| Siteplan (gambar JPG/PNG resolusi tinggi, diunggah sendiri di portal) dan daftar kavling (blok, nomor, luas, hook, status) | Fase 4 |
 | Radius geofence absensi dan titik pusat lokasi proyek | Fase 8 |
 | Radius geofence absensi kantor | Fase 8 |
 

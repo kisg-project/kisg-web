@@ -10,6 +10,7 @@ import {
   BankIcon,
   DiscountTag01Icon,
   Home04Icon,
+  MapsLocation01Icon,
   MessageEdit01Icon,
   UserStar01Icon,
   UserSwitchIcon,
@@ -90,6 +91,7 @@ export default async function CrmPage() {
     "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800";
   const menu = [
     { href: "/portal/crm/unit", label: "Stok unit", icon: Home04Icon, show: true },
+    { href: "/portal/crm/siteplan", label: "Siteplan", icon: MapsLocation01Icon, show: true },
     { href: "/portal/crm/booking", label: "Booking", icon: Agreement01Icon, show: true },
     { href: "/portal/crm/kpr", label: "KPR", icon: BankIcon, show: true },
     { href: "/portal/crm/promo", label: "Promo", icon: DiscountTag01Icon, show: true },

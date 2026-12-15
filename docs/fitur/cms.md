@@ -36,4 +36,4 @@ E2E di `e2e/cms/`: setiap jenis konten langsung tampil di website setelah terbit
 ## Risiko teknis
 - Editor rich text (kandidat Tiptap), seret dan lepas (kandidat dnd-kit), dan crop gambar butuh persetujuan dependency.
 - Revalidasi tag harus tepat. Konten yang salah tag tidak muncul sampai deploy berikutnya.
-- Siteplan SVG perlu digambar ulang kalau owner hanya punya PDF atau gambar.
+- Siteplan diunggah sebagai gambar dan kavling ditandai di portal (`/portal/crm/siteplan/atur`), bukan di CMS.

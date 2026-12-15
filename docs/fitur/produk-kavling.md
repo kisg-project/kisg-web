@@ -13,7 +13,7 @@ Satu sumber data untuk setiap unit yang dijual: lokasi kavling, tipe, status, da
 - [x] Struktur proyek, cluster, blok, kavling: luas tanah dan bangunan, hadap, posisi (hook, standar, depan taman), kelebihan tanah
 - [ ] Spesifikasi teknis per tipe dan denah
 - [ ] Price list berversi per tipe dan per kavling (tambahan hook, kelebihan tanah), kenaikan harga terjadwal dengan persetujuan owner, riwayat harga
-- [ ] Siteplan interaktif SVG: warna per status, klik kavling untuk detail, dipakai di portal dan website
+- [x] Siteplan interaktif SVG: warna per status, klik kavling untuk detail, dipakai di portal dan website
 - [x] Hold unit dengan batas waktu dan pelepasan otomatis (lama hold dan batas per orang diatur owner, penguncian baris di `hold_unit`, pg_cron `release_expired_holds` tiap 5 menit dengan notifikasi ke penahan)
 - [x] Stok unit per proyek dan per tipe, laporan unit terjual, sisa, dan nilai persediaan (halaman Stok unit di CRM, ekspor PDF dan Excel menyusul bersama modul ekspor)
 - [ ] Kelola dari portal (owner, manajer marketing) dan CMS (konten publik)
@@ -22,7 +22,7 @@ Satu sumber data untuk setiap unit yang dijual: lokasi kavling, tipe, status, da
 `projects`, `unit_types`, `units`. Tabel baru (rencana): `clusters`, `blocks`, `price_lists`, `price_list_items`, `unit_holds`.
 
 ## Risiko teknis
-- Siteplan perlu digambar ulang jadi SVG kalau owner hanya punya PDF atau gambar.
+- Siteplan tidak perlu digambar ulang (keputusan owner, 6 Desember 2026): owner atau manajer marketing mengunggah gambar siteplan per proyek di `/portal/crm/siteplan/atur`, lalu menandai sudut setiap kavling di atas gambar. Titik disimpan relatif terhadap gambar (`units.siteplan_points`), jadi tetap pas di semua ukuran layar. Warna kavling mengikuti status unit langsung dari stok.
 - Booking bersamaan: penguncian baris di fungsi `book_unit()`, diuji dengan dua browser paralel.
 
 ## Data dari owner

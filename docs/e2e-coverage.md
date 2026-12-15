@@ -131,7 +131,7 @@ Akun test dibuat lewat API admin Supabase lokal (`e2e/factories/users.ts`). Sesi
 | `sitemap.xml` hanya konten terbit, `robots.txt` | `pages.spec.ts`, `auth/access.spec.ts` | 3 | Ditulis |
 | Tombol WhatsApp melayang: `wa.me/6288290957177` dengan pesan yang menyebut halaman asal | `pages.spec.ts` | 3 | Ditulis |
 | Footer: ikon dan label Instagram dan WhatsApp | `pages.spec.ts` | 3 | Ditulis |
-| Siteplan interaktif dengan status kavling realtime | | 4 | Belum (menunggu file siteplan dari owner) |
+| Siteplan interaktif dengan status kavling realtime | `e2e/site/siteplan.spec.ts` | 4 | Ya: kavling dibuka dari peta, harga dan WhatsApp hanya untuk unit tersedia, catatan hold tidak tampil, axe dan responsif |
 | Form minat, kontak, brosur, lamaran: sukses sampai database, validasi, PDP, honeypot, rate limit, Turnstile | | 3c | Belum |
 | Visual regression beranda dan detail proyek | | 3c | Belum |
 
@@ -186,7 +186,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Setelah terbit, halaman publik langsung menampilkan perubahan tanpa redeploy | D | 4 | Belum |
 | Draft tidak tampil di publik. Jadwal tayang bekerja (waktu dimajukan di test) | D | 4 | Belum |
 | Unggah gambar: file valid dikompres dan diterima, tipe salah ditolak, file di atas batas server ditolak, alt text wajib | D, MC | 4 | Belum |
-| Editor siteplan: petakan kavling ke elemen SVG, ubah status unit, cek di halaman publik | D | 4 | Belum |
+| Editor siteplan: unggah gambar, tandai sudut kavling, batalkan titik, hapus tanda, buka detail dan hold dari peta, marketing hanya melihat (atur 404, unggah 403), file bukan gambar ditolak | `e2e/crm/siteplan.spec.ts` | 4 | Ya |
 | Rich text: input berisi script berbahaya tidak tereksekusi di halaman publik | D | 4 | Belum |
 | Kelola user: undang, ubah role, nonaktifkan. User nonaktif tidak bisa login dan sesinya terputus | D | 4 | Belum |
 | Setiap aksi admin tercatat di audit log dengan nilai sebelum dan sesudah. Filter audit log bekerja | D | 4 | Belum |
