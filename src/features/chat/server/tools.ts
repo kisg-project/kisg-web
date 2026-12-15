@@ -6,6 +6,7 @@ import { KPR_DEFAULTS } from "@/config/kpr";
 import { KPR_PRODUCTS, lowestRate } from "@/config/kpr-products";
 import { whatsappLink } from "@/config/site";
 import { notifyLeadEntry } from "@/features/crm/server";
+import { notify } from "@/features/notifications/server";
 import { calculateKpr, downPaymentFromPercent } from "@/features/kpr";
 import { formatRupiah, normalizePhoneID } from "@/lib/format";
 import { hitRateLimit } from "@/lib/security/rate-limit";
@@ -137,27 +138,51 @@ export function chatTools(context: ChatToolContext) {
 
     handoff_to_human: tool({
       description:
-        "Sambungkan pengunjung ke marketing lewat WhatsApp, misalnya untuk jadwal survei, negosiasi, atau pertanyaan yang datanya tidak ada.",
+        "Sambungkan pengunjung ke marketing, misalnya untuk jadwal survei, negosiasi, atau pertanyaan yang datanya tidak ada. Marketing yang bertugas membalas di chat ini, di luar jam kerja lewat WhatsApp.",
       inputSchema: z.object({
         reason: z.enum(["survei", "marketing", "negosiasi", "lainnya"]),
         summary: z
           .string()
           .max(300)
-          .describe("Ringkasan singkat kebutuhan pengunjung untuk pesan pembuka WhatsApp."),
+          .describe(
+            "Ringkasan singkat kebutuhan pengunjung untuk marketing dan pesan pembuka WhatsApp.",
+          ),
       }),
       execute: async ({ reason, summary }) => {
-        await createSupabaseAdminClient()
-          .from("chat_sessions")
-          .update({ status: "diserahkan" })
-          .eq("id", context.sessionId);
+        const admin = createSupabaseAdminClient();
         const opening =
           reason === "survei"
             ? "Halo, saya ingin jadwal survei."
             : "Halo, saya dari chat website KIS Group.";
-        return {
-          ok: true as const,
-          whatsappUrl: whatsappLink(`${opening} ${summary}`.slice(0, 500)),
-        };
+        const whatsappUrl = whatsappLink(`${opening} ${summary}`.slice(0, 500));
+        const [{ data: session }, { data: onDuty }] = await Promise.all([
+          admin
+            .from("chat_sessions")
+            .select("status, lead:leads(owner_id)")
+            .eq("id", context.sessionId)
+            .maybeSingle(),
+          admin.rpc("chat_on_duty_marketing"),
+        ]);
+        if (session?.status === "dipegang") {
+          return { ok: true as const, marketingOnline: true, whatsappUrl };
+        }
+        await admin
+          .from("chat_sessions")
+          .update({ status: "diserahkan", handoff_summary: summary.trim().slice(0, 300) || null })
+          .eq("id", context.sessionId);
+        const duty = onDuty ?? [];
+        if (duty.length === 0) return { ok: true as const, marketingOnline: false, whatsappUrl };
+        const owner = session?.lead?.owner_id;
+        const targets = owner && duty.includes(owner) ? [owner] : duty;
+        const { data: managers } = await admin.rpc("crm_managers");
+        await notify([...new Set([...targets, ...(managers ?? [])])], {
+          kind: "chat_menunggu",
+          title: "Pengunjung website menunggu marketing",
+          body: summary.trim().slice(0, 140) || "Buka inbox chat untuk mengambil alih.",
+          href: `/portal/crm/inbox?chat=${context.sessionId}`,
+          dedupeKey: `chat:${context.sessionId}:menunggu:${String(Math.floor(Date.now() / 600_000))}`,
+        });
+        return { ok: true as const, marketingOnline: true, whatsappUrl };
       },
     }),
   };

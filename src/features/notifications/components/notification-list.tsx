@@ -3,6 +3,7 @@
 import { useAction } from "next-safe-action/hooks";
 import {
   ArrowRight01Icon,
+  BubbleChatIcon,
   Cancel01Icon,
   Location01Icon,
   FingerPrintIcon,
@@ -46,6 +47,8 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   komisi_agen_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
   komisi_agen_dibayar: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
   komisi_tim_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },
+  chat_menunggu: { icon: BubbleChatIcon, tone: "bg-warning-100 text-warning-800" },
+  chat_pesan: { icon: BubbleChatIcon, tone: "bg-info-100 text-info-800" },
   komisi_tim_disetujui: { icon: CheckmarkCircle02Icon, tone: "bg-sky-100 text-sky-800" },
   komisi_tim_dibayar: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
   referral_hadiah_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },

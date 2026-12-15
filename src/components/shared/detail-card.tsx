@@ -18,6 +18,7 @@ export function DetailCard({
   dialogIcon = InformationCircleIcon,
   actions,
   className,
+  defaultOpen = false,
   children,
 }: {
   itemLabel?: string;
@@ -30,9 +31,10 @@ export function DetailCard({
   dialogIcon?: AppIcon;
   actions?: ReactNode;
   className?: string;
+  defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <li aria-label={itemLabel} className={cn("min-w-0 list-none", className)}>
       <FormDialog

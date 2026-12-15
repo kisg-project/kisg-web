@@ -60,6 +60,8 @@ const TABLES = [
   "approval_delegations",
   "approval_flow_steps",
   "crm_marketing_settings",
+  "chat_sessions",
+  "chat_messages",
 ] as const;
 
 const PAUSE_ATTRIBUTE = "data-tahan-langsung";

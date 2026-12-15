@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { env } from "@/env";
 import { ChatLauncher } from "@/features/chat";
 import { TrackingCapture } from "@/features/leads";
 
-// Website boleh diindeks penuh: pratinjau gambar besar dan cuplikan tanpa batas di hasil Google.
 export const metadata: Metadata = {
   robots: {
     index: true,
@@ -20,6 +20,10 @@ export const metadata: Metadata = {
 };
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
+  const realtime =
+    env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY
+      ? { url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY }
+      : null;
   return (
     <>
       <a
@@ -33,7 +37,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter />
-      <ChatLauncher />
+      <ChatLauncher realtime={realtime} />
       <TrackingCapture />
     </>
   );
