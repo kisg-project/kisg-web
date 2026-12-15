@@ -132,7 +132,11 @@ test.describe("Siteplan", () => {
     expect(await pointsOf(second)).toHaveLength(3);
     await expect(page.getByText("2 dari 2 unit sudah ditandai.")).toBeVisible();
 
-    await page.getByRole("link", { name: "Lihat siteplan" }).click();
+    await expect(page.getByRole("link", { name: "Lihat siteplan" })).toHaveAttribute(
+      "href",
+      `/portal/crm/siteplan?proyek=${project.id}`,
+    );
+    await page.goto(`/portal/crm/siteplan?proyek=${project.id}`);
     await expect(page.getByRole("heading", { level: 1, name: "Siteplan" })).toBeVisible();
     await expect(
       page.getByRole("list", { name: "Keterangan warna siteplan" }).getByText("Tersedia"),
@@ -171,7 +175,9 @@ test.describe("Siteplan", () => {
       mimeType: "text/plain",
       buffer: Buffer.from("bukan gambar"),
     });
-    await expect(manager.getByRole("alert")).toBeVisible();
+    await expect(
+      manager.getByRole("alert").filter({ hasText: "Format file tidak didukung" }),
+    ).toBeVisible();
     expect((await siteplanOf(project.id))?.siteplan_path).toBeNull();
     await managerContext.close();
 
