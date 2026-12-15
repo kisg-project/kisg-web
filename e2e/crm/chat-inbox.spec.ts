@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { Locator, Page } from "@playwright/test";
-import { createPortalUser } from "../factories/users";
+import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
+import { createPortalUser, type TestUser } from "../factories/users";
 import { adminClient } from "../fixtures/supabase";
 import { expectNoA11yViolations } from "../fixtures/test";
 import { expect, loginViaForm, storageStateFor, test } from "../fixtures/portal";
@@ -45,6 +45,19 @@ async function rolesOf(id: string): Promise<string[]> {
   return (data ?? []).map((row) => row.role);
 }
 
+async function loginFresh(
+  browser: Browser,
+  user: TestUser,
+  clientIp: string,
+): Promise<BrowserContext> {
+  const context = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": clientIp } });
+  const page = await context.newPage();
+  await page.goto("/portal/login");
+  await loginViaForm(page, user);
+  await expect(page).not.toHaveURL(/\/portal\/login/);
+  return context;
+}
+
 async function seedWaitingSession(): Promise<string> {
   const id = randomUUID();
   const { error } = await adminClient()
@@ -61,6 +74,7 @@ async function seedWaitingSession(): Promise<string> {
 test.describe("Inbox chat Jaka", () => {
   test("pengunjung diserahkan, manajer mengambil alih dan membalas, lalu chat dipindah dan dikembalikan ke Jaka", async ({
     browser,
+    clientIp,
   }) => {
     const stamp = randomUUID().slice(0, 8);
     const marketing = await createPortalUser({ role: "marketing" });
@@ -86,7 +100,7 @@ test.describe("Inbox chat Jaka", () => {
     const thread = manager.getByRole("dialog", { name: "Chat Pengunjung website" });
     await expect(thread.getByText("Ingin jadwal survei unit.")).toBeVisible();
     await expect(
-      thread.getByRole("list", { name: "Isi percakapan" }).getByText(first),
+      thread.getByRole("list", { name: "Isi percakapan" }).getByText(first).first(),
     ).toBeVisible();
     await expectNoA11yViolations(manager);
 
@@ -129,9 +143,8 @@ test.describe("Inbox chat Jaka", () => {
     await expect(chat.getByText("Dibalas Uji marketing, marketing KIS")).toBeVisible();
     await managerContext.close();
 
-    const marketingContext = await browser.newContext();
-    const marketingPage = await marketingContext.newPage();
-    await loginViaForm(marketingPage, marketing);
+    const marketingContext = await loginFresh(browser, marketing, clientIp);
+    const marketingPage = marketingContext.pages()[0] ?? (await marketingContext.newPage());
     await marketingPage.goto(`/portal/crm/inbox?chat=${sessionId}`);
     const own = marketingPage.getByRole("dialog", { name: "Chat Pengunjung website" });
     const followUp = `Besok jam 10 bisa, Kak. ${stamp}`;
@@ -150,13 +163,13 @@ test.describe("Inbox chat Jaka", () => {
 
   test("marketing yang belum clock in tidak bisa mengambil alih, role lain ditolak", async ({
     browser,
+    clientIp,
     request,
   }) => {
     const sessionId = await seedWaitingSession();
     const marketing = await createPortalUser({ role: "marketing" });
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await loginViaForm(page, marketing);
+    const context = await loginFresh(browser, marketing, clientIp);
+    const page = context.pages()[0] ?? (await context.newPage());
     await page.goto(`/portal/crm/inbox?chat=${sessionId}`);
     await expect(page.getByText("Clock in dulu untuk mengambil alih chat.")).toBeVisible();
     const thread = page.getByRole("dialog", { name: "Chat Pengunjung website" });
@@ -184,11 +197,10 @@ test.describe("Inbox chat Jaka", () => {
     expect(await sync.json()).toEqual({ status: "diserahkan", agentName: null, messages: [] });
   });
 
-  test("menu CRM membuka inbox dan saringan percakapan", async ({ browser }) => {
+  test("menu CRM membuka inbox dan saringan percakapan", async ({ browser, clientIp }) => {
     const marketing = await createPortalUser({ role: "marketing" });
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await loginViaForm(page, marketing);
+    const context = await loginFresh(browser, marketing, clientIp);
+    const page = context.pages()[0] ?? (await context.newPage());
     await page.goto("/portal/crm/inbox?tampil=semua");
     await expect(page.getByRole("link", { name: "Semua 14 hari" })).toHaveAttribute(
       "aria-current",
