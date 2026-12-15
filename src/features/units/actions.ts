@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/config/cache-tags";
 import { UNIT_MANAGER_ROLES } from "@/config/units";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -9,6 +11,7 @@ import {
   unitCode,
   unitSchema,
   unitSettingsSchema,
+  unitSiteplanSchema,
 } from "./schemas";
 
 const salesClient = roleActionClient(["owner", "admin", "marketing_manager", "marketing"]);
@@ -93,5 +96,17 @@ export const saveUnitSettingsAction = roleActionClient(["owner", "admin"])
       })
       .eq("id", true);
     if (error) throw new Error(`Pengaturan hold gagal disimpan: ${error.message}`);
+    return { saved: true };
+  });
+
+export const setUnitSiteplanAction = managerClient
+  .inputSchema(unitSiteplanSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("set_unit_siteplan", {
+      p_unit: parsedInput.unitId,
+      p_points: parsedInput.points,
+    });
+    if (error) throw rpcError(error, "Kavling gagal ditandai");
+    updateTag(CACHE_TAGS.siteplan);
     return { saved: true };
   });

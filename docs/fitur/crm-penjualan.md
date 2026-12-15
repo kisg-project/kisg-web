@@ -33,7 +33,7 @@ Analisa dan penawaran
 - [x] Diskon dan promo dengan batas per role dan persetujuan
 
 Booking sampai akad
-- [ ] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](produk-kavling.md))
+- [x] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](produk-kavling.md))
 - [x] SPR (Surat Pemesanan Rumah) PDF bermeterai dan bertanda tangan
 - [x] Jadwal pembayaran otomatis sesuai metode bayar, tagihan ke konsumen (lihat [keuangan-akuntansi.md](keuangan-akuntansi.md))
 - [x] PPJB PDF

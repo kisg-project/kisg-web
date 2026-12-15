@@ -2,13 +2,13 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 124 butir selesai, 272 butir tersisa (31% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 127 butir selesai, 269 butir tersisa (32% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
 | No  | Fitur                                                                                   | Selesai | Sisa | Progres |
 | --- | --------------------------------------------------------------------------------------- | ------- | ---- | ------- |
-| 1   | [Website publik](fitur/website.md)                                                      | 15      | 7    | 68%     |
+| 1   | [Website publik](fitur/website.md)                                                      | 16      | 6    | 73%     |
 | 2   | [Landing page iklan](fitur/landing-page.md)                                             | 0       | 8    | 0%      |
 | 3   | [Integrasi Meta](fitur/meta.md)                                                         | 0       | 7    | 0%      |
 | 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 6       | 7    | 46%     |
@@ -22,8 +22,8 @@ Total: 124 butir selesai, 272 butir tersisa (31% selesai). Urutan kerja ada di [
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
-| 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 5       | 4    | 56%     |
-| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 26      | 4    | 87%     |
+| 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 6       | 3    | 67%     |
+| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 27      | 3    | 90%     |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 7       | 1    | 88%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
@@ -40,7 +40,6 @@ Total: 124 butir selesai, 272 butir tersisa (31% selesai). Urutan kerja ada di [
 
 ### 1. Website publik
 
-- [ ] Siteplan interaktif: klik kavling untuk melihat tipe, status, dan harga (data dari [produk-kavling.md](fitur/produk-kavling.md))
 - [ ] Daftar unit tersedia per proyek dengan filter tipe dan harga
 - [ ] Halaman testimoni konsumen asli (hanya data asli)
 - [ ] Halaman cara beli dan dokumen KPR (penjelasan singkat istilah KPR, SHM, PBG)
@@ -221,13 +220,11 @@ Total: 124 butir selesai, 272 butir tersisa (31% selesai). Urutan kerja ada di [
 
 - [ ] Spesifikasi teknis per tipe dan denah
 - [ ] Price list berversi per tipe dan per kavling (tambahan hook, kelebihan tanah), kenaikan harga terjadwal dengan persetujuan owner, riwayat harga
-- [ ] Siteplan interaktif SVG: warna per status, klik kavling untuk detail, dipakai di portal dan website
 - [ ] Kelola dari portal (owner, manajer marketing) dan CMS (konten publik)
 
 ### 16. CRM dan penjualan
 
 - [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](fitur/chat-jaka.md))
-- [ ] Booking unit dari siteplan: hold, booking fee dengan bukti transfer, penguncian unit (lihat [produk-kavling.md](fitur/produk-kavling.md))
 - [ ] Conversion Leads ke Meta (lihat [meta.md](fitur/meta.md))
 - [ ] Ekspor PDF dan Excel
 

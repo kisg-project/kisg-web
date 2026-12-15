@@ -7,6 +7,7 @@ import { Section } from "@/components/shared/section";
 import { PageHero } from "@/components/site/page-hero";
 import { Button } from "@/components/ui/button";
 import { whatsappLink } from "@/config/site";
+import { UNIT_STATUS_META } from "@/config/units";
 import { env } from "@/env";
 import { KprTeaser } from "@/features/kpr";
 import { LeadForm } from "@/features/leads";
@@ -15,9 +16,11 @@ import {
   FaqList,
   formatAddress,
   getProjectBySlug,
+  getProjectSiteplan,
   getPublishedProjects,
   lowestPrice,
   ProjectGallery,
+  ProjectSiteplan,
   shortArea,
   UnitHighlights,
   type ProjectDetail,
@@ -84,6 +87,7 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
   const available = soldOut
     ? (await getPublishedProjects()).find((item) => item.status !== "sold_out")
     : undefined;
+  const siteplan = await getProjectSiteplan(project.id);
 
   return (
     <>
@@ -157,6 +161,43 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
               </Reveal>
             ))}
           </div>
+        </Section>
+      ) : null}
+
+      {siteplan ? (
+        <Section
+          id="siteplan"
+          title="Siteplan"
+          description="Ketuk kavling untuk melihat status dan harga unit."
+          className="scroll-mt-(--header-height)"
+        >
+          <Reveal>
+            <ProjectSiteplan
+              image={siteplan.image}
+              projectName={project.name}
+              units={siteplan.units.map((unit) => {
+                const open = unit.status === "tersedia" && !soldOut;
+                return {
+                  id: unit.id,
+                  code: unit.code,
+                  status: unit.status,
+                  points: unit.points,
+                  rows: [
+                    ["Status", UNIT_STATUS_META[unit.status].label],
+                    ["Tipe", unit.typeName ?? "-"],
+                    [
+                      "Luas tanah / bangunan",
+                      `${String(unit.landArea ?? "-")} / ${String(unit.buildingArea ?? "-")} m2`,
+                    ],
+                    ["Harga", open && unit.price ? formatRupiah(unit.price) : "-"],
+                  ],
+                  whatsapp: open
+                    ? whatsappLink(`Halo, saya ingin info unit ${unit.code} di ${project.name}.`)
+                    : null,
+                };
+              })}
+            />
+          </Reveal>
         </Section>
       ) : null}
 

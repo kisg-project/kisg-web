@@ -21,6 +21,7 @@ const TABLES = [
   "lead_appointments",
   "lead_tasks",
   "units",
+  "projects",
   "unit_settings",
   "deals",
   "payment_schedules",

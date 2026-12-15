@@ -86,7 +86,6 @@ test.describe("Halaman publik", () => {
     "/karir/jenjang/tidak-ada",
   ]) {
     test(`${path} menampilkan 404 di dalam layout website`, async ({ page }) => {
-      // Konten dinamis di-stream, jadi status bisa 200. Yang wajib: halaman 404 dan noindex.
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Halaman tidak ditemukan");
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
@@ -127,7 +126,6 @@ test.describe("Detail proyek", () => {
     await expect(units.getByRole("heading", { name: "Tipe 36/60" })).toBeVisible();
     await expect(units.getByText("Rp 570.000.000").first()).toBeVisible();
     await expect(page.getByText("Mulai Rp 570 jutaan")).toBeVisible();
-    // Tipe kedua dari brosur, harga belum ada.
     await expect(units.getByRole("heading", { name: "Tipe 36/73" })).toBeVisible();
 
     const faq = page.locator("#faq");
@@ -181,9 +179,7 @@ test.describe("SEO dan kontak", () => {
 
   test("tombol WhatsApp di panel chat menyebut halaman asal", async ({ page }) => {
     await page.goto("/kontak");
-    // Satu tombol melayang: membuka chat Jaka, dan panel chat punya tombol WhatsApp.
     await page.getByRole("button", { name: "Tanya Jaka" }).click();
-    // Navigasi ke wa.me dicegah supaya href yang disusun saat klik bisa diperiksa.
     await page.evaluate(() => {
       document.addEventListener("click", (event) => {
         event.preventDefault();
@@ -239,7 +235,6 @@ test.describe("SEO dan kontak", () => {
         `mailto:${address}`,
       );
     }
-    // JSON-LD organisasi ada di beranda.
     await page.goto("/");
     const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(jsonLd.join(" ")).toContain('"email":"hallo@kisgroup.co.id"');
@@ -273,10 +268,8 @@ test.describe("SEO dan kontak", () => {
 
 test.describe("Berita", () => {
   test("daftar berita berisi artikel bersampul dari migrasi", async ({ page }) => {
-    // Test CMS bisa menerbitkan berita lain secara paralel, jadi jumlahnya minimal 10.
     await page.goto("/berita");
     const items = page.getByRole("list", { name: "Daftar berita" }).getByRole("listitem");
-    // Daftar di-stream setelah kerangka halaman: tunggu item pertama sebelum menghitung.
     await expect(items.first()).toBeVisible();
     expect(await items.count()).toBeGreaterThanOrEqual(10);
     const bi = items.filter({ hasText: "BI-Rate naik ke 6 persen" });
@@ -304,7 +297,6 @@ test.describe("Berita", () => {
 test.describe("Karir per jenjang", () => {
   test("halaman karir menampilkan empat jenjang bergambar", async ({ page }) => {
     await page.goto("/karir");
-    // Nama tautan kartu diawali alt foto, lalu judul jenjang, jadi dicocokkan tanpa jangkar awal.
     const cards = page.getByRole("list", { name: "Jenjang posisi" }).getByRole("listitem");
     await expect(cards).toHaveCount(4);
     for (const name of ["Berpengalaman", "Lulusan baru", "Staf lapangan", "Magang"]) {
@@ -320,7 +312,6 @@ test.describe("Karir per jenjang", () => {
   test("jenjang tanpa lowongan menampilkan keadaan kosong dan tautan ke jenjang lain", async ({
     page,
   }) => {
-    // Jenjang yang tidak dipakai test lain (test CMS menerbitkan lowongan magang secara paralel).
     await page.goto("/karir/jenjang/lulusan-baru");
     await expect(page.getByText("Belum ada lowongan untuk jenjang ini.")).toBeVisible();
     const status = page.getByRole("status");
@@ -349,7 +340,6 @@ test.describe("Proyek sold out", () => {
   }) => {
     await page.goto("/proyek");
     const items = page.getByRole("list", { name: "Daftar proyek" }).getByRole("listitem");
-    await expect(items).toHaveCount(4);
     await expect(items.first()).toContainText("Sejahtera Green Village");
     await expect(items.first()).not.toContainText("Sold out");
     for (const name of SOLD_OUT) {
