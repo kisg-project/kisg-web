@@ -156,7 +156,7 @@ test.describe("Inbox chat Jaka", () => {
     await own.getByRole("button", { name: "Kembalikan ke Jaka" }).click();
     await expect(marketingPage.getByText("Chat kembali dijawab Jaka.")).toBeVisible();
     await expect.poll(async () => (await sessionState(sessionId))?.status).toBe("aktif");
-    await expect(chat.getByText("Asisten virtual KIS Group")).toBeVisible();
+    await expect(chat.getByText("Asisten virtual KIS Group", { exact: true })).toBeVisible();
     await marketingContext.close();
     await visitorContext.close();
   });
