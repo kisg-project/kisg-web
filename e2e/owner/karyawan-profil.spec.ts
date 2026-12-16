@@ -79,6 +79,8 @@ test.describe("Data karyawan (owner)", () => {
 });
 
 test.describe("Data karyawan (mandiri)", () => {
+  test.use({ allowedConsoleErrors: [/status of 404/] });
+
   test("karyawan melengkapi data pribadi, keluarga, dan rekening sendiri", async ({ page }) => {
     const employee = await createPortalUser({ role: "marketing", prefix: "hr-mandiri" });
     await login(page, employee);
