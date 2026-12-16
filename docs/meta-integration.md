@@ -27,6 +27,15 @@ Data pengguna: `em` dan `ph` di-hash SHA-256 setelah dinormalisasi (email huruf 
 - Gagal: dicoba lagi dengan jeda 2, 4, 8 menit dan seterusnya (maksimal 6 jam), berhenti setelah 8 kali. Event lebih dari 7 hari ditandai gagal karena Meta menolaknya. Owner dan manajer marketing bisa mengirim ulang (`retry_meta_event`).
 - Baris terkirim dihapus setelah 30 hari, baris gagal setelah 90 hari.
 
+## Lead Ads
+- Webhook `GET /api/webhooks/meta/leadgen` menjawab `hub.challenge` hanya kalau `hub.mode=subscribe` dan `hub.verify_token` sama dengan `META_WEBHOOK_VERIFY_TOKEN`.
+- `POST` yang sama memeriksa `X-Hub-Signature-256` (HMAC SHA-256 isi mentah dengan `META_APP_SECRET`), rate limit 600 per menit per IP, lalu menyimpan setiap perubahan `leadgen` ke `meta_leadgen_events` (unik per `leadgen_id`, jadi kiriman ulang Meta aman) dan langsung menjawab 200.
+- Setelah respons, dan cadangannya worker `/api/cron/meta-outbox` tiap menit, lead diambil dari Graph (`GET /{leadgen_id}` dengan token halaman di header `Authorization`). Nama form diambil sekali lalu disimpan di `meta_lead_forms`.
+- `ingest_meta_lead` memasukkan lead lewat `upsert_lead` dengan sumber `meta_lead_ads`, keterangan `Meta Lead Ads: <nama form>`, `meta_lead_id`, dan persetujuan `meta-lead-ads` (disclaimer form Meta). Nomor yang sudah ada menjadi "Lead masuk lagi", bukan lead baru. Pertanyaan tambahan form menjadi catatan lead. Jejak iklan masuk `utm_touchpoints`: `utm_source` instagram atau facebook, `utm_medium` `lead_ads`, `utm_campaign` id kampanye, `utm_content` id iklan, `utm_term` id ad set.
+- Form bisa dihubungkan ke proyek (`set_meta_form_project`, owner dan manajer marketing), lead berikutnya dari form itu langsung berproyek dan ikut distribusi proyeknya.
+- Gagal sementara (jaringan, token) dicoba lagi dengan jeda bertahap sampai 8 kali. Nomor HP tidak valid, form tanpa nomor, atau lead yang tidak ada di Meta langsung gagal. Lead lebih dari 90 hari tidak bisa diambil lagi dari Meta. Owner dan manajer marketing bisa mengambil ulang (`retry_meta_leadgen`).
+- Baris selesai dihapus setelah 90 hari, baris gagal setelah 180 hari.
+
 ## Env
 | Nama | Isi |
 |---|---|
@@ -36,10 +45,13 @@ Data pengguna: `em` dan `ph` di-hash SHA-256 setelah dinormalisasi (email huruf 
 | `META_GRAPH_VERSION` | Bawaan `v26.0` |
 | `META_GRAPH_URL` | Bawaan `https://graph.facebook.com`. CI memakai tiruan `/dev/meta-graph` |
 | `META_TEST_EVENT_CODE` | Opsional, untuk menguji di Events Manager |
+| `META_APP_SECRET` | App Secret Meta App, untuk tanda tangan webhook |
+| `META_WEBHOOK_VERIFY_TOKEN` | Token bebas (minimal 16 karakter) yang sama dengan isian di pengaturan webhook Meta App |
+| `META_PAGE_ACCESS_TOKEN` | Token halaman dengan izin `leads_retrieval` |
 
-Integrasi server mati selama `META_DATASET_ID` atau `META_ACCESS_TOKEN` kosong: antrean tidak diisi dan worker tidak mengirim apa pun.
+Integrasi server mati selama `META_DATASET_ID` atau `META_ACCESS_TOKEN` kosong: antrean tidak diisi dan worker tidak mengirim apa pun. Webhook Lead Ads menjawab 404 selama salah satu dari `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN`, atau `META_PAGE_ACCESS_TOKEN` kosong.
 
 ## Uji
 - Unit: `src/lib/meta/*.test.ts`, `submit-lead.test.ts`.
-- Database: `supabase/tests/database/50_meta_outbox.test.sql`.
-- E2E: `e2e/meta/meta.spec.ts`. Skrip Pixel diganti tiruan yang mencatat panggilan `fbq`, Graph API diganti route tiruan `/dev/meta-graph` (aktif hanya dengan `ENABLE_DEV_UI=1`). Semua konteks E2E lain memakai cookie `kis_consent=tolak` supaya strip tidak menutupi halaman.
+- Database: `supabase/tests/database/50_meta_outbox.test.sql`, `51_meta_lead_ads.test.sql`.
+- E2E: `e2e/meta/meta.spec.ts`, `e2e/meta/lead-ads.spec.ts` (webhook ditandatangani di test, Graph tiruan mengembalikan lead dari id-nya). Skrip Pixel diganti tiruan yang mencatat panggilan `fbq`, Graph API diganti route tiruan `/dev/meta-graph` (aktif hanya dengan `ENABLE_DEV_UI=1`). Semua konteks E2E lain memakai cookie `kis_consent=tolak` supaya strip tidak menutupi halaman.
