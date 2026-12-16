@@ -156,7 +156,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_count integer;
+  v_rows jsonb;
 begin
   if p_month is null or p_month <> date_trunc('month', p_month)::date then
     raise exception 'Bulan tidak valid.' using errcode = '22023';
@@ -165,9 +165,11 @@ begin
     raise exception 'Data biaya tidak valid.' using errcode = '22023';
   end if;
 
-  drop table if exists pg_temp.meta_spend_rows;
-  create temporary table meta_spend_rows on commit drop as
-  select
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'campaign_id', x.campaign_id, 'name', x.name, 'spend', x.spend,
+    'impressions', x.impressions, 'clicks', x.clicks, 'meta_leads', x.meta_leads)), '[]'::jsonb)
+  into v_rows
+  from (select
     r ->> 'campaign_id' as campaign_id,
     left(coalesce(nullif(btrim(r ->> 'campaign_name'), ''), 'Kampanye ' || (r ->> 'campaign_id')), 300) as name,
     greatest(0, round(coalesce(nullif(r ->> 'spend', '')::numeric, 0)))::bigint as spend,
@@ -175,29 +177,28 @@ begin
     greatest(0, coalesce(nullif(r ->> 'clicks', '')::bigint, 0)) as clicks,
     greatest(0, coalesce(nullif(r ->> 'leads', '')::integer, 0)) as meta_leads
   from jsonb_array_elements(p_rows) as r
-  where (r ->> 'campaign_id') ~ '^[0-9]{1,30}$';
+  where (r ->> 'campaign_id') ~ '^[0-9]{1,30}$') as x;
 
   insert into public.meta_campaigns (campaign_id, name)
-  select distinct on (campaign_id) campaign_id, name from pg_temp.meta_spend_rows
+  select distinct on (r.campaign_id) r.campaign_id, r.name from jsonb_to_recordset(v_rows) as r(campaign_id text, name text, spend bigint, impressions bigint, clicks bigint, meta_leads integer)
   on conflict (campaign_id) do update set name = excluded.name
   where public.meta_campaigns.name is distinct from excluded.name;
 
   delete from public.meta_campaign_spends s
-  where s.month = p_month and not exists (select 1 from pg_temp.meta_spend_rows r where r.campaign_id = s.campaign_id);
+  where s.month = p_month and not exists (select 1 from jsonb_to_recordset(v_rows) as r(campaign_id text, name text, spend bigint, impressions bigint, clicks bigint, meta_leads integer) where r.campaign_id = s.campaign_id);
 
   insert into public.meta_campaign_spends (month, campaign_id, spend, impressions, clicks, meta_leads, synced_at)
-  select distinct on (campaign_id) p_month, campaign_id, spend, impressions, clicks, meta_leads, now()
-  from pg_temp.meta_spend_rows
+  select distinct on (r.campaign_id) p_month, r.campaign_id, r.spend, r.impressions, r.clicks, r.meta_leads, now()
+  from jsonb_to_recordset(v_rows) as r(campaign_id text, name text, spend bigint, impressions bigint, clicks bigint, meta_leads integer)
   on conflict (month, campaign_id) do update set
     spend = excluded.spend, impressions = excluded.impressions, clicks = excluded.clicks,
     meta_leads = excluded.meta_leads, synced_at = now();
 
-  select count(*)::int into v_count from pg_temp.meta_spend_rows;
   perform private.meta_spend_rollup(p_month);
   insert into private.app_config (key, value) values ('meta_spend_synced_at', now()::text)
   on conflict (key) do update set value = excluded.value, updated_at = now();
   delete from private.app_config where key = 'meta_spend_error';
-  return v_count;
+  return jsonb_array_length(v_rows);
 end;
 $$;
 revoke all on function public.meta_spend_apply(date, jsonb) from public, anon, authenticated;
