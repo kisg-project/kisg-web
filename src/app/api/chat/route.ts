@@ -7,6 +7,7 @@ import {
   type TextStreamPart,
   type ToolSet,
 } from "ai";
+import { z } from "zod";
 import { CHAT_LIMIT_REACHED, CHAT_LIMITS, CHAT_UNAVAILABLE } from "@/config/chat";
 import { env } from "@/env";
 import { getFeaturedProject, lowestPrice } from "@/features/projects";
@@ -16,23 +17,18 @@ import { chatModel } from "@/features/chat/server/model";
 import { buildSystemPrompt } from "@/features/chat/server/prompt";
 import { chatTools } from "@/features/chat/server/tools";
 import { cleanChunk, cleanReply } from "@/features/chat/utils/sanitize";
+import { notify } from "@/features/notifications/server";
 import { formatDateWIB } from "@/lib/format";
 import { clientIp, hashKey, hitRateLimit } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
-// Jawaban Gemini biasanya selesai dalam beberapa detik. Batas ini mencegah fungsi menggantung.
 export const maxDuration = 30;
 
-/** Tanggal kerja WIB, sama dengan private.today_wib() di database. */
 function todayWib(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 }
 
-/**
- * Jawaban pengganti yang tetap berbentuk pesan Jaka biasa, dengan penanda fallback supaya widget
- * menampilkan tombol WhatsApp. Tidak pernah pesan error teknis (keputusan owner).
- */
 function fallback(text: string): Response {
   return createUIMessageStreamResponse({
     stream: createUIMessageStream({
@@ -47,7 +43,17 @@ function fallback(text: string): Response {
   });
 }
 
-/** Penyaring potongan teks yang di-stream: tanpa tanda pisah panjang, emoji, dan tanda tebal. */
+function held(): Response {
+  return createUIMessageStreamResponse({
+    stream: createUIMessageStream({
+      execute({ writer }) {
+        writer.write({ type: "start", messageMetadata: { held: true } });
+        writer.write({ type: "finish" });
+      },
+    }),
+  });
+}
+
 function sanitizeTransform<TOOLS extends ToolSet>() {
   return () =>
     new TransformStream<TextStreamPart<TOOLS>, TextStreamPart<TOOLS>>({
@@ -68,7 +74,6 @@ export async function POST(request: Request) {
       `Pesannya terlalu panjang. Coba ringkas, maksimal ${String(CHAT_LIMITS.maxMessageChars)} karakter.`,
     );
   }
-  // Preview Vercel memakai database production: chat tidak menulis apa pun di sana.
   if (process.env.VERCEL_ENV === "preview") return fallback(CHAT_UNAVAILABLE);
   const model = chatModel();
   if (!model) return fallback(CHAT_UNAVAILABLE);
@@ -82,11 +87,34 @@ export async function POST(request: Request) {
   const sessionId = parsed.data.id;
   const { data: session } = await admin
     .from("chat_sessions")
-    .select("id, message_count")
+    .select("id, message_count, status, agent_id")
     .eq("id", sessionId)
     .maybeSingle();
+  if (session?.status === "dipegang" && session.agent_id) {
+    if (session.message_count >= CHAT_LIMITS.maxHeldMessagesPerSession) {
+      return fallback(CHAT_LIMIT_REACHED);
+    }
+    const { error } = await admin
+      .from("chat_messages")
+      .insert({ session_id: sessionId, role: "user", content: text });
+    if (error) return fallback(CHAT_UNAVAILABLE);
+    await admin
+      .from("chat_sessions")
+      .update({
+        message_count: session.message_count + 1,
+        last_message_at: new Date().toISOString(),
+      })
+      .eq("id", sessionId);
+    await notify([session.agent_id], {
+      kind: "chat_pesan",
+      title: "Pesan baru di chat website",
+      body: text.slice(0, 140),
+      href: `/portal/crm/inbox?chat=${sessionId}`,
+      dedupeKey: `chat:${sessionId}:pesan:${String(Math.floor(Date.now() / 600_000))}`,
+    });
+    return held();
+  }
   if (!session) {
-    // Turnstile hanya di pesan pertama, supaya percakapan tetap lancar.
     if (!(await verifyTurnstile(parsed.data.turnstileToken, ip))) {
       return fallback(
         "Maaf, verifikasi keamanan belum berhasil. Muat ulang halaman, atau lanjut lewat WhatsApp.",
@@ -112,7 +140,6 @@ export async function POST(request: Request) {
     return fallback(CHAT_UNAVAILABLE);
   }
 
-  // Riwayat dari database (bukan dari browser), lalu pesan baru disimpan.
   const { data: rows } = await admin
     .from("chat_messages")
     .select("role, content")
@@ -135,7 +162,7 @@ export async function POST(request: Request) {
     instructions: buildSystemPrompt(knowledge, formatDateWIB(new Date())),
     messages: [
       ...history.map((row) => ({
-        role: row.role === "assistant" ? ("assistant" as const) : ("user" as const),
+        role: row.role === "user" ? ("user" as const) : ("assistant" as const),
         content: row.content,
       })),
       { role: "user" as const, content: text },
@@ -170,8 +197,55 @@ export async function POST(request: Request) {
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
-      // Pesan error teknis tidak pernah dikirim ke pengunjung. Widget menampilkan tawaran WhatsApp.
       onError: () => CHAT_UNAVAILABLE,
     }),
   });
+}
+
+const syncSchema = z.object({
+  session: z.uuid(),
+  after: z.iso.datetime({ offset: true }).optional(),
+});
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const parsed = syncSchema.safeParse({
+    session: url.searchParams.get("session"),
+    after: url.searchParams.get("after") ?? undefined,
+  });
+  if (!parsed.success || process.env.VERCEL_ENV === "preview") {
+    return Response.json({ status: null, agentName: null, messages: [] }, { status: 400 });
+  }
+  if (!(await hitRateLimit("chat-sync", await clientIp(), 60 * 60, 300))) {
+    return Response.json({ status: null, agentName: null, messages: [] }, { status: 429 });
+  }
+  const admin = createSupabaseAdminClient();
+  const { data: session } = await admin
+    .from("chat_sessions")
+    .select("status, agent:profiles!chat_sessions_agent_id_fkey(full_name)")
+    .eq("id", parsed.data.session)
+    .maybeSingle();
+  if (!session) return Response.json({ status: null, agentName: null, messages: [] });
+  let query = admin
+    .from("chat_messages")
+    .select("id, content, created_at, sender:profiles!chat_messages_sender_id_fkey(full_name)")
+    .eq("session_id", parsed.data.session)
+    .eq("role", "agent")
+    .order("created_at", { ascending: true })
+    .limit(50);
+  if (parsed.data.after) query = query.gt("created_at", parsed.data.after);
+  const { data: rows } = await query;
+  return Response.json(
+    {
+      status: session.status,
+      agentName: session.status === "dipegang" ? (session.agent?.full_name ?? null) : null,
+      messages: (rows ?? []).map((row) => ({
+        id: row.id,
+        content: row.content,
+        agentName: row.sender?.full_name ?? "Marketing KIS",
+        createdAt: row.created_at,
+      })),
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

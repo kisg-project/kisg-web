@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { CHAT_ASSISTANT } from "@/config/chat";
 import { Loading03Icon, WhatsappIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
+import type { ChatRealtimeConfig } from "./chat-panel";
 
 const ChatPanel = dynamic(() => import("./chat-panel").then((module) => module.ChatPanel), {
   ssr: false,
@@ -19,7 +20,7 @@ const ChatPanel = dynamic(() => import("./chat-panel").then((module) => module.C
   ),
 });
 
-export function ChatLauncher() {
+export function ChatLauncher({ realtime }: { realtime: ChatRealtimeConfig | null }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   return (
@@ -40,6 +41,7 @@ export function ChatLauncher() {
       {mounted ? (
         <div hidden={!open}>
           <ChatPanel
+            realtime={realtime}
             onClose={() => {
               setOpen(false);
             }}

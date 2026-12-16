@@ -259,6 +259,9 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Satu tombol melayang (chat + WhatsApp), tidak ada dua tombol bertumpuk | D, MC | 7 | Ditulis (`site/chat.spec.ts`, `site/pages.spec.ts`) |
 | Percakapan tersimpan di database, panel ditutup lalu dibuka tetap utuh, layar penuh di desktop | D, MC | 7 | Ditulis (`site/chat.spec.ts`) |
 | RLS chat: anon tanpa akses, marketing membaca transkrip, pemakaian hanya dicatat server | DB | 7 | Ditulis (`08_chat.test.sql`) |
+| Inbox chat: Jaka menyerahkan, manajer mengambil alih dan membalas, balasan sampai ke pengunjung lewat realtime, pesan pengunjung tidak dijawab Jaka selama dipegang, pindah ke marketing dengan notifikasi, dikembalikan ke Jaka | D | 7 | Ditulis (`crm/chat-inbox.spec.ts`) |
+| Inbox chat: marketing yang belum clock in tidak bisa mengambil alih, role lain 404, sinkron balasan menolak sesi tidak valid | D | 7 | Ditulis (`crm/chat-inbox.spec.ts`) |
+| RPC inbox chat: syarat bertugas, pemilik lead didahulukan, tidak bisa merebut, balasan idempoten, pindah hanya manajer, anon tanpa akses pesan | DB | 7 | Ditulis (`48_chat_inbox.test.sql`) |
 
 ### Lapangan (`e2e/lapangan/`, Fase 8)
 

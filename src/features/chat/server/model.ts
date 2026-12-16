@@ -4,8 +4,13 @@ import { simulateReadableStream, type LanguageModel } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { env } from "@/env";
 
-/** Kata kunci di pesan uji yang membuat model tiruan gagal, untuk menguji jawaban cadangan. */
 export const MOCK_FAILURE_TRIGGER = "uji gangguan";
+export const MOCK_HANDOFF_TRIGGER = "uji serahkan";
+
+const MOCK_USAGE = {
+  inputTokens: { total: 40, noCache: 40, cacheRead: undefined, cacheWrite: undefined },
+  outputTokens: { total: 10, text: 10, reasoning: undefined },
+};
 
 function lastUserText(prompt: unknown): string {
   if (!Array.isArray(prompt)) return "";
@@ -20,16 +25,39 @@ function lastUserText(prompt: unknown): string {
   return "";
 }
 
-/**
- * Model tiruan untuk E2E di CI (CLAUDE.md bagian 12): jawaban tetap dan tanpa memanggil Gemini.
- * Pesan yang memuat MOCK_FAILURE_TRIGGER membuat model gagal.
- */
+function afterTool(prompt: unknown): boolean {
+  if (!Array.isArray(prompt)) return false;
+  const last = prompt.at(-1) as { role?: string } | undefined;
+  return last?.role === "tool";
+}
+
 function mockModel(): LanguageModel {
   return new MockLanguageModelV4({
     doStream: ({ prompt }) => {
       const question = lastUserText(prompt);
       if (question.toLowerCase().includes(MOCK_FAILURE_TRIGGER)) {
         return Promise.reject(new Error("Model tiruan sengaja gagal."));
+      }
+      if (question.toLowerCase().includes(MOCK_HANDOFF_TRIGGER) && !afterTool(prompt)) {
+        return Promise.resolve({
+          stream: simulateReadableStream({
+            chunks: [
+              {
+                type: "tool-call" as const,
+                toolCallId: "serah-1",
+                toolName: "handoff_to_human",
+                input: JSON.stringify({ reason: "survei", summary: "Ingin jadwal survei unit." }),
+              },
+              {
+                type: "finish" as const,
+                finishReason: { unified: "tool-calls" as const, raw: undefined },
+                logprobs: undefined,
+                usage: MOCK_USAGE,
+              },
+            ],
+            chunkDelayInMs: 5,
+          }),
+        });
       }
       const words =
         `Halo, saya Jaka dari KIS Group. Pertanyaan Anda: ${question}. Ada yang bisa saya bantu lagi?`
@@ -45,15 +73,7 @@ function mockModel(): LanguageModel {
               type: "finish" as const,
               finishReason: { unified: "stop" as const, raw: undefined },
               logprobs: undefined,
-              usage: {
-                inputTokens: {
-                  total: 40,
-                  noCache: 40,
-                  cacheRead: undefined,
-                  cacheWrite: undefined,
-                },
-                outputTokens: { total: words.length, text: words.length, reasoning: undefined },
-              },
+              usage: MOCK_USAGE,
             },
           ],
           chunkDelayInMs: 5,
@@ -63,7 +83,6 @@ function mockModel(): LanguageModel {
   });
 }
 
-/** Model chat: tiruan di E2E, Gemini kalau kunci tersedia, null kalau belum dikonfigurasi. */
 export function chatModel(): LanguageModel | null {
   if (env.CHAT_MOCK === "1") return mockModel();
   if (!env.GEMINI_API_KEY) return null;

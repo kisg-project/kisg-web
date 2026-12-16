@@ -25,7 +25,7 @@ Lead
 - [x] Template pesan WhatsApp per tahap (tautan `wa.me` berisi pesan), aktivitas tercatat otomatis saat diklik (`/portal/crm/template-wa` dikelola manajer, penanda `{nama}`, `{proyek}`, `{marketing}`)
 - [x] Jadwal survei dan janji temu dengan pengingat, hasil survei (lonceng 1 jam sebelumnya, hasil selesai, tidak datang, atau batal, tercatat otomatis di riwayat lead, agenda 7 hari di halaman CRM)
 - [x] Tugas follow-up dengan tenggat dan pengingat (lonceng saat jatuh tempo, tanda lewat tenggat di agenda, selesai tercatat di riwayat)
-- [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](chat-jaka.md))
+- [x] Inbox chat Jaka di CRM (lihat [chat-jaka.md](chat-jaka.md))
 
 Analisa dan penawaran
 - [x] Form Analisa Konsumen: data diri, pekerjaan, penghasilan, cicilan berjalan, rasio cicilan, kemampuan DP, rekomendasi skema, PDF, persetujuan marketing lalu manajer lalu owner (batas rasio cicilan diatur owner di aturan pembayaran, hasil analisa langsung terlihat saat mengisi, satu analisa menunggu per lead)

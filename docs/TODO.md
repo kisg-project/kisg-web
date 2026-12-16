@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 127 butir selesai, 269 butir tersisa (32% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 130 butir selesai, 266 butir tersisa (33% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -11,7 +11,7 @@ Total: 127 butir selesai, 269 butir tersisa (32% selesai). Urutan kerja ada di [
 | 1   | [Website publik](fitur/website.md)                                                      | 16      | 6    | 73%     |
 | 2   | [Landing page iklan](fitur/landing-page.md)                                             | 0       | 8    | 0%      |
 | 3   | [Integrasi Meta](fitur/meta.md)                                                         | 0       | 7    | 0%      |
-| 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 6       | 7    | 46%     |
+| 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 8       | 5    | 62%     |
 | 5   | [Panel CMS](fitur/cms.md)                                                               | 6       | 13   | 32%     |
 | 6   | [Akun, role, dan jabatan](fitur/akun-keamanan.md)                                       | 12      | 8    | 60%     |
 | 7   | [Platform PWA (navigasi, realtime, notifikasi, offline, ekspor)](fitur/platform-pwa.md) | 9       | 10   | 47%     |
@@ -23,7 +23,7 @@ Total: 127 butir selesai, 269 butir tersisa (32% selesai). Urutan kerja ada di [
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 6       | 3    | 67%     |
-| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 27      | 3    | 90%     |
+| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 28      | 2    | 93%     |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 7       | 1    | 88%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
@@ -72,8 +72,6 @@ Total: 127 butir selesai, 269 butir tersisa (32% selesai). Urutan kerja ada di [
 
 - [ ] Tool `schedule_survey` yang membuat janji survei di CRM
 - [ ] Knowledge base pgvector dengan embedding otomatis saat diubah (`cs_knowledge`, model dari `GEMINI_EMBEDDING_MODEL`)
-- [ ] Inbox chat di portal CRM (Supabase Realtime): marketing mengambil alih dan membalas langsung di jam kerja
-- [ ] Di luar jam kerja: lanjut WhatsApp dengan ringkasan percakapan di pesan pembuka, atau tinggalkan nomor
 - [ ] Admin: kelola knowledge base, transkrip, tandai jawaban salah, pertanyaan tak terjawab, statistik (jumlah chat, lead, handoff, biaya)
 - [ ] `cs_settings`: jam kerja, pesan sambutan, saran pertanyaan, batas biaya, masa simpan data
 - [ ] Evaluasi `pnpm eval:cs` ke Gemini asli tiap malam: tanpa harga atau promo karangan, tanpa dash dan emoji, handoff terpicu, menolak di luar topik, tahan prompt injection
@@ -224,7 +222,6 @@ Total: 127 butir selesai, 269 butir tersisa (32% selesai). Urutan kerja ada di [
 
 ### 16. CRM dan penjualan
 
-- [ ] Inbox chat Jaka di CRM (lihat [chat-jaka.md](fitur/chat-jaka.md))
 - [ ] Conversion Leads ke Meta (lihat [meta.md](fitur/meta.md))
 - [ ] Ekspor PDF dan Excel
 

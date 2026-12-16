@@ -7,6 +7,7 @@ Menjawab calon pembeli dengan cepat dari data resmi KIS dan mengubah percakapan 
 - 21 November 2026: nama asisten Jaka. Gaya staf customer service sungguhan, hangat, luwes. Tetap jujur sebagai asisten virtual kalau ditanya.
 - 21 November 2026: kalau Gemini error, timeout, atau kuota habis, Jaka menjawab "sedang tidak bisa membalas" dan menawarkan WhatsApp. Tidak pernah ada pesan error sistem.
 - 23 November 2026: Gemini tetap paket gratis.
+- 16 Desember 2026: inbox chat di CRM. Balasan marketing sampai ke pengunjung lewat Supabase Realtime broadcast di kanal per percakapan (alamat acak yang hanya diketahui browser pengunjung, pengunjung tidak membaca tabel apa pun). Yang boleh mengambil alih: marketing yang sedang clock in di jam kerjanya dan manajer marketing. Siapa yang pertama menekan Ambil alih memegang percakapan dan Jaka berhenti menjawab. Kalau percakapan sudah jadi lead dan pemiliknya sedang bertugas, pemilik lead didahulukan. Manajer bisa memindahkan dan mengembalikan ke Jaka. Saat Jaka menyerahkan, marketing bertugas (atau pemilik lead) dan manajer mendapat notifikasi. Di luar jam kerja Jaka menawarkan WhatsApp dengan ringkasan di pesan pembuka.
 - Aturan keamanan, sumber jawaban, kemampuan, serah ke manusia, gaya bahasa, UI, data, dan test ada di bawah (dipindah dari `CLAUDE.md` bagian 12).
 
 ## Aturan
@@ -37,8 +38,8 @@ UI
 - [x] Notifikasi lead baru dari chat ke marketing atau manajer
 - [ ] Tool `schedule_survey` yang membuat janji survei di CRM
 - [ ] Knowledge base pgvector dengan embedding otomatis saat diubah (`cs_knowledge`, model dari `GEMINI_EMBEDDING_MODEL`)
-- [ ] Inbox chat di portal CRM (Supabase Realtime): marketing mengambil alih dan membalas langsung di jam kerja
-- [ ] Di luar jam kerja: lanjut WhatsApp dengan ringkasan percakapan di pesan pembuka, atau tinggalkan nomor
+- [x] Inbox chat di portal CRM (Supabase Realtime): marketing mengambil alih dan membalas langsung di jam kerja
+- [x] Di luar jam kerja: lanjut WhatsApp dengan ringkasan percakapan di pesan pembuka, atau tinggalkan nomor
 - [ ] Admin: kelola knowledge base, transkrip, tandai jawaban salah, pertanyaan tak terjawab, statistik (jumlah chat, lead, handoff, biaya)
 - [ ] `cs_settings`: jam kerja, pesan sambutan, saran pertanyaan, batas biaya, masa simpan data
 - [ ] Evaluasi `pnpm eval:cs` ke Gemini asli tiap malam: tanpa harga atau promo karangan, tanpa dash dan emoji, handoff terpicu, menolak di luar topik, tahan prompt injection

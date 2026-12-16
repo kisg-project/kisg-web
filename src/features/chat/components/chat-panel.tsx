@@ -3,13 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
+import { createClient } from "@supabase/supabase-js";
 import { DefaultChatTransport, type UIMessage } from "ai";
+import { z } from "zod";
 import {
   CHAT_ASSISTANT,
+  CHAT_EVENTS,
   CHAT_GREETING,
   CHAT_LIMITS,
   CHAT_SUGGESTIONS,
   CHAT_UNAVAILABLE,
+  chatTopic,
 } from "@/config/chat";
 import { whatsappLink } from "@/config/site";
 import { TurnstileWidget } from "@/features/leads";
@@ -23,7 +27,40 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 
-type ChatMessage = UIMessage<{ fallback?: boolean }>;
+type ChatMessage = UIMessage<{ fallback?: boolean; held?: boolean; agentName?: string }>;
+
+export interface ChatRealtimeConfig {
+  url: string;
+  publishableKey: string;
+}
+
+const replySchema = z.object({
+  id: z.string().min(1),
+  content: z.string().min(1).max(CHAT_LIMITS.maxReplyChars),
+  agentName: z.string().min(1).max(80),
+  createdAt: z.string().min(1),
+});
+type AgentReply = z.infer<typeof replySchema>;
+
+const statusSchema = z.object({
+  status: z.string(),
+  agentName: z.string().max(80).nullable(),
+});
+
+const syncSchema = z.object({
+  status: z.string().nullable(),
+  agentName: z.string().max(80).nullable(),
+  messages: z.array(replySchema),
+});
+
+function agentMessage(reply: AgentReply): ChatMessage {
+  return {
+    id: `marketing-${reply.id}`,
+    role: "assistant",
+    metadata: { agentName: reply.agentName },
+    parts: [{ type: "text", text: reply.content }],
+  };
+}
 
 export function pageWhatsappLink(): string {
   const page = document.title.split("|")[0]?.trim() || "website";
@@ -82,8 +119,14 @@ function MessageView({ message }: { message: ChatMessage }) {
       ? (handoff.output as { whatsappUrl?: string } | undefined)?.whatsappUrl
       : undefined;
   if (!text && !handoffUrl) return null;
+  const agentName = message.metadata?.agentName;
   return (
     <div>
+      {agentName ? (
+        <p className="mb-1 px-1 text-xs font-semibold text-muted-foreground">
+          {agentName}, marketing KIS
+        </p>
+      ) : null}
       {text ? <Bubble from={message.role === "user" ? "user" : "assistant"}>{text}</Bubble> : null}
       {message.role === "assistant" && (handoffUrl ?? message.metadata?.fallback) ? (
         <WhatsappButton href={handoffUrl ?? pageWhatsappLink()} />
@@ -92,8 +135,16 @@ function MessageView({ message }: { message: ChatMessage }) {
   );
 }
 
-export function ChatPanel({ onClose }: { onClose: () => void }) {
+export function ChatPanel({
+  onClose,
+  realtime,
+}: {
+  onClose: () => void;
+  realtime: ChatRealtimeConfig | null;
+}) {
   const [chatId] = useState(() => crypto.randomUUID());
+  const [agentName, setAgentName] = useState<string | null>(null);
+  const lastReplyAt = useRef<string | undefined>(undefined);
   const [input, setInput] = useState("");
   const [fullscreen, setFullscreen] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>();
@@ -101,7 +152,7 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-  const { messages, sendMessage, status, error, clearError } = useChat<ChatMessage>({
+  const { messages, sendMessage, setMessages, status, error, clearError } = useChat<ChatMessage>({
     id: chatId,
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -111,6 +162,66 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
     }),
   });
   const busy = status === "submitted" || status === "streaming";
+  const started = messages.length > 0;
+
+  useEffect(() => {
+    if (!realtime || !started) return;
+    const supabase = createClient(realtime.url, realtime.publishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const addReplies = (replies: AgentReply[]) => {
+      if (replies.length === 0) return;
+      for (const reply of replies) {
+        if (!lastReplyAt.current || reply.createdAt > lastReplyAt.current) {
+          lastReplyAt.current = reply.createdAt;
+        }
+      }
+      setMessages((current) => {
+        const known = new Set(current.map((message) => message.id));
+        const fresh = replies.map(agentMessage).filter((message) => !known.has(message.id));
+        return fresh.length > 0 ? [...current, ...fresh] : current;
+      });
+    };
+    const sync = async () => {
+      const query = new URLSearchParams({ session: chatId });
+      if (lastReplyAt.current) query.set("after", lastReplyAt.current);
+      try {
+        const response = await fetch(`/api/chat?${query.toString()}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const parsed = syncSchema.safeParse(await response.json());
+        if (!parsed.success) return;
+        setAgentName(parsed.data.status === "dipegang" ? parsed.data.agentName : null);
+        addReplies(parsed.data.messages);
+      } catch {
+        return;
+      }
+    };
+    const channel = supabase
+      .channel(chatTopic(chatId))
+      .on("broadcast", { event: CHAT_EVENTS.reply }, ({ payload }) => {
+        const parsed = replySchema.safeParse(payload);
+        if (!parsed.success) return;
+        setAgentName(parsed.data.agentName);
+        addReplies([parsed.data]);
+      })
+      .on("broadcast", { event: CHAT_EVENTS.status }, ({ payload }) => {
+        const parsed = statusSchema.safeParse(payload);
+        if (!parsed.success) return;
+        setAgentName(parsed.data.status === "dipegang" ? parsed.data.agentName : null);
+      })
+      .subscribe((state) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison -- enum REALTIME_SUBSCRIBE_STATES tidak diekspor @supabase/supabase-js
+        if (state === "SUBSCRIBED") void sync();
+      });
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void sync();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      void supabase.removeChannel(channel);
+    };
+  }, [realtime, started, chatId, setMessages]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -155,7 +266,9 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-bold text-primary-950">{CHAT_ASSISTANT.name}</p>
-          <p className="truncate text-xs text-muted-foreground">{CHAT_ASSISTANT.role}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {agentName ? `Dibalas ${agentName}, marketing KIS` : CHAT_ASSISTANT.role}
+          </p>
         </div>
         <a
           href={whatsappLink()}

@@ -248,8 +248,8 @@ Progres fisik unit = jumlah (`weight` x progres terakhir yang disetujui) per ite
 
 | Tabel | Kolom utama | Index dan constraint |
 |---|---|---|
-| `chat_sessions` | `id` (UUID dari widget), `ip_hash`, `page_path`, `user_agent`, `message_count`, `lead_id null`, `status` (aktif, diserahkan, selesai), `last_message_at` | index `last_message_at`. Ditulis server saja (tahap 1, migrasi `20261121001300_chat.sql`) |
-| `chat_messages` | `session_id`, `role` (user, assistant), `content` (1 sampai 4000 karakter), `input_tokens`, `output_tokens` | index (`session_id`, `created_at`). Dibaca owner, admin, dan tim marketing |
+| `chat_sessions` | `id` (UUID dari widget), `ip_hash`, `page_path`, `user_agent`, `message_count`, `lead_id null`, `status` (aktif, diserahkan, dipegang, selesai), `agent_id` dan `taken_at` (marketing yang memegang, wajib saat dipegang), `handoff_summary`, `last_message_at` | index `last_message_at` dan (`agent_id`, `last_message_at`). Ditulis server dan RPC `take_chat`, `release_chat`, `transfer_chat` (migrasi `20261121001300_chat.sql`, `20261216000110_chat_inbox.sql`). Realtime |
+| `chat_messages` | `session_id`, `role` (user, assistant, agent), `content` (1 sampai 4000 karakter), `sender_id` (marketing untuk role agent), `client_id` (kunci idempoten balasan), `input_tokens`, `output_tokens` | index (`session_id`, `created_at`), unik `client_id`. Dibaca owner, admin, dan tim marketing. Balasan marketing lewat `send_chat_reply` lalu disiarkan ke kanal `chat:<id>`. Realtime |
 | `chat_usage_daily` | `usage_date` (WIB), `requests`, `input_tokens`, `output_tokens` | dicatat RPC `chat_record_usage` (service role saja) untuk batas biaya harian |
 | `cs_knowledge` | `title`, `content`, `project_id null`, `embedding vector(N)`, `embedding_model`, `embedded_at`, `is_active` | index HNSW `embedding vector_cosine_ops`. Dimensi `N` ditetapkan di Fase 7 sesuai model embedding |
 | `cs_settings` | `id` (satu baris), `working_hours jsonb` (per hari, WIB), `greeting`, `suggestions text[]`, `daily_cost_limit_micro_usd bigint`, `max_messages_per_session int`, `max_message_chars int`, `retention_days int` | check satu baris |
