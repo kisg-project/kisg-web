@@ -18,7 +18,7 @@ Tanpa staging (keputusan owner, Fase 2, mengikuti pola prins dan kelola). Setiap
 2. Workflow `ci.yml` dan `security.yml` jalan di setiap PR. Vercel membuat Preview, lalu `preview.yml` menjalankan smoke E2E dan Lighthouse. Preview hanya membaca konten publik dari Supabase production (publishable key, tanpa secret key). Portal di preview dimatikan `proxy.ts`, dan form publik tidak menulis, jadi tidak ada data percobaan yang masuk ke production.
 3. Merge hanya lewat `bash scripts/merge-pr.sh <nomor>`. Skrip menolak kalau ada check yang belum hijau, check wajib tidak ada, branch tertinggal dari `main`, atau judul PR bukan Conventional Commits.
 4. Setelah merge, `deploy-production.yml` menerapkan migrasi baru ke Supabase production, lalu build dan deploy Vercel production. Urutan ini wajib karena halaman website di-prerender dari database. Migrasi tetap wajib backward compatible (expand lalu contract), karena versi lama masih melayani pengunjung selama proses ini.
-5. Akhir fase: pasang label `e2e:full` di PR terakhir fase, lalu push, supaya E2E jalan di 3 browser x 3 shard.
+5. Akhir fase: pasang label `e2e:full` di PR terakhir fase, lalu push, supaya E2E jalan di 3 browser x 8 shard.
 
 ## Pengaman pengganti branch protection
 
@@ -37,7 +37,7 @@ Pengaman ini bisa dilewati oleh orang yang sengaja memakai `git push --no-verify
 
 | File | Pemicu | Isi |
 |---|---|---|
-| `ci.yml` | PR dan push ke `main` | typecheck, lint, check:copy, format, unit test + coverage 80%, build, E2E (PR saja). PR biasa: Chromium dibagi ke 5 runner paralel (check `e2e chromium (1/5)` sampai `(5/5)`). PR akhir fase berlabel `e2e:full`: 3 browser x 5 shard (label dibaca saat event, jadi pasang label lalu push). Keputusan owner, Fase 2 |
+| `ci.yml` | PR dan push ke `main` | typecheck, lint, check:copy, format, unit test + coverage 80%, build, E2E (PR saja). PR biasa: Chromium dibagi ke 8 runner paralel, 3 worker Playwright per runner (check `e2e chromium (1/8)` sampai `(8/8)`). PR akhir fase berlabel `e2e:full`: 3 browser x 8 shard (label dibaca saat event, jadi pasang label lalu push). Push ke `main` menjalankan job `browsers cache` yang menyimpan browser dan paket apt Playwright, karena cache buatan PR tidak bisa dipakai PR lain. Keputusan owner, Fase 2 |
 | `security.yml` | PR dan mingguan | gitleaks, `pnpm audit --audit-level high` |
 | `preview.yml` | Deploy Preview Vercel berhasil | Smoke E2E Chromium dan Lighthouse ke URL preview, komentar skor ke PR. Pemicu `deployment_status` hanya dibaca dari branch default, jadi workflow ini aktif setelah Fase 1 masuk ke `main` |
 | `db.yml` | PR yang menyentuh `supabase/` | Migrasi dari nol, test RLS, lint database (aktif Fase 2) |
