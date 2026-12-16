@@ -376,6 +376,10 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 | Tabel | Kolom utama | Index dan constraint |
 |---|---|---|
 | `units` (tambahan) | `cluster`, `position unit_position` (standar, hook, depan_taman), `excess_land_area`, `hold_lead_id`, `hold_note` | hold hanya lewat `hold_unit` (kunci baris, batas per orang) dan `release_unit_hold` (penahan atau manajer). `release_expired_holds` (pg_cron tiap 5 menit) mengembalikan unit ke tersedia dan memberi tahu penahan |
+| `price_lists` | `project_id`, `version` (urut per proyek), `name`, `effective_at`, `hook_surcharge`, `garden_surcharge`, `excess_land_price` per m2, `status` (draf, menunggu, disetujui, ditolak, berlaku, diganti, dibatalkan), `submitted_by`, `decided_by`, `applied_at` | dibaca tim penjualan, finance, dan penyetuju; ditulis lewat `save_price_list`, `submit_price_list`, `cancel_price_list`, `decide_price_list` (persetujuan `daftar_harga`); terjadwal diterapkan `apply_due_price_lists` (pg_cron tiap 5 menit) |
+| `price_list_items` | `price_list_id`, `unit_type_id`, `base_price` | harga dasar per tipe; menjadi `unit_types.price_from` saat berlaku |
+| `price_list_overrides` | `price_list_id`, `unit_id`, `price` | harga khusus per kavling |
+| `unit_price_history` | `unit_id`, `old_price`, `new_price`, `price_list_id` (kosong berarti diubah manual), `changed_by`, `changed_at` | diisi trigger setiap harga unit berubah |
 | `unit_settings` | `hold_hours` (1 sampai 168), `max_holds_per_person` (1 sampai 20) | satu baris, dibaca staf, diubah owner |
 
 ## Agen dan broker

@@ -44,6 +44,8 @@ import {
   getSprRequestsByIds,
   getTransferRequestsByIds,
 } from "@/features/sales/server";
+import { PriceListCard } from "@/features/units";
+import { getPriceListsByIds } from "@/features/units/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -127,6 +129,7 @@ export default async function ApprovalInboxPage() {
     discounts,
     buyerTransfers,
     analyses,
+    priceLists,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -137,7 +140,9 @@ export default async function ApprovalInboxPage() {
     getDiscountRequestsByIds(idsOf("diskon")),
     getBuyerTransferRequestsByIds(idsOf("alih_nama")),
     getAnalysisRequestsByIds(idsOf("analisa_konsumen")),
+    getPriceListsByIds(idsOf("daftar_harga")),
   ]);
+  const priceListOf = new Map(priceLists.map((item) => [item.id, item]));
   const analysisOf = new Map(analyses.map((item) => [item.id, item]));
   const buyerTransferOf = new Map(buyerTransfers.map((item) => [item.id, item]));
   const discountOf = new Map(discounts.map((item) => [item.id, item]));
@@ -169,6 +174,20 @@ export default async function ApprovalInboxPage() {
         return item
           ? [
               <BuyerTransferCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "daftar_harga") {
+        const item = priceListOf.get(task.docId);
+        return item
+          ? [
+              <PriceListCard
                 key={task.id}
                 item={item}
                 fingerprint={fingerprint}

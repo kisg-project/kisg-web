@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { UNIT_POSITIONS } from "@/config/units";
+import { formatRupiah, toJakartaDateString } from "@/lib/format";
 import { siteplanPointsSchema } from "@/lib/siteplan";
 
 const area = (label: string) =>
@@ -152,6 +153,84 @@ export type UnitTypeInput = z.input<typeof unitTypeSchema>;
 
 export const removeUnitTypeSchema = z.object({ id: z.uuid() });
 
+const rupiah = (label: string, min: number, max: number) => {
+  const title = `${label[0]?.toUpperCase() ?? ""}${label.slice(1)}`;
+  return z
+    .number({ error: `Isi ${label}.` })
+    .int(`${title} tanpa koma.`)
+    .min(min, min === 0 ? `${title} tidak boleh minus.` : `${title} minimal ${formatRupiah(min)}.`)
+    .max(max, `${title} terlalu besar.`);
+};
+
+export const priceListSchema = z
+  .object({
+    id: z.uuid().optional(),
+    projectId: z.uuid("Pilih proyek."),
+    name: z
+      .string()
+      .trim()
+      .min(3, "Nama daftar harga minimal 3 huruf.")
+      .max(80, "Nama daftar harga maksimal 80 karakter."),
+    effectiveOn: z.iso.date("Pilih tanggal mulai berlaku."),
+    hookSurcharge: rupiah("tambahan hook", 0, 10_000_000_000),
+    gardenSurcharge: rupiah("tambahan depan taman", 0, 10_000_000_000),
+    excessLandPrice: rupiah("harga kelebihan tanah", 0, 1_000_000_000),
+    note: z
+      .string()
+      .trim()
+      .max(500, "Catatan maksimal 500 karakter.")
+      .optional()
+      .transform((value) => value || undefined),
+    items: z.array(
+      z.object({
+        unitTypeId: z.uuid(),
+        typeName: z.string(),
+        basePrice: rupiah("harga dasar", 1_000_000, 100_000_000_000).nullable(),
+      }),
+    ),
+    overrides: z
+      .array(
+        z.object({
+          unitId: z.uuid("Pilih unit."),
+          price: rupiah("harga khusus", 1_000_000, 100_000_000_000),
+        }),
+      )
+      .max(500, "Harga khusus maksimal 500 unit."),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.items.some((item) => item.basePrice !== null)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["items"],
+        message: "Isi harga dasar minimal satu tipe.",
+      });
+    }
+    if (value.effectiveOn < toJakartaDateString(new Date())) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["effectiveOn"],
+        message: "Tanggal mulai berlaku paling cepat hari ini.",
+      });
+    }
+    const seen = new Set<string>();
+    value.overrides.forEach((item, index) => {
+      if (seen.has(item.unitId)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["overrides", index, "unitId"],
+          message: "Unit ini sudah punya harga khusus.",
+        });
+      }
+      seen.add(item.unitId);
+    });
+  });
+export type PriceListInput = z.input<typeof priceListSchema>;
+
+export const priceListIdSchema = z.object({ id: z.uuid() });
+
+export function effectiveAtFromDate(date: string): string {
+  return `${date}T00:00:00+07:00`;
+}
 export function unitCode(block: string, number: string): string {
   return `${block.trim().toUpperCase()}-${number.trim().toUpperCase()}`;
 }
