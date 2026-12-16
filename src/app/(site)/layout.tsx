@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { env } from "@/env";
@@ -40,7 +41,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteFooter />
       <ChatLauncher realtime={realtime} />
       <TrackingCapture />
-      <MetaPixel pixelId={env.NEXT_PUBLIC_META_PIXEL_ID ?? null} />
+      <Suspense fallback={null}>
+        <MetaPixel pixelId={env.NEXT_PUBLIC_META_PIXEL_ID ?? null} />
+      </Suspense>
       <ConsentBanner />
     </>
   );
