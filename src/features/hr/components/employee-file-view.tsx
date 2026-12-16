@@ -6,7 +6,7 @@ import {
   GENDER_LABEL,
   MARITAL_STATUS_LABEL,
 } from "@/config/hr";
-import { formatDateWIB, formatPhoneDisplay } from "@/lib/format";
+import { formatDateWIB, formatPhoneDisplay, toJakartaDateString } from "@/lib/format";
 import type { EmployeeFile } from "../queries";
 import {
   EmploymentDialog,
@@ -15,6 +15,7 @@ import {
   RemoveFamilyMemberButton,
   SensitiveDialog,
 } from "./employee-dialogs";
+import { EmployeeDocuments } from "./employee-documents";
 
 const EMPTY = "Belum diisi";
 
@@ -189,6 +190,14 @@ export function EmployeeFileView({ file, self }: { file: EmployeeFile; self: boo
             </ul>
           )}
         </Panel>
+      ) : null}
+
+      {file.access.personal ? (
+        <EmployeeDocuments
+          userId={file.id}
+          documents={file.documents}
+          today={toJakartaDateString(new Date())}
+        />
       ) : null}
 
       {file.access.sensitive ? (

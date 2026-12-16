@@ -6,6 +6,7 @@ import { ATTENDANCE_ROLES, WORK_REPORT_LABEL } from "./attendance";
 import { LEAD_ACTIVITY_TYPES, LEAD_ASSIGNMENT_REASONS, LEAD_SOURCES, LEAD_STAGES } from "./crm";
 import {
   EDUCATION_LEVELS,
+  EMPLOYEE_DOCUMENT_KINDS,
   EMPLOYMENT_STATUSES,
   FAMILY_RELATIONS,
   GENDERS,
@@ -65,6 +66,7 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(enumValues("marital_status")).toEqual([...MARITAL_STATUSES]);
     expect(enumValues("education_level")).toEqual([...EDUCATION_LEVELS]);
     expect(enumValues("family_relation")).toEqual([...FAMILY_RELATIONS]);
+    expect(enumValues("employee_document_kind")).toEqual([...EMPLOYEE_DOCUMENT_KINDS]);
   });
 
   it("enum CRM", () => {

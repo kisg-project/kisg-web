@@ -4,6 +4,9 @@ import { adminClient } from "../fixtures/supabase";
 import { expectNoA11yViolations, expectResponsive } from "../fixtures/test";
 import { expect, loginViaForm, storageStateFor, test } from "../fixtures/portal";
 
+const PHOTO = "e2e/fixtures/files/exif-gps-rotated.jpg";
+const PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+
 async function employmentOf(userId: string) {
   const { data } = await adminClient()
     .from("employee_profiles")
@@ -159,5 +162,97 @@ test.describe("Data karyawan (mandiri)", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan" }),
     ).toBeVisible();
+  });
+});
+
+test.describe("Dokumen karyawan", () => {
+  test("karyawan mengunggah, mengubah, dan menghapus dokumen; owner melihat dokumen karyawan", async ({
+    browser,
+  }) => {
+    const employee = await createPortalUser({ role: "marketing", prefix: "hr-dokumen" });
+    const context = await browser.newContext({ storageState: undefined });
+    const page = await context.newPage();
+    await login(page, employee);
+    await page.goto("/portal/akun/data-karyawan");
+    const region = page.getByRole("region", { name: "Dokumen" });
+    await expect(region.getByText("Belum ada dokumen.")).toBeVisible();
+
+    await region.getByRole("button", { name: "Unggah dokumen" }).click();
+    const dialog = page.getByRole("dialog", { name: "Unggah dokumen" });
+    await dialog.getByRole("button", { name: "Simpan dokumen" }).click();
+    await expect(dialog.getByText("Pilih jenis dokumen.")).toBeVisible();
+    await chooseOption(page, "Jenis dokumen", "SIM");
+    await dialog.getByLabel("Tanggal terbit (opsional)").fill("2026-12-01");
+    await dialog.getByLabel("Berlaku sampai (opsional)").fill("2026-11-01");
+    await dialog.getByRole("button", { name: "Simpan dokumen" }).click();
+    await expect(
+      dialog.getByText("Tanggal berlaku tidak boleh sebelum tanggal terbit."),
+    ).toBeVisible();
+    await dialog.getByLabel("Berlaku sampai (opsional)").fill("2031-12-01");
+    await dialog.getByRole("button", { name: "Simpan dokumen" }).click();
+    await expect(dialog.getByText("Pilih foto atau PDF dokumen.")).toBeVisible();
+    await dialog.getByLabel("File dokumen").setInputFiles(PHOTO);
+    await dialog.getByRole("button", { name: "Simpan dokumen" }).click();
+    await expect(page.getByText("Dokumen tersimpan.")).toBeVisible();
+    const item = region.getByRole("listitem", { name: "SIM" });
+    await expect(item.getByText("Berlaku sampai 1 Desember 2031")).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    const admin = adminClient();
+    const { data: rows } = await admin
+      .from("employee_documents")
+      .select("id, kind, path, mime_type, issued_on, expires_on")
+      .eq("user_id", employee.id);
+    expect(rows?.map((row) => [row.kind, row.issued_on, row.expires_on])).toEqual([
+      ["sim", "2026-12-01", "2031-12-01"],
+    ]);
+    const doc = rows?.[0];
+    expect(doc?.path).toMatch(new RegExp(`^${employee.id}/`));
+    const { data: stored } = await admin.storage
+      .from("employee-documents")
+      .download(doc?.path ?? "");
+    expect(stored?.size ?? Infinity).toBeLessThanOrEqual(800 * 1024);
+    const opened = await page.request.get(`/portal/akun/berkas?dokumen=${doc?.id ?? ""}`, {
+      maxRedirects: 0,
+    });
+    expect(opened.status()).toBe(307);
+    expect(opened.headers().location).toContain("/storage/v1/object/sign/employee-documents/");
+
+    const blocked = await page.request.post("/portal/akun/berkas", {
+      multipart: {
+        karyawan: "00000000-0000-4000-8000-000000000001",
+        file: { name: "kk.pdf", mimeType: "application/pdf", buffer: PDF },
+      },
+    });
+    expect(blocked.status()).toBe(403);
+
+    await item.getByRole("button", { name: "Ubah SIM" }).click();
+    const edit = page.getByRole("dialog", { name: "Ubah SIM" });
+    await edit.getByLabel("Nomor dokumen (opsional)").fill("1234-5678-9012");
+    await edit.getByRole("button", { name: "Simpan" }).click();
+    await expect(page.getByText("Dokumen diperbarui.")).toBeVisible();
+    await expect(item.getByText(/No\. 1234-5678-9012/)).toBeVisible();
+    await context.close();
+
+    const ownerContext = await browser.newContext({ storageState: storageStateFor("owner") });
+    const owner = await ownerContext.newPage();
+    await owner.goto(`/portal/owner/karyawan/${employee.id}`);
+    const ownerRegion = owner.getByRole("region", { name: "Dokumen" });
+    await expect(ownerRegion.getByRole("listitem", { name: "SIM" })).toBeVisible();
+    await ownerRegion.getByRole("button", { name: "Hapus SIM" }).click();
+    await owner
+      .getByRole("dialog", { name: "Hapus SIM?" })
+      .getByRole("button", { name: "Ya, hapus" })
+      .click();
+    await expect(owner.getByText("Dokumen dihapus.")).toBeVisible();
+    await expect(ownerRegion.getByText("Belum ada dokumen.")).toBeVisible();
+    await ownerContext.close();
+
+    const { data: removed } = await admin
+      .from("employee_documents")
+      .select("deleted_at")
+      .eq("id", doc?.id ?? "")
+      .single();
+    expect(removed?.deleted_at).not.toBeNull();
   });
 });

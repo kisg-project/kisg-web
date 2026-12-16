@@ -64,3 +64,41 @@ export const FAMILY_RELATION_LABEL: Record<FamilyRelation, string> = {
   saudara: "Saudara",
   lainnya: "Lainnya",
 };
+
+export const EMPLOYEE_DOCUMENT_KINDS = [
+  "ktp",
+  "kk",
+  "npwp",
+  "ijazah",
+  "transkrip",
+  "cv",
+  "kontrak_kerja",
+  "kartu_bpjs_kesehatan",
+  "kartu_bpjs_ketenagakerjaan",
+  "buku_rekening",
+  "sim",
+  "sertifikat",
+  "surat_sehat",
+  "lainnya",
+] as const;
+export type EmployeeDocumentKind = (typeof EMPLOYEE_DOCUMENT_KINDS)[number];
+export const EMPLOYEE_DOCUMENT_LABEL: Record<EmployeeDocumentKind, string> = {
+  ktp: "KTP",
+  kk: "Kartu keluarga",
+  npwp: "NPWP",
+  ijazah: "Ijazah",
+  transkrip: "Transkrip nilai",
+  cv: "CV",
+  kontrak_kerja: "Kontrak kerja",
+  kartu_bpjs_kesehatan: "Kartu BPJS Kesehatan",
+  kartu_bpjs_ketenagakerjaan: "Kartu BPJS Ketenagakerjaan",
+  buku_rekening: "Buku rekening",
+  sim: "SIM",
+  sertifikat: "Sertifikat",
+  surat_sehat: "Surat keterangan sehat",
+  lainnya: "Dokumen lain",
+};
+export const EMPLOYEE_DOCUMENT_TYPES = ["application/pdf", "image/webp", "image/jpeg"] as const;
+export type EmployeeDocumentType = (typeof EMPLOYEE_DOCUMENT_TYPES)[number];
+export const EMPLOYEE_DOCUMENT_MAX_BYTES = 5 * 1024 * 1024;
+export const DOCUMENT_EXPIRY_WARNING_DAYS = 30;

@@ -16,7 +16,7 @@ Direktori dan profil
 - [x] Profil kerja: jabatan, departemen, status (tetap, kontrak, masa percobaan, harian, magang), tanggal masuk, atasan langsung, lokasi kerja
 - [x] Data pribadi: tanggal lahir, alamat, kontak darurat, pendidikan, keluarga (untuk BPJS dan PPh)
 - [x] Data sensitif: rekening bank, NPWP, BPJS Kesehatan dan Ketenagakerjaan
-- [ ] Dokumen karyawan di bucket privat (KTP, KK, ijazah, kontrak) dengan masa berlaku
+- [x] Dokumen karyawan di bucket privat (KTP, KK, ijazah, kontrak) dengan masa berlaku
 - [ ] Struktur perusahaan dan bagan, tim, atasan (halaman /portal/owner/struktur sudah ada, tinggal tim per proyek)
 - [ ] NIP otomatis (sudah: `PREFIX-TAHUN-NOMOR`, prefix di `hr_settings`), kartu pegawai digital dengan QR, PDF ukuran kartu CR80, kolom UID RFID
 
@@ -33,10 +33,10 @@ Siklus karyawan
 - [ ] Pengumuman perusahaan dengan tanda sudah dibaca
 
 ## Data
-`profiles`, `user_roles`, `teams`, `team_members`, `employee_profiles` (NIP, status kerja, tanggal masuk dan berakhir, lokasi, atasan), `employee_personal`, `employee_family`, `employee_sensitive` (hanya pemilik, owner, keuangan), `hr_settings`. Tabel baru (rencana): `employee_documents`, `employment_contracts`, `positions`, `departments`, `recruitment_*`, `performance_reviews`, `warning_letters`, `trainings`.
+`profiles`, `user_roles`, `teams`, `team_members`, `employee_profiles` (NIP, status kerja, tanggal masuk dan berakhir, lokasi, atasan), `employee_personal`, `employee_family`, `employee_sensitive` (hanya pemilik, owner, keuangan), `employee_documents` (bucket privat `employee-documents`, masa berlaku dan pengingat), `hr_settings`. Tabel baru (rencana): `employment_contracts`, `positions`, `departments`, `recruitment_*`, `performance_reviews`, `warning_letters`, `trainings`.
 
 ## Test
-`e2e/owner/karyawan.spec.ts`, `e2e/owner/karyawan-profil.spec.ts`, `supabase/tests/database/56_employee_profiles.test.sql`.
+`e2e/owner/karyawan.spec.ts`, `e2e/owner/karyawan-profil.spec.ts`, `supabase/tests/database/56_employee_profiles.test.sql`, `57_employee_documents.test.sql`.
 
 ## Data dari owner
 - Struktur jabatan dan departemen, status kerja tiap karyawan, apakah memakai kartu RFID fisik.

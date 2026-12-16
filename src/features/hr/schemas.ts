@@ -1,6 +1,9 @@
 import { z } from "zod";
 import {
   EDUCATION_LEVELS,
+  EMPLOYEE_DOCUMENT_KINDS,
+  EMPLOYEE_DOCUMENT_MAX_BYTES,
+  EMPLOYEE_DOCUMENT_TYPES,
   EMPLOYMENT_NEEDS_END,
   EMPLOYMENT_STATUSES,
   FAMILY_RELATIONS,
@@ -152,3 +155,59 @@ export const sensitiveSchema = z.object({
   ),
 });
 export type SensitiveInput = z.input<typeof sensitiveSchema>;
+
+const documentDetails = {
+  note: text("Nama dokumen", 120),
+  documentNumber: text("Nomor dokumen", 60),
+  issuedOn: optionalDate("terbit"),
+  expiresOn: optionalDate("berlaku"),
+};
+
+function checkDates(
+  value: { issuedOn: string | null; expiresOn: string | null },
+  ctx: z.RefinementCtx,
+) {
+  if (value.issuedOn && value.expiresOn && value.expiresOn < value.issuedOn) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["expiresOn"],
+      message: "Tanggal berlaku tidak boleh sebelum tanggal terbit.",
+    });
+  }
+}
+
+export const employeeDocumentSchema = z
+  .object({
+    userId: z.uuid(),
+    kind: z.enum(EMPLOYEE_DOCUMENT_KINDS, "Pilih jenis dokumen."),
+    path: z.string().min(1).max(300),
+    mimeType: z.enum(EMPLOYEE_DOCUMENT_TYPES),
+    size: z.number().int().min(1).max(EMPLOYEE_DOCUMENT_MAX_BYTES, "Ukuran berkas maksimal 5 MB."),
+    ...documentDetails,
+  })
+  .superRefine((value, ctx) => {
+    if (value.kind === "lainnya" && !value.note) {
+      ctx.addIssue({ code: "custom", path: ["note"], message: "Tulis nama dokumen." });
+    }
+    if (!value.path.startsWith(`${value.userId}/`)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["path"],
+        message: "Berkas tidak dikenal. Unggah ulang.",
+      });
+    }
+    checkDates(value, ctx);
+  });
+export type EmployeeDocumentInput = z.input<typeof employeeDocumentSchema>;
+
+export const employeeDocumentDetailsSchema = z
+  .object({ id: z.uuid(), isOther: z.boolean(), ...documentDetails })
+  .superRefine((value, ctx) => {
+    if (value.isOther && !value.note) {
+      ctx.addIssue({ code: "custom", path: ["note"], message: "Tulis nama dokumen." });
+    }
+    checkDates(value, ctx);
+  });
+export type EmployeeDocumentDetailsInput = z.input<typeof employeeDocumentDetailsSchema>;
+
+export const removeEmployeeDocumentSchema = z.object({ id: z.uuid() });

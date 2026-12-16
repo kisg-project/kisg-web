@@ -3,15 +3,19 @@
 import { HR_ROLES } from "@/config/hr";
 import { ActionError, authActionClient, roleActionClient } from "@/lib/safe-action";
 import {
+  employeeDocumentDetailsSchema,
+  employeeDocumentSchema,
   employmentSchema,
   familyMemberSchema,
   personalSchema,
+  removeEmployeeDocumentSchema,
   removeFamilyMemberSchema,
   sensitiveSchema,
 } from "./schemas";
 
 function writeError(error: { code?: string; message: string }, fallback: string): Error {
   if (error.code === "42501") return new ActionError("Anda tidak bisa mengubah data ini.");
+  if (error.code === "22023") return new ActionError(error.message);
   if (error.code === "23514" || error.code === "23503")
     return new ActionError("Data tidak valid. Periksa isian lalu simpan lagi.");
   return new Error(`${fallback}: ${error.message}`);
@@ -122,4 +126,46 @@ export const saveSensitiveAction = authActionClient
     );
     if (error) throw writeError(error, "Data sensitif gagal disimpan");
     return { saved: true };
+  });
+
+export const addEmployeeDocumentAction = authActionClient
+  .inputSchema(employeeDocumentSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("add_employee_document", {
+      p_user: parsedInput.userId,
+      p_kind: parsedInput.kind,
+      p_path: parsedInput.path,
+      p_mime: parsedInput.mimeType,
+      p_size: parsedInput.size,
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+      ...(parsedInput.documentNumber ? { p_number: parsedInput.documentNumber } : {}),
+      ...(parsedInput.issuedOn ? { p_issued_on: parsedInput.issuedOn } : {}),
+      ...(parsedInput.expiresOn ? { p_expires_on: parsedInput.expiresOn } : {}),
+    });
+    if (error) throw writeError(error, "Dokumen gagal disimpan");
+    return { id: data };
+  });
+
+export const updateEmployeeDocumentAction = authActionClient
+  .inputSchema(employeeDocumentDetailsSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("update_employee_document", {
+      p_document: parsedInput.id,
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+      ...(parsedInput.documentNumber ? { p_number: parsedInput.documentNumber } : {}),
+      ...(parsedInput.issuedOn ? { p_issued_on: parsedInput.issuedOn } : {}),
+      ...(parsedInput.expiresOn ? { p_expires_on: parsedInput.expiresOn } : {}),
+    });
+    if (error) throw writeError(error, "Dokumen gagal diperbarui");
+    return { saved: true };
+  });
+
+export const removeEmployeeDocumentAction = authActionClient
+  .inputSchema(removeEmployeeDocumentSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("remove_employee_document", {
+      p_document: parsedInput.id,
+    });
+    if (error) throw writeError(error, "Dokumen gagal dihapus");
+    return { removed: true };
   });
