@@ -123,7 +123,9 @@ test.describe("Data karyawan (mandiri)", () => {
     await sensitive.getByRole("button", { name: "Simpan" }).click();
     await expect(page.getByText("Data rekening dan identitas disimpan.")).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "Rekening dan identitas" }).getByText("•••• 7890"),
+      page
+        .getByRole("region", { name: "Rekening dan identitas" })
+        .getByText("•••• 7890", { exact: true }),
     ).toBeVisible();
 
     const admin = adminClient();
