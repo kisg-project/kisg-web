@@ -1,0 +1,59 @@
+name: Browser Playwright
+description: >
+  Memasang browser Playwright dan dependency sistemnya. Browser dan paket apt disimpan di cache,
+  supaya runner tidak bergantung pada kecepatan mirror apt. Dipakai ci.yml dan e2e-weekly.yml.
+
+inputs:
+  browsers:
+    description: Daftar browser dipisah spasi, misalnya "chromium" atau "chromium webkit".
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Versi Playwright
+      id: version
+      shell: bash
+      run: echo "value=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Simpan paket apt di folder cache
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.cache/apt-archives/partial"
+        printf '%s\n' \
+          "Dir::Cache::Archives \"$HOME/.cache/apt-archives\";" \
+          'Binary::apt::APT::Keep-Downloaded-Packages "true";' \
+          'APT::Keep-Downloaded-Packages "true";' \
+          'Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/99playwright-cache > /dev/null
+
+    - name: Cache browser
+      id: browsers
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.version.outputs.value }}-${{ inputs.browsers }}
+
+    - name: Cache paket apt
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/apt-archives
+        key: apt-playwright-${{ runner.os }}-${{ env.ImageVersion }}-${{ steps.version.outputs.value }}-${{ inputs.browsers }}
+        restore-keys: apt-playwright-${{ runner.os }}-
+
+    - name: Pasang browser dan dependency sistem
+      if: steps.browsers.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: pnpm exec playwright install --with-deps $BROWSERS
+
+    - name: Pasang dependency sistem
+      if: steps.browsers.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: pnpm exec playwright install-deps $BROWSERS
+
+    - name: Siapkan cache apt untuk disimpan
+      shell: bash
+      run: sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/apt-archives"
