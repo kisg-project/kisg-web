@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/state-message";
-import { UNIT_POSITION_LABEL } from "@/config/units";
+import { UNIT_POSITION_LABEL, UNIT_STATUS_META } from "@/config/units";
 import {
   listAvailableUnits,
   listSellingProjects,
   requireAgentUser,
 } from "@/features/agents/server";
+import { getProjectSiteplan, ProjectSiteplan } from "@/features/projects";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,13 @@ export default async function AgentUnitsPage({ searchParams }: PageProps<"/agen/
     typeof params.proyek === "string" && projects.some((project) => project.id === params.proyek)
       ? params.proyek
       : undefined;
-  const units = await listAvailableUnits(selected);
+  const mapProject =
+    projects.find((project) => project.id === selected) ??
+    (projects.length === 1 ? projects[0] : undefined);
+  const [units, siteplan] = await Promise.all([
+    listAvailableUnits(selected),
+    mapProject ? getProjectSiteplan(mapProject.id) : null,
+  ]);
   const chip =
     "inline-flex min-h-9 items-center rounded-full border border-(--line-strong) px-3 text-xs font-semibold";
   return (
@@ -50,6 +57,36 @@ export default async function AgentUnitsPage({ searchParams }: PageProps<"/agen/
             </Link>
           ))}
         </nav>
+      ) : null}
+      {mapProject && siteplan ? (
+        <section aria-labelledby="agen-siteplan" className="grid gap-3">
+          <h2 id="agen-siteplan" className="text-sm font-semibold">
+            Siteplan {mapProject.name}
+          </h2>
+          <ProjectSiteplan
+            image={siteplan.image}
+            projectName={mapProject.name}
+            units={siteplan.units.map((unit) => ({
+              id: unit.id,
+              code: unit.code,
+              status: unit.status,
+              points: unit.points,
+              rows: [
+                ["Status", UNIT_STATUS_META[unit.status].label],
+                ["Tipe", unit.typeName ?? "-"],
+                [
+                  "Luas tanah / bangunan",
+                  `${String(unit.landArea ?? "-")} / ${String(unit.buildingArea ?? "-")} m2`,
+                ],
+                [
+                  "Harga",
+                  unit.status === "tersedia" && unit.price ? formatRupiah(unit.price) : "-",
+                ],
+              ],
+              whatsapp: null,
+            }))}
+          />
+        </section>
       ) : null}
       {units.length === 0 ? (
         <EmptyState
