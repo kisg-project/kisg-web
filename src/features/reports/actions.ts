@@ -1,9 +1,22 @@
 "use server";
 
+import { logExport } from "@/lib/export/audit";
+import { toJakartaDateString } from "@/lib/format";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
-import { SPEND_EDIT_ROLES, spendIdSchema, spendSchema } from "./schemas";
+import { crmReportExport } from "./export";
+import { getCrmReport, listReportProjects, listSalesReport } from "./queries";
+import {
+  CRM_REPORT_ROLES,
+  crmReportExportSchema,
+  SALES_REPORT_ROLES,
+  SPEND_EDIT_ROLES,
+  spendIdSchema,
+  spendSchema,
+} from "./schemas";
+import { resolvePeriod } from "./utils";
 
 const spendClient = roleActionClient(SPEND_EDIT_ROLES);
+const reportClient = roleActionClient(SALES_REPORT_ROLES);
 
 function spendError(error: { code?: string; message: string }): Error {
   if (error.code === "23505") {
@@ -56,4 +69,32 @@ export const deleteSpendAction = spendClient
     });
     if (error) throw spendError(error);
     return { deleted: true };
+  });
+
+export const exportCrmReportAction = reportClient
+  .inputSchema(crmReportExportSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const now = new Date();
+    const period = resolvePeriod(parsedInput.period, toJakartaDateString(now));
+    const project =
+      (await listReportProjects()).find((item) => item.id === parsedInput.projectId) ?? null;
+    const full = ctx.roles.some((role) => (CRM_REPORT_ROLES as readonly string[]).includes(role));
+    const [report, sales] = await Promise.all([
+      full ? getCrmReport(period, project?.id ?? null) : Promise.resolve(null),
+      listSalesReport(period, project?.id ?? null),
+    ]);
+    const result = crmReportExport({
+      report,
+      sales,
+      period,
+      projectName: project?.name ?? null,
+      generatedAt: now.toISOString(),
+    });
+    await logExport(ctx.supabase, "laporan_crm", {
+      format: parsedInput.format,
+      period: period.key,
+      project: project?.id ?? null,
+      sheets: result.sheets.length,
+    });
+    return result;
   });

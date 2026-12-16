@@ -11,6 +11,7 @@ import {
   PencilEdit01Icon,
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
+import { ExportButtons } from "@/components/shared/export-buttons";
 import { ConfirmDialog, FormDialog, FormDialogFooter } from "@/components/shared/form-dialog";
 import { Icon } from "@/components/shared/icon";
 import { NumberInput } from "@/components/shared/number-input";
@@ -27,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { LEAD_SOURCE_LABEL, LEAD_SOURCES } from "@/config/crm";
 import { formatRupiah } from "@/lib/format";
-import { deleteSpendAction, saveSpendAction } from "./actions";
+import { deleteSpendAction, exportCrmReportAction, saveSpendAction } from "./actions";
 import type { MarketingSpend } from "./queries";
 import { spendSchema, type SpendInput, type SpendValues } from "./schemas";
 import { monthLabel, PERIOD_PRESETS, spendTitle } from "./utils";
@@ -361,6 +362,20 @@ export function DeleteSpendButton({ spend }: { spend: MarketingSpend }) {
           <Icon icon={Delete02Icon} size={16} />
         </Button>
       }
+    />
+  );
+}
+
+export function ReportExport({ period, projectId }: { period: string; projectId: string | null }) {
+  const { executeAsync } = useAction(exportCrmReportAction);
+  return (
+    <ExportButtons
+      label="laporan CRM"
+      onExport={async (format) => {
+        const result = await executeAsync({ format, period, projectId });
+        if (result.serverError) toast.error(result.serverError);
+        return result.data;
+      }}
     />
   );
 }

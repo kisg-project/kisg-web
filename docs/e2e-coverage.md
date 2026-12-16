@@ -262,6 +262,9 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Inbox chat: Jaka menyerahkan, manajer mengambil alih dan membalas, balasan sampai ke pengunjung lewat realtime, pesan pengunjung tidak dijawab Jaka selama dipegang, pindah ke marketing dengan notifikasi, dikembalikan ke Jaka | D | 7 | Ditulis (`crm/chat-inbox.spec.ts`) |
 | Inbox chat: marketing yang belum clock in tidak bisa mengambil alih, role lain 404, sinkron balasan menolak sesi tidak valid | D | 7 | Ditulis (`crm/chat-inbox.spec.ts`) |
 | RPC inbox chat: syarat bertugas, pemilik lead didahulukan, tidak bisa merebut, balasan idempoten, pindah hanya manajer, anon tanpa akses pesan | DB | 7 | Ditulis (`48_chat_inbox.test.sql`) |
+| Ekspor lead CRM: Excel dan PDF mengikuti saringan (cari, tahap), judul, periode, header beku, filter otomatis, format angka dan tanggal Excel, header dan footer PDF, tercatat di audit | D | 7 | Ditulis (`crm/ekspor.spec.ts`) |
+| Ekspor laporan CRM: owner mendapat 8 lembar, finance hanya lembar penjualan, format rupiah dan persen, PDF berkop, axe | D | 7 | Ditulis (`crm/ekspor.spec.ts`) |
+| RPC `log_export`: wajib login, nama laporan divalidasi, baris audit `ekspor` atas nama pengguna | DB | 7 | Ditulis (`49_export_audit.test.sql`) |
 
 ### Lapangan (`e2e/lapangan/`, Fase 8)
 

@@ -2,9 +2,12 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useAction } from "next-safe-action/hooks";
 import { ArrowRight01Icon, Search01Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
+import { ExportButtons } from "@/components/shared/export-buttons";
 import { Icon } from "@/components/shared/icon";
 import { EmptyState } from "@/components/shared/state-message";
+import { toast } from "@/components/shared/toast";
 import {
   Select,
   SelectContent,
@@ -23,6 +26,7 @@ import {
 } from "@/config/crm";
 import { formatPhoneDisplay, formatTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { exportLeadsAction } from "../actions";
 import { LeadKanban } from "./lead-kanban";
 import type { LeadSummary } from "../types";
 import { leadsForView, matchesLead, matchesTemperature, slaState, type LeadView } from "../utils";
@@ -155,6 +159,7 @@ export function LeadBoard({
         matchesLead(lead, query),
     );
   const shown = filtered(view);
+  const { executeAsync } = useAction(exportLeadsAction);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -208,6 +213,7 @@ export function LeadBoard({
           <input
             type="search"
             value={query}
+            maxLength={100}
             onChange={(event) => {
               setQuery(event.target.value);
             }}
@@ -289,6 +295,20 @@ export function LeadBoard({
           </Select>
         </div>
       </div>
+
+      {shown.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground tabular-nums">{String(shown.length)} lead</p>
+          <ExportButtons
+            label="daftar lead"
+            onExport={async (format) => {
+              const result = await executeAsync({ format, view, query, stage, temperature });
+              if (result.serverError) toast.error(result.serverError);
+              return result.data;
+            }}
+          />
+        </div>
+      ) : null}
 
       {layout === "papan" && shown.length > 0 ? (
         <LeadKanban leads={shown} />
