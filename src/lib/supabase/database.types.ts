@@ -2670,6 +2670,9 @@ isOneToOne: false
               "created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"reason": string,"stage": Database["public"]['Enums']["lead_stage"]
             }[]
                            },
+"log_export":
+{ Args: { "p_detail": Json,"p_report": string }; Returns: undefined
+                           },
 "merge_leads":
 { Args: { "p_duplicate": string,"p_primary": string }; Returns: undefined
                            },
@@ -2855,9 +2858,6 @@ isOneToOne: false
                            },
 "verify_booking_fee":
 { Args: { "p_accept": boolean,"p_deal": string,"p_reason"?: string }; Returns: undefined
-                           },
-"log_export":
-{ Args: { "p_detail": Json,"p_report": string }; Returns: undefined
                            },
 "verify_customer_payment":
 { Args: { "p_accept": boolean,"p_payment": string,"p_reason"?: string }; Returns: undefined

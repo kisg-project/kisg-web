@@ -17,7 +17,7 @@ const TOTAL_FILL = "FFE7EFED";
 const HEADER_ROW = 5;
 
 export async function buildExcel(report: ExportReport): Promise<Blob> {
-  const { default: ExcelJS } = await import("exceljs");
+  const { default: ExcelJS } = await import("exceljs/dist/exceljs.min.js");
   const workbook = new ExcelJS.Workbook();
   workbook.creator = siteConfig.legalName;
   workbook.created = new Date(report.generatedAt);
