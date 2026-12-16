@@ -2716,6 +2716,11 @@ isOneToOne: false
 "hold_unit":
 { Args: { "p_lead"?: string,"p_note"?: string,"p_unit": string }; Returns: string
                            },
+"ingest_meta_lead":
+{ Args: { "p_email": string,"p_event": string,"p_form_id": string,"p_form_name": string,"p_full_name": string,"p_note": string,"p_phone": string }; Returns: {
+              "already": boolean,"is_new": boolean,"lead_id": string
+            }[]
+                           },
 "kpr_advance":
 { Args: { "p_akad_date"?: string,"p_application": string,"p_approved_amount"?: number,"p_note"?: string,"p_sp3k_date"?: string,"p_sp3k_number"?: string,"p_sp3k_valid_until"?: string,"p_stage": Database["public"]['Enums']["kpr_stage"] }; Returns: undefined
                            },
@@ -2730,11 +2735,6 @@ isOneToOne: false
               "created_at": string,"email": string,"full_name": string,"id": string,"phone": string,"reason": string,"stage": Database["public"]['Enums']["lead_stage"]
             }[]
                            },
-"ingest_meta_lead":
-{ Args: { "p_email": string,"p_event": string,"p_form_id": string,"p_form_name": string,"p_full_name": string,"p_note": string,"p_phone": string }; Returns: {
-              "already": boolean,"is_new": boolean,"lead_id": string
-            }[]
-                           },
 "log_export":
 { Args: { "p_detail": Json,"p_report": string }; Returns: undefined
                            },
@@ -2743,7 +2743,19 @@ isOneToOne: false
                            },
 "meta_leadgen_claim":
 { Args: { "p_limit": number,"p_worker_url"?: string }; Returns: {
-              "ad_id": string | null,"attempts": number,"created_at": string,"form_id": string | null,"id": string,"last_error": string | null,"lead_id": string | null,"leadgen_id": string,"meta_created_at": string | null,"next_attempt_at": string,"page_id": string | null,"processed_at": string | null,"status": string
+              "ad_id": string | null,
+"attempts": number,
+"created_at": string,
+"form_id": string | null,
+"id": string,
+"last_error": string | null,
+"lead_id": string | null,
+"leadgen_id": string,
+"meta_created_at": string | null,
+"next_attempt_at": string,
+"page_id": string | null,
+"processed_at": string | null,
+"status": string
             }[]
                           SetofOptions: {
         from: "*"
@@ -2785,12 +2797,6 @@ isOneToOne: false
                            },
 "meta_worker_secret":
 { Args: Record<PropertyKey, never>; Returns: string
-                           },
-"retry_meta_leadgen":
-{ Args: { "p_event": string }; Returns: undefined
-                           },
-"set_meta_form_project":
-{ Args: { "p_form_id": string,"p_project": string }; Returns: undefined
                            },
 "my_agent_claims":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -2908,6 +2914,9 @@ isOneToOne: false
 "retry_meta_event":
 { Args: { "p_event": string }; Returns: undefined
                            },
+"retry_meta_leadgen":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
 "review_customer_document":
 { Args: { "p_document": string,"p_note"?: string,"p_valid": boolean }; Returns: undefined
                            },
@@ -2926,6 +2935,9 @@ isOneToOne: false
                            },
 "set_marketing_distribution":
 { Args: { "p_accepts": boolean,"p_quota"?: number,"p_user": string,"p_weight"?: number }; Returns: undefined
+                           },
+"set_meta_form_project":
+{ Args: { "p_form_id": string,"p_project": string }; Returns: undefined
                            },
 "set_project_siteplan":
 { Args: { "p_height": number,"p_path": string,"p_project": string,"p_width": number }; Returns: string
