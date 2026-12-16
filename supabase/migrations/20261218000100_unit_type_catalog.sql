@@ -5,6 +5,8 @@ alter table public.unit_types
     (floor_plan_path is null and floor_plan_width is null and floor_plan_height is null)
     or (
       floor_plan_path is not null
+      and floor_plan_width is not null
+      and floor_plan_height is not null
       and floor_plan_width between 200 and 8000
       and floor_plan_height between 200 and 8000
     )
