@@ -19,7 +19,7 @@ Agen properti dan freelance ikut menjual dengan aturan jelas, tanpa rebutan kons
 
 ## Cakupan
 - [x] Pendaftaran agen (kantor agen atau perorangan) dengan data, rekening, NPWP, perjanjian kerja sama PDF, persetujuan owner
-- [ ] Portal agen terpisah dari portal karyawan: daftar unit tersedia, harga, materi promosi, siteplan
+- [x] Portal agen terpisah dari portal karyawan: daftar unit tersedia, harga, materi promosi, siteplan
 - [x] Daftarkan calon pembeli dengan perlindungan klaim: nomor HP yang sudah ada di CRM ditolak, masa klaim berlaku sekian hari
 - [x] Pantau status konsumen yang didaftarkan (tanpa melihat data lead lain)
 - [x] Skema komisi agen per proyek dan tipe, cair sesuai pembayaran konsumen, potong PPh

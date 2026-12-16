@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import type { Browser, Page } from "@playwright/test";
+import sharp from "sharp";
 import { createPortalUser, E2E_PASSWORD, uniqueEmail, type TestUser } from "../factories/users";
 import { linkFrom, waitForEmail } from "../fixtures/mailpit";
 import { adminClient } from "../fixtures/supabase";
@@ -381,6 +382,99 @@ test.describe("Klaim konsumen agen", () => {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page);
     }
+    await page.context().close();
+  });
+
+  test("agen melihat siteplan proyek dengan status dan harga kavling", async ({ browser }) => {
+    await setPortal(true);
+    const admin = adminClient();
+    const slug = `uji-siteplan-agen-${String(randomInt(100_000, 999_999))}`;
+    const name = `Perumahan Agen ${slug.slice(-6)}`;
+    const { data: project, error } = await admin
+      .from("projects")
+      .insert({ slug, name, status: "tersedia", content_status: "terbit", sort_order: 950 })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    const path = `siteplan/${project.id}/agen.png`;
+    const png = await sharp({
+      create: { width: 1000, height: 600, channels: 3, background: { r: 226, g: 240, b: 233 } },
+    })
+      .png()
+      .toBuffer();
+    const upload = await admin.storage
+      .from("public-assets")
+      .upload(path, png, { contentType: "image/png", upsert: true });
+    if (upload.error) throw new Error(upload.error.message);
+    await admin
+      .from("projects")
+      .update({ siteplan_path: path, siteplan_width: 1000, siteplan_height: 600 })
+      .eq("id", project.id);
+    const block = `G${String(randomInt(100, 999))}`;
+    const { error: unitError } = await admin.from("units").insert([
+      {
+        project_id: project.id,
+        block,
+        number: "1",
+        code: `${block}-1`,
+        price: 575_000_000,
+        land_area: 72,
+        building_area: 36,
+        status: "tersedia",
+        siteplan_points: [
+          [0.1, 0.1],
+          [0.3, 0.1],
+          [0.3, 0.4],
+          [0.1, 0.4],
+        ],
+      },
+      {
+        project_id: project.id,
+        block,
+        number: "2",
+        code: `${block}-2`,
+        price: 590_000_000,
+        status: "terjual",
+        siteplan_points: [
+          [0.5, 0.1],
+          [0.7, 0.1],
+          [0.7, 0.4],
+          [0.5, 0.4],
+        ],
+      },
+    ]);
+    if (unitError) throw new Error(unitError.message);
+
+    const { user } = await createAgent();
+    const page = await agentLogin(browser, user);
+    await page.goto(`/agen/unit?proyek=${project.id}`);
+    await expect(page.getByRole("heading", { level: 2, name: `Siteplan ${name}` })).toBeVisible();
+    await expect(page.getByRole("img", { name: `Siteplan ${name}` })).toBeVisible();
+    await expect(page.getByRole("listitem", { name: `Unit ${block}-1` })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await expectResponsive(page);
+
+    await page.getByRole("button", { name: `Unit ${block}-1, Tersedia` }).click();
+    const open = page.getByRole("dialog", { name: `Unit ${block}-1` });
+    await expect(open.getByText("Rp 575.000.000")).toBeVisible();
+    await expect(open.getByText("72 / 36 m2")).toBeVisible();
+    await expect(open.getByRole("link", { name: "Tanya unit ini" })).toHaveCount(0);
+    await open.getByRole("button", { name: "Tutup" }).click();
+    await expect(open).toBeHidden();
+
+    await page.getByRole("button", { name: `Unit ${block}-2, Terjual` }).click();
+    const sold = page.getByRole("dialog", { name: `Unit ${block}-2` });
+    await expect(sold.getByText("Rp 590.000.000")).toHaveCount(0);
+    await sold.getByRole("button", { name: "Tutup" }).click();
+
+    await admin
+      .from("units")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("project_id", project.id);
+    await admin
+      .from("projects")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", project.id);
     await page.context().close();
   });
 
