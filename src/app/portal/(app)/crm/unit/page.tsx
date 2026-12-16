@@ -94,6 +94,13 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
               <Icon icon={Home04Icon} size={16} />
               Tipe unit
             </Link>
+            <Link
+              href="/portal/crm/daftar-harga"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-800"
+            >
+              <Icon icon={Tag01Icon} size={16} />
+              Daftar harga
+            </Link>
             {canSetRules ? (
               <UnitSettingsDialog
                 hours={stock.settings.holdHours}

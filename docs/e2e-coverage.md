@@ -188,6 +188,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Unggah gambar: file valid dikompres dan diterima, tipe salah ditolak, file di atas batas server ditolak, alt text wajib | D, MC | 4 | Belum |
 | Editor siteplan: unggah gambar, tandai sudut kavling, batalkan titik, hapus tanda, buka detail dan hold dari peta, marketing hanya melihat (atur 404, unggah 403), file bukan gambar ditolak | `e2e/crm/siteplan.spec.ts` | 4 | Ya |
 | Tipe unit: manajer menambah tipe (validasi, spesifikasi bangunan, fasilitas, harga termasuk), mengunggah dan menghapus denah, denah dan spesifikasi tampil di website; tipe yang dipakai unit ditolak dihapus; marketing hanya melihat dan unggah denah ditolak 403 | `crm/tipe-unit.spec.ts` | PWA | Ditulis |
+| Daftar harga: manajer membuat draf (validasi), mengajukan, owner menyetujui di Persetujuan dengan tanda tangan wajah, harga unit tersedia dan hold berubah (hook dan kelebihan tanah), unit booking tetap, harga mulai tipe ikut, riwayat harga tercatat, notifikasi ke pengaju; owner menjadwalkan harga yang berlaku saat tanggalnya tiba, draf dibatalkan; marketing hanya melihat | `crm/daftar-harga.spec.ts` | PWA | Ditulis |
 | Rich text: input berisi script berbahaya tidak tereksekusi di halaman publik | D | 4 | Belum |
 | Kelola user: undang, ubah role, nonaktifkan. User nonaktif tidak bisa login dan sesinya terputus | D | 4 | Belum |
 | Setiap aksi admin tercatat di audit log dengan nilai sebelum dan sesudah. Filter audit log bekerja | D | 4 | Belum |

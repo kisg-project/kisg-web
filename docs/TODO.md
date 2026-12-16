@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 141 butir selesai, 255 butir tersisa (36% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 142 butir selesai, 254 butir tersisa (36% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -22,7 +22,7 @@ Total: 141 butir selesai, 255 butir tersisa (36% selesai). Urutan kerja ada di [
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
-| 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 7       | 2    | 78%     |
+| 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 8       | 1    | 89%     |
 | 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 30      | 0    | 100%    |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 8       | 0    | 100%    |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
@@ -206,7 +206,6 @@ Total: 141 butir selesai, 255 butir tersisa (36% selesai). Urutan kerja ada di [
 
 ### 15. Produk, kavling, price list
 
-- [ ] Price list berversi per tipe dan per kavling (tambahan hook, kelebihan tanah), kenaikan harga terjadwal dengan persetujuan owner, riwayat harga
 - [ ] Kelola dari portal (owner, manajer marketing) dan CMS (konten publik)
 
 ### 18. Marketing dan KPI

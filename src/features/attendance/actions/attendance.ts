@@ -1,8 +1,10 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
+import { CACHE_TAGS } from "@/config/cache-tags";
 import { safeNextPath } from "@/config/portal";
 import type { Json } from "@/lib/supabase/database.types";
 import {
@@ -306,6 +308,12 @@ const DECISION = {
     key: "analisa-konsumen",
     table: "consumer_analyses",
   },
+  daftar_harga: {
+    rpc: "decide_price_list",
+    label: "Daftar harga",
+    key: "daftar-harga",
+    table: "price_lists",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -392,6 +400,31 @@ export const decideExceptionAction = authActionClient
               : "Periksa data lalu ajukan lagi."),
           href: "/portal/crm/booking",
           dedupeKey: `ppjb:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "daftar_harga") {
+      const { data: list } = await createSupabaseAdminClient()
+        .from("price_lists")
+        .select("submitted_by, name, version, status")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (list?.status === "berlaku") updateTag(CACHE_TAGS.projects);
+      if (list?.submitted_by) {
+        await notify([list.submitted_by], {
+          kind: "daftar_harga_diputuskan",
+          title: `Daftar harga versi ${String(list.version)} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (!approved
+              ? "Perbaiki daftar harga lalu ajukan lagi."
+              : list.status === "berlaku"
+                ? "Harga unit tersedia sudah diperbarui."
+                : "Harga baru berlaku sesuai tanggal mulai."),
+          href: "/portal/crm/daftar-harga",
+          dedupeKey: `daftar-harga:${parsedInput.id}:diputuskan`,
           email: true,
         });
       }

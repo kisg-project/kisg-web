@@ -1,13 +1,19 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { z } from "zod";
 import { CACHE_TAGS } from "@/config/cache-tags";
 import { UNIT_MANAGER_ROLES } from "@/config/units";
+import { openApprovalAssignees } from "@/features/approvals/server";
+import { notify } from "@/features/notifications/server";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
 import { slugify } from "@/lib/utils/slug";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
+  effectiveAtFromDate,
   holdUnitSchema,
+  priceListIdSchema,
+  priceListSchema,
   releaseHoldSchema,
   removeUnitTypeSchema,
   unitCode,
@@ -210,4 +216,64 @@ export const removeFloorPlanAction = managerClient
     if (data) await ctx.supabase.storage.from("public-assets").remove([data]);
     updateTag(CACHE_TAGS.projects);
     return { removed: true };
+  });
+
+export const savePriceListAction = managerClient
+  .inputSchema(priceListSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("save_price_list", {
+      p_project: parsedInput.projectId,
+      p_name: parsedInput.name,
+      p_effective_at: effectiveAtFromDate(parsedInput.effectiveOn),
+      p_hook: parsedInput.hookSurcharge,
+      p_garden: parsedInput.gardenSurcharge,
+      p_excess: parsedInput.excessLandPrice,
+      p_items: parsedInput.items.flatMap((item) =>
+        item.basePrice === null
+          ? []
+          : [{ unit_type_id: item.unitTypeId, base_price: item.basePrice }],
+      ),
+      p_overrides: parsedInput.overrides.map((item) => ({
+        unit_id: item.unitId,
+        price: item.price,
+      })),
+      ...(parsedInput.id ? { p_id: parsedInput.id } : {}),
+      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+    });
+    if (error) throw rpcError(error, "Daftar harga gagal disimpan");
+    return { id: data };
+  });
+
+const submitResult = z.object({
+  status: z.enum(["menunggu", "disetujui", "berlaku"]),
+  applied: z.number().nullable(),
+});
+
+export const submitPriceListAction = managerClient
+  .inputSchema(priceListIdSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("submit_price_list", { p_id: parsedInput.id });
+    if (error) throw rpcError(error, "Daftar harga gagal diajukan");
+    const result = submitResult.parse(data);
+    if (result.status === "berlaku") updateTag(CACHE_TAGS.projects);
+    if (result.status === "menunggu") {
+      const assignees = await openApprovalAssignees("daftar_harga", parsedInput.id);
+      await notify(assignees, {
+        kind: "persetujuan_baru",
+        title: "Daftar harga menunggu persetujuan Anda",
+        body: "Periksa harga baru sebelum berlaku.",
+        href: "/portal/persetujuan",
+        dedupeKey: `daftar-harga:${parsedInput.id}:diajukan:${new Date().toISOString().slice(0, 16)}`,
+        email: true,
+      });
+    }
+    return result;
+  });
+
+export const cancelPriceListAction = managerClient
+  .inputSchema(priceListIdSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("cancel_price_list", { p_id: parsedInput.id });
+    if (error) throw rpcError(error, "Daftar harga gagal dibatalkan");
+    return { cancelled: true };
   });

@@ -37,6 +37,8 @@ const face = vi.hoisted(() => ({
   forgetFace: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("../server", () => face);
+const cache = vi.hoisted(() => ({ updateTag: vi.fn() }));
+vi.mock("next/cache", () => cache);
 vi.mock("next/server", () => ({
   after: (task: () => Promise<void>) => task(),
 }));
@@ -792,6 +794,47 @@ describe("keputusan persetujuan absensi", () => {
     admin.request = null;
     await decideExceptionAction({ ...decision, docType: "alih_nama" });
     expect(notifications.notify).not.toHaveBeenCalled();
+  });
+
+  it("daftar harga yang diputuskan memberi tahu pengaju dan menyegarkan website", async () => {
+    admin.rpc = { data: { verify_code: "abc123def456ghi", final: true }, error: null };
+    admin.request = { submitted_by: USER, name: "Harga Januari", version: 3, status: "berlaku" };
+    await decideExceptionAction({ ...decision, docType: "daftar_harga" });
+    expect(admin.rpcCalls[0]?.name).toBe("decide_price_list");
+    expect(cache.updateTag).toHaveBeenCalledWith("projects");
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        kind: "daftar_harga_diputuskan",
+        title: "Daftar harga versi 3 disetujui",
+        body: "Harga unit tersedia sudah diperbarui.",
+        href: "/portal/crm/daftar-harga",
+      }),
+    );
+    notifications.notify.mockClear();
+    cache.updateTag.mockClear();
+    admin.request = { submitted_by: USER, name: "Harga Maret", version: 4, status: "disetujui" };
+    await decideExceptionAction({ ...decision, docType: "daftar_harga" });
+    expect(cache.updateTag).not.toHaveBeenCalled();
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({ body: "Harga baru berlaku sesuai tanggal mulai." }),
+    );
+    notifications.notify.mockClear();
+    admin.request = { submitted_by: USER, name: "Harga Maret", version: 4, status: "ditolak" };
+    await decideExceptionAction({
+      ...decision,
+      docType: "daftar_harga",
+      decision: "ditolak",
+      note: "Harga tipe 36 terlalu tinggi.",
+    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      [USER],
+      expect.objectContaining({
+        title: "Daftar harga versi 4 ditolak",
+        body: "Harga tipe 36 terlalu tinggi.",
+      }),
+    );
   });
 
   it("analisa konsumen disetujui dan ditolak memberi tahu pengaju", async () => {
