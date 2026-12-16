@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import { employmentSchema, familyMemberSchema, personalSchema, sensitiveSchema } from "./schemas";
+
+const userId = "7b0c6a3e-4f1d-4a3b-9c2e-1d2f3a4b5c6d";
+const managerId = "8c1d7b4f-5a2e-4b4c-8d3f-2e3a4b5c6d7e";
+
+function messages(result: { success: boolean; error?: { issues: { message: string }[] } }) {
+  return result.success ? [] : (result.error?.issues.map((issue) => issue.message) ?? []);
+}
+
+describe("employmentSchema", () => {
+  const base = {
+    userId,
+    employmentStatus: "tetap",
+    joinedOn: "2026-01-05",
+    endsOn: "",
+    workLocationId: null,
+    managerId: null,
+  };
+
+  it("status tetap tanpa tanggal berakhir, tanggal berakhir dibuang", () => {
+    const parsed = employmentSchema.parse({ ...base, endsOn: "2027-01-01" });
+    expect(parsed.endsOn).toBeNull();
+  });
+
+  it("kontrak, percobaan, dan magang wajib tanggal berakhir", () => {
+    for (const status of ["kontrak", "percobaan", "magang"]) {
+      expect(messages(employmentSchema.safeParse({ ...base, employmentStatus: status }))).toContain(
+        "Isi tanggal berakhir.",
+      );
+    }
+    expect(employmentSchema.safeParse({ ...base, employmentStatus: "harian" }).success).toBe(true);
+  });
+
+  it("tanggal berakhir tidak boleh sebelum tanggal masuk", () => {
+    const result = employmentSchema.safeParse({
+      ...base,
+      employmentStatus: "kontrak",
+      endsOn: "2025-12-31",
+    });
+    expect(messages(result)).toContain("Tanggal berakhir tidak boleh sebelum tanggal masuk.");
+  });
+
+  it("atasan tidak boleh diri sendiri", () => {
+    expect(messages(employmentSchema.safeParse({ ...base, managerId: userId }))).toContain(
+      "Atasan tidak boleh diri sendiri.",
+    );
+    expect(employmentSchema.safeParse({ ...base, managerId }).success).toBe(true);
+  });
+
+  it("tanggal masuk wajib", () => {
+    expect(messages(employmentSchema.safeParse({ ...base, joinedOn: "" }))).toContain(
+      "Isi tanggal masuk.",
+    );
+  });
+});
+
+describe("personalSchema", () => {
+  it("isian kosong menjadi null", () => {
+    const parsed = personalSchema.parse({
+      userId,
+      birthPlace: " ",
+      gender: "",
+      graduationYear: "",
+    });
+    expect(parsed.birthPlace).toBeNull();
+    expect(parsed.gender).toBeNull();
+    expect(parsed.graduationYear).toBeNull();
+    expect(parsed.emergencyPhone).toBeNull();
+  });
+
+  it("nomor HP kontak darurat dinormalisasi ke E.164", () => {
+    const parsed = personalSchema.parse({ userId, emergencyPhone: "0812 3456 7890" });
+    expect(parsed.emergencyPhone).toBe("+6281234567890");
+    expect(messages(personalSchema.safeParse({ userId, emergencyPhone: "123" }))).toContain(
+      "Nomor HP kontak darurat tidak valid.",
+    );
+  });
+
+  it("tahun lulus dan tanggal lahir di luar batas ditolak", () => {
+    expect(messages(personalSchema.safeParse({ userId, graduationYear: "1900" }))).toContain(
+      "Tahun lulus minimal 1950.",
+    );
+    expect(personalSchema.parse({ userId, graduationYear: "2018" }).graduationYear).toBe(2018);
+    expect(messages(personalSchema.safeParse({ userId, birthDate: "2999-01-01" }))).toContain(
+      "Tanggal lahir tidak valid.",
+    );
+  });
+});
+
+describe("familyMemberSchema", () => {
+  it("nama dan hubungan wajib", () => {
+    const result = familyMemberSchema.safeParse({
+      userId,
+      fullName: "A",
+      relation: "teman",
+      isDependent: false,
+    });
+    expect(messages(result)).toEqual(
+      expect.arrayContaining(["Isi nama anggota keluarga.", "Pilih hubungan keluarga."]),
+    );
+    const parsed = familyMemberSchema.parse({
+      userId,
+      fullName: "Rafa Putra",
+      relation: "anak",
+      birthDate: "",
+      isDependent: true,
+    });
+    expect(parsed.birthDate).toBeNull();
+  });
+});
+
+describe("sensitiveSchema", () => {
+  it("angka dibersihkan dari spasi, titik, dan strip", () => {
+    const parsed = sensitiveSchema.parse({
+      userId,
+      nik: "3275 0112 3456 7890",
+      npwp: "01.234.567.8-901.000",
+      bankAccountNumber: "123-456-7890",
+      bpjsKesehatan: "0001 2345 6789 0",
+      bpjsKetenagakerjaan: "",
+    });
+    expect(parsed).toMatchObject({
+      nik: "3275011234567890",
+      npwp: "012345678901000",
+      bankAccountNumber: "1234567890",
+      bpjsKesehatan: "0001234567890",
+      bpjsKetenagakerjaan: null,
+    });
+  });
+
+  it("panjang angka yang salah ditolak dengan pesan jelas", () => {
+    const result = sensitiveSchema.safeParse({
+      userId,
+      nik: "12345",
+      npwp: "123",
+      bankAccountNumber: "12",
+      bpjsKesehatan: "1",
+      bpjsKetenagakerjaan: "1",
+    });
+    expect(messages(result)).toEqual([
+      "NIK harus 16 angka.",
+      "NPWP harus 15 atau 16 angka.",
+      "Nomor rekening harus 6 sampai 20 angka.",
+      "Nomor BPJS Kesehatan harus 13 angka.",
+      "Nomor BPJS Ketenagakerjaan harus 8 sampai 16 angka.",
+    ]);
+  });
+});

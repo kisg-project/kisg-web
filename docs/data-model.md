@@ -381,6 +381,15 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 | `price_list_overrides` | `price_list_id`, `unit_id`, `price` | harga khusus per kavling |
 | `unit_price_history` | `unit_id`, `old_price`, `new_price`, `price_list_id` (kosong berarti diubah manual), `changed_by`, `changed_at` | diisi trigger setiap harga unit berubah |
 | `unit_settings` | `hold_hours` (1 sampai 168), `max_holds_per_person` (1 sampai 20) | satu baris, dibaca staf, diubah owner |
+### Data karyawan (HR)
+
+| Tabel | Kolom utama | Index dan constraint |
+|---|---|---|
+| `employee_profiles` | `user_id` (PK), `nip` (otomatis `PREFIX-TAHUN-NOMOR`, tidak bisa diubah), `employment_status` (tetap, kontrak, percobaan, harian, magang), `joined_on`, `ends_on`, `work_location_id`, `manager_id`, `updated_by` | dibuat trigger saat akun mendapat role karyawan (bukan CMS dan agen); `ends_on` wajib untuk kontrak, percobaan, magang dan kosong untuk tetap; dibaca pemilik, HR, dan keuangan, diubah HR; pengingat `employment_end_reminders` (pg_cron harian) ke owner dan manajer HR |
+| `employee_personal` | `user_id` (PK), tempat dan tanggal lahir, jenis kelamin, status perkawinan, alamat KTP dan domisili, kontak darurat (HP E.164), pendidikan terakhir | dibaca dan diubah pemilik atau HR |
+| `employee_family` | `user_id`, `full_name`, `relation` (pasangan, anak, ayah, ibu, saudara), `birth_date`, `is_dependent` | dibaca dan diubah pemilik atau HR |
+| `employee_sensitive` | `user_id` (PK), `nik` (16 angka), `npwp`, rekening bank, `bpjs_kesehatan`, `bpjs_ketenagakerjaan` | hanya pemilik, owner, dan keuangan (`private.sees_sensitive`) |
+| `hr_settings` | `nip_prefix`, `contract_reminder_days` | satu baris, dibaca staf, diubah owner |
 
 ## Agen dan broker
 
