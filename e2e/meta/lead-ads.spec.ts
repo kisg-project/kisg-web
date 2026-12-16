@@ -42,7 +42,7 @@ function signature(body: string, secret = APP_SECRET): string {
 
 async function sendWebhook(request: APIRequestContext, body: string, sig = signature(body)) {
   return request.post(WEBHOOK, {
-    data: body,
+    data: Buffer.from(body),
     headers: { "Content-Type": "application/json", "X-Hub-Signature-256": sig },
   });
 }
