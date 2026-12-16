@@ -7,7 +7,7 @@ import {
 } from "@/config/crm";
 import { DEAL_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/config/sales";
 import type { ExportReport, ExportSheet } from "@/lib/export/format";
-import type { SalesReportRow } from "./queries";
+import type { CampaignReportRow, SalesReportRow } from "./queries";
 import type { CrmReport } from "./schemas";
 import { monthsOfStock, percent, perItem, salesPace, type ReportPeriod } from "./utils";
 
@@ -257,9 +257,67 @@ function salesSheet(rows: readonly SalesReportRow[]): ExportSheet {
   };
 }
 
+function campaignSheet(rows: readonly CampaignReportRow[]): ExportSheet {
+  const total = (pick: (row: CampaignReportRow) => number) =>
+    rows.reduce((value, row) => value + pick(row), 0);
+  return {
+    name: "Kampanye",
+    title: "Kampanye Meta",
+    columns: [
+      { header: "Kampanye", kind: "text" },
+      { header: "Proyek", kind: "text" },
+      { header: "Biaya iklan", kind: "rupiah" },
+      { header: "Tayangan", kind: "number" },
+      { header: "Klik", kind: "number" },
+      { header: "Lead menurut Meta", kind: "number" },
+      { header: "Lead masuk CRM", kind: "number" },
+      { header: "Biaya per lead", kind: "rupiah" },
+      { header: "Closing", kind: "number" },
+      { header: "Konversi", kind: "percent" },
+      { header: "Biaya iklan per pembeli", kind: "rupiah" },
+    ],
+    rows: rows.map((row) => [
+      row.name,
+      row.projectName ?? "Belum dihubungkan",
+      row.spend,
+      row.impressions,
+      row.clicks,
+      row.metaLeads,
+      row.leads,
+      perItem(row.spend, row.leads),
+      row.closings,
+      ratio(row.closings, row.leads),
+      perItem(row.spend, row.closings),
+    ]),
+    totals: [
+      "Total",
+      null,
+      total((row) => row.spend),
+      total((row) => row.impressions),
+      total((row) => row.clicks),
+      total((row) => row.metaLeads),
+      total((row) => row.leads),
+      perItem(
+        total((row) => row.spend),
+        total((row) => row.leads),
+      ),
+      total((row) => row.closings),
+      ratio(
+        total((row) => row.closings),
+        total((row) => row.leads),
+      ),
+      perItem(
+        total((row) => row.spend),
+        total((row) => row.closings),
+      ),
+    ],
+  };
+}
+
 export function crmReportExport(input: {
   report: CrmReport | null;
   sales: readonly SalesReportRow[];
+  campaigns?: readonly CampaignReportRow[] | null;
   period: ReportPeriod;
   projectName: string | null;
   generatedAt: string;
@@ -272,6 +330,7 @@ export function crmReportExport(input: {
     generatedAt: input.generatedAt,
     sheets: [
       ...(input.report ? crmSheets(input.report, input.period) : []),
+      ...(input.campaigns ? [campaignSheet(input.campaigns)] : []),
       salesSheet(input.sales),
     ],
   };

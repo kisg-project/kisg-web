@@ -3,6 +3,7 @@ import { META_LEADGEN, META_WORKER_PATH } from "@/config/meta";
 import { env } from "@/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
+import { GraphError, graphFetch, graphUrl } from "./graph";
 import {
   graphLeadSchema,
   leadPlatformSource,
@@ -26,43 +27,9 @@ export async function receiveMetaLeads(items: LeadgenItem[]): Promise<number> {
   return data;
 }
 
-class GraphError extends Error {
-  constructor(
-    message: string,
-    readonly permanent: boolean,
-  ) {
-    super(message);
-  }
+function graphGet(path: string, fields: string): Promise<unknown> {
+  return graphFetch(graphUrl(path, { fields }), env.META_PAGE_ACCESS_TOKEN ?? "");
 }
-
-async function graphGet(path: string, fields: string): Promise<unknown> {
-  const url = new URL(
-    `${env.META_GRAPH_URL.replace(/\/$/, "")}/${env.META_GRAPH_VERSION}/${encodeURIComponent(path)}`,
-  );
-  url.searchParams.set("fields", fields);
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      headers: { Authorization: `Bearer ${env.META_PAGE_ACCESS_TOKEN ?? ""}` },
-      signal: AbortSignal.timeout(15_000),
-      cache: "no-store",
-    });
-  } catch (error) {
-    throw new GraphError(error instanceof Error ? error.message : "Jaringan ke Meta gagal.", false);
-  }
-  const json = (await response.json().catch(() => null)) as {
-    error?: { message?: unknown; code?: unknown };
-  } | null;
-  if (!response.ok) {
-    const message =
-      typeof json?.error?.message === "string"
-        ? json.error.message
-        : `Meta menjawab status ${String(response.status)}.`;
-    throw new GraphError(message.slice(0, 500), json?.error?.code === 100);
-  }
-  return json;
-}
-
 async function fetchLead(leadgenId: string): Promise<GraphLead> {
   const parsed = graphLeadSchema.safeParse(await graphGet(leadgenId, META_LEADGEN.fields));
   if (!parsed.success) throw new GraphError("Isi lead dari Meta tidak dikenali.", true);

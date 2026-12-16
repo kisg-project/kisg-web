@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 135 butir selesai, 261 butir tersisa (34% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 139 butir selesai, 257 butir tersisa (35% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -10,7 +10,7 @@ Total: 135 butir selesai, 261 butir tersisa (34% selesai). Urutan kerja ada di [
 | --- | --------------------------------------------------------------------------------------- | ------- | ---- | ------- |
 | 1   | [Website publik](fitur/website.md)                                                      | 16      | 6    | 73%     |
 | 2   | [Landing page iklan](fitur/landing-page.md)                                             | 0       | 8    | 0%      |
-| 3   | [Integrasi Meta](fitur/meta.md)                                                         | 4       | 3    | 57%     |
+| 3   | [Integrasi Meta](fitur/meta.md)                                                         | 7       | 0    | 100%    |
 | 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 8       | 5    | 62%     |
 | 5   | [Panel CMS](fitur/cms.md)                                                               | 6       | 13   | 32%     |
 | 6   | [Akun, role, dan jabatan](fitur/akun-keamanan.md)                                       | 12      | 8    | 60%     |
@@ -23,7 +23,7 @@ Total: 135 butir selesai, 261 butir tersisa (34% selesai). Urutan kerja ada di [
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 6       | 3    | 67%     |
-| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 29      | 1    | 97%     |
+| 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 30      | 0    | 100%    |
 | 17  | [Agen dan broker](fitur/agen-broker.md)                                                 | 7       | 1    | 88%     |
 | 18  | [Marketing dan KPI](fitur/marketing-kpi.md)                                             | 0       | 7    | 0%      |
 | 19  | [Konstruksi dan lapangan](fitur/konstruksi.md)                                          | 0       | 16   | 0%      |
@@ -57,12 +57,6 @@ Total: 135 butir selesai, 261 butir tersisa (34% selesai). Urutan kerja ada di [
 - [ ] Pixel dan CAPI (lihat [meta.md](fitur/meta.md))
 - [ ] Laporan per landing page: kunjungan, lead, konversi, biaya per lead
 - [ ] Visual regression dan Lighthouse 95+
-
-### 3. Integrasi Meta
-
-- [ ] Outbox Conversion Leads dari perubahan tahap CRM, worker dengan retry
-- [ ] Halaman status sinkron di admin: terkirim, gagal, coba ulang
-- [ ] Biaya iklan per kampanye untuk CPL dan CAC (impor manual atau Marketing API)
 
 ### 4. Chat Jaka
 
@@ -215,10 +209,6 @@ Total: 135 butir selesai, 261 butir tersisa (34% selesai). Urutan kerja ada di [
 - [ ] Spesifikasi teknis per tipe dan denah
 - [ ] Price list berversi per tipe dan per kavling (tambahan hook, kelebihan tanah), kenaikan harga terjadwal dengan persetujuan owner, riwayat harga
 - [ ] Kelola dari portal (owner, manajer marketing) dan CMS (konten publik)
-
-### 16. CRM dan penjualan
-
-- [ ] Conversion Leads ke Meta (lihat [meta.md](fitur/meta.md))
 
 ### 17. Agen dan broker
 
@@ -393,6 +383,8 @@ Total: 135 butir selesai, 261 butir tersisa (34% selesai). Urutan kerja ada di [
 ### Integrasi Meta
 
 - Pixel ID, dataset ID, token akses, App Secret, status verifikasi Meta Business.
+- ID akun iklan dan token dengan izin `ads_read` (boleh token Conversions API yang sama kalau izinnya ada). Mata uang akun iklan harus IDR.
+- URL iklan website memakai parameter `utm_campaign={{campaign.id}}` supaya lead website ikut terhitung per kampanye.
 
 ### Persetujuan digital, stempel, e-Meterai
 

@@ -21,9 +21,9 @@ Algoritma iklan belajar dari lead yang benar-benar closing.
 - [x] Pixel dengan lima event di atas (PageView tiap halaman, ViewContent di detail proyek, Lead dari form, Contact dari klik WhatsApp, Schedule dari permintaan survei ke Jaka)
 - [x] CAPI dengan deduplikasi (event_id sama dengan Pixel, lewat antrean `meta_event_outbox` dan worker `/api/cron/meta-outbox`)
 - [x] Webhook Lead Ads, lead masuk ke CRM dengan sumber `meta_lead_ads` dan nama form (`/api/webhooks/meta/leadgen`, antrean `meta_leadgen_events` dengan retry, form bisa dihubungkan ke proyek)
-- [ ] Outbox Conversion Leads dari perubahan tahap CRM, worker dengan retry
-- [ ] Halaman status sinkron di admin: terkirim, gagal, coba ulang
-- [ ] Biaya iklan per kampanye untuk CPL dan CAC (impor manual atau Marketing API)
+- [x] Outbox Conversion Leads dari perubahan tahap CRM, worker dengan retry (trigger `meta_crm_stage_event` di `leads`, aktif selama Conversions API menyala)
+- [x] Halaman status sinkron di admin: terkirim, gagal, coba ulang (`/portal/crm/meta` untuk owner dan manajer marketing, termasuk lead iklan dan proyek per form)
+- [x] Biaya iklan per kampanye untuk CPL dan CAC (Marketing API harian ke `meta_campaign_spends`, otomatis ke biaya pemasaran, kampanye dihubungkan ke proyek, bagian Kampanye Meta di Laporan CRM dan ekspornya)
 
 ## Test
 E2E di `e2e/meta/`: payload Pixel dan CAPI dibandingkan, signature webhook salah ditolak 401, outbox terbentuk saat tahap berubah. Layanan Meta di-mock di level jaringan.
@@ -36,3 +36,5 @@ E2E di `e2e/meta/`: payload Pixel dan CAPI dibandingkan, signature webhook salah
 
 ## Data dari owner
 - Pixel ID, dataset ID, token akses, App Secret, status verifikasi Meta Business.
+- ID akun iklan dan token dengan izin `ads_read` (boleh token Conversions API yang sama kalau izinnya ada). Mata uang akun iklan harus IDR.
+- URL iklan website memakai parameter `utm_campaign={{campaign.id}}` supaya lead website ikut terhitung per kampanye.

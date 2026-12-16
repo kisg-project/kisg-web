@@ -4,7 +4,8 @@ import { logExport } from "@/lib/export/audit";
 import { toJakartaDateString } from "@/lib/format";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
 import { crmReportExport } from "./export";
-import { getCrmReport, listReportProjects, listSalesReport } from "./queries";
+import { metaSpendEnabled } from "@/lib/meta";
+import { getCrmReport, listCampaignReport, listReportProjects, listSalesReport } from "./queries";
 import {
   CRM_REPORT_ROLES,
   crmReportExportSchema,
@@ -79,13 +80,16 @@ export const exportCrmReportAction = reportClient
     const project =
       (await listReportProjects()).find((item) => item.id === parsedInput.projectId) ?? null;
     const full = ctx.roles.some((role) => (CRM_REPORT_ROLES as readonly string[]).includes(role));
-    const [report, sales] = await Promise.all([
+    const campaignsOn = full && metaSpendEnabled();
+    const [report, sales, campaigns] = await Promise.all([
       full ? getCrmReport(period, project?.id ?? null) : Promise.resolve(null),
       listSalesReport(period, project?.id ?? null),
+      campaignsOn ? listCampaignReport(period, project?.id ?? null) : Promise.resolve(null),
     ]);
     const result = crmReportExport({
       report,
       sales,
+      campaigns,
       period,
       projectName: project?.name ?? null,
       generatedAt: now.toISOString(),

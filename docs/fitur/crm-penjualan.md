@@ -46,7 +46,7 @@ Booking sampai akad
 Komisi dan laporan
 - [x] Skema komisi per proyek, tipe, dan peran (marketing internal, manajer, agen), cair bertahap sesuai pembayaran konsumen (komisi tim di menu Komisi tim: dibuat otomatis saat SPR disetujui untuk marketing dan ketua timnya, termin uang muka cair setelah pembayaran konsumen mencapai batas skema, termin akad cair saat akad, owner menyetujui, keuangan mentransfer dengan bukti; komisi agen di [agen-broker.md](agen-broker.md))
 - [x] Laporan: funnel per tahap, sumber, konversi, waktu respons, CPL dan CAC, kecepatan terjual, laporan penjualan untuk keuangan (`/portal/crm/laporan` per periode dan proyek, biaya pemasaran bulanan di `/portal/crm/biaya-pemasaran`, keuangan hanya melihat penjualan)
-- [ ] Conversion Leads ke Meta (lihat [meta.md](meta.md))
+- [x] Conversion Leads ke Meta (lihat [meta.md](meta.md))
 - [x] Ekspor PDF dan Excel (daftar lead mengikuti saringan, laporan CRM per periode dan proyek, finance hanya lembar penjualan, setiap ekspor tercatat di audit)
 
 ## Data
