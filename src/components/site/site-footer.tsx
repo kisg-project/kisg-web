@@ -5,6 +5,7 @@ import { Logo } from "@/components/shared/logo";
 import { OfficeMap } from "@/components/site/office-map";
 import { footerNav, withProjectsHref } from "@/config/nav";
 import { formatOfficeAddress, siteConfig, whatsappLink } from "@/config/site";
+import { CookieSettingsButton } from "@/features/meta";
 import { getProjectsHref } from "@/features/projects";
 import { Call02Icon, Location01Icon, Mail01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
@@ -101,6 +102,7 @@ export async function SiteFooter() {
       <div className="border-t border-primary-800">
         <Container className="flex flex-col gap-1 py-4 text-xs sm:flex-row sm:justify-between">
           <span>&copy; {siteConfig.legalName}</span>
+          <CookieSettingsButton className="self-start text-left underline-offset-2 hover:underline focus-visible:underline sm:self-auto" />
           <span>{siteConfig.domain}</span>
         </Container>
       </div>

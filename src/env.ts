@@ -39,11 +39,26 @@ export const env = createEnv({
     GEOCODER_URL: z.url().default("https://nominatim.openstreetmap.org/reverse"),
     GEOCODER_MOCK: z.enum(["0", "1"]).optional(),
     FACE_MATCH_MOCK: z.enum(["0", "1"]).optional(),
+    META_DATASET_ID: z
+      .string()
+      .regex(/^\d{5,20}$/)
+      .optional(),
+    META_ACCESS_TOKEN: z.string().min(1).optional(),
+    META_GRAPH_VERSION: z
+      .string()
+      .regex(/^v\d+\.\d+$/)
+      .default("v26.0"),
+    META_GRAPH_URL: z.url().default("https://graph.facebook.com"),
+    META_TEST_EVENT_CODE: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_SITE_URL: z.url(),
     NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+    NEXT_PUBLIC_META_PIXEL_ID: z
+      .string()
+      .regex(/^\d{5,20}$/)
+      .optional(),
   },
   runtimeEnv: {
     SUPABASE_URL: process.env.SUPABASE_URL,
@@ -73,6 +88,11 @@ export const env = createEnv({
     GEOCODER_URL: process.env.GEOCODER_URL,
     GEOCODER_MOCK: process.env.GEOCODER_MOCK,
     FACE_MATCH_MOCK: process.env.FACE_MATCH_MOCK,
+    META_DATASET_ID: process.env.META_DATASET_ID ?? process.env.NEXT_PUBLIC_META_PIXEL_ID,
+    META_ACCESS_TOKEN: process.env.META_ACCESS_TOKEN,
+    META_GRAPH_VERSION: process.env.META_GRAPH_VERSION,
+    META_GRAPH_URL: process.env.META_GRAPH_URL,
+    META_TEST_EVENT_CODE: process.env.META_TEST_EVENT_CODE,
     NEXT_PUBLIC_SITE_URL:
       process.env.NEXT_PUBLIC_SITE_URL ??
       (process.env.NEXT_PUBLIC_VERCEL_URL
@@ -80,6 +100,7 @@ export const env = createEnv({
         : undefined),
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    NEXT_PUBLIC_META_PIXEL_ID: process.env.NEXT_PUBLIC_META_PIXEL_ID,
   },
   emptyStringAsUndefined: true,
 });

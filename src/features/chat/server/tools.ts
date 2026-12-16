@@ -9,6 +9,7 @@ import { notifyLeadEntry } from "@/features/crm/server";
 import { notify } from "@/features/notifications/server";
 import { calculateKpr, downPaymentFromPercent } from "@/features/kpr";
 import { formatRupiah, normalizePhoneID } from "@/lib/format";
+import { enqueueMetaEvent, type MetaVisitor } from "@/lib/meta";
 import { hitRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
@@ -17,6 +18,25 @@ export interface ChatToolContext {
   sessionId: string;
   defaultPrice: number | null;
   projectId: string | null;
+  meta?: { visitor: MetaVisitor; pageUrl: string | null } | null;
+}
+
+async function trackSurvey(context: ChatToolContext): Promise<string | undefined> {
+  if (!context.meta) return undefined;
+  const eventId = `jadwal-survei-${context.sessionId}`;
+  const queued = await enqueueMetaEvent({
+    name: "Schedule",
+    eventId,
+    time: new Date(),
+    source: "website",
+    url: context.meta.pageUrl,
+    visitor: context.meta.visitor,
+    customData: { content_name: "Jadwal survei lewat chat" },
+  }).catch((error: unknown) => {
+    console.error("Event Schedule Meta gagal diantrekan", error);
+    return false;
+  });
+  return queued ? eventId : undefined;
 }
 
 export function chatTools(context: ChatToolContext) {
@@ -155,6 +175,7 @@ export function chatTools(context: ChatToolContext) {
             ? "Halo, saya ingin jadwal survei."
             : "Halo, saya dari chat website KIS Group.";
         const whatsappUrl = whatsappLink(`${opening} ${summary}`.slice(0, 500));
+        const metaEventId = reason === "survei" ? await trackSurvey(context) : undefined;
         const [{ data: session }, { data: onDuty }] = await Promise.all([
           admin
             .from("chat_sessions")
@@ -164,14 +185,16 @@ export function chatTools(context: ChatToolContext) {
           admin.rpc("chat_on_duty_marketing"),
         ]);
         if (session?.status === "dipegang") {
-          return { ok: true as const, marketingOnline: true, whatsappUrl };
+          return { ok: true as const, marketingOnline: true, whatsappUrl, metaEventId };
         }
         await admin
           .from("chat_sessions")
           .update({ status: "diserahkan", handoff_summary: summary.trim().slice(0, 300) || null })
           .eq("id", context.sessionId);
         const duty = onDuty ?? [];
-        if (duty.length === 0) return { ok: true as const, marketingOnline: false, whatsappUrl };
+        if (duty.length === 0) {
+          return { ok: true as const, marketingOnline: false, whatsappUrl, metaEventId };
+        }
         const owner = session?.lead?.owner_id;
         const targets = owner && duty.includes(owner) ? [owner] : duty;
         const { data: managers } = await admin.rpc("crm_managers");
@@ -182,7 +205,7 @@ export function chatTools(context: ChatToolContext) {
           href: `/portal/crm/inbox?chat=${context.sessionId}`,
           dedupeKey: `chat:${context.sessionId}:menunggu:${String(Math.floor(Date.now() / 600_000))}`,
         });
-        return { ok: true as const, marketingOnline: true, whatsappUrl };
+        return { ok: true as const, marketingOnline: true, whatsappUrl, metaEventId };
       },
     }),
   };

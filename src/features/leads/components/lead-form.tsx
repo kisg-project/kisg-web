@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { LEAD_CONSENT_TEXT } from "@/config/legal";
 import { whatsappLink } from "@/config/site";
 import { env } from "@/env";
+import { pixelTrack } from "@/features/meta";
 import { submitLeadAction } from "../actions/submit-lead";
 import { leadFormSchema, type LeadFormInput } from "../schemas/lead";
 import { readTracking } from "../utils/tracking";
@@ -93,9 +94,11 @@ export function LeadForm({
       projectSlug,
     },
   });
+  const metaEventId = useRef<string | null>(null);
   const { execute, result, isExecuting, hasSucceeded, reset } = useAction(submitLeadAction, {
     onSuccess: ({ data }) => {
       if (data.brochureUrl) startDownload(data.brochureUrl);
+      if (data.metaTracked && metaEventId.current) pixelTrack("Lead", metaEventId.current);
     },
   });
   const brochureUrl = result.data?.brochureUrl ?? null;
@@ -155,10 +158,12 @@ export function LeadForm({
       className="grid gap-4"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
+          metaEventId.current = crypto.randomUUID();
           execute({
             ...values,
             pagePath: window.location.pathname,
             turnstileToken,
+            metaEventId: metaEventId.current,
             tracking: readTracking(),
           });
         })(event);

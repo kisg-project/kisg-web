@@ -2,8 +2,10 @@
 
 import { headers } from "next/headers";
 import { brochureFor } from "@/config/brochures";
+import { env } from "@/env";
 import { PRIVACY_POLICY_VERSION } from "@/config/legal";
 import { notifyLeadEntry } from "@/features/crm/server";
+import { enqueueMetaEvent, flushMetaOutboxLater, metaConsentGiven, metaVisitor } from "@/lib/meta";
 import { ActionError, actionClient } from "@/lib/safe-action";
 import { clientIp, hashKey, hitRateLimit } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
@@ -62,7 +64,7 @@ export const submitLeadAction = actionClient
 
     if (input.website) {
       await recordSubmission({ ...base, status: "ditolak_honeypot" });
-      return { ok: true as const, brochureUrl };
+      return { ok: true as const, brochureUrl, metaTracked: false };
     }
 
     const phone = normalizePhoneID(input.phone);
@@ -144,5 +146,31 @@ export const submitLeadAction = actionClient
       leadId: lead.lead_id,
       payload: { project: input.projectSlug ?? null, has_email: Boolean(input.email) },
     });
-    return { ok: true as const, brochureUrl };
+
+    let metaTracked = false;
+    if (input.metaEventId && input.formKind !== "buku_tamu" && (await metaConsentGiven())) {
+      metaTracked = await enqueueMetaEvent({
+        name: "Lead",
+        eventId: input.metaEventId,
+        time: new Date(),
+        source: "website",
+        url: input.pagePath ? new URL(input.pagePath, env.NEXT_PUBLIC_SITE_URL).toString() : null,
+        visitor: await metaVisitor(input.tracking?.fbclid),
+        email: input.email || null,
+        phone,
+        externalId: lead.lead_id,
+        leadId: lead.lead_id,
+        customData: {
+          content_name: SOURCE_DETAIL[input.formKind],
+          ...(input.projectSlug
+            ? { content_ids: [input.projectSlug], content_type: "product" }
+            : {}),
+        },
+      }).catch((error: unknown) => {
+        console.error("Event Lead Meta gagal diantrekan", error);
+        return false;
+      });
+      flushMetaOutboxLater();
+    }
+    return { ok: true as const, brochureUrl, metaTracked };
   });

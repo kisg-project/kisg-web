@@ -1515,6 +1515,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"meta_event_outbox": {
+                  Row: {
+                    "action_source": string,"attempts": number,"created_at": string,"event_id": string,"event_name": string,"event_time": string,"id": string,"last_error": string | null,"lead_id": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"response": Json | null,"sent_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action_source": string,"attempts"?: number,"created_at"?: string,"event_id": string,"event_name": string,"event_time": string,"id"?: string,"last_error"?: string | null,"lead_id"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"response"?: Json | null,"sent_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "action_source"?: string,"attempts"?: number,"created_at"?: string,"event_id"?: string,"event_name"?: string,"event_time"?: string,"id"?: string,"last_error"?: string | null,"lead_id"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"response"?: Json | null,"sent_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meta_event_outbox_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"nearby_places": {
                   Row: {
                     "category": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"distance_km": number | null,"id": string,"name": string,"project_id": string,"sort_order": number,"travel_minutes": number | null,"travel_mode": string | null,"updated_at": string
@@ -2676,6 +2696,35 @@ isOneToOne: false
 "merge_leads":
 { Args: { "p_duplicate": string,"p_primary": string }; Returns: undefined
                            },
+"meta_outbox_claim":
+{ Args: { "p_limit": number,"p_worker_url"?: string }; Returns: {
+              "action_source": string,
+"attempts": number,
+"created_at": string,
+"event_id": string,
+"event_name": string,
+"event_time": string,
+"id": string,
+"last_error": string | null,
+"lead_id": string | null,
+"next_attempt_at": string,
+"payload": NonNullable<Json>,
+"response": Json | null,
+"sent_at": string | null,
+"status": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "meta_event_outbox"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"meta_outbox_finish":
+{ Args: { "p_error"?: string,"p_ids": (string)[],"p_ok": boolean,"p_response"?: Json }; Returns: undefined
+                           },
+"meta_worker_secret":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "my_agent_claims":
 { Args: Record<PropertyKey, never>; Returns: {
               "cancel_reason": string,"closed_at": string,"created_at": string,"expires_at": string,"full_name": string,"id": string,"lead_id": string,"marketing_name": string,"phone": string,"project_name": string,"stage": Database["public"]['Enums']["lead_stage"],"status": Database["public"]['Enums']["agent_claim_status"]
@@ -2788,6 +2837,9 @@ isOneToOne: false
                            },
 "request_unit_transfer":
 { Args: { "p_deal": string,"p_reason": string,"p_unit": string }; Returns: string
+                           },
+"retry_meta_event":
+{ Args: { "p_event": string }; Returns: undefined
                            },
 "review_customer_document":
 { Args: { "p_document": string,"p_note"?: string,"p_valid": boolean }; Returns: undefined

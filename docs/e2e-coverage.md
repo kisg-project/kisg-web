@@ -265,6 +265,12 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Ekspor lead CRM: Excel dan PDF mengikuti saringan (cari, tahap), judul, periode, header beku, filter otomatis, format angka dan tanggal Excel, header dan footer PDF, tercatat di audit | D | 7 | Ditulis (`crm/ekspor.spec.ts`) |
 | Ekspor laporan CRM: owner mendapat 8 lembar, finance hanya lembar penjualan, format rupiah dan persen, PDF berkop, axe | D | 7 | Ditulis (`crm/ekspor.spec.ts`) |
 | RPC `log_export`: wajib login, nama laporan divalidasi, baris audit `ekspor` atas nama pengguna | DB | 7 | Ditulis (`49_export_audit.test.sql`) |
+| Strip cookie: muncul sekali, Tolak tidak memuat Pixel, pilihan tersimpan, dibuka lagi dari footer, axe | D | 9 | Ditulis (`meta/meta.spec.ts`) |
+| Terima: PageView, ViewContent detail proyek, dan Contact klik WhatsApp terkirim lewat Pixel dan antrean server dengan event_id sama, sampai berstatus terkirim | D | 9 | Ditulis (`meta/meta.spec.ts`) |
+| Form lead setelah Terima: event Lead dengan nomor dan email ter-hash, external_id, fbc dari fbclid, terhubung ke lead | D | 9 | Ditulis (`meta/meta.spec.ts`) |
+| Jaka menyerahkan permintaan survei: Schedule sekali per percakapan | D | 9 | Ditulis (`meta/meta.spec.ts`) |
+| Tanpa persetujuan tidak ada event, URL luar dan event tidak dikenal ditolak, worker menolak tanpa kunci | D | 9 | Ditulis (`meta/meta.spec.ts`) |
+| Antrean Meta: event_id unik, klaim tidak ganda, event lebih dari 7 hari gagal, backoff, berhenti setelah 8 kali, hanya owner dan manajer membaca dan mengirim ulang, kunci worker tertutup | DB | 9 | Ditulis (`50_meta_outbox.test.sql`) |
 
 ### Lapangan (`e2e/lapangan/`, Fase 8)
 
