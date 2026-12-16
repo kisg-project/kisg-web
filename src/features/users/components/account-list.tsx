@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { Avatar } from "@/components/shared/avatar";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog, FormDialog, FormDialogFooter } from "@/components/shared/form-dialog";
 import { ResetFingerprintButton } from "@/features/approvals";
 import { ResetFaceButton } from "@/features/attendance/client";
-import { isInvitableRole, ROLE_LABELS, type AppRole } from "@/config/roles";
+import { isExternalRole, isInvitableRole, ROLE_LABELS, type AppRole } from "@/config/roles";
 import { formatDateWIB } from "@/lib/format";
 import {
   cancelInviteAction,
@@ -24,6 +25,7 @@ import { RolePicker, type RoleSelection } from "./role-picker";
 import {
   MailRemove01Icon,
   MailSend01Icon,
+  ProfileIcon,
   PencilEdit01Icon,
   SecurityCheckIcon,
   UserCheck01Icon,
@@ -164,6 +166,14 @@ export function AccountList({
               </DetailSection>
               <DetailSection title="Aksi">
                 <div className="flex flex-wrap gap-2">
+                  {account.roles.some((role) => !isExternalRole(role)) ? (
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`/portal/owner/karyawan/${account.id}`}>
+                        <Icon icon={ProfileIcon} size={16} />
+                        Data karyawan
+                      </Link>
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     size="sm"

@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { ROLE_LABELS } from "@/config/roles";
 import { ChangePasswordForm, ProfileForm, ProfilePhotoForm } from "@/features/account";
 import Link from "next/link";
-import { CheckmarkCircle02Icon, FaceIdIcon } from "@hugeicons/core-free-icons";
+import { CheckmarkCircle02Icon, FaceIdIcon, ProfileIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { Button } from "@/components/ui/button";
 import { AwayPanel, FingerprintSetup } from "@/features/approvals";
@@ -44,6 +44,25 @@ export default async function AccountPage() {
             Data diri
           </h2>
           <ProfileForm fullName={user.fullName} phone={user.phone} />
+        </section>
+
+        <section aria-labelledby="akun-karyawan" className={panel}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="akun-karyawan" className="text-sm font-semibold">
+                Data karyawan
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Data pribadi, keluarga, rekening, dan BPJS.
+              </p>
+            </div>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/portal/akun/data-karyawan">
+                <Icon icon={ProfileIcon} size={18} />
+                Lihat dan lengkapi
+              </Link>
+            </Button>
+          </div>
         </section>
 
         <section aria-labelledby="akun-role" className={panel}>

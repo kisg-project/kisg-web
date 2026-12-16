@@ -4,6 +4,13 @@ import { describe, expect, it } from "vitest";
 import { APPROVAL_DECISIONS, APPROVAL_DOC_TYPES } from "./approvals";
 import { ATTENDANCE_ROLES, WORK_REPORT_LABEL } from "./attendance";
 import { LEAD_ACTIVITY_TYPES, LEAD_ASSIGNMENT_REASONS, LEAD_SOURCES, LEAD_STAGES } from "./crm";
+import {
+  EDUCATION_LEVELS,
+  EMPLOYMENT_STATUSES,
+  FAMILY_RELATIONS,
+  GENDERS,
+  MARITAL_STATUSES,
+} from "./hr";
 import { APP_ROLES } from "./roles";
 import { UNIT_STATUSES } from "./units";
 
@@ -50,6 +57,14 @@ describe("enum Postgres sama dengan src/config", () => {
   it("approval_decision dan approval_doc_type", () => {
     expect(enumValues("approval_decision")).toEqual([...APPROVAL_DECISIONS]);
     expect(enumValues("approval_doc_type")).toEqual([...APPROVAL_DOC_TYPES]);
+  });
+
+  it("enum HR", () => {
+    expect(enumValues("employment_status")).toEqual([...EMPLOYMENT_STATUSES]);
+    expect(enumValues("gender_kind")).toEqual([...GENDERS]);
+    expect(enumValues("marital_status")).toEqual([...MARITAL_STATUSES]);
+    expect(enumValues("education_level")).toEqual([...EDUCATION_LEVELS]);
+    expect(enumValues("family_relation")).toEqual([...FAMILY_RELATIONS]);
   });
 
   it("enum CRM", () => {
