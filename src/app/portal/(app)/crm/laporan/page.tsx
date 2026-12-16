@@ -48,7 +48,14 @@ import {
   type ReportPeriod,
   type SalesReportRow,
 } from "@/features/reports";
-import { getCrmReport, listReportProjects, listSalesReport } from "@/features/reports/server";
+import {
+  getCrmReport,
+  listCampaignReport,
+  listReportProjects,
+  listSalesReport,
+  type CampaignReportRow,
+} from "@/features/reports/server";
+import { metaSpendEnabled } from "@/lib/meta";
 import { formatDateWIB, formatRupiah, toJakartaDateString } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Laporan CRM" };
@@ -454,6 +461,53 @@ function SalesSection({ rows }: { rows: readonly SalesReportRow[] }) {
   );
 }
 
+function CampaignSection({ rows, period }: { rows: CampaignReportRow[]; period: ReportPeriod }) {
+  return (
+    <Section id="kampanye-meta" title="Kampanye Meta">
+      {rows.length === 0 ? (
+        <EmptyState
+          title="Belum ada kampanye di periode ini"
+          description="Biaya dan lead per kampanye tampil setelah biaya iklan diambil dari Meta."
+        />
+      ) : (
+        <ul
+          aria-label="Laporan per kampanye"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+        >
+          {rows.map((item) => (
+            <DetailCard
+              key={item.campaignId}
+              itemLabel={`Kampanye ${item.name}`}
+              title={item.name}
+              meta={`${formatRupiah(item.spend)}, ${String(item.leads)} lead, ${String(item.closings)} closing`}
+              leading={<Badge icon={Megaphone01Icon} tone="bg-blue-100 text-blue-800" />}
+              status={<Chip>{money(perItem(item.spend, item.leads))}</Chip>}
+              dialogTitle={item.name}
+              dialogDescription={period.label}
+              dialogIcon={Megaphone01Icon}
+            >
+              <DetailRows
+                rows={[
+                  ["Proyek", item.projectName ?? "Belum dihubungkan"],
+                  ["Biaya iklan", formatRupiah(item.spend)],
+                  ["Tayangan", item.impressions.toLocaleString("id-ID")],
+                  ["Klik", item.clicks.toLocaleString("id-ID")],
+                  ["Lead menurut Meta", String(item.metaLeads)],
+                  ["Lead masuk CRM", String(item.leads)],
+                  ["Biaya per lead", money(perItem(item.spend, item.leads))],
+                  ["Closing", String(item.closings)],
+                  ["Konversi", formatPercent(percent(item.closings, item.leads))],
+                  ["Biaya iklan per pembeli", money(perItem(item.spend, item.closings))],
+                ]}
+              />
+            </DetailCard>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
 export default async function CrmReportPage({ searchParams }: PageProps<"/portal/crm/laporan">) {
   const user = await requirePortalUser(SALES_REPORT_ROLES);
   const params = await searchParams;
@@ -466,9 +520,11 @@ export default async function CrmReportPage({ searchParams }: PageProps<"/portal
   const requested = typeof params.proyek === "string" ? params.proyek : null;
   const projectId = projects.some((item) => item.id === requested) ? requested : null;
   const full = user.roles.some((role) => (CRM_REPORT_ROLES as readonly string[]).includes(role));
-  const [report, sales] = await Promise.all([
+  const campaignsOn = full && metaSpendEnabled();
+  const [report, sales, campaigns] = await Promise.all([
     full ? getCrmReport(period, projectId) : Promise.resolve(null),
     listSalesReport(period, projectId),
+    campaignsOn ? listCampaignReport(period, projectId) : Promise.resolve([]),
   ]);
 
   return (
@@ -497,6 +553,7 @@ export default async function CrmReportPage({ searchParams }: PageProps<"/portal
       />
       <ReportExport period={period.key} projectId={projectId} />
       {report ? <CrmSections report={report} period={period} /> : null}
+      {campaignsOn ? <CampaignSection rows={campaigns} period={period} /> : null}
       <SalesSection rows={sales} />
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Icon icon={Analytics01Icon} className="size-3.5 shrink-0" />

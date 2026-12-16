@@ -30,6 +30,7 @@ env:
   META_APP_SECRET: rahasia-aplikasi-meta-uji
   META_WEBHOOK_VERIFY_TOKEN: token-verifikasi-meta-uji
   META_PAGE_ACCESS_TOKEN: uji-halaman
+  META_AD_ACCOUNT_ID: "900000000000001"
 
 jobs:
   changes:

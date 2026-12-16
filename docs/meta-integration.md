@@ -36,6 +36,20 @@ Data pengguna: `em` dan `ph` di-hash SHA-256 setelah dinormalisasi (email huruf 
 - Gagal sementara (jaringan, token) dicoba lagi dengan jeda bertahap sampai 8 kali. Nomor HP tidak valid, form tanpa nomor, atau lead yang tidak ada di Meta langsung gagal. Lead lebih dari 90 hari tidak bisa diambil lagi dari Meta. Owner dan manajer marketing bisa mengambil ulang (`retry_meta_leadgen`).
 - Baris selesai dihapus setelah 90 hari, baris gagal setelah 180 hari.
 
+## Conversion Leads
+- Trigger `meta_crm_stage_event` setelah `leads.stage` berubah (lead tidak terhapus dan tidak digabung) menulis event ke `meta_event_outbox`: `event_name` kunci tahap (`dihubungi`, `prospek`, ..., `akad`, `batal`), `action_source` `system_generated`, `custom_data` `{ event_source: "crm", lead_event_source: "KIS CRM" }`, `user_data` berisi `lead_id` dari Lead Ads kalau ada, `em` dan `ph` ter-hash, `external_id` hash id lead, `fbp`, `fbc`. `event_time` minimal 1 detik setelah lead dibuat.
+- Semua jalur perubahan tahap (aksi CRM, booking, KPR, batal) ikut karena dicatat di database. Dikirim worker yang sama dalam satu menit.
+- Trigger hanya mengantre selama `private.app_config.meta_capi_enabled` ada. Penanda diisi `meta_outbox_claim` saat worker berjalan dengan env Conversions API lengkap, dan dihapus `meta_capi_disable` saat worker berjalan tanpa env (antrean yang menunggu ditandai gagal).
+
+## Halaman Sinkron Meta
+`/portal/crm/meta` (menu CRM, owner dan manajer marketing, 404 selama integrasi Meta mati): jumlah menunggu, terkirim 7 hari, gagal, lead iklan 30 hari; daftar event gagal dan terbaru dengan detail dan tombol Kirim ulang; daftar lead iklan dengan alasan gagal dan tombol Ambil ulang; daftar form iklan dengan pilihan proyek. Tampilan ikut berubah langsung lewat LiveRefresh.
+
+## Biaya iklan per kampanye
+- Worker yang sama menjalankan `syncMetaSpend` paling sering sekali per 12 jam (`meta_spend_claim`; gagal dicoba lagi 1 jam kemudian lewat `meta_spend_failed`). `pg_cron` membangunkan worker saat jadwal ini jatuh tempo.
+- Data diambil dari `GET act_{META_AD_ACCOUNT_ID}/insights` level kampanye (biaya, tayangan, klik, lead) untuk bulan berjalan sampai hari ini dan bulan lalu penuh, lalu disimpan `meta_spend_apply` ke `meta_campaigns` dan `meta_campaign_spends` (dibulatkan ke rupiah). Akun selain IDR ditolak.
+- Total per proyek masuk `marketing_spends` sebagai baris otomatis (`is_auto`, sumber Iklan Meta, catatan "Biaya iklan Meta (otomatis)"). Kampanye tanpa proyek masuk biaya tanpa proyek. Kampanye dihubungkan ke proyek di halaman Sinkron Meta (`set_meta_campaign_project`), baris otomatis langsung dihitung ulang.
+- `meta_campaign_report` (bagian Kampanye Meta di Laporan CRM dan lembar Kampanye di ekspor): biaya, tayangan, klik, lead menurut Meta, lead masuk CRM (sentuhan UTM pertama yang `utm_campaign`-nya sama dengan id atau nama kampanye), closing (SPR disetujui), biaya per lead, konversi, biaya iklan per pembeli.
+
 ## Env
 | Nama | Isi |
 |---|---|
@@ -48,10 +62,12 @@ Data pengguna: `em` dan `ph` di-hash SHA-256 setelah dinormalisasi (email huruf 
 | `META_APP_SECRET` | App Secret Meta App, untuk tanda tangan webhook |
 | `META_WEBHOOK_VERIFY_TOKEN` | Token bebas (minimal 16 karakter) yang sama dengan isian di pengaturan webhook Meta App |
 | `META_PAGE_ACCESS_TOKEN` | Token halaman dengan izin `leads_retrieval` |
+| `META_AD_ACCOUNT_ID` | ID akun iklan (angka, boleh berawalan `act_`) |
+| `META_ADS_ACCESS_TOKEN` | Opsional, token dengan izin `ads_read`. Kosong berarti memakai `META_ACCESS_TOKEN` |
 
 Integrasi server mati selama `META_DATASET_ID` atau `META_ACCESS_TOKEN` kosong: antrean tidak diisi dan worker tidak mengirim apa pun. Webhook Lead Ads menjawab 404 selama salah satu dari `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN`, atau `META_PAGE_ACCESS_TOKEN` kosong.
 
 ## Uji
 - Unit: `src/lib/meta/*.test.ts`, `submit-lead.test.ts`.
-- Database: `supabase/tests/database/50_meta_outbox.test.sql`, `51_meta_lead_ads.test.sql`.
-- E2E: `e2e/meta/meta.spec.ts`, `e2e/meta/lead-ads.spec.ts` (webhook ditandatangani di test, Graph tiruan mengembalikan lead dari id-nya). Skrip Pixel diganti tiruan yang mencatat panggilan `fbq`, Graph API diganti route tiruan `/dev/meta-graph` (aktif hanya dengan `ENABLE_DEV_UI=1`). Semua konteks E2E lain memakai cookie `kis_consent=tolak` supaya strip tidak menutupi halaman.
+- Database: `supabase/tests/database/50_meta_outbox.test.sql`, `51_meta_lead_ads.test.sql`, `52_meta_crm_sync.test.sql`, `53_meta_ad_spend.test.sql`.
+- E2E: `e2e/meta/meta.spec.ts`, `e2e/meta/sinkron.spec.ts`, `e2e/meta/biaya-iklan.spec.ts`, `e2e/meta/lead-ads.spec.ts` (webhook ditandatangani di test, Graph tiruan mengembalikan lead dari id-nya). Skrip Pixel diganti tiruan yang mencatat panggilan `fbq`, Graph API diganti route tiruan `/dev/meta-graph` (aktif hanya dengan `ENABLE_DEV_UI=1`). Semua konteks E2E lain memakai cookie `kis_consent=tolak` supaya strip tidak menutupi halaman.

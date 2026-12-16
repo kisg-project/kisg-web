@@ -134,7 +134,7 @@ describe("flushMetaOutbox", () => {
   it("mati tanpa konfigurasi dan melempar kalau antrean tidak terbaca", async () => {
     state.enabled = false;
     expect(await flushMetaOutbox()).toEqual({ sent: 0, failed: 0 });
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual(["meta_capi_disable"]);
     state.enabled = true;
     state.claimError = { message: "timeout" };
     await expect(flushMetaOutbox()).rejects.toThrow("Antrean Meta gagal dibaca: timeout");

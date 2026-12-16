@@ -137,6 +137,7 @@ test.describe("Ekspor CRM", () => {
       "Marketing",
       "Kecepatan terjual",
       "Alasan batal",
+      "Kampanye",
       "Penjualan",
     ]);
     const summary = workbook.getWorksheet("Ringkasan");

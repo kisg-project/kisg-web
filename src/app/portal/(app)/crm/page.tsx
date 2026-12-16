@@ -11,6 +11,7 @@ import {
   BubbleChatIcon,
   DiscountTag01Icon,
   Home04Icon,
+  Link01Icon,
   MapsLocation01Icon,
   MessageEdit01Icon,
   UserStar01Icon,
@@ -35,6 +36,7 @@ import {
   SlaDialog,
 } from "@/features/crm";
 import { getMyAvailability, getSlaMinutes, listLeads, listMyAgenda } from "@/features/crm/server";
+import { metaSyncAvailable } from "@/features/meta/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { HomeIntro } from "../_components/module-placeholder";
 import { ShortcutSection } from "../_components/shortcut-section";
@@ -118,6 +120,12 @@ export default async function CrmPage() {
       label: "Pembagian lead",
       icon: UserSwitchIcon,
       show: manager,
+    },
+    {
+      href: "/portal/crm/meta",
+      label: "Sinkron Meta",
+      icon: Link01Icon,
+      show: manager && metaSyncAvailable(),
     },
     {
       href: "/portal/crm/template-wa",

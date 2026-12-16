@@ -23,3 +23,31 @@ export const META_LEADGEN = {
   fields: "created_time,field_data,form_id,ad_id,adset_id,campaign_id,platform,is_organic",
 } as const;
 export const META_PIXEL_SCRIPT = "https://connect.facebook.net/en_US/fbevents.js";
+
+export const META_SYNC_ROLES = ["owner", "admin", "marketing_manager"] as const;
+
+export const META_EVENT_STATUSES = ["menunggu", "terkirim", "gagal"] as const;
+export type MetaEventStatus = (typeof META_EVENT_STATUSES)[number];
+export const META_EVENT_STATUS_LABEL: Record<MetaEventStatus, string> = {
+  menunggu: "Menunggu",
+  terkirim: "Terkirim",
+  gagal: "Gagal",
+};
+
+export const META_LEADGEN_STATUSES = ["menunggu", "selesai", "gagal"] as const;
+export type MetaLeadgenStatus = (typeof META_LEADGEN_STATUSES)[number];
+export const META_LEADGEN_STATUS_LABEL: Record<MetaLeadgenStatus, string> = {
+  menunggu: "Diproses",
+  selesai: "Masuk CRM",
+  gagal: "Gagal",
+};
+
+export const META_BROWSER_EVENT_LABEL: Record<string, string> = {
+  PageView: "Buka halaman",
+  ViewContent: "Lihat proyek",
+  Contact: "Klik WhatsApp",
+  Lead: "Isi form",
+  Schedule: "Minta survei",
+};
+
+export const META_SYNC_LIST_LIMIT = 30;

@@ -34,8 +34,12 @@ export interface MetaFlushResult {
 
 export async function flushMetaOutbox(): Promise<MetaFlushResult> {
   const result: MetaFlushResult = { sent: 0, failed: 0 };
-  if (!metaServerEnabled()) return result;
   const admin = createSupabaseAdminClient();
+  if (!metaServerEnabled()) {
+    const { error } = await admin.rpc("meta_capi_disable");
+    if (error) throw new Error(`Antrean Meta gagal dimatikan: ${error.message}`);
+    return result;
+  }
   const workerUrl = `${env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}${META_WORKER_PATH}`;
   for (let batch = 0; batch < META_OUTBOX.maxBatchesPerRun; batch++) {
     const { data: rows, error } = await admin.rpc("meta_outbox_claim", {
