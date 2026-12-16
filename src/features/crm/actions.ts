@@ -2,6 +2,7 @@
 
 import { APPOINTMENT_KIND_LABEL, APPOINTMENT_STATUS_LABEL, CRM_MANAGER_ROLES } from "@/config/crm";
 import { PRIVACY_POLICY_VERSION } from "@/config/legal";
+import { logExport } from "@/lib/export/audit";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { formatDateTimeWIB, normalizePhoneID } from "@/lib/format";
@@ -24,6 +25,8 @@ import {
   removeWaTemplateSchema,
   waTemplateSchema,
 } from "./schemas";
+import { leadExport, leadExportRequestSchema } from "./export";
+import { listLeads } from "./queries";
 import { lostReasonText } from "./utils";
 import { notifyLeadEntry, notifyLeadReassigned } from "./server/notify-lead";
 
@@ -443,4 +446,22 @@ export const mergeLeadsAction = managerClient
       throw new Error(`Lead gagal digabung: ${error.message}`);
     }
     return { merged: true };
+  });
+
+export const exportLeadsAction = crmClient
+  .inputSchema(leadExportRequestSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { format, ...filter } = parsedInput;
+    const report = leadExport({
+      leads: await listLeads(5000),
+      filter,
+      userId: ctx.userId,
+      generatedAt: new Date().toISOString(),
+    });
+    await logExport(ctx.supabase, "lead_crm", {
+      format,
+      rows: report.sheets[0]?.rows.length ?? 0,
+      ...filter,
+    });
+    return report;
   });

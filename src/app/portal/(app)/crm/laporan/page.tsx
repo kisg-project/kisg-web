@@ -39,6 +39,7 @@ import {
   percent,
   perItem,
   recentMonths,
+  ReportExport,
   ReportFilter,
   resolvePeriod,
   salesPace,
@@ -494,6 +495,7 @@ export default async function CrmReportPage({ searchParams }: PageProps<"/portal
         projects={projects}
         months={recentMonths(today, 12)}
       />
+      <ReportExport period={period.key} projectId={projectId} />
       {report ? <CrmSections report={report} period={period} /> : null}
       <SalesSection rows={sales} />
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

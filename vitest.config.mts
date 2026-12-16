@@ -34,6 +34,9 @@ export default defineConfig({
         "src/features/sales/utils/offer-pdf.ts",
         "src/features/sales/utils/analysis-pdf.ts",
         "src/features/crm/utils/qr-poster-pdf.ts",
+        "src/lib/export/excel.ts",
+        "src/lib/export/pdf.ts",
+        "src/lib/export/download.ts",
         "src/features/attendance/utils/clock-queue.ts",
       ],
       thresholds: {

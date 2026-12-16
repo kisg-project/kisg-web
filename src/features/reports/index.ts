@@ -1,4 +1,4 @@
-export { DeleteSpendButton, ReportFilter, SpendDialog } from "./components";
+export { DeleteSpendButton, ReportExport, ReportFilter, SpendDialog } from "./components";
 export { CRM_REPORT_ROLES, SALES_REPORT_ROLES, SPEND_EDIT_ROLES, type CrmReport } from "./schemas";
 export {
   formatDecimal,

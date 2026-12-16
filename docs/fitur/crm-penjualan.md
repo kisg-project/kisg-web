@@ -47,7 +47,7 @@ Komisi dan laporan
 - [x] Skema komisi per proyek, tipe, dan peran (marketing internal, manajer, agen), cair bertahap sesuai pembayaran konsumen (komisi tim di menu Komisi tim: dibuat otomatis saat SPR disetujui untuk marketing dan ketua timnya, termin uang muka cair setelah pembayaran konsumen mencapai batas skema, termin akad cair saat akad, owner menyetujui, keuangan mentransfer dengan bukti; komisi agen di [agen-broker.md](agen-broker.md))
 - [x] Laporan: funnel per tahap, sumber, konversi, waktu respons, CPL dan CAC, kecepatan terjual, laporan penjualan untuk keuangan (`/portal/crm/laporan` per periode dan proyek, biaya pemasaran bulanan di `/portal/crm/biaya-pemasaran`, keuangan hanya melihat penjualan)
 - [ ] Conversion Leads ke Meta (lihat [meta.md](meta.md))
-- [ ] Ekspor PDF dan Excel
+- [x] Ekspor PDF dan Excel (daftar lead mengikuti saringan, laporan CRM per periode dan proyek, finance hanya lembar penjualan, setiap ekspor tercatat di audit)
 
 ## Data
 `leads`, `lead_activities`, `lead_assignments`, `lead_rotation`, `crm_settings`, `crm_marketing_settings` (terima lead, bobot 1 sampai 5, kuota harian), `wa_templates` (template pesan per tahap, kosong berarti semua tahap), `utm_touchpoints`, `marketing_spends` (biaya pemasaran bulanan). Kolom `leads.temperature`, `leads.tags` (maks 10), `leads.lost_reason_code` (hanya untuk lead batal, `lost_reason` menjadi keterangan). Giliran memilih marketing bertugas dengan beban hari ini dibagi bobot terkecil, lalu yang paling lama tidak menerima lead. Tabel baru (rencana): `appointments`, `tasks`, `deals`, `payment_schedules`, `lead_documents`, `kpr_applications`, `commissions`, `discount_rules`.

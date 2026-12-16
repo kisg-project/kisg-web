@@ -117,3 +117,9 @@ export const salesReportRowSchema = z.object({
   final_price: count,
   paid: count,
 });
+
+export const crmReportExportSchema = z.object({
+  period: z.string().max(20).optional(),
+  projectId: z.uuid().nullable(),
+  format: z.enum(["xlsx", "pdf"]),
+});
