@@ -20,7 +20,7 @@ Satu sumber data untuk setiap unit yang dijual: lokasi kavling, tipe, status, da
 - [ ] Kelola dari portal (owner, manajer marketing) dan CMS (konten publik)
 
 ## Data
-`projects`, `unit_types`, `units`. Tabel baru (rencana): `clusters`, `blocks`, `price_lists`, `price_list_items`, `unit_holds`.
+`projects`, `unit_types`, `units`, `price_lists`, `price_list_items`, `price_list_overrides`, `unit_price_history`. Tabel baru (rencana): `clusters`, `blocks`, `unit_holds`.
 
 ## Risiko teknis
 - Siteplan tidak perlu digambar ulang (keputusan owner, 6 Desember 2026): owner atau manajer marketing mengunggah gambar siteplan per proyek di `/portal/crm/siteplan/atur`, lalu menandai sudut setiap kavling di atas gambar. Titik disimpan relatif terhadap gambar (`units.siteplan_points`), jadi tetap pas di semua ukuran layar. Warna kavling mengikuti status unit langsung dari stok.

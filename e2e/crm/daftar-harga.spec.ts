@@ -266,6 +266,7 @@ test.describe("Daftar harga", () => {
     const scheduled = await priceList(data.projectId, 1);
     expect(scheduled?.status).toBe("disetujui");
     expect((await unitPrices(data.projectId))["A-1"]).toBe(400_000_000);
+    await page.reload();
     await expect(
       section.getByRole("listitem", { name: "Versi 1" }).getByText("Terjadwal", { exact: true }),
     ).toBeVisible();
