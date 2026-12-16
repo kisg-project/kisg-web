@@ -122,7 +122,8 @@ test.describe("Tipe unit", () => {
     expect(withPlan).toMatchObject({ floor_plan_width: 1000, floor_plan_height: 700 });
     await expectNoA11yViolations(page);
 
-    const site = await browser.newPage();
+    const siteContext = await browser.newContext();
+    const site = await siteContext.newPage();
     await site.goto(`/proyek/${project.slug}`);
     const section = site.getByRole("region", { name: typeName });
     await expect(section.getByRole("img", { name: `Denah ${typeName}` })).toBeVisible();
@@ -133,7 +134,7 @@ test.describe("Tipe unit", () => {
       section.getByRole("list", { name: "Fasilitas" }).getByText("Taman depan"),
     ).toBeVisible();
     await expectNoA11yViolations(site);
-    await site.close();
+    await siteContext.close();
 
     await detail.getByRole("button", { name: "Hapus denah" }).click();
     await page
