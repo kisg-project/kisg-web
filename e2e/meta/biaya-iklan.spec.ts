@@ -49,7 +49,7 @@ test.describe("Biaya iklan Meta", () => {
     const page = await context.newPage();
     await page.goto("/portal/crm/meta");
     const campaigns = page.getByRole("list", { name: "Kampanye iklan" });
-    await expect(campaigns.getByText("Kampanye Uji Brosur")).toBeVisible();
+    await expect(campaigns.getByText("Kampanye Uji Brosur", { exact: true })).toBeVisible();
     await page.getByLabel("Proyek untuk Kampanye Uji Brosur").click();
     await page.getByRole("option", { name: project?.name ?? "" }).click();
     await expect(page.getByText("Proyek kampanye disimpan.")).toBeVisible();
