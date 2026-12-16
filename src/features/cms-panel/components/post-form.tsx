@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { savePostAction } from "../actions/content";
 import { postSchema, type PostInput } from "../schemas/content";
-import { slugify } from "../utils/slug";
+import { slugify } from "@/lib/utils/slug";
 import { BlockEditor, cleanBlocks } from "./block-editor";
 import { CoverUploader } from "./cover-uploader";
 import { StatusField } from "./status-field";

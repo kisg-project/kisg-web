@@ -17,7 +17,6 @@ type MediaRow = Tables["project_media"]["Row"];
 
 const stringList = z.array(z.string().trim().min(1)).catch([]);
 
-/** Isi kolom unit_types.specs. Nilai yang tidak sesuai skema diabaikan, bukan merusak halaman. */
 const unitSpecsSchema = z
   .object({
     features: stringList.optional(),
@@ -43,7 +42,6 @@ export function toAddress(
   };
 }
 
-/** Alamat proyek dalam satu baris. Bagian yang kosong dilewati. */
 export function formatAddress(address: ProjectAddress): string {
   const tail = [address.province, address.postalCode].filter(Boolean).join(" ");
   return [address.street, address.village, address.district, address.city, tail]
@@ -51,12 +49,11 @@ export function formatAddress(address: ProjectAddress): string {
     .join(", ");
 }
 
-/** Nama kecamatan tanpa awalan "Kec." untuk teks singkat, misal "Tambun Selatan". */
 export function shortArea(address: ProjectAddress): string | null {
   return address.district?.replace(/^Kec(amatan)?\.?\s*/i, "") ?? null;
 }
 
-export function toUnitType(row: UnitTypeRow): UnitType {
+export function toUnitType(row: UnitTypeRow, publicUrl?: (path: string) => string): UnitType {
   const specs = unitSpecsSchema.parse(row.specs);
   return {
     id: row.id,
@@ -72,10 +69,17 @@ export function toUnitType(row: UnitTypeRow): UnitType {
     materials: specs.materials ?? [],
     priceIncludes: specs.price_includes ?? [],
     priceExcludes: specs.price_excludes ?? [],
+    floorPlan:
+      publicUrl && row.floor_plan_path && row.floor_plan_width && row.floor_plan_height
+        ? {
+            src: publicUrl(row.floor_plan_path),
+            width: row.floor_plan_width,
+            height: row.floor_plan_height,
+          }
+        : null,
   };
 }
 
-/** Foto tanpa ukuran tidak bisa dipakai next/image dengan aman, jadi dilewati. */
 export function toImage(row: MediaRow): ProjectImage | null {
   if (!row.width || !row.height) return null;
   return { id: row.id, src: row.path, alt: row.alt, width: row.width, height: row.height };
@@ -118,7 +122,6 @@ export function toUpdate(row: Tables["construction_updates"]["Row"]): Constructi
   };
 }
 
-/** Harga terendah yang boleh ditampilkan dari daftar tipe unit, atau null. */
 export function lowestPrice(unitTypes: readonly UnitType[]): number | null {
   const prices = unitTypes
     .map((unit) => unit.price)
@@ -126,7 +129,6 @@ export function lowestPrice(unitTypes: readonly UnitType[]): number | null {
   return prices.length > 0 ? Math.min(...prices) : null;
 }
 
-/** Jarak atau waktu tempuh untuk ditampilkan, atau null kalau belum ada data. */
 export function formatNearbyDistance(
   place: Pick<NearbyPlace, "distanceKm" | "travelMinutes">,
 ): string | null {

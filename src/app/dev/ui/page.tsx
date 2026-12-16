@@ -33,7 +33,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Contoh data untuk menampilkan komponen. Data website yang sebenarnya dibaca dari database.
 const SAMPLE_UNIT: UnitType = {
   id: "contoh",
   slug: "contoh",
@@ -48,6 +47,7 @@ const SAMPLE_UNIT: UnitType = {
   priceIncludes: [...featuredProject.priceIncludes],
   priceExcludes: [...featuredProject.priceExcludes],
   materials: [],
+  floorPlan: null,
 };
 const SAMPLE_NEARBY: NearbyPlace[] = featuredProject.nearby.map((place, index) => ({
   id: place.key,
@@ -57,7 +57,6 @@ const SAMPLE_NEARBY: NearbyPlace[] = featuredProject.nearby.map((place, index) =
   travelMinutes: null,
 }));
 
-// Halaman review token dan komponen. Hanya aktif di development, atau di CI lewat ENABLE_DEV_UI=1.
 function isEnabled(): boolean {
   return process.env.NODE_ENV === "development" || process.env.ENABLE_DEV_UI === "1";
 }

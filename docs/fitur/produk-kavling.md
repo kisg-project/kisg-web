@@ -11,7 +11,7 @@ Satu sumber data untuk setiap unit yang dijual: lokasi kavling, tipe, status, da
 - [x] Tabel `projects`, `unit_types`, `units` dan status unit
 - [x] Sorotan tipe unit di halaman proyek website
 - [x] Struktur proyek, cluster, blok, kavling: luas tanah dan bangunan, hadap, posisi (hook, standar, depan taman), kelebihan tanah
-- [ ] Spesifikasi teknis per tipe dan denah
+- [x] Spesifikasi teknis per tipe dan denah (halaman Tipe unit di CRM, denah tampil di website)
 - [ ] Price list berversi per tipe dan per kavling (tambahan hook, kelebihan tanah), kenaikan harga terjadwal dengan persetujuan owner, riwayat harga
 - [x] Siteplan interaktif SVG: warna per status, klik kavling untuk detail, dipakai di portal dan website
 - [x] Hold unit dengan batas waktu dan pelepasan otomatis (lama hold dan batas per orang diatur owner, penguncian baris di `hold_unit`, pg_cron `release_expired_holds` tiap 5 menit dengan notifikasi ke penahan)

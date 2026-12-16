@@ -14,9 +14,6 @@ import {
   toUpdate,
 } from "../utils/map";
 
-// Query konten proyek untuk website. Hanya baris yang lolos RLS anon (proyek terbit). Di-cache dan
-// diperbarui lewat revalidateTag dari admin (Fase 4), atau paling lama tiap jam.
-
 const SUMMARY_SELECT =
   "id, slug, name, status, tagline, address, village, district, city, province, postal_code, sort_order, is_featured, unit_types(*), project_media(*)";
 
@@ -42,11 +39,12 @@ function toSummary(row: SummaryRow): ProjectSummary {
     tagline: row.tagline,
     address: toAddress(row),
     cover: images[0] ?? null,
-    unitTypes: row.unit_types.toSorted((a, b) => a.sort_order - b.sort_order).map(toUnitType),
+    unitTypes: row.unit_types
+      .toSorted((a, b) => a.sort_order - b.sort_order)
+      .map((type) => toUnitType(type)),
   };
 }
 
-/** Semua proyek terbit, proyek unggulan lebih dulu. */
 export async function getPublishedProjects(): Promise<ProjectSummary[]> {
   "use cache";
   cacheTag(CACHE_TAGS.projects);
@@ -54,7 +52,6 @@ export async function getPublishedProjects(): Promise<ProjectSummary[]> {
   return (await fetchSummaries()).map(toSummary);
 }
 
-/** Proyek unggulan untuk beranda, atau null kalau belum ada proyek terbit. */
 export async function getFeaturedProject(): Promise<ProjectDetail | null> {
   "use cache";
   cacheTag(CACHE_TAGS.projects);
@@ -63,7 +60,6 @@ export async function getFeaturedProject(): Promise<ProjectDetail | null> {
   return first ? getProjectBySlug(first.slug) : null;
 }
 
-/** Detail proyek terbit, atau null kalau slug tidak ada atau belum terbit. */
 export async function getProjectBySlug(slug: string): Promise<ProjectDetail | null> {
   "use cache";
   cacheTag(CACHE_TAGS.projects, projectTag(slug));
@@ -95,7 +91,12 @@ export async function getProjectBySlug(slug: string): Promise<ProjectDetail | nu
     lng: row.lng,
     cover: gallery[0] ?? null,
     gallery,
-    unitTypes: bySort(row.unit_types).map(toUnitType),
+    unitTypes: bySort(row.unit_types).map((type) =>
+      toUnitType(
+        type,
+        (path) => supabase.storage.from("public-assets").getPublicUrl(path).data.publicUrl,
+      ),
+    ),
     nearby: bySort(row.nearby_places).map(toNearby),
     facilities: bySort(row.facilities).map(toFacility),
     faqs: bySort(row.faqs).map(toFaq),

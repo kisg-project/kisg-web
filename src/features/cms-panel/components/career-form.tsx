@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CAREER_LEVELS } from "@/config/careers";
 import { saveCareerAction } from "../actions/content";
 import { careerSchema, type CareerInput } from "../schemas/content";
-import { slugify } from "../utils/slug";
+import { slugify } from "@/lib/utils/slug";
 import { BlockEditor, cleanBlocks } from "./block-editor";
 import { StatusField } from "./status-field";
 

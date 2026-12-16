@@ -3,7 +3,7 @@ import { CAREER_LEVELS } from "@/config/careers";
 // Impor langsung ke skema blok (bukan index fitur cms), karena index itu juga mengekspor query
 // server-only yang tidak boleh ikut ke komponen client. Berkas ini hanya berisi zod dan tipe.
 import { contentBlockSchema } from "@/features/cms/utils/map";
-import { SLUG_PATTERN } from "../utils/slug";
+import { SLUG_PATTERN } from "@/lib/utils/slug";
 
 const title = z
   .string({ error: "Isi judul." })
