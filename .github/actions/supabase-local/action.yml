@@ -6,10 +6,13 @@ description: >
 runs:
   using: composite
   steps:
-    - name: Kosongkan ruang disk runner
+    - name: Cek ruang disk runner
       shell: bash
       run: |
-        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        free_gb=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+        if [ "$free_gb" -lt 20 ]; then
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        fi
         df -h / | tail -1
 
     - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
