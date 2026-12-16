@@ -1489,7 +1489,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"marketing_spends": {
+                },"meta_event_outbox": {
+                  Row: {
+                    "action_source": string,"attempts": number,"created_at": string,"event_id": string,"event_name": string,"event_time": string,"id": string,"last_error": string | null,"lead_id": string | null,"next_attempt_at": string,"payload": Json,"response": Json | null,"sent_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action_source": string,"attempts"?: number,"created_at"?: string,"event_id": string,"event_name": string,"event_time": string,"id"?: string,"last_error"?: string | null,"lead_id"?: string | null,"next_attempt_at"?: string,"payload": Json,"response"?: Json | null,"sent_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "action_source"?: string,"attempts"?: number,"created_at"?: string,"event_id"?: string,"event_name"?: string,"event_time"?: string,"id"?: string,"last_error"?: string | null,"lead_id"?: string | null,"next_attempt_at"?: string,"payload"?: Json,"response"?: Json | null,"sent_at"?: string | null,"status"?: string
+                  }
+                  Relationships: []
+                },
+"marketing_spends": {
                   Row: {
                     "amount": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"is_auto": boolean,"month": string,"note": string | null,"project_id": string | null,"source": Database["public"]['Enums']["lead_source_kind"] | null,"updated_at": string
                   }
@@ -2672,6 +2685,18 @@ isOneToOne: false
                            },
 "log_export":
 { Args: { "p_detail": Json,"p_report": string }; Returns: undefined
+                           },
+"meta_outbox_claim":
+{ Args: { "p_limit": number,"p_worker_url"?: string }; Returns: Database["public"]["Tables"]["meta_event_outbox"]["Row"][]
+                           },
+"meta_outbox_finish":
+{ Args: { "p_error"?: string,"p_ids": string[],"p_ok": boolean,"p_response"?: Json }; Returns: undefined
+                           },
+"meta_worker_secret":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"retry_meta_event":
+{ Args: { "p_event": string }; Returns: undefined
                            },
 "merge_leads":
 { Args: { "p_duplicate": string,"p_primary": string }; Returns: undefined
