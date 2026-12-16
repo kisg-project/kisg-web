@@ -50,6 +50,7 @@ async function exportLogs(actorId: string, report: string) {
 test.describe("Ekspor CRM", () => {
   test("marketing mengunduh daftar lead miliknya sesuai filter dalam Excel dan PDF", async ({
     browser,
+    clientIp,
   }) => {
     test.setTimeout(90_000);
     const stamp = randomUUID().slice(0, 6);
@@ -62,9 +63,11 @@ test.describe("Ekspor CRM", () => {
     await seedLead(marketing.id, fresh, "baru");
     await seedLead(other.id, foreign, "baru");
 
-    const context = await browser.newContext();
+    const context = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": clientIp } });
     const page = await context.newPage();
+    await page.goto("/portal/login");
     await loginViaForm(page, marketing);
+    await expect(page).not.toHaveURL(/\/portal\/login/);
     await page.goto("/portal/crm");
     await page.getByLabel("Cari lead").fill(stamp);
     await expect(page.getByText("2 lead", { exact: true })).toBeVisible();
