@@ -141,7 +141,7 @@ function useSave(message: string, onDone: () => void) {
   };
 }
 
-function EditTrigger({ label, title }: { label: string; title: string }) {
+function editTrigger(label: string, title: string) {
   return (
     <Button type="button" size="sm" variant="outline" aria-label={title}>
       <Icon icon={PencilEdit01Icon} size={16} />
@@ -195,7 +195,7 @@ export function EmploymentDialog({ file }: { file: EmployeeFile }) {
       title={title}
       icon={UserAccountIcon}
       busy={isExecuting}
-      trigger={<EditTrigger label="Ubah" title={title} />}
+      trigger={editTrigger("Ubah", title)}
     >
       <form
         noValidate
@@ -349,7 +349,7 @@ export function PersonalDialog({ file }: { file: EmployeeFile }) {
       title="Ubah data pribadi"
       icon={UserAccountIcon}
       busy={isExecuting}
-      trigger={<EditTrigger label="Ubah" title="Ubah data pribadi" />}
+      trigger={editTrigger("Ubah", "Ubah data pribadi")}
     >
       <form
         noValidate
@@ -492,7 +492,7 @@ export function FamilyMemberDialog({
   const errors = form.formState.errors;
   const title = member ? `Ubah ${member.fullName}` : "Tambah anggota keluarga";
   const trigger: ReactNode = member ? (
-    <EditTrigger label="Ubah" title={title} />
+    editTrigger("Ubah", title)
   ) : (
     <Button type="button" size="sm" variant="outline">
       <Icon icon={PlusSignIcon} size={16} />
@@ -651,7 +651,7 @@ export function SensitiveDialog({ file }: { file: EmployeeFile }) {
       description="Hanya terlihat oleh Anda, owner, dan keuangan."
       icon={UserAccountIcon}
       busy={isExecuting}
-      trigger={<EditTrigger label="Ubah" title="Ubah rekening dan identitas" />}
+      trigger={editTrigger("Ubah", "Ubah rekening dan identitas")}
     >
       <form
         noValidate
