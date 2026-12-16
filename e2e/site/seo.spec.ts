@@ -47,11 +47,11 @@ test.describe("SEO lanjutan", () => {
     const ids = graph.map((node) => node["@id"]);
     expect(ids).toContain(article?.author?.["@id"]);
 
+    const title = (await page.getByRole("heading", { level: 1 }).innerText()).trim();
+    expect(title).not.toBe("");
     const others = page.getByRole("region", { name: "Berita lainnya" });
     await expect(others.getByRole("article")).toHaveCount(3);
-    await expect(
-      others.getByRole("link", { name: (await page.title()).split(" | ")[0] }),
-    ).toHaveCount(0);
+    await expect(others.getByRole("link", { name: title })).toHaveCount(0);
   });
 
   test("detail proyek menautkan penjual ke organisasi di halaman yang sama", async ({ page }) => {
