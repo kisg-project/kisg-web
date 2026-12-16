@@ -47,6 +47,7 @@
     "ai": "7.0.164",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "exceljs": "4.4.0",
     "jspdf": "4.2.1",
     "jspdf-autotable": "5.0.9",
     "lottie-web": "5.13.0",
