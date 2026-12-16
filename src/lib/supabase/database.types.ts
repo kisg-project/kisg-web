@@ -991,6 +991,122 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"employee_family": {
+                  Row: {
+                    "birth_date": string | null,"created_at": string,"created_by": string | null,"full_name": string,"id": string,"is_dependent": boolean,"relation": Database["public"]['Enums']["family_relation"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name": string,"id"?: string,"is_dependent"?: boolean,"relation": Database["public"]['Enums']["family_relation"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string,"id"?: string,"is_dependent"?: boolean,"relation"?: Database["public"]['Enums']["family_relation"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "employee_family_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "employee_family_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"employee_personal": {
+                  Row: {
+                    "address": string | null,"birth_date": string | null,"birth_place": string | null,"domicile_address": string | null,"education_institution": string | null,"education_level": Database["public"]['Enums']["education_level"] | null,"education_major": string | null,"emergency_name": string | null,"emergency_phone": string | null,"emergency_relation": string | null,"gender": Database["public"]['Enums']["gender_kind"] | null,"graduation_year": number | null,"marital_status": Database["public"]['Enums']["marital_status"] | null,"updated_at": string,"updated_by": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"birth_date"?: string | null,"birth_place"?: string | null,"domicile_address"?: string | null,"education_institution"?: string | null,"education_level"?: Database["public"]['Enums']["education_level"] | null,"education_major"?: string | null,"emergency_name"?: string | null,"emergency_phone"?: string | null,"emergency_relation"?: string | null,"gender"?: Database["public"]['Enums']["gender_kind"] | null,"graduation_year"?: number | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"updated_at"?: string,"updated_by"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "address"?: string | null,"birth_date"?: string | null,"birth_place"?: string | null,"domicile_address"?: string | null,"education_institution"?: string | null,"education_level"?: Database["public"]['Enums']["education_level"] | null,"education_major"?: string | null,"emergency_name"?: string | null,"emergency_phone"?: string | null,"emergency_relation"?: string | null,"gender"?: Database["public"]['Enums']["gender_kind"] | null,"graduation_year"?: number | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "employee_personal_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "employee_personal_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"employee_profiles": {
+                  Row: {
+                    "created_at": string,"employment_status": Database["public"]['Enums']["employment_status"],"ends_on": string | null,"joined_on": string,"manager_id": string | null,"nip": string,"updated_at": string,"updated_by": string | null,"user_id": string,"work_location_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"ends_on"?: string | null,"joined_on"?: string,"manager_id"?: string | null,"nip"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id": string,"work_location_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"ends_on"?: string | null,"joined_on"?: string,"manager_id"?: string | null,"nip"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_location_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "employee_profiles_manager_id_fkey"
+      columns: ["manager_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "employee_profiles_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "employee_profiles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "employee_profiles_work_location_id_fkey"
+      columns: ["work_location_id"]
+isOneToOne: false
+      referencedRelation: "work_locations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"employee_sensitive": {
+                  Row: {
+                    "bank_account_name": string | null,"bank_account_number": string | null,"bank_name": string | null,"bpjs_kesehatan": string | null,"bpjs_ketenagakerjaan": string | null,"nik": string | null,"npwp": string | null,"updated_at": string,"updated_by": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bank_account_name"?: string | null,"bank_account_number"?: string | null,"bank_name"?: string | null,"bpjs_kesehatan"?: string | null,"bpjs_ketenagakerjaan"?: string | null,"nik"?: string | null,"npwp"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "bank_account_name"?: string | null,"bank_account_number"?: string | null,"bank_name"?: string | null,"bpjs_kesehatan"?: string | null,"bpjs_ketenagakerjaan"?: string | null,"nik"?: string | null,"npwp"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "employee_sensitive_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "employee_sensitive_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"face_checks": {
                   Row: {
                     "created_at": string,"id": string,"matched": boolean,"photo_path": string,"purpose": string,"reason": string | null,"score": number | null,"user_id": string
@@ -1108,6 +1224,26 @@ isOneToOne: false
       columns: ["lead_id"]
 isOneToOne: false
       referencedRelation: "leads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hr_settings": {
+                  Row: {
+                    "contract_reminder_days": number,"id": boolean,"nip_prefix": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contract_reminder_days"?: number,"id"?: boolean,"nip_prefix"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "contract_reminder_days"?: number,"id"?: boolean,"nip_prefix"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hr_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -2453,71 +2589,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"employee_family": {
-                  Row: {
-                    "birth_date": string | null,"created_at": string,"created_by": string | null,"full_name": string,"id": string,"is_dependent": boolean,"relation": Database["public"]['Enums']["family_relation"],"updated_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name": string,"id"?: string,"is_dependent"?: boolean,"relation": Database["public"]['Enums']["family_relation"],"updated_at"?: string,"user_id": string
-                  }
-                  Update: {
-                    "birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string,"id"?: string,"is_dependent"?: boolean,"relation"?: Database["public"]['Enums']["family_relation"],"updated_at"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                  ]
-                },"employee_personal": {
-                  Row: {
-                    "address": string | null,"birth_date": string | null,"birth_place": string | null,"domicile_address": string | null,"education_institution": string | null,"education_level": Database["public"]['Enums']["education_level"] | null,"education_major": string | null,"emergency_name": string | null,"emergency_phone": string | null,"emergency_relation": string | null,"gender": Database["public"]['Enums']["gender_kind"] | null,"graduation_year": number | null,"marital_status": Database["public"]['Enums']["marital_status"] | null,"updated_at": string,"updated_by": string | null,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "address"?: string | null,"birth_date"?: string | null,"birth_place"?: string | null,"domicile_address"?: string | null,"education_institution"?: string | null,"education_level"?: Database["public"]['Enums']["education_level"] | null,"education_major"?: string | null,"emergency_name"?: string | null,"emergency_phone"?: string | null,"emergency_relation"?: string | null,"gender"?: Database["public"]['Enums']["gender_kind"] | null,"graduation_year"?: number | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"updated_at"?: string,"updated_by"?: string | null,"user_id": string
-                  }
-                  Update: {
-                    "address"?: string | null,"birth_date"?: string | null,"birth_place"?: string | null,"domicile_address"?: string | null,"education_institution"?: string | null,"education_level"?: Database["public"]['Enums']["education_level"] | null,"education_major"?: string | null,"emergency_name"?: string | null,"emergency_phone"?: string | null,"emergency_relation"?: string | null,"gender"?: Database["public"]['Enums']["gender_kind"] | null,"graduation_year"?: number | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string
-                  }
-                  Relationships: [
-                  ]
-                },"employee_profiles": {
-                  Row: {
-                    "created_at": string,"employment_status": Database["public"]['Enums']["employment_status"],"ends_on": string | null,"joined_on": string,"manager_id": string | null,"nip": string,"updated_at": string,"updated_by": string | null,"user_id": string,"work_location_id": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"ends_on"?: string | null,"joined_on"?: string,"manager_id"?: string | null,"nip"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id": string,"work_location_id"?: string | null
-                  }
-                  Update: {
-                    "created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"ends_on"?: string | null,"joined_on"?: string,"manager_id"?: string | null,"nip"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_location_id"?: string | null
-                  }
-                  Relationships: [
-                  ]
-                },"employee_sensitive": {
-                  Row: {
-                    "bank_account_name": string | null,"bank_account_number": string | null,"bank_name": string | null,"bpjs_kesehatan": string | null,"bpjs_ketenagakerjaan": string | null,"nik": string | null,"npwp": string | null,"updated_at": string,"updated_by": string | null,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "bank_account_name"?: string | null,"bank_account_number"?: string | null,"bank_name"?: string | null,"bpjs_kesehatan"?: string | null,"bpjs_ketenagakerjaan"?: string | null,"nik"?: string | null,"npwp"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id": string
-                  }
-                  Update: {
-                    "bank_account_name"?: string | null,"bank_account_number"?: string | null,"bank_name"?: string | null,"bpjs_kesehatan"?: string | null,"bpjs_ketenagakerjaan"?: string | null,"nik"?: string | null,"npwp"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string
-                  }
-                  Relationships: [
-                  ]
-                },"hr_settings": {
-                  Row: {
-                    "contract_reminder_days": number,"id": boolean,"nip_prefix": string,"updated_at": string,"updated_by": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "contract_reminder_days"?: number,"id"?: boolean,"nip_prefix"?: string,"updated_at"?: string,"updated_by"?: string | null
-                  }
-                  Update: {
-                    "contract_reminder_days"?: number,"id"?: boolean,"nip_prefix"?: string,"updated_at"?: string,"updated_by"?: string | null
-                  }
-                  Relationships: [
-                  ]
                 },"unit_settings": {
                   Row: {
                     "booking_fee": number,"booking_proof_hours": number,"hold_hours": number,"id": boolean,"max_holds_per_person": number,"updated_at": string,"updated_by": string | null
@@ -2851,9 +2922,6 @@ isOneToOne: false
 "chat_record_usage":
 { Args: { "p_input_tokens": number,"p_output_tokens": number }; Returns: undefined
                            },
-"employment_end_reminders":
-{ Args: never; Returns: number
-                           },
 "clear_unit_type_floor_plan":
 { Args: { "p_type": string }; Returns: string
                            },
@@ -2939,6 +3007,9 @@ isOneToOne: false
                            },
 "document_hash":
 { Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string
+                           },
+"employment_end_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "expire_agent_claims":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -3284,7 +3355,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "agent_claim_status": "aktif"|"closing"|"kedaluwarsa"|"dibatalkan","agent_kind": "perorangan"|"kantor","app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor"|"agen","application_status": "baru"|"diproses"|"wawancara"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi"|"koreksi_absen"|"spr"|"ppjb"|"pembatalan"|"pindah_unit"|"diskon"|"alih_nama"|"analisa_konsumen"|"daftar_harga","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","attendance_kind": "masuk"|"pulang","attendance_liveness": "warna"|"kedip","audit_action": "insert"|"update"|"delete"|"soft_delete"|"ekspor","booking_fee_status": "menunggu_bukti"|"menunggu_verifikasi"|"terverifikasi"|"ditolak","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","commission_basis": "persen"|"nominal","commission_stage": "booking"|"akad","commission_status": "perlu_harga"|"berjalan"|"selesai"|"batal","content_status": "draft"|"terjadwal"|"terbit"|"arsip","customer_document_kind": "ktp"|"ktp_pasangan"|"kk"|"surat_nikah"|"npwp"|"slip_gaji"|"sk_kerja"|"rekening_koran"|"izin_usaha"|"lainnya","customer_document_status": "menunggu_cek"|"valid"|"ditolak","customer_payment_status": "menunggu_verifikasi"|"diterima"|"ditolak","deal_status": "booking"|"spr"|"ppjb"|"akad"|"serah_terima"|"batal","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat"|"buku_tamu","installment_status": "belum_bayar"|"sebagian"|"lunas","kpr_disbursement_kind": "termin"|"retensi","kpr_stage": "berkas"|"slik"|"appraisal"|"sp3k"|"akad_kredit"|"pencairan"|"selesai"|"ditolak"|"batal","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_appointment_kind": "survei"|"pertemuan","lead_appointment_status": "terjadwal"|"selesai"|"tidak_datang"|"batal","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_lost_reason": "harga"|"lokasi"|"kpr_ditolak"|"dana_belum_siap"|"beli_di_tempat_lain"|"tidak_bisa_dihubungi"|"batal_rencana"|"lainnya","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral"|"agen","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","lead_temperature": "panas"|"hangat"|"dingin","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat"|"absen_belum_pulang"|"koreksi_absen_diajukan"|"koreksi_absen_diputuskan"|"janji_temu_pengingat"|"tugas_jatuh_tempo"|"hold_unit_berakhir"|"klaim_agen_berakhir"|"konsumen_agen_closing"|"komisi_agen_siap"|"komisi_agen_dibayar"|"referral_hadiah_siap"|"booking_perlu_verifikasi"|"booking_diverifikasi"|"booking_dibatalkan"|"spr_diputuskan"|"tagihan_jatuh_tempo"|"pembayaran_perlu_verifikasi"|"pembayaran_diverifikasi"|"berkas_konsumen_ditolak"|"kpr_tahap"|"ppjb_diputuskan"|"pembatalan_diputuskan"|"refund_dibayar"|"pindah_unit_diputuskan"|"diskon_diputuskan"|"alih_nama_diputuskan"|"analisa_konsumen_diputuskan"|"komisi_tim_siap"|"komisi_tim_disetujui"|"komisi_tim_dibayar"|"chat_menunggu"|"chat_pesan"|"daftar_harga_diputuskan"|"kontrak_karyawan_berakhir","payment_method": "cash_keras"|"cash_bertahap"|"kpr"|"inhouse","employment_status": "tetap"|"kontrak"|"percobaan"|"harian"|"magang","gender_kind": "laki_laki"|"perempuan","marital_status": "belum_kawin"|"kawin"|"cerai_hidup"|"cerai_mati","education_level": "sd"|"smp"|"sma"|"d1"|"d2"|"d3"|"d4"|"s1"|"s2"|"s3","family_relation": "pasangan"|"anak"|"ayah"|"ibu"|"saudara"|"lainnya","payout_status": "menunggu"|"siap"|"disetujui"|"dibayar"|"batal","price_list_status": "draf"|"menunggu"|"disetujui"|"ditolak"|"berlaku"|"diganti"|"dibatalkan","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","sales_commission_role": "marketing"|"manajer","sales_commission_stage": "uang_muka"|"akad","schedule_kind": "booking_fee"|"uang_muka"|"angsuran"|"pelunasan"|"pencairan_kpr","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan"|"wajah","spr_status": "draf"|"menunggu_persetujuan"|"ditolak"|"disetujui"|"ditandatangani","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_position": "standar"|"hook"|"depan_taman","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
+            "agent_claim_status": "aktif"|"closing"|"kedaluwarsa"|"dibatalkan","agent_kind": "perorangan"|"kantor","app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor"|"agen","application_status": "baru"|"diproses"|"wawancara"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi"|"koreksi_absen"|"spr"|"ppjb"|"pembatalan"|"pindah_unit"|"diskon"|"alih_nama"|"analisa_konsumen"|"daftar_harga","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","attendance_kind": "masuk"|"pulang","attendance_liveness": "warna"|"kedip","audit_action": "insert"|"update"|"delete"|"soft_delete"|"ekspor","booking_fee_status": "menunggu_bukti"|"menunggu_verifikasi"|"terverifikasi"|"ditolak","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","commission_basis": "persen"|"nominal","commission_stage": "booking"|"akad","commission_status": "perlu_harga"|"berjalan"|"selesai"|"batal","content_status": "draft"|"terjadwal"|"terbit"|"arsip","customer_document_kind": "ktp"|"ktp_pasangan"|"kk"|"surat_nikah"|"npwp"|"slip_gaji"|"sk_kerja"|"rekening_koran"|"izin_usaha"|"lainnya","customer_document_status": "menunggu_cek"|"valid"|"ditolak","customer_payment_status": "menunggu_verifikasi"|"diterima"|"ditolak","deal_status": "booking"|"spr"|"ppjb"|"akad"|"serah_terima"|"batal","education_level": "sd"|"smp"|"sma"|"d1"|"d2"|"d3"|"d4"|"s1"|"s2"|"s3","employment_status": "tetap"|"kontrak"|"percobaan"|"harian"|"magang","family_relation": "pasangan"|"anak"|"ayah"|"ibu"|"saudara"|"lainnya","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat"|"buku_tamu","gender_kind": "laki_laki"|"perempuan","installment_status": "belum_bayar"|"sebagian"|"lunas","kpr_disbursement_kind": "termin"|"retensi","kpr_stage": "berkas"|"slik"|"appraisal"|"sp3k"|"akad_kredit"|"pencairan"|"selesai"|"ditolak"|"batal","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_appointment_kind": "survei"|"pertemuan","lead_appointment_status": "terjadwal"|"selesai"|"tidak_datang"|"batal","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_lost_reason": "harga"|"lokasi"|"kpr_ditolak"|"dana_belum_siap"|"beli_di_tempat_lain"|"tidak_bisa_dihubungi"|"batal_rencana"|"lainnya","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral"|"agen","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","lead_temperature": "panas"|"hangat"|"dingin","marital_status": "belum_kawin"|"kawin"|"cerai_hidup"|"cerai_mati","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat"|"absen_belum_pulang"|"koreksi_absen_diajukan"|"koreksi_absen_diputuskan"|"janji_temu_pengingat"|"tugas_jatuh_tempo"|"hold_unit_berakhir"|"klaim_agen_berakhir"|"konsumen_agen_closing"|"komisi_agen_siap"|"komisi_agen_dibayar"|"referral_hadiah_siap"|"booking_perlu_verifikasi"|"booking_diverifikasi"|"booking_dibatalkan"|"spr_diputuskan"|"tagihan_jatuh_tempo"|"pembayaran_perlu_verifikasi"|"pembayaran_diverifikasi"|"berkas_konsumen_ditolak"|"kpr_tahap"|"ppjb_diputuskan"|"pembatalan_diputuskan"|"refund_dibayar"|"pindah_unit_diputuskan"|"diskon_diputuskan"|"alih_nama_diputuskan"|"analisa_konsumen_diputuskan"|"komisi_tim_siap"|"komisi_tim_disetujui"|"komisi_tim_dibayar"|"chat_menunggu"|"chat_pesan"|"daftar_harga_diputuskan"|"kontrak_karyawan_berakhir","payment_method": "cash_keras"|"cash_bertahap"|"kpr"|"inhouse","payout_status": "menunggu"|"siap"|"disetujui"|"dibayar"|"batal","price_list_status": "draf"|"menunggu"|"disetujui"|"ditolak"|"berlaku"|"diganti"|"dibatalkan","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","sales_commission_role": "marketing"|"manajer","sales_commission_stage": "uang_muka"|"akad","schedule_kind": "booking_fee"|"uang_muka"|"angsuran"|"pelunasan"|"pencairan_kpr","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan"|"wajah","spr_status": "draf"|"menunggu_persetujuan"|"ditolak"|"disetujui"|"ditandatangani","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_position": "standar"|"hook"|"depan_taman","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -3400,7 +3471,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "agent_claim_status": ["aktif", "closing", "kedaluwarsa", "dibatalkan"],"agent_kind": ["perorangan", "kantor"],"app_role": ["owner", "admin", "marketing_manager", "marketing", "site_manager", "site_supervisor", "finance", "cms", "direktur", "general_manager", "marketing_supervisor", "marketing_admin", "kpr_officer", "finance_manager", "cashier", "collection_staff", "tax_staff", "purchasing_staff", "warehouse_staff", "project_manager", "quantity_surveyor", "drafter", "qc_staff", "legal_manager", "legal_staff", "hr_manager", "hr_staff", "ga_staff", "customer_service", "estate_manager", "auditor", "agen"],"application_status": ["baru", "diproses", "wawancara", "diterima", "ditolak"],"approval_decision": ["disetujui", "ditolak"],"approval_doc_type": ["absen_luar_lokasi", "koreksi_absen", "spr", "ppjb", "pembatalan", "pindah_unit", "diskon", "alih_nama", "analisa_konsumen", "daftar_harga"],"approval_step_kind": ["atasan", "jabatan"],"approval_task_status": ["menunggu", "disetujui", "ditolak", "dilewati", "dieskalasi", "dibatalkan"],"attendance_kind": ["masuk", "pulang"],"attendance_liveness": ["warna", "kedip"],"audit_action": ["insert", "update", "delete", "soft_delete", "ekspor"],"booking_fee_status": ["menunggu_bukti", "menunggu_verifikasi", "terverifikasi", "ditolak"],"career_level": ["berpengalaman", "lulusan_baru", "lapangan", "magang"],"commission_basis": ["persen", "nominal"],"commission_stage": ["booking", "akad"],"commission_status": ["perlu_harga", "berjalan", "selesai", "batal"],"content_status": ["draft", "terjadwal", "terbit", "arsip"],"customer_document_kind": ["ktp", "ktp_pasangan", "kk", "surat_nikah", "npwp", "slip_gaji", "sk_kerja", "rekening_koran", "izin_usaha", "lainnya"],"customer_document_status": ["menunggu_cek", "valid", "ditolak"],"customer_payment_status": ["menunggu_verifikasi", "diterima", "ditolak"],"deal_status": ["booking", "spr", "ppjb", "akad", "serah_terima", "batal"],"form_kind": ["minat", "kontak", "brosur", "landing_page", "karir", "chat", "buku_tamu"],"installment_status": ["belum_bayar", "sebagian", "lunas"],"kpr_disbursement_kind": ["termin", "retensi"],"kpr_stage": ["berkas", "slik", "appraisal", "sp3k", "akad_kredit", "pencairan", "selesai", "ditolak", "batal"],"lead_activity_type": ["telepon", "whatsapp", "email", "survei", "pertemuan", "catatan", "perubahan_tahap", "dokumen", "sistem"],"lead_appointment_kind": ["survei", "pertemuan"],"lead_appointment_status": ["terjadwal", "selesai", "tidak_datang", "batal"],"lead_assignment_reason": ["giliran", "manual", "sla_lewat", "tanpa_marketing", "dibuat_sendiri"],"lead_lost_reason": ["harga", "lokasi", "kpr_ditolak", "dana_belum_siap", "beli_di_tempat_lain", "tidak_bisa_dihubungi", "batal_rencana", "lainnya"],"lead_source_kind": ["website", "landing_page", "meta_lead_ads", "chat", "manual", "walk_in", "instagram", "whatsapp", "referral", "agen"],"lead_stage": ["baru", "dihubungi", "prospek", "jadwal_survei", "sudah_survei", "negosiasi", "booking_fee", "proses_berkas", "akad", "batal"],"lead_temperature": ["panas", "hangat", "dingin"],"media_kind": ["foto", "video", "siteplan", "denah", "brosur"],"notification_kind": ["absen_luar_lokasi_diajukan", "absen_luar_lokasi_diputuskan", "sidik_jari_direset", "lead_baru", "lead_antrean", "lead_sla_lewat", "persetujuan_baru", "persetujuan_pengingat", "absen_belum_pulang", "koreksi_absen_diajukan", "koreksi_absen_diputuskan", "janji_temu_pengingat", "tugas_jatuh_tempo", "hold_unit_berakhir", "klaim_agen_berakhir", "konsumen_agen_closing", "komisi_agen_siap", "komisi_agen_dibayar", "referral_hadiah_siap", "booking_perlu_verifikasi", "booking_diverifikasi", "booking_dibatalkan", "spr_diputuskan", "tagihan_jatuh_tempo", "pembayaran_perlu_verifikasi", "pembayaran_diverifikasi", "berkas_konsumen_ditolak", "kpr_tahap", "ppjb_diputuskan", "pembatalan_diputuskan", "refund_dibayar", "pindah_unit_diputuskan", "diskon_diputuskan", "alih_nama_diputuskan", "analisa_konsumen_diputuskan", "komisi_tim_siap", "komisi_tim_disetujui", "komisi_tim_dibayar", "chat_menunggu", "chat_pesan", "daftar_harga_diputuskan", "kontrak_karyawan_berakhir"],"payment_method": ["cash_keras", "cash_bertahap", "kpr", "inhouse"],"employment_status": ["tetap", "kontrak", "percobaan", "harian", "magang"],"gender_kind": ["laki_laki", "perempuan"],"marital_status": ["belum_kawin", "kawin", "cerai_hidup", "cerai_mati"],"education_level": ["sd", "smp", "sma", "d1", "d2", "d3", "d4", "s1", "s2", "s3"],"family_relation": ["pasangan", "anak", "ayah", "ibu", "saudara", "lainnya"],"payout_status": ["menunggu", "siap", "disetujui", "dibayar", "batal"],"price_list_status": ["draf", "menunggu", "disetujui", "ditolak", "berlaku", "diganti", "dibatalkan"],"project_role": ["supervisor", "manager", "marketing"],"project_status": ["segera", "tersedia", "sold_out"],"request_status": ["menunggu", "disetujui", "ditolak"],"sales_commission_role": ["marketing", "manajer"],"sales_commission_stage": ["uang_muka", "akad"],"schedule_kind": ["booking_fee", "uang_muka", "angsuran", "pelunasan", "pencairan_kpr"],"schedule_scope": ["perusahaan", "lokasi", "karyawan", "role"],"signature_method": ["password", "biometrik", "cadangan", "wajah"],"spr_status": ["draf", "menunggu_persetujuan", "ditolak", "disetujui", "ditandatangani"],"submission_status": ["diterima", "ditolak_validasi", "ditolak_honeypot", "ditolak_rate_limit", "ditolak_turnstile"],"team_kind": ["marketing", "lapangan"],"unit_position": ["standar", "hook", "depan_taman"],"unit_status": ["tersedia", "hold", "booking", "terjual"],"work_location_kind": ["kantor", "proyek"],"work_report_kind": ["rencana", "hasil"]
+            "agent_claim_status": ["aktif", "closing", "kedaluwarsa", "dibatalkan"],"agent_kind": ["perorangan", "kantor"],"app_role": ["owner", "admin", "marketing_manager", "marketing", "site_manager", "site_supervisor", "finance", "cms", "direktur", "general_manager", "marketing_supervisor", "marketing_admin", "kpr_officer", "finance_manager", "cashier", "collection_staff", "tax_staff", "purchasing_staff", "warehouse_staff", "project_manager", "quantity_surveyor", "drafter", "qc_staff", "legal_manager", "legal_staff", "hr_manager", "hr_staff", "ga_staff", "customer_service", "estate_manager", "auditor", "agen"],"application_status": ["baru", "diproses", "wawancara", "diterima", "ditolak"],"approval_decision": ["disetujui", "ditolak"],"approval_doc_type": ["absen_luar_lokasi", "koreksi_absen", "spr", "ppjb", "pembatalan", "pindah_unit", "diskon", "alih_nama", "analisa_konsumen", "daftar_harga"],"approval_step_kind": ["atasan", "jabatan"],"approval_task_status": ["menunggu", "disetujui", "ditolak", "dilewati", "dieskalasi", "dibatalkan"],"attendance_kind": ["masuk", "pulang"],"attendance_liveness": ["warna", "kedip"],"audit_action": ["insert", "update", "delete", "soft_delete", "ekspor"],"booking_fee_status": ["menunggu_bukti", "menunggu_verifikasi", "terverifikasi", "ditolak"],"career_level": ["berpengalaman", "lulusan_baru", "lapangan", "magang"],"commission_basis": ["persen", "nominal"],"commission_stage": ["booking", "akad"],"commission_status": ["perlu_harga", "berjalan", "selesai", "batal"],"content_status": ["draft", "terjadwal", "terbit", "arsip"],"customer_document_kind": ["ktp", "ktp_pasangan", "kk", "surat_nikah", "npwp", "slip_gaji", "sk_kerja", "rekening_koran", "izin_usaha", "lainnya"],"customer_document_status": ["menunggu_cek", "valid", "ditolak"],"customer_payment_status": ["menunggu_verifikasi", "diterima", "ditolak"],"deal_status": ["booking", "spr", "ppjb", "akad", "serah_terima", "batal"],"education_level": ["sd", "smp", "sma", "d1", "d2", "d3", "d4", "s1", "s2", "s3"],"employment_status": ["tetap", "kontrak", "percobaan", "harian", "magang"],"family_relation": ["pasangan", "anak", "ayah", "ibu", "saudara", "lainnya"],"form_kind": ["minat", "kontak", "brosur", "landing_page", "karir", "chat", "buku_tamu"],"gender_kind": ["laki_laki", "perempuan"],"installment_status": ["belum_bayar", "sebagian", "lunas"],"kpr_disbursement_kind": ["termin", "retensi"],"kpr_stage": ["berkas", "slik", "appraisal", "sp3k", "akad_kredit", "pencairan", "selesai", "ditolak", "batal"],"lead_activity_type": ["telepon", "whatsapp", "email", "survei", "pertemuan", "catatan", "perubahan_tahap", "dokumen", "sistem"],"lead_appointment_kind": ["survei", "pertemuan"],"lead_appointment_status": ["terjadwal", "selesai", "tidak_datang", "batal"],"lead_assignment_reason": ["giliran", "manual", "sla_lewat", "tanpa_marketing", "dibuat_sendiri"],"lead_lost_reason": ["harga", "lokasi", "kpr_ditolak", "dana_belum_siap", "beli_di_tempat_lain", "tidak_bisa_dihubungi", "batal_rencana", "lainnya"],"lead_source_kind": ["website", "landing_page", "meta_lead_ads", "chat", "manual", "walk_in", "instagram", "whatsapp", "referral", "agen"],"lead_stage": ["baru", "dihubungi", "prospek", "jadwal_survei", "sudah_survei", "negosiasi", "booking_fee", "proses_berkas", "akad", "batal"],"lead_temperature": ["panas", "hangat", "dingin"],"marital_status": ["belum_kawin", "kawin", "cerai_hidup", "cerai_mati"],"media_kind": ["foto", "video", "siteplan", "denah", "brosur"],"notification_kind": ["absen_luar_lokasi_diajukan", "absen_luar_lokasi_diputuskan", "sidik_jari_direset", "lead_baru", "lead_antrean", "lead_sla_lewat", "persetujuan_baru", "persetujuan_pengingat", "absen_belum_pulang", "koreksi_absen_diajukan", "koreksi_absen_diputuskan", "janji_temu_pengingat", "tugas_jatuh_tempo", "hold_unit_berakhir", "klaim_agen_berakhir", "konsumen_agen_closing", "komisi_agen_siap", "komisi_agen_dibayar", "referral_hadiah_siap", "booking_perlu_verifikasi", "booking_diverifikasi", "booking_dibatalkan", "spr_diputuskan", "tagihan_jatuh_tempo", "pembayaran_perlu_verifikasi", "pembayaran_diverifikasi", "berkas_konsumen_ditolak", "kpr_tahap", "ppjb_diputuskan", "pembatalan_diputuskan", "refund_dibayar", "pindah_unit_diputuskan", "diskon_diputuskan", "alih_nama_diputuskan", "analisa_konsumen_diputuskan", "komisi_tim_siap", "komisi_tim_disetujui", "komisi_tim_dibayar", "chat_menunggu", "chat_pesan", "daftar_harga_diputuskan", "kontrak_karyawan_berakhir"],"payment_method": ["cash_keras", "cash_bertahap", "kpr", "inhouse"],"payout_status": ["menunggu", "siap", "disetujui", "dibayar", "batal"],"price_list_status": ["draf", "menunggu", "disetujui", "ditolak", "berlaku", "diganti", "dibatalkan"],"project_role": ["supervisor", "manager", "marketing"],"project_status": ["segera", "tersedia", "sold_out"],"request_status": ["menunggu", "disetujui", "ditolak"],"sales_commission_role": ["marketing", "manajer"],"sales_commission_stage": ["uang_muka", "akad"],"schedule_kind": ["booking_fee", "uang_muka", "angsuran", "pelunasan", "pencairan_kpr"],"schedule_scope": ["perusahaan", "lokasi", "karyawan", "role"],"signature_method": ["password", "biometrik", "cadangan", "wajah"],"spr_status": ["draf", "menunggu_persetujuan", "ditolak", "disetujui", "ditandatangani"],"submission_status": ["diterima", "ditolak_validasi", "ditolak_honeypot", "ditolak_rate_limit", "ditolak_turnstile"],"team_kind": ["marketing", "lapangan"],"unit_position": ["standar", "hook", "depan_taman"],"unit_status": ["tersedia", "hold", "booking", "terjual"],"work_location_kind": ["kantor", "proyek"],"work_report_kind": ["rencana", "hasil"]
           }
         }
 } as const
