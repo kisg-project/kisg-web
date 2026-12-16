@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -206,6 +207,19 @@ export function UnitHighlights({
               ))}
             </dl>
           </div>
+        ) : null}
+        {unitType.floorPlan ? (
+          <figure className="rounded-2xl border border-border p-4 sm:p-5">
+            <figcaption className="text-sm font-semibold text-muted-foreground">Denah</figcaption>
+            <Image
+              src={unitType.floorPlan.src}
+              alt={`Denah ${unitType.name}`}
+              width={unitType.floorPlan.width}
+              height={unitType.floorPlan.height}
+              sizes="(min-width: 1280px) 72rem, 100vw"
+              className="mt-3 h-auto w-full rounded-xl bg-white"
+            />
+          </figure>
         ) : null}
         {hasCosts ? (
           <div className="grid gap-4 rounded-2xl bg-surface p-5 sm:grid-cols-2">

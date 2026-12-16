@@ -2353,14 +2353,14 @@ isOneToOne: false
                   ]
                 },"unit_types": {
                   Row: {
-                    "bathrooms": number,"bedrooms": number,"building_area": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"floor_plan_path": string | null,"floors": number,"id": string,"land_area": number,"name": string,"price_from": number | null,"project_id": string,"show_price": boolean,"slug": string,"sort_order": number,"specs": NonNullable<Json>,"updated_at": string
+                    "bathrooms": number,"bedrooms": number,"building_area": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"floor_plan_height": number | null,"floor_plan_path": string | null,"floor_plan_width": number | null,"floors": number,"id": string,"land_area": number,"name": string,"price_from": number | null,"project_id": string,"show_price": boolean,"slug": string,"sort_order": number,"specs": NonNullable<Json>,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bathrooms": number,"bedrooms": number,"building_area": number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"floor_plan_path"?: string | null,"floors"?: number,"id"?: string,"land_area": number,"name": string,"price_from"?: number | null,"project_id": string,"show_price"?: boolean,"slug": string,"sort_order"?: number,"specs"?: NonNullable<Json>,"updated_at"?: string
+                    "bathrooms": number,"bedrooms": number,"building_area": number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"floor_plan_height"?: number | null,"floor_plan_path"?: string | null,"floor_plan_width"?: number | null,"floors"?: number,"id"?: string,"land_area": number,"name": string,"price_from"?: number | null,"project_id": string,"show_price"?: boolean,"slug": string,"sort_order"?: number,"specs"?: NonNullable<Json>,"updated_at"?: string
                   }
                   Update: {
-                    "bathrooms"?: number,"bedrooms"?: number,"building_area"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"floor_plan_path"?: string | null,"floors"?: number,"id"?: string,"land_area"?: number,"name"?: string,"price_from"?: number | null,"project_id"?: string,"show_price"?: boolean,"slug"?: string,"sort_order"?: number,"specs"?: NonNullable<Json>,"updated_at"?: string
+                    "bathrooms"?: number,"bedrooms"?: number,"building_area"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"floor_plan_height"?: number | null,"floor_plan_path"?: string | null,"floor_plan_width"?: number | null,"floors"?: number,"id"?: string,"land_area"?: number,"name"?: string,"price_from"?: number | null,"project_id"?: string,"show_price"?: boolean,"slug"?: string,"sort_order"?: number,"specs"?: NonNullable<Json>,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2657,6 +2657,9 @@ isOneToOne: false
                            },
 "chat_record_usage":
 { Args: { "p_input_tokens": number,"p_output_tokens": number }; Returns: undefined
+                           },
+"clear_unit_type_floor_plan":
+{ Args: { "p_type": string }; Returns: string
                            },
 "clock_attendance":
 { Args: { "p_accuracy": number,"p_captured_at"?: string,"p_client_id": string,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_liveness"?: Database["public"]['Enums']["attendance_liveness"],"p_lng": number,"p_photo_path": string }; Returns: Json
@@ -3012,6 +3015,9 @@ isOneToOne: false
                            },
 "set_unit_siteplan":
 { Args: { "p_points": Json,"p_unit": string }; Returns: undefined
+                           },
+"set_unit_type_floor_plan":
+{ Args: { "p_height": number,"p_path": string,"p_type": string,"p_width": number }; Returns: string
                            },
 "set_user_active":
 { Args: { "p_active": boolean,"p_user": string }; Returns: undefined

@@ -28,13 +28,12 @@ export interface UnitType {
   bedrooms: number;
   bathrooms: number;
   floors: number;
-  /** Null kalau harga belum ada atau disembunyikan admin ("Hubungi marketing"). */
   price: number | null;
   features: string[];
   priceIncludes: string[];
   priceExcludes: string[];
-  /** Spesifikasi bangunan (pondasi, dinding, lantai, dan seterusnya) dari brosur resmi. */
   materials: { label: string; value: string }[];
+  floorPlan: { src: string; width: number; height: number } | null;
 }
 
 export interface NearbyPlace {

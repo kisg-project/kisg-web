@@ -1,2 +1,2 @@
 import "server-only";
-export { getUnitStock } from "./queries";
+export { getUnitStock, listUnitTypes } from "./queries";

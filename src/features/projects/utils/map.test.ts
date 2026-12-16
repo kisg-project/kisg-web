@@ -43,6 +43,8 @@ function unitRow(
     price_from: 571250000,
     show_price: true,
     floor_plan_path: null,
+    floor_plan_width: null,
+    floor_plan_height: null,
     sort_order: 1,
     ...overrides,
   };
@@ -90,6 +92,22 @@ describe("toUnitType", () => {
     );
     expect(unit.materials).toEqual([{ label: "Pondasi", value: "Cakar ayam" }]);
     expect(toUnitType(unitRow({ specs: { materials: [{ label: "" }] } })).materials).toEqual([]);
+  });
+
+  it("denah hanya tampil kalau ukurannya lengkap", () => {
+    const url = (path: string) => `https://cdn.test/${path}`;
+    expect(
+      toUnitType(
+        unitRow({
+          floor_plan_path: "denah/u1/a.webp",
+          floor_plan_width: 900,
+          floor_plan_height: 600,
+        }),
+        url,
+      ).floorPlan,
+    ).toEqual({ src: "https://cdn.test/denah/u1/a.webp", width: 900, height: 600 });
+    expect(toUnitType(unitRow({ floor_plan_path: "denah/u1/a.webp" }), url).floorPlan).toBeNull();
+    expect(toUnitType(unitRow()).floorPlan).toBeNull();
   });
 
   it("specs yang rusak tidak merusak halaman", () => {

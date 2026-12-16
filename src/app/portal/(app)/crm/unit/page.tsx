@@ -87,6 +87,13 @@ export default async function UnitStockPage({ searchParams }: PageProps<"/portal
               <Icon icon={MapsLocation01Icon} size={16} />
               Siteplan
             </Link>
+            <Link
+              href="/portal/crm/tipe-unit"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-(--line-strong) bg-card px-3.5 text-sm font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-800"
+            >
+              <Icon icon={Home04Icon} size={16} />
+              Tipe unit
+            </Link>
             {canSetRules ? (
               <UnitSettingsDialog
                 hours={stock.settings.holdHours}
