@@ -19,7 +19,7 @@ export async function enqueueMetaEvent(input: MetaEventInput): Promise<boolean> 
         event_time: input.time.toISOString(),
         action_source: event.action_source,
         lead_id: input.leadId ?? null,
-        payload: event as unknown as Json,
+        payload: event as unknown as NonNullable<Json>,
       },
       { onConflict: "event_id", ignoreDuplicates: true },
     );
