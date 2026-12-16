@@ -50,6 +50,9 @@ export const env = createEnv({
       .default("v26.0"),
     META_GRAPH_URL: z.url().default("https://graph.facebook.com"),
     META_TEST_EVENT_CODE: z.string().min(1).optional(),
+    META_APP_SECRET: z.string().min(16).optional(),
+    META_WEBHOOK_VERIFY_TOKEN: z.string().min(16).optional(),
+    META_PAGE_ACCESS_TOKEN: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_SITE_URL: z.url(),
@@ -93,6 +96,9 @@ export const env = createEnv({
     META_GRAPH_VERSION: process.env.META_GRAPH_VERSION,
     META_GRAPH_URL: process.env.META_GRAPH_URL,
     META_TEST_EVENT_CODE: process.env.META_TEST_EVENT_CODE,
+    META_APP_SECRET: process.env.META_APP_SECRET,
+    META_WEBHOOK_VERIFY_TOKEN: process.env.META_WEBHOOK_VERIFY_TOKEN,
+    META_PAGE_ACCESS_TOKEN: process.env.META_PAGE_ACCESS_TOKEN,
     NEXT_PUBLIC_SITE_URL:
       process.env.NEXT_PUBLIC_SITE_URL ??
       (process.env.NEXT_PUBLIC_VERCEL_URL

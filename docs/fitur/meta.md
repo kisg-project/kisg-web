@@ -20,7 +20,7 @@ Algoritma iklan belajar dari lead yang benar-benar closing.
 - [x] Banner consent cookie dan penyimpanan pilihan pengunjung (strip bawah Terima/Tolak, cookie `kis_consent` 6 bulan, Pengaturan cookie di footer)
 - [x] Pixel dengan lima event di atas (PageView tiap halaman, ViewContent di detail proyek, Lead dari form, Contact dari klik WhatsApp, Schedule dari permintaan survei ke Jaka)
 - [x] CAPI dengan deduplikasi (event_id sama dengan Pixel, lewat antrean `meta_event_outbox` dan worker `/api/cron/meta-outbox`)
-- [ ] Webhook Lead Ads, lead masuk ke CRM dengan sumber `meta_lead_ads` dan nama form
+- [x] Webhook Lead Ads, lead masuk ke CRM dengan sumber `meta_lead_ads` dan nama form (`/api/webhooks/meta/leadgen`, antrean `meta_leadgen_events` dengan retry, form bisa dihubungkan ke proyek)
 - [ ] Outbox Conversion Leads dari perubahan tahap CRM, worker dengan retry
 - [ ] Halaman status sinkron di admin: terkirim, gagal, coba ulang
 - [ ] Biaya iklan per kampanye untuk CPL dan CAC (impor manual atau Marketing API)

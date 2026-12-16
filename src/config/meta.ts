@@ -15,4 +15,11 @@ export const META_OUTBOX = {
 } as const;
 
 export const META_WORKER_PATH = "/api/cron/meta-outbox";
+
+export const META_LEADGEN = {
+  batchSize: 20,
+  webhookRateLimitPerMinute: 600,
+  noteMaxLength: 1000,
+  fields: "created_time,field_data,form_id,ad_id,adset_id,campaign_id,platform,is_organic",
+} as const;
 export const META_PIXEL_SCRIPT = "https://connect.facebook.net/en_US/fbevents.js";

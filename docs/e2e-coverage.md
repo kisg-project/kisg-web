@@ -271,6 +271,10 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Jaka menyerahkan permintaan survei: Schedule sekali per percakapan | D | 9 | Ditulis (`meta/meta.spec.ts`) |
 | Tanpa persetujuan tidak ada event, URL luar dan event tidak dikenal ditolak, worker menolak tanpa kunci | D | 9 | Ditulis (`meta/meta.spec.ts`) |
 | Antrean Meta: event_id unik, klaim tidak ganda, event lebih dari 7 hari gagal, backoff, berhenti setelah 8 kali, hanya owner dan manajer membaca dan mengirim ulang, kunci worker tertutup | DB | 9 | Ditulis (`50_meta_outbox.test.sql`) |
+| Webhook Lead Ads: verifikasi langganan dengan token, tanda tangan salah atau kosong ditolak 401 tanpa menyimpan, isi bukan halaman ditolak 400 | API | 9 | Ditulis (`meta/lead-ads.spec.ts`) |
+| Lead Ads masuk CRM: sumber Iklan Meta dan nama form, nomor E.164, catatan pertanyaan tambahan, jejak iklan di `utm_touchpoints`, kiriman ulang tidak dobel, tampil di detail lead owner | D | 9 | Ditulis (`meta/lead-ads.spec.ts`) |
+| Lead Ads dengan nomor HP tidak valid: gagal dengan alasan, tidak membuat lead | API | 9 | Ditulis (`meta/lead-ads.spec.ts`) |
+| Antrean Lead Ads: unik per leadgen_id, klaim tidak ganda, ingest idempoten, gagal permanen, hanya owner dan manajer membaca, mengatur proyek form, dan mengambil ulang | DB | 9 | Ditulis (`51_meta_lead_ads.test.sql`) |
 
 ### Lapangan (`e2e/lapangan/`, Fase 8)
 
