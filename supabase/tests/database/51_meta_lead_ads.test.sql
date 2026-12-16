@@ -12,12 +12,13 @@ insert into public.projects (id, slug, name, status, content_status)
 values ('00000000-0000-4000-8000-000000005120', 'proyek-uji-lead-ads', 'Proyek uji lead ads', 'segera', 'draft');
 
 select is(
-  public.meta_leadgen_receive('[
-    {"leadgen_id": "910000000000001", "form_id": "920000000000001", "page_id": "930000000000001", "created_time": 1765843200},
-    {"leadgen_id": "910000000000001", "form_id": "920000000000001"},
-    {"leadgen_id": "910000000000002", "form_id": "920000000000001"},
-    {"leadgen_id": "bukan-angka"}
-  ]'::jsonb),
+  public.meta_leadgen_receive(jsonb_build_array(
+    jsonb_build_object('leadgen_id', '910000000000001', 'form_id', '920000000000001', 'page_id', '930000000000001',
+      'created_time', extract(epoch from now())::bigint),
+    jsonb_build_object('leadgen_id', '910000000000001', 'form_id', '920000000000001'),
+    jsonb_build_object('leadgen_id', '910000000000002', 'form_id', '920000000000001'),
+    jsonb_build_object('leadgen_id', 'bukan-angka')
+  )),
   2, 'webhook menyimpan lead unik dan mengabaikan id yang tidak valid'
 );
 select is(
