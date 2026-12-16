@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 137 butir selesai, 259 butir tersisa (35% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 138 butir selesai, 258 butir tersisa (35% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -10,7 +10,7 @@ Total: 137 butir selesai, 259 butir tersisa (35% selesai). Urutan kerja ada di [
 | --- | --------------------------------------------------------------------------------------- | ------- | ---- | ------- |
 | 1   | [Website publik](fitur/website.md)                                                      | 16      | 6    | 73%     |
 | 2   | [Landing page iklan](fitur/landing-page.md)                                             | 0       | 8    | 0%      |
-| 3   | [Integrasi Meta](fitur/meta.md)                                                         | 6       | 1    | 86%     |
+| 3   | [Integrasi Meta](fitur/meta.md)                                                         | 7       | 0    | 100%    |
 | 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 8       | 5    | 62%     |
 | 5   | [Panel CMS](fitur/cms.md)                                                               | 6       | 13   | 32%     |
 | 6   | [Akun, role, dan jabatan](fitur/akun-keamanan.md)                                       | 12      | 8    | 60%     |
@@ -57,10 +57,6 @@ Total: 137 butir selesai, 259 butir tersisa (35% selesai). Urutan kerja ada di [
 - [ ] Pixel dan CAPI (lihat [meta.md](fitur/meta.md))
 - [ ] Laporan per landing page: kunjungan, lead, konversi, biaya per lead
 - [ ] Visual regression dan Lighthouse 95+
-
-### 3. Integrasi Meta
-
-- [ ] Biaya iklan per kampanye untuk CPL dan CAC (impor manual atau Marketing API)
 
 ### 4. Chat Jaka
 
@@ -391,6 +387,8 @@ Total: 137 butir selesai, 259 butir tersisa (35% selesai). Urutan kerja ada di [
 ### Integrasi Meta
 
 - Pixel ID, dataset ID, token akses, App Secret, status verifikasi Meta Business.
+- ID akun iklan dan token dengan izin `ads_read` (boleh token Conversions API yang sama kalau izinnya ada). Mata uang akun iklan harus IDR.
+- URL iklan website memakai parameter `utm_campaign={{campaign.id}}` supaya lead website ikut terhitung per kampanye.
 
 ### Persetujuan digital, stempel, e-Meterai
 

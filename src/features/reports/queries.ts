@@ -108,3 +108,39 @@ export async function listReportProjects(): Promise<{ id: string; name: string }
     .order("sort_order");
   return data ?? [];
 }
+
+export interface CampaignReportRow {
+  campaignId: string;
+  name: string;
+  projectName: string | null;
+  spend: number;
+  impressions: number;
+  clicks: number;
+  metaLeads: number;
+  leads: number;
+  closings: number;
+}
+
+export async function listCampaignReport(
+  period: ReportPeriod,
+  projectId: string | null,
+): Promise<CampaignReportRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("meta_campaign_report", {
+    p_from: period.from,
+    p_to: period.to,
+    ...(projectId ? { p_project: projectId } : {}),
+  });
+  if (error) throw new Error(`Laporan kampanye gagal dimuat: ${error.message}`);
+  return data.map((row) => ({
+    campaignId: row.campaign_id,
+    name: row.name,
+    projectName: (row.project_name as string | null) ?? null,
+    spend: row.spend,
+    impressions: row.impressions,
+    clicks: row.clicks,
+    metaLeads: row.meta_leads,
+    leads: row.leads,
+    closings: row.closings,
+  }));
+}

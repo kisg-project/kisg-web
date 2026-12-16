@@ -26,7 +26,31 @@ export async function GET(request: Request, { params }: RouteContext<"/dev/meta-
       { status: 400 },
     );
   }
-  const id = (await params).path.at(-1) ?? "";
+  const segments = (await params).path;
+  if (segments.at(-1) === "insights") {
+    return Response.json({
+      data: [
+        {
+          campaign_id: "960000000000001",
+          campaign_name: "Kampanye Uji Green Village",
+          spend: "1500000",
+          impressions: "120000",
+          clicks: "3400",
+          actions: [{ action_type: "lead", value: "25" }],
+        },
+        {
+          campaign_id: "960000000000002",
+          campaign_name: "Kampanye Uji Brosur",
+          spend: "750000.50",
+          impressions: "64000",
+          clicks: "1200",
+        },
+      ],
+    });
+  }
+  if (segments.at(-1)?.startsWith("act_"))
+    return Response.json({ id: segments.at(-1), currency: "IDR" });
+  const id = segments.at(-1) ?? "";
   const fields = new URL(request.url).searchParams.get("fields") ?? "";
   if (id === MOCK_FORM_ID) return Response.json({ id, name: "Form Uji Green Village" });
   if (!fields.includes("field_data") || id.endsWith("404")) {

@@ -42,6 +42,8 @@ const TABLES = [
   "meta_event_outbox",
   "meta_leadgen_events",
   "meta_lead_forms",
+  "meta_campaigns",
+  "meta_campaign_spends",
   "kpr_banks",
   "kpr_applications",
   "kpr_events",

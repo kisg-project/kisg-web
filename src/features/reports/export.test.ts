@@ -132,4 +132,68 @@ describe("crmReportExport", () => {
     expect(result.sheets.map((sheet) => sheet.name)).toEqual(["Penjualan"]);
     expect(result.sheets[0]?.rows).toEqual([]);
   });
+
+  it("kampanye Meta: biaya per lead, konversi, dan total", () => {
+    const result = crmReportExport({
+      report: null,
+      sales: [],
+      campaigns: [
+        {
+          campaignId: "1",
+          name: "Kampanye A",
+          projectName: "Sejahtera Green Village",
+          spend: 1_500_000,
+          impressions: 120_000,
+          clicks: 3_400,
+          metaLeads: 25,
+          leads: 20,
+          closings: 2,
+        },
+        {
+          campaignId: "2",
+          name: "Kampanye B",
+          projectName: null,
+          spend: 500_000,
+          impressions: 10_000,
+          clicks: 100,
+          metaLeads: 0,
+          leads: 0,
+          closings: 0,
+        },
+      ],
+      period,
+      projectName: null,
+      generatedAt: "2026-12-16T03:00:00Z",
+    });
+    expect(result.sheets.map((sheet) => sheet.name)).toEqual(["Kampanye", "Penjualan"]);
+    const [campaigns] = result.sheets;
+    expect(campaigns?.rows[0]).toEqual([
+      "Kampanye A",
+      "Sejahtera Green Village",
+      1_500_000,
+      120_000,
+      3_400,
+      25,
+      20,
+      75_000,
+      2,
+      0.1,
+      750_000,
+    ]);
+    expect(campaigns?.rows[1]?.[1]).toBe("Belum dihubungkan");
+    expect(campaigns?.rows[1]?.[7]).toBeNull();
+    expect(campaigns?.totals).toEqual([
+      "Total",
+      null,
+      2_000_000,
+      130_000,
+      3_500,
+      25,
+      20,
+      100_000,
+      2,
+      0.1,
+      1_000_000,
+    ]);
+  });
 });

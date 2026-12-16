@@ -19,9 +19,20 @@ import {
   type MetaLeadgenStatus,
 } from "@/config/meta";
 import { requirePortalUser } from "@/features/auth";
-import { MetaFormProjectSelect, MetaRetryButton, metaEventLabel } from "@/features/meta";
-import { getMetaSync, metaSyncAvailable, type MetaSyncEvent } from "@/features/meta/server";
-import { formatDateTimeWIB } from "@/lib/format";
+import {
+  MetaCampaignProjectSelect,
+  MetaFormProjectSelect,
+  MetaRetryButton,
+  metaEventLabel,
+} from "@/features/meta";
+import {
+  getMetaCampaigns,
+  getMetaSync,
+  metaSyncAvailable,
+  type MetaSyncEvent,
+} from "@/features/meta/server";
+import { spendMonths } from "@/lib/meta";
+import { formatDateTimeWIB, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Sinkron Meta" };
 
@@ -101,7 +112,11 @@ function EventCard({ event }: { event: MetaSyncEvent }) {
 export default async function MetaSyncPage() {
   await requirePortalUser(META_SYNC_ROLES);
   if (!metaSyncAvailable()) notFound();
-  const sync = await getMetaSync();
+  const [current, previous] = spendMonths(new Date());
+  const [sync, campaigns] = await Promise.all([
+    getMetaSync(),
+    getMetaCampaigns(current?.month ?? "", previous?.month ?? ""),
+  ]);
 
   return (
     <div className="tone-blue grid grid-cols-[minmax(0,1fr)] gap-5">
@@ -267,6 +282,59 @@ export default async function MetaSyncPage() {
             )}
           </section>
         </>
+      ) : null}
+
+      {campaigns.enabled ? (
+        <section aria-labelledby="kampanye-iklan" className="grid gap-3">
+          <div className="grid gap-0.5">
+            <h2 id="kampanye-iklan" className="text-sm font-semibold">
+              Kampanye iklan
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              {campaigns.syncedAt
+                ? `Biaya diperbarui ${formatDateTimeWIB(campaigns.syncedAt)}`
+                : "Biaya belum pernah diambil dari Meta."}
+            </p>
+            {campaigns.error ? (
+              <p role="alert" className="text-xs font-semibold text-destructive">
+                {campaigns.error}
+              </p>
+            ) : null}
+          </div>
+          {campaigns.campaigns.length === 0 ? (
+            <EmptyState
+              title="Belum ada kampanye"
+              description="Kampanye muncul setelah biaya iklan pertama diambil dari Meta."
+            />
+          ) : (
+            <ul
+              aria-label="Kampanye iklan"
+              className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+            >
+              {campaigns.campaigns.map((campaign) => (
+                <li
+                  key={campaign.campaignId}
+                  aria-label={`Kampanye ${campaign.name}`}
+                  className="grid gap-2 rounded-xl border border-(--line-strong) bg-card p-3.5"
+                >
+                  <span className="grid gap-0.5">
+                    <span className="text-[0.8125rem] font-semibold">{campaign.name}</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      Bulan ini {formatRupiah(campaign.spendThisMonth)}, bulan lalu{" "}
+                      {formatRupiah(campaign.spendLastMonth)}
+                    </span>
+                  </span>
+                  <MetaCampaignProjectSelect
+                    campaignId={campaign.campaignId}
+                    campaignName={campaign.name}
+                    projectId={campaign.projectId}
+                    projects={sync.projects}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       ) : null}
     </div>
   );

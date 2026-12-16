@@ -53,6 +53,11 @@ export const env = createEnv({
     META_APP_SECRET: z.string().min(16).optional(),
     META_WEBHOOK_VERIFY_TOKEN: z.string().min(16).optional(),
     META_PAGE_ACCESS_TOKEN: z.string().min(1).optional(),
+    META_AD_ACCOUNT_ID: z
+      .string()
+      .regex(/^\d{5,25}$/)
+      .optional(),
+    META_ADS_ACCESS_TOKEN: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_SITE_URL: z.url(),
@@ -99,6 +104,8 @@ export const env = createEnv({
     META_APP_SECRET: process.env.META_APP_SECRET,
     META_WEBHOOK_VERIFY_TOKEN: process.env.META_WEBHOOK_VERIFY_TOKEN,
     META_PAGE_ACCESS_TOKEN: process.env.META_PAGE_ACCESS_TOKEN,
+    META_AD_ACCOUNT_ID: process.env.META_AD_ACCOUNT_ID?.replace(/^act_/, ""),
+    META_ADS_ACCESS_TOKEN: process.env.META_ADS_ACCESS_TOKEN,
     NEXT_PUBLIC_SITE_URL:
       process.env.NEXT_PUBLIC_SITE_URL ??
       (process.env.NEXT_PUBLIC_VERCEL_URL

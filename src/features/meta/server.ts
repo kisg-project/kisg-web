@@ -1,11 +1,11 @@
 import "server-only";
 import { META_SYNC_LIST_LIMIT } from "@/config/meta";
-import { metaLeadAdsEnabled, metaServerEnabled } from "@/lib/meta";
+import { metaLeadAdsEnabled, metaServerEnabled, metaSpendEnabled } from "@/lib/meta";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { metaEventStatus, metaLeadgenStatus } from "./utils";
 
 export function metaSyncAvailable(): boolean {
-  return metaServerEnabled() || metaLeadAdsEnabled();
+  return metaServerEnabled() || metaLeadAdsEnabled() || metaSpendEnabled();
 }
 
 export interface MetaSyncEvent {
@@ -191,5 +191,56 @@ export async function getMetaSync(): Promise<MetaSync> {
     })),
     forms,
     projects: projectRows.data ?? [],
+  };
+}
+
+export interface MetaCampaignItem {
+  campaignId: string;
+  name: string;
+  projectId: string | null;
+  spendThisMonth: number;
+  spendLastMonth: number;
+}
+
+export interface MetaCampaigns {
+  enabled: boolean;
+  syncedAt: string | null;
+  error: string | null;
+  campaigns: MetaCampaignItem[];
+}
+
+export async function getMetaCampaigns(
+  thisMonth: string,
+  lastMonth: string,
+): Promise<MetaCampaigns> {
+  if (!metaSpendEnabled()) return { enabled: false, syncedAt: null, error: null, campaigns: [] };
+  const supabase = await createSupabaseServerClient();
+  const [status, campaigns, spends] = await Promise.all([
+    supabase.rpc("meta_spend_status"),
+    supabase.from("meta_campaigns").select("campaign_id, name, project_id").order("name"),
+    supabase
+      .from("meta_campaign_spends")
+      .select("campaign_id, month, spend")
+      .in("month", [thisMonth, lastMonth]),
+  ]);
+  for (const result of [status, campaigns, spends]) {
+    if (result.error) throw new Error(`Kampanye Meta gagal dimuat: ${result.error.message}`);
+  }
+  const spendOf = (id: string, month: string) =>
+    (spends.data ?? []).find((row) => row.campaign_id === id && row.month === month)?.spend ?? 0;
+  const items = (campaigns.data ?? []).map((row) => ({
+    campaignId: row.campaign_id,
+    name: row.name,
+    projectId: row.project_id,
+    spendThisMonth: spendOf(row.campaign_id, thisMonth),
+    spendLastMonth: spendOf(row.campaign_id, lastMonth),
+  }));
+  items.sort((a, b) => b.spendThisMonth + b.spendLastMonth - (a.spendThisMonth + a.spendLastMonth));
+  const state = status.data?.[0];
+  return {
+    enabled: true,
+    syncedAt: state?.synced_at ?? null,
+    error: state?.last_error ?? null,
+    campaigns: items,
   };
 }

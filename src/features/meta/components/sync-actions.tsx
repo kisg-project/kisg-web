@@ -15,7 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { retryMetaEventAction, retryMetaLeadAction, setMetaFormProjectAction } from "../actions";
+import {
+  retryMetaEventAction,
+  retryMetaLeadAction,
+  setMetaCampaignProjectAction,
+  setMetaFormProjectAction,
+} from "../actions";
 
 const NO_PROJECT = "tanpa-proyek";
 
@@ -45,42 +50,28 @@ export function MetaRetryButton({ id, kind }: { id: string; kind: "event" | "lea
   );
 }
 
-export function MetaFormProjectSelect({
-  formId,
-  formName,
-  projectId,
+type Project = { id: string; name: string };
+
+function ProjectField({
+  fieldId,
+  name,
+  value,
+  disabled,
   projects,
+  onChange,
 }: {
-  formId: string;
-  formName: string;
-  projectId: string | null;
-  projects: { id: string; name: string }[];
+  fieldId: string;
+  name: string;
+  value: string;
+  disabled: boolean;
+  projects: Project[];
+  onChange: (value: string) => void;
 }) {
-  const router = useRouter();
-  const [value, setValue] = useState(projectId ?? NO_PROJECT);
-  const { execute, isExecuting } = useAction(setMetaFormProjectAction, {
-    onSuccess() {
-      toast.success("Proyek form iklan disimpan.");
-      router.refresh();
-    },
-    onError({ error }) {
-      setValue(projectId ?? NO_PROJECT);
-      toast.error(error.serverError ?? "Gagal menyimpan. Coba lagi.");
-    },
-  });
-  const id = `form-proyek-${formId}`;
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={id}>Proyek untuk {formName}</Label>
-      <Select
-        value={value}
-        disabled={isExecuting}
-        onValueChange={(next) => {
-          setValue(next);
-          execute({ formId, projectId: next === NO_PROJECT ? null : next });
-        }}
-      >
-        <SelectTrigger id={id} className="h-11 w-full rounded-md px-3">
+      <Label htmlFor={fieldId}>Proyek untuk {name}</Label>
+      <Select value={value} disabled={disabled} onValueChange={onChange}>
+        <SelectTrigger id={fieldId} className="h-11 w-full rounded-md px-3">
           <SelectValue placeholder="Pilih proyek" />
         </SelectTrigger>
         <SelectContent position="popper">
@@ -93,5 +84,77 @@ export function MetaFormProjectSelect({
         </SelectContent>
       </Select>
     </div>
+  );
+}
+
+function useProjectChoice(projectId: string | null, success: string) {
+  const router = useRouter();
+  const [value, setValue] = useState(projectId ?? NO_PROJECT);
+  const callbacks = {
+    onSuccess() {
+      toast.success(success);
+      router.refresh();
+    },
+    onError({ error }: { error: { serverError?: string } }) {
+      setValue(projectId ?? NO_PROJECT);
+      toast.error(error.serverError ?? "Gagal menyimpan. Coba lagi.");
+    },
+  };
+  return { value, setValue, callbacks };
+}
+
+export function MetaFormProjectSelect({
+  formId,
+  formName,
+  projectId,
+  projects,
+}: {
+  formId: string;
+  formName: string;
+  projectId: string | null;
+  projects: Project[];
+}) {
+  const { value, setValue, callbacks } = useProjectChoice(projectId, "Proyek form iklan disimpan.");
+  const { execute, isExecuting } = useAction(setMetaFormProjectAction, callbacks);
+  return (
+    <ProjectField
+      fieldId={`form-proyek-${formId}`}
+      name={formName}
+      value={value}
+      disabled={isExecuting}
+      projects={projects}
+      onChange={(next) => {
+        setValue(next);
+        execute({ formId, projectId: next === NO_PROJECT ? null : next });
+      }}
+    />
+  );
+}
+
+export function MetaCampaignProjectSelect({
+  campaignId,
+  campaignName,
+  projectId,
+  projects,
+}: {
+  campaignId: string;
+  campaignName: string;
+  projectId: string | null;
+  projects: Project[];
+}) {
+  const { value, setValue, callbacks } = useProjectChoice(projectId, "Proyek kampanye disimpan.");
+  const { execute, isExecuting } = useAction(setMetaCampaignProjectAction, callbacks);
+  return (
+    <ProjectField
+      fieldId={`kampanye-proyek-${campaignId}`}
+      name={campaignName}
+      value={value}
+      disabled={isExecuting}
+      projects={projects}
+      onChange={(next) => {
+        setValue(next);
+        execute({ campaignId, projectId: next === NO_PROJECT ? null : next });
+      }}
+    />
   );
 }

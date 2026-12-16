@@ -1,2 +1,9 @@
 import "server-only";
-export { getCrmReport, listMarketingSpends, listReportProjects, listSalesReport } from "./queries";
+export {
+  getCrmReport,
+  listCampaignReport,
+  listMarketingSpends,
+  listReportProjects,
+  listSalesReport,
+} from "./queries";
+export type { CampaignReportRow } from "./queries";

@@ -263,7 +263,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Inbox chat: marketing yang belum clock in tidak bisa mengambil alih, role lain 404, sinkron balasan menolak sesi tidak valid | D | 7 | Ditulis (`crm/chat-inbox.spec.ts`) |
 | RPC inbox chat: syarat bertugas, pemilik lead didahulukan, tidak bisa merebut, balasan idempoten, pindah hanya manajer, anon tanpa akses pesan | DB | 7 | Ditulis (`48_chat_inbox.test.sql`) |
 | Ekspor lead CRM: Excel dan PDF mengikuti saringan (cari, tahap), judul, periode, header beku, filter otomatis, format angka dan tanggal Excel, header dan footer PDF, tercatat di audit | D | 7 | Ditulis (`crm/ekspor.spec.ts`) |
-| Ekspor laporan CRM: owner mendapat 8 lembar, finance hanya lembar penjualan, format rupiah dan persen, PDF berkop, axe | D | 7 | Ditulis (`crm/ekspor.spec.ts`) |
+| Ekspor laporan CRM: owner mendapat 9 lembar (termasuk Kampanye), finance hanya lembar penjualan, format rupiah dan persen, PDF berkop, axe | D | 7 | Ditulis (`crm/ekspor.spec.ts`) |
 | RPC `log_export`: wajib login, nama laporan divalidasi, baris audit `ekspor` atas nama pengguna | DB | 7 | Ditulis (`49_export_audit.test.sql`) |
 | Strip cookie: muncul sekali, Tolak tidak memuat Pixel, pilihan tersimpan, dibuka lagi dari footer, axe | D | 9 | Ditulis (`meta/meta.spec.ts`) |
 | Terima: PageView, ViewContent detail proyek, dan Contact klik WhatsApp terkirim lewat Pixel dan antrean server dengan event_id sama, sampai berstatus terkirim | D | 9 | Ditulis (`meta/meta.spec.ts`) |
@@ -278,6 +278,8 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Conversion Leads: tahap lead berubah, event `system_generated` dengan sumber CRM dan lead_id Meta terbentuk lalu terkirim | API | 9 | Ditulis (`meta/sinkron.spec.ts`) |
 | Sinkron Meta: owner membuka dari menu CRM, axe, detail event gagal dengan alasan, Kirim ulang sampai terkirim, proyek form iklan tersimpan | D | 9 | Ditulis (`meta/sinkron.spec.ts`) |
 | Manajer marketing mengambil ulang lead iklan gagal sampai masuk CRM, marketing 404 dan tanpa menu | D | 9 | Ditulis (`meta/sinkron.spec.ts`) |
+| Biaya iklan: worker mengambil biaya per kampanye dari Marketing API (mock), biaya otomatis masuk biaya pemasaran, kampanye dihubungkan ke proyek dari Sinkron Meta, tampil di bagian Kampanye Meta Laporan CRM | D | 9 | Ditulis (`meta/biaya-iklan.spec.ts`) |
+| Biaya iklan di database: klaim 12 jam, pembulatan rupiah, kampanye hilang dihapus dari bulannya, rollup ke biaya pemasaran per proyek, laporan kampanye per role, coba lagi 1 jam setelah gagal | DB | 9 | Ditulis (`53_meta_ad_spend.test.sql`) |
 | Trigger Conversion Leads: mati sebelum Conversions API aktif, payload sesuai spesifikasi (sumber CRM, lead_id angka, email dan HP ter-hash), hanya saat tahap berubah, berhenti setelah dimatikan | DB | 9 | Ditulis (`52_meta_crm_sync.test.sql`) |
 
 ### Lapangan (`e2e/lapangan/`, Fase 8)

@@ -5,7 +5,7 @@ import { META_SYNC_ROLES } from "@/config/meta";
 import { notifyLeadEntry } from "@/features/crm/server";
 import { flushMetaOutboxLater, processMetaLeads } from "@/lib/meta";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
-import { metaFormProjectSchema, metaRetrySchema } from "./schemas";
+import { metaCampaignProjectSchema, metaFormProjectSchema, metaRetrySchema } from "./schemas";
 
 const syncClient = roleActionClient(META_SYNC_ROLES);
 
@@ -49,4 +49,15 @@ export const setMetaFormProjectAction = syncClient
     });
     if (error) throw syncError(error, "Proyek form iklan gagal disimpan");
     return { formId: parsedInput.formId };
+  });
+
+export const setMetaCampaignProjectAction = syncClient
+  .inputSchema(metaCampaignProjectSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("set_meta_campaign_project", {
+      p_campaign: parsedInput.campaignId,
+      p_project: parsedInput.projectId as string,
+    });
+    if (error) throw syncError(error, "Proyek kampanye gagal disimpan");
+    return { campaignId: parsedInput.campaignId };
   });

@@ -1515,6 +1515,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"meta_campaign_spends": {
+                  Row: {
+                    "campaign_id": string,"clicks": number,"impressions": number,"meta_leads": number,"month": string,"spend": number,"synced_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"clicks"?: number,"impressions"?: number,"meta_leads"?: number,"month": string,"spend"?: number,"synced_at"?: string
+                  }
+                  Update: {
+                    "campaign_id"?: string,"clicks"?: number,"impressions"?: number,"meta_leads"?: number,"month"?: string,"spend"?: number,"synced_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meta_campaign_spends_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "meta_campaigns"
+      referencedColumns: ["campaign_id"]
+    }
+                  ]
+                },"meta_campaigns": {
+                  Row: {
+                    "campaign_id": string,"created_at": string,"name": string,"project_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"created_at"?: string,"name": string,"project_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "campaign_id"?: string,"created_at"?: string,"name"?: string,"project_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meta_campaigns_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"meta_event_outbox": {
                   Row: {
                     "action_source": string,"attempts": number,"created_at": string,"event_id": string,"event_name": string,"event_time": string,"id": string,"last_error": string | null,"lead_id": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"response": Json | null,"sent_at": string | null,"status": string
@@ -2741,6 +2781,11 @@ isOneToOne: false
 "merge_leads":
 { Args: { "p_duplicate": string,"p_primary": string }; Returns: undefined
                            },
+"meta_campaign_report":
+{ Args: { "p_from": string,"p_project"?: string,"p_to": string }; Returns: {
+              "campaign_id": string,"clicks": number,"closings": number,"impressions": number,"leads": number,"meta_leads": number,"name": string,"project_name": string,"spend": number
+            }[]
+                           },
 "meta_capi_disable":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -2798,8 +2843,28 @@ isOneToOne: false
 "meta_outbox_finish":
 { Args: { "p_error"?: string,"p_ids": (string)[],"p_ok": boolean,"p_response"?: Json }; Returns: undefined
                            },
+"meta_spend_apply":
+{ Args: { "p_month": string,"p_rows": Json }; Returns: number
+                           },
+"meta_spend_claim":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"meta_spend_disable":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"meta_spend_failed":
+{ Args: { "p_error": string }; Returns: undefined
+                           },
+"meta_spend_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "last_error": string,"synced_at": string
+            }[]
+                           },
 "meta_worker_secret":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"set_meta_campaign_project":
+{ Args: { "p_campaign": string,"p_project": string }; Returns: undefined
                            },
 "my_agent_claims":
 { Args: Record<PropertyKey, never>; Returns: {
