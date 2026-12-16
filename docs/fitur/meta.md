@@ -21,8 +21,8 @@ Algoritma iklan belajar dari lead yang benar-benar closing.
 - [x] Pixel dengan lima event di atas (PageView tiap halaman, ViewContent di detail proyek, Lead dari form, Contact dari klik WhatsApp, Schedule dari permintaan survei ke Jaka)
 - [x] CAPI dengan deduplikasi (event_id sama dengan Pixel, lewat antrean `meta_event_outbox` dan worker `/api/cron/meta-outbox`)
 - [x] Webhook Lead Ads, lead masuk ke CRM dengan sumber `meta_lead_ads` dan nama form (`/api/webhooks/meta/leadgen`, antrean `meta_leadgen_events` dengan retry, form bisa dihubungkan ke proyek)
-- [ ] Outbox Conversion Leads dari perubahan tahap CRM, worker dengan retry
-- [ ] Halaman status sinkron di admin: terkirim, gagal, coba ulang
+- [x] Outbox Conversion Leads dari perubahan tahap CRM, worker dengan retry (trigger `meta_crm_stage_event` di `leads`, aktif selama Conversions API menyala)
+- [x] Halaman status sinkron di admin: terkirim, gagal, coba ulang (`/portal/crm/meta` untuk owner dan manajer marketing, termasuk lead iklan dan proyek per form)
 - [ ] Biaya iklan per kampanye untuk CPL dan CAC (impor manual atau Marketing API)
 
 ## Test

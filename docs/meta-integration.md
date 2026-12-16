@@ -36,6 +36,14 @@ Data pengguna: `em` dan `ph` di-hash SHA-256 setelah dinormalisasi (email huruf 
 - Gagal sementara (jaringan, token) dicoba lagi dengan jeda bertahap sampai 8 kali. Nomor HP tidak valid, form tanpa nomor, atau lead yang tidak ada di Meta langsung gagal. Lead lebih dari 90 hari tidak bisa diambil lagi dari Meta. Owner dan manajer marketing bisa mengambil ulang (`retry_meta_leadgen`).
 - Baris selesai dihapus setelah 90 hari, baris gagal setelah 180 hari.
 
+## Conversion Leads
+- Trigger `meta_crm_stage_event` setelah `leads.stage` berubah (lead tidak terhapus dan tidak digabung) menulis event ke `meta_event_outbox`: `event_name` kunci tahap (`dihubungi`, `prospek`, ..., `akad`, `batal`), `action_source` `system_generated`, `custom_data` `{ event_source: "crm", lead_event_source: "KIS CRM" }`, `user_data` berisi `lead_id` dari Lead Ads kalau ada, `em` dan `ph` ter-hash, `external_id` hash id lead, `fbp`, `fbc`. `event_time` minimal 1 detik setelah lead dibuat.
+- Semua jalur perubahan tahap (aksi CRM, booking, KPR, batal) ikut karena dicatat di database. Dikirim worker yang sama dalam satu menit.
+- Trigger hanya mengantre selama `private.app_config.meta_capi_enabled` ada. Penanda diisi `meta_outbox_claim` saat worker berjalan dengan env Conversions API lengkap, dan dihapus `meta_capi_disable` saat worker berjalan tanpa env (antrean yang menunggu ditandai gagal).
+
+## Halaman Sinkron Meta
+`/portal/crm/meta` (menu CRM, owner dan manajer marketing, 404 selama integrasi Meta mati): jumlah menunggu, terkirim 7 hari, gagal, lead iklan 30 hari; daftar event gagal dan terbaru dengan detail dan tombol Kirim ulang; daftar lead iklan dengan alasan gagal dan tombol Ambil ulang; daftar form iklan dengan pilihan proyek. Tampilan ikut berubah langsung lewat LiveRefresh.
+
 ## Env
 | Nama | Isi |
 |---|---|
@@ -53,5 +61,5 @@ Integrasi server mati selama `META_DATASET_ID` atau `META_ACCESS_TOKEN` kosong: 
 
 ## Uji
 - Unit: `src/lib/meta/*.test.ts`, `submit-lead.test.ts`.
-- Database: `supabase/tests/database/50_meta_outbox.test.sql`, `51_meta_lead_ads.test.sql`.
-- E2E: `e2e/meta/meta.spec.ts`, `e2e/meta/lead-ads.spec.ts` (webhook ditandatangani di test, Graph tiruan mengembalikan lead dari id-nya). Skrip Pixel diganti tiruan yang mencatat panggilan `fbq`, Graph API diganti route tiruan `/dev/meta-graph` (aktif hanya dengan `ENABLE_DEV_UI=1`). Semua konteks E2E lain memakai cookie `kis_consent=tolak` supaya strip tidak menutupi halaman.
+- Database: `supabase/tests/database/50_meta_outbox.test.sql`, `51_meta_lead_ads.test.sql`, `52_meta_crm_sync.test.sql`.
+- E2E: `e2e/meta/meta.spec.ts`, `e2e/meta/sinkron.spec.ts`, `e2e/meta/lead-ads.spec.ts` (webhook ditandatangani di test, Graph tiruan mengembalikan lead dari id-nya). Skrip Pixel diganti tiruan yang mencatat panggilan `fbq`, Graph API diganti route tiruan `/dev/meta-graph` (aktif hanya dengan `ENABLE_DEV_UI=1`). Semua konteks E2E lain memakai cookie `kis_consent=tolak` supaya strip tidak menutupi halaman.

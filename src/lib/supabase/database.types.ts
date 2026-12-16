@@ -2741,6 +2741,9 @@ isOneToOne: false
 "merge_leads":
 { Args: { "p_duplicate": string,"p_primary": string }; Returns: undefined
                            },
+"meta_capi_disable":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "meta_leadgen_claim":
 { Args: { "p_limit": number,"p_worker_url"?: string }; Returns: {
               "ad_id": string | null,

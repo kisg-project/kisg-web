@@ -275,6 +275,10 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Lead Ads masuk CRM: sumber Iklan Meta dan nama form, nomor E.164, catatan pertanyaan tambahan, jejak iklan di `utm_touchpoints`, kiriman ulang tidak dobel, tampil di detail lead owner | D | 9 | Ditulis (`meta/lead-ads.spec.ts`) |
 | Lead Ads dengan nomor HP tidak valid: gagal dengan alasan, tidak membuat lead | API | 9 | Ditulis (`meta/lead-ads.spec.ts`) |
 | Antrean Lead Ads: unik per leadgen_id, klaim tidak ganda, ingest idempoten, gagal permanen, hanya owner dan manajer membaca, mengatur proyek form, dan mengambil ulang | DB | 9 | Ditulis (`51_meta_lead_ads.test.sql`) |
+| Conversion Leads: tahap lead berubah, event `system_generated` dengan sumber CRM dan lead_id Meta terbentuk lalu terkirim | API | 9 | Ditulis (`meta/sinkron.spec.ts`) |
+| Sinkron Meta: owner membuka dari menu CRM, axe, detail event gagal dengan alasan, Kirim ulang sampai terkirim, proyek form iklan tersimpan | D | 9 | Ditulis (`meta/sinkron.spec.ts`) |
+| Manajer marketing mengambil ulang lead iklan gagal sampai masuk CRM, marketing 404 dan tanpa menu | D | 9 | Ditulis (`meta/sinkron.spec.ts`) |
+| Trigger Conversion Leads: mati sebelum Conversions API aktif, payload sesuai spesifikasi (sumber CRM, lead_id angka, email dan HP ter-hash), hanya saat tahap berubah, berhenti setelah dimatikan | DB | 9 | Ditulis (`52_meta_crm_sync.test.sql`) |
 
 ### Lapangan (`e2e/lapangan/`, Fase 8)
 
