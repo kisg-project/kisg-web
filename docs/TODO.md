@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 131 butir selesai, 265 butir tersisa (33% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 134 butir selesai, 262 butir tersisa (34% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -10,7 +10,7 @@ Total: 131 butir selesai, 265 butir tersisa (33% selesai). Urutan kerja ada di [
 | --- | --------------------------------------------------------------------------------------- | ------- | ---- | ------- |
 | 1   | [Website publik](fitur/website.md)                                                      | 16      | 6    | 73%     |
 | 2   | [Landing page iklan](fitur/landing-page.md)                                             | 0       | 8    | 0%      |
-| 3   | [Integrasi Meta](fitur/meta.md)                                                         | 0       | 7    | 0%      |
+| 3   | [Integrasi Meta](fitur/meta.md)                                                         | 3       | 4    | 43%     |
 | 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 8       | 5    | 62%     |
 | 5   | [Panel CMS](fitur/cms.md)                                                               | 6       | 13   | 32%     |
 | 6   | [Akun, role, dan jabatan](fitur/akun-keamanan.md)                                       | 12      | 8    | 60%     |
@@ -60,9 +60,6 @@ Total: 131 butir selesai, 265 butir tersisa (33% selesai). Urutan kerja ada di [
 
 ### 3. Integrasi Meta
 
-- [ ] Banner consent cookie dan penyimpanan pilihan pengunjung
-- [ ] Pixel dengan lima event di atas
-- [ ] CAPI dengan deduplikasi
 - [ ] Webhook Lead Ads, lead masuk ke CRM dengan sumber `meta_lead_ads` dan nama form
 - [ ] Outbox Conversion Leads dari perubahan tahap CRM, worker dengan retry
 - [ ] Halaman status sinkron di admin: terkirim, gagal, coba ulang

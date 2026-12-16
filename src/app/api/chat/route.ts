@@ -16,6 +16,7 @@ import { buildKnowledge } from "@/features/chat/server/knowledge";
 import { chatModel } from "@/features/chat/server/model";
 import { buildSystemPrompt } from "@/features/chat/server/prompt";
 import { chatTools } from "@/features/chat/server/tools";
+import { metaConsentGiven, metaServerEnabled, metaVisitor } from "@/lib/meta";
 import { cleanChunk, cleanReply } from "@/features/chat/utils/sanitize";
 import { notify } from "@/features/notifications/server";
 import { formatDateWIB } from "@/lib/format";
@@ -63,6 +64,14 @@ function sanitizeTransform<TOOLS extends ToolSet>() {
         );
       },
     });
+}
+
+async function chatMetaContext(pagePath: string | undefined) {
+  if (!metaServerEnabled() || !(await metaConsentGiven())) return null;
+  return {
+    visitor: await metaVisitor(),
+    pageUrl: pagePath ? new URL(pagePath.slice(0, 300), env.NEXT_PUBLIC_SITE_URL).toString() : null,
+  };
 }
 
 export async function POST(request: Request) {
@@ -171,6 +180,7 @@ export async function POST(request: Request) {
       sessionId,
       defaultPrice: featured ? lowestPrice(featured.unitTypes) : null,
       projectId: featured?.id ?? null,
+      meta: await chatMetaContext(parsed.data.pagePath),
     }),
     stopWhen: stepCountIs(4),
     maxOutputTokens: CHAT_LIMITS.maxOutputTokens,

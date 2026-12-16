@@ -64,6 +64,24 @@ export default function PrivacyPage() {
           email, bukan teks aslinya.
         </p>
 
+        <h2>Cookie dan piksel iklan</h2>
+        <p>
+          Saat pertama membuka website, Anda memilih Terima atau Tolak untuk cookie pengukuran.
+          Kalau Anda menerima, website memuat piksel Meta (Facebook dan Instagram) yang mencatat
+          halaman yang dibuka, klik ke WhatsApp, dan form yang dikirim. Data yang sama dikirim dari
+          server kami bersama alamat IP dan jenis browser, supaya hasil iklan bisa diukur. Kalau
+          Anda menolak, piksel tidak dimuat dan kunjungan Anda tidak dikirim ke Meta.
+        </p>
+        <p>
+          Pilihan Anda disimpan 6 bulan di browser. Ubah kapan saja lewat tautan Pengaturan cookie
+          di bagian bawah website.
+        </p>
+        <p>
+          Untuk calon pembeli yang sudah mengisi form, kami mengirim status tindak lanjut (misalnya
+          sudah survei atau sudah membeli) ke Meta dalam bentuk kode acak dari nomor HP atau email,
+          supaya iklan kami menjangkau orang yang benar-benar berminat.
+        </p>
+
         <h2>Berapa lama data disimpan</h2>
         <p>
           Selama masih dibutuhkan untuk tujuan di atas, atau sampai Anda meminta penghapusan,

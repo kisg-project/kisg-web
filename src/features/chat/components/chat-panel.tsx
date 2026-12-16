@@ -17,6 +17,7 @@ import {
 } from "@/config/chat";
 import { whatsappLink } from "@/config/site";
 import { TurnstileWidget } from "@/features/leads";
+import { pixelTrack } from "@/features/meta";
 import { cn } from "@/lib/utils";
 import {
   ArrowExpand01Icon,
@@ -163,6 +164,19 @@ export function ChatPanel({
   });
   const busy = status === "submitted" || status === "streaming";
   const started = messages.length > 0;
+  const trackedSchedules = useRef(new Set<string>());
+
+  useEffect(() => {
+    for (const message of messages) {
+      for (const part of message.parts) {
+        if (part.type !== "tool-handoff_to_human" || part.state !== "output-available") continue;
+        const eventId = (part.output as { metaEventId?: string } | undefined)?.metaEventId;
+        if (!eventId || trackedSchedules.current.has(eventId)) continue;
+        trackedSchedules.current.add(eventId);
+        pixelTrack("Schedule", eventId);
+      }
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (!realtime || !started) return;

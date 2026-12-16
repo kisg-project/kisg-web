@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { env } from "@/env";
 import { ChatLauncher } from "@/features/chat";
 import { TrackingCapture } from "@/features/leads";
+import { ConsentBanner, MetaPixel } from "@/features/meta";
 
 export const metadata: Metadata = {
   robots: {
@@ -39,6 +40,8 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteFooter />
       <ChatLauncher realtime={realtime} />
       <TrackingCapture />
+      <MetaPixel pixelId={env.NEXT_PUBLIC_META_PIXEL_ID ?? null} />
+      <ConsentBanner />
     </>
   );
 }

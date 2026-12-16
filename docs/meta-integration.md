@@ -1,0 +1,45 @@
+# Integrasi Meta
+
+Aturan dan keputusan owner ada di [fitur/meta.md](fitur/meta.md). File ini menjelaskan cara kerjanya.
+
+## Persetujuan cookie
+- `ConsentBanner` (strip bawah) tampil di website selama cookie `kis_consent` belum ada. Nilai `terima` atau `tolak`, berlaku 6 bulan, `SameSite=Lax`.
+- Tautan "Pengaturan cookie" di footer membuka strip lagi (event browser `kis:atur-cookie`).
+- Tanpa `terima`, Pixel tidak dimuat dan server tidak mengantrekan event website (Lead, PageView, ViewContent, Contact, Schedule).
+
+## Event website
+| Event | Pemicu | event_id |
+|---|---|---|
+| PageView | Setiap halaman website dibuka | UUID dari browser |
+| ViewContent | Detail proyek `/proyek/[slug]`, `content_ids` berisi slug | UUID dari browser |
+| Contact | Klik tautan `wa.me` di mana pun | UUID dari browser |
+| Lead | Form minat, kontak, dan brosur berhasil dikirim (buku tamu tidak) | UUID dari form, dikirim ke server bersama isian |
+| Schedule | Jaka menyerahkan percakapan dengan alasan survei | `jadwal-survei-<sesi chat>` |
+
+Pixel (`fbq('track', nama, data, { eventID })`) dan Conversions API memakai event_id yang sama supaya Meta menghapus duplikat. PageView, ViewContent, dan Contact dikirim browser ke `POST /api/meta/event` (hanya URL website sendiri, rate limit 300 per jam per IP). Lead dan Schedule diantrekan langsung oleh server action form dan alat chat.
+
+Data pengguna: `em` dan `ph` di-hash SHA-256 setelah dinormalisasi (email huruf kecil, nomor HP angka saja berawalan 62), `external_id` hash id lead, IP, user agent, `fbp` dari cookie `_fbp`, `fbc` dari cookie `_fbc` atau dibentuk dari `fbclid` di URL.
+
+## Antrean dan worker
+- Semua event masuk `meta_event_outbox` (unik per `event_id`, jadi aman diulang).
+- Setelah respons, server langsung mengirim antrean (`after`). Cadangannya `pg_cron` `meta-outbox-kick` setiap menit memanggil `POST /api/cron/meta-outbox` lewat `pg_net` dengan header `x-worker-secret`. Kunci dibuat otomatis di Supabase Vault (`meta_worker_secret`), alamat worker dicatat aplikasi sendiri ke `private.app_config` saat mengirim.
+- Worker mengambil maksimal 5 batch x 100 event (`meta_outbox_claim`, `for update skip locked`, sewa 5 menit), mengirim ke `{META_GRAPH_URL}/{META_GRAPH_VERSION}/{META_DATASET_ID}/events`, lalu menandai hasil (`meta_outbox_finish`).
+- Gagal: dicoba lagi dengan jeda 2, 4, 8 menit dan seterusnya (maksimal 6 jam), berhenti setelah 8 kali. Event lebih dari 7 hari ditandai gagal karena Meta menolaknya. Owner dan manajer marketing bisa mengirim ulang (`retry_meta_event`).
+- Baris terkirim dihapus setelah 30 hari, baris gagal setelah 90 hari.
+
+## Env
+| Nama | Isi |
+|---|---|
+| `NEXT_PUBLIC_META_PIXEL_ID` | ID Pixel. Kosong berarti Pixel tidak dimuat |
+| `META_DATASET_ID` | ID dataset Conversions API. Bawaan sama dengan Pixel ID |
+| `META_ACCESS_TOKEN` | Token Conversions API (server saja) |
+| `META_GRAPH_VERSION` | Bawaan `v26.0` |
+| `META_GRAPH_URL` | Bawaan `https://graph.facebook.com`. CI memakai tiruan `/dev/meta-graph` |
+| `META_TEST_EVENT_CODE` | Opsional, untuk menguji di Events Manager |
+
+Integrasi server mati selama `META_DATASET_ID` atau `META_ACCESS_TOKEN` kosong: antrean tidak diisi dan worker tidak mengirim apa pun.
+
+## Uji
+- Unit: `src/lib/meta/*.test.ts`, `submit-lead.test.ts`.
+- Database: `supabase/tests/database/50_meta_outbox.test.sql`.
+- E2E: `e2e/meta/meta.spec.ts`. Skrip Pixel diganti tiruan yang mencatat panggilan `fbq`, Graph API diganti route tiruan `/dev/meta-graph` (aktif hanya dengan `ENABLE_DEV_UI=1`). Semua konteks E2E lain memakai cookie `kis_consent=tolak` supaya strip tidak menutupi halaman.

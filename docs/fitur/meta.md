@@ -5,6 +5,9 @@ Algoritma iklan belajar dari lead yang benar-benar closing.
 
 ## Keputusan owner
 - Semua aturan teknis di bagian ini dipindah dari `CLAUDE.md` bagian 9. Detail tambahan di `docs/meta-integration.md` (dibuat saat fitur dibangun).
+- 16 Desember 2026: banner cookie berupa strip di bawah layar dengan satu kalimat, tautan Kebijakan privasi, serta tombol Terima dan Tolak yang sama besar. Sebelum dipilih, Pixel tidak dimuat dan CAPI tidak mengirim event kunjungan. Pilihan disimpan 6 bulan dan bisa diubah lewat "Pengaturan cookie" di footer.
+- 16 Desember 2026: semua event server (Lead, Contact, Schedule, ViewContent, tahap CRM) masuk antrean `meta_event_outbox` dulu, lalu worker tiap menit mengirim per batch dengan retry dan backoff. Baris terkirim dihapus otomatis setelah 30 hari.
+- Integrasi mati selama env Meta kosong: Pixel tidak dimuat, antrean tidak diisi.
 
 ## Aturan
 1. **Pixel (browser)**: `PageView`, `ViewContent` (halaman proyek atau unit), `Lead` (submit form), `Contact` (klik WhatsApp), `Schedule` (booking survei). Hanya dimuat setelah consent.
@@ -14,9 +17,9 @@ Algoritma iklan belajar dari lead yang benar-benar closing.
 5. Versi Graph API, Pixel ID, dataset ID, token, dan `test_event_code` lewat env. Preview deployment selalu memakai `test_event_code`.
 
 ## Cakupan
-- [ ] Banner consent cookie dan penyimpanan pilihan pengunjung
-- [ ] Pixel dengan lima event di atas
-- [ ] CAPI dengan deduplikasi
+- [x] Banner consent cookie dan penyimpanan pilihan pengunjung (strip bawah Terima/Tolak, cookie `kis_consent` 6 bulan, Pengaturan cookie di footer)
+- [x] Pixel dengan lima event di atas (PageView tiap halaman, ViewContent di detail proyek, Lead dari form, Contact dari klik WhatsApp, Schedule dari permintaan survei ke Jaka)
+- [x] CAPI dengan deduplikasi (event_id sama dengan Pixel, lewat antrean `meta_event_outbox` dan worker `/api/cron/meta-outbox`)
 - [ ] Webhook Lead Ads, lead masuk ke CRM dengan sumber `meta_lead_ads` dan nama form
 - [ ] Outbox Conversion Leads dari perubahan tahap CRM, worker dengan retry
 - [ ] Halaman status sinkron di admin: terkirim, gagal, coba ulang

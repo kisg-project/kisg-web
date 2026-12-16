@@ -24,6 +24,9 @@ env:
   FACE_MATCH_MOCK: "1"
   # Nama daerah absen lokasi fleksibel memakai jawaban tiruan di E2E, tanpa memanggil OpenStreetMap.
   GEOCODER_MOCK: "1"
+  NEXT_PUBLIC_META_PIXEL_ID: "100000000000001"
+  META_ACCESS_TOKEN: uji-meta
+  META_GRAPH_URL: http://127.0.0.1:3000/dev/meta-graph
 
 jobs:
   changes:

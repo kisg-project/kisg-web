@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { normalizePhoneID } from "@/lib/format";
 
-// Skema form lead publik. Dipakai di browser (React Hook Form) dan di server action yang sama
-// (CLAUDE.md bagian 5: validasi client dan server dengan schema yang sama).
-
 const optionalText = (max: number, message: string) =>
   z.string().trim().max(max, message).optional().or(z.literal(""));
 
@@ -55,6 +52,7 @@ export const leadFormSchema = z.object({
   projectSlug: z.string().max(120).optional(),
   pagePath: z.string().max(300).optional(),
   turnstileToken: z.string().max(4096).optional(),
+  metaEventId: z.uuid().optional(),
   tracking: trackingSchema,
 });
 
