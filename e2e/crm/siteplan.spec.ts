@@ -66,6 +66,15 @@ async function tapCorners(page: Page, image: Locator, corners: [number, number][
   }
 }
 
+async function uploadSiteplan(
+  page: Page,
+  file: { name: string; mimeType: string; buffer: Buffer },
+) {
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Unggah siteplan" }).click();
+  await (await chooser).setFiles(file);
+}
+
 async function chooseUnit(page: Page, option: string) {
   await page.getByRole("combobox", { name: "Unit" }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
@@ -89,7 +98,7 @@ test.describe("Siteplan", () => {
     await expect(page).toHaveURL(new RegExp(`/portal/crm/siteplan/atur\\?proyek=${project.id}`));
     await expect(page.getByRole("heading", { level: 1, name: "Atur siteplan" })).toBeVisible();
 
-    await page.getByLabel("Gambar siteplan").setInputFiles({
+    await uploadSiteplan(page, {
       name: "siteplan.png",
       mimeType: "image/png",
       buffer: await siteplanPng(),
@@ -170,7 +179,7 @@ test.describe("Siteplan", () => {
     });
     const manager = await managerContext.newPage();
     await manager.goto(`/portal/crm/siteplan/atur?proyek=${project.id}`);
-    await manager.getByLabel("Gambar siteplan").setInputFiles({
+    await uploadSiteplan(manager, {
       name: "catatan.txt",
       mimeType: "text/plain",
       buffer: Buffer.from("bukan gambar"),
