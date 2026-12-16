@@ -2863,9 +2863,6 @@ isOneToOne: false
 "meta_worker_secret":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
-"set_meta_campaign_project":
-{ Args: { "p_campaign": string,"p_project": string }; Returns: undefined
-                           },
 "my_agent_claims":
 { Args: Record<PropertyKey, never>; Returns: {
               "cancel_reason": string,"closed_at": string,"created_at": string,"expires_at": string,"full_name": string,"id": string,"lead_id": string,"marketing_name": string,"phone": string,"project_name": string,"stage": Database["public"]['Enums']["lead_stage"],"status": Database["public"]['Enums']["agent_claim_status"]
@@ -3003,6 +3000,9 @@ isOneToOne: false
                            },
 "set_marketing_distribution":
 { Args: { "p_accepts": boolean,"p_quota"?: number,"p_user": string,"p_weight"?: number }; Returns: undefined
+                           },
+"set_meta_campaign_project":
+{ Args: { "p_campaign": string,"p_project": string }; Returns: undefined
                            },
 "set_meta_form_project":
 { Args: { "p_form_id": string,"p_project": string }; Returns: undefined
