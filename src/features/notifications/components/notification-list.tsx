@@ -23,6 +23,7 @@ import { markAllReadAction, openNotificationAction } from "../actions";
 import type { NotificationItem } from "../queries";
 
 const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string }> = {
+  aset_diserahkan: { icon: Task01Icon, tone: "bg-info-100 text-info-800" },
   lamaran_baru: { icon: UserAdd01Icon, tone: "bg-violet-100 text-violet-700" },
   wawancara_dijadwalkan: { icon: Calendar03Icon, tone: "bg-violet-100 text-violet-700" },
   absen_luar_lokasi_diajukan: { icon: Location01Icon, tone: "bg-orange-100 text-orange-700" },

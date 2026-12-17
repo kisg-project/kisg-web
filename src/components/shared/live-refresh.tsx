@@ -29,6 +29,8 @@ const TABLES = [
   "job_application_events",
   "job_interviews",
   "job_offers",
+  "assets",
+  "asset_assignments",
   "unit_settings",
   "deals",
   "payment_schedules",

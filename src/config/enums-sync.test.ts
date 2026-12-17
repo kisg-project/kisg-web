@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { APPROVAL_DECISIONS, APPROVAL_DOC_TYPES } from "./approvals";
+import { ASSET_CATEGORIES, ASSET_CONDITIONS, ASSET_DISPOSALS, ASSET_STATUSES } from "./assets";
 import { ATTENDANCE_ROLES, WORK_REPORT_LABEL } from "./attendance";
 import { LEAD_ACTIVITY_TYPES, LEAD_ASSIGNMENT_REASONS, LEAD_SOURCES, LEAD_STAGES } from "./crm";
 import {
@@ -81,6 +82,14 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(sql).toMatch(/add value if not exists 'penawaran' before 'diterima'/i);
     expect(enumValues("interview_mode")).toEqual([...INTERVIEW_MODES]);
     expect(enumValues("interview_result")).toEqual([...INTERVIEW_RESULTS]);
+  });
+
+  it("enum aset", () => {
+    expect(enumValues("asset_category")).toEqual([...ASSET_CATEGORIES]);
+    expect(enumValues("asset_condition")).toEqual([...ASSET_CONDITIONS]);
+    expect(enumValues("asset_status")).toEqual([...ASSET_STATUSES]);
+    expect(enumValues("asset_disposal")).toEqual([...ASSET_DISPOSALS]);
+    expect(sql).toMatch(/notification_kind add value if not exists 'aset_diserahkan'/i);
   });
 
   it("enum CRM", () => {
