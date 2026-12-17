@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -329,6 +329,12 @@ export function KprAdvanceDialog({
     defaultValues: blank(),
   });
   const chosen = useWatch({ control: form.control, name: "stage" });
+  useEffect(() => {
+    const current = form.getValues("stage");
+    if (current !== next && current !== "ditolak" && current !== "batal") {
+      form.setValue("stage", next ?? "batal");
+    }
+  }, [form, next]);
   const { execute, isExecuting, result, reset } = useAction(advanceKprAction, {
     onSuccess({ data }) {
       setOpen(false);

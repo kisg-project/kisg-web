@@ -98,23 +98,36 @@ export function InviteResultCard({
 export function InviteForm({
   allowOwner,
   onCancel,
+  defaults,
+  jobApplicationId,
+  onInvited,
 }: {
   allowOwner: boolean;
   onCancel?: () => void;
+  defaults?: { fullName: string; email: string };
+  jobApplicationId?: string;
+  onInvited?: (invited: InviteResult) => void;
 }) {
   const router = useRouter();
   const form = useForm<InviteUserInput>({
     resolver: zodResolver(inviteUserSchema),
-    defaultValues: { fullName: "", email: "", roles: ["marketing"], primaryRole: "marketing" },
+    defaultValues: {
+      fullName: defaults?.fullName ?? "",
+      email: defaults?.email ?? "",
+      jobApplicationId,
+      roles: ["marketing"],
+      primaryRole: "marketing",
+    },
   });
   const primaryRole = useWatch({ control: form.control, name: "primaryRole" });
   const { execute, result, isExecuting, reset } = useAction(inviteUserAction, {
-    onSuccess() {
+    onSuccess({ data }) {
+      if (onInvited) onInvited(data);
       router.refresh();
     },
   });
 
-  if (result.data) {
+  if (result.data && !onInvited) {
     return (
       <InviteResultCard
         invited={result.data}
@@ -130,7 +143,7 @@ export function InviteForm({
   return (
     <form
       noValidate
-      aria-label="Undang karyawan"
+      aria-label={jobApplicationId ? "Jadikan karyawan" : "Undang karyawan"}
       className="grid gap-5"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {

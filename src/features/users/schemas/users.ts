@@ -35,6 +35,7 @@ export const inviteUserSchema = z
       .min(1, "Isi email.")
       .max(254, "Email terlalu panjang.")
       .pipe(z.email("Format email tidak valid. Contoh: nama@kisgroup.co.id.")),
+    jobApplicationId: z.uuid().optional(),
     ...rolesFields,
   })
   .refine(primaryIncluded, primaryIssue);

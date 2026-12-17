@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { PRIVACY_POLICY_VERSION } from "@/config/legal";
-// Impor langsung ke skema (bukan index fitur) supaya route handler tidak ikut memuat komponen client.
 import { applicationSchema, cvProblem, looksLikePdf } from "@/features/leads/schemas/application";
+import { notify } from "@/features/notifications/server";
 import { clientIp, hashKey, hitRateLimit } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -16,11 +16,6 @@ function fail(message: string, status = 400, fieldErrors?: Record<string, string
   return NextResponse.json({ ok: false, message, fieldErrors }, { status });
 }
 
-/**
- * Lamaran kerja dengan CV (PDF, maks 2 MB). Route handler, bukan server action, karena batas body
- * server action 1 MB. Pengaman: preview, honeypot, rate limit IP, Turnstile, validasi Zod, cek isi
- * file PDF. CV disimpan di bucket privat job-applications, dibaca owner/admin lewat signed URL.
- */
 export async function POST(request: NextRequest) {
   if (process.env.VERCEL_ENV === "preview") {
     return fail("Form tidak aktif di preview.", 503);
@@ -95,7 +90,7 @@ export async function POST(request: NextRequest) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   const { data: career } = await admin
     .from("careers")
-    .select("id")
+    .select("id, title")
     .eq("slug", input.careerSlug)
     .eq("content_status", "terbit")
     .is("deleted_at", null)
@@ -132,5 +127,20 @@ export async function POST(request: NextRequest) {
   }
 
   await record("diterima", application.id);
+  after(async () => {
+    const { data: hr } = await admin
+      .from("user_roles")
+      .select("user_id")
+      .in("role", ["owner", "hr_manager", "hr_staff"]);
+    const ids = [...new Set((hr ?? []).map((row) => row.user_id))];
+    if (ids.length === 0) return;
+    await notify(ids, {
+      kind: "lamaran_baru",
+      title: `Lamaran baru ${career.title}`,
+      body: input.fullName,
+      href: "/portal/rekrutmen",
+      dedupeKey: `lamaran:${application.id}`,
+    });
+  });
   return NextResponse.json({ ok: true });
 }

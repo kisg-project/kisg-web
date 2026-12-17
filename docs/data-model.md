@@ -241,6 +241,9 @@ Progres fisik unit = jumlah (`weight` x progres terakhir yang disetujui) per ite
 | `faqs` | `question`, `answer`, `category`, `project_id null`, `sort_order`, `content_status` | |
 | `careers` | `slug`, `title`, `department`, `location`, `employment_type`, `description jsonb`, `requirements jsonb`, `closes_on`, `content_status` | unique `slug` |
 | `job_applications` | `career_id`, `full_name`, `phone`, `email`, `cv_path` (bucket `job-applications`), `cover_note`, `status application_status`, `consent_pdp_at` | index (`career_id`, `status`) |
+| `job_application_events` | `application_id`, `from_status`, `to_status`, `note`, `emailed`, `created_by` | Riwayat tahap lamaran, ditulis `private.log_application_stage`. `job_applications` juga punya `hired_user_id` dan `stage_changed_at` |
+| `job_interviews` | `application_id`, `round` (unik per lamaran), `scheduled_at`, `duration_minutes`, `mode interview_mode`, `location`, `interviewer_id`, `score` 1 sampai 5, `result interview_result`, `notes`, `cancelled_at` | Dibaca HR dan pewawancara. RPC `schedule_interview`, `cancel_interview`, `score_interview` |
+| `job_offers` | `application_id` (unik), `number` (`OL-TAHUN-NOMOR`), `position_title`, `department`, `employment_status`, `start_on`, `ends_on`, `monthly_salary bigint`, `valid_until`, `notes`, `sent_at` | RPC `save_job_offer` (memindah ke Penawaran), `mark_offer_sent`, `hire_applicant` (owner, menyalin status kerja ke `employee_profiles`) |
 | `site_settings` | `key` PK, `value jsonb`, `is_public bool` | kontak, statistik beranda, jam operasional, alamat |
 | `seo_meta` | `path` unique, `title`, `description`, `og_image_path`, `noindex bool` | |
 

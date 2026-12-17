@@ -11,6 +11,9 @@ Seluruh data dan siklus karyawan, dari lamaran sampai keluar, setara Mekari Tale
 - 17 Desember 2026: karyawan mengisi sendiri data pribadi, keluarga, rekening, NPWP, dan BPJS di Akun saya. Owner dan HR bisa mengubah data pribadi, owner dan keuangan bisa mengubah data sensitif. Semua perubahan tercatat di audit.
 - 17 Desember 2026: status kerja tetap, kontrak, masa percobaan, harian, dan magang. Kontrak, masa percobaan, dan magang wajib punya tanggal berakhir, dan owner serta manajer HR mendapat pengingat 30 hari sebelumnya.
 
+- 17 Desember 2026: rekrutmen memakai enam tahap: Baru, Seleksi berkas, Wawancara, Penawaran, Diterima, Ditolak. Setiap pindah tahap tercatat (siapa, kapan, catatan). Wawancara bisa beberapa tahap, masing-masing dengan pewawancara, jadwal, nilai 1 sampai 5, hasil, dan catatan. Penawaran hanya lewat offering letter, Diterima hanya lewat tombol Jadikan karyawan (owner), yang membuat akun dan menyalin status kerja, tanggal mulai, dan tanggal berakhir dari offering letter ke profil kerja.
+- 17 Desember 2026: pelamar menerima email undangan wawancara, pemberitahuan tidak lolos, dan offering letter PDF. HR bisa memilih tidak mengirim email di setiap aksi. Email dikirim dari `notifikasi@` dengan alamat balasan `corporate@`.
+
 ## Cakupan
 Direktori dan profil
 - [x] Direktori karyawan: tab status, cari, filter role, halaman, undang, ubah role, nonaktifkan, reset sidik jari
@@ -22,7 +25,7 @@ Direktori dan profil
 - [x] NIP otomatis (`PREFIX-TAHUN-NOMOR`, prefix di `hr_settings`), kartu pegawai digital dengan QR verifikasi (`/verifikasi/karyawan/[token]`, token acak yang diganti saat terbit ulang), PDF ukuran kartu CR80, kolom UID RFID
 
 Siklus karyawan
-- [ ] Rekrutmen: lowongan dari CMS, lamaran dari website, tahap seleksi, jadwal wawancara, catatan penilaian, offering letter PDF, lalu jadi akun karyawan
+- [x] Rekrutmen (`/portal/rekrutmen`): lowongan dari CMS, lamaran dari website, tahap seleksi, jadwal wawancara, catatan penilaian (`/portal/wawancara`), offering letter PDF, lalu jadi akun karyawan
 - [ ] Onboarding: checklist (dokumen, akun, aset, pengenalan), offboarding: checklist, serah terima aset, exit interview
 - [ ] Kontrak kerja PDF bermeterai, riwayat kontrak, pengingat kontrak habis 30 hari sebelumnya
 - [ ] Mutasi, promosi, perubahan gaji dengan persetujuan dan riwayat
