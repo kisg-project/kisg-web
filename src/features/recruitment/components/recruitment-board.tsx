@@ -33,7 +33,7 @@ import {
   MANUAL_STAGES,
   type ApplicationStatus,
 } from "@/config/recruitment";
-import { InviteForm } from "@/features/users";
+import { InviteForm, InviteResultCard, type InviteResult } from "@/features/users/client";
 import { formatDateTimeWIB, formatDateWIB, formatPhoneDisplay } from "@/lib/format";
 import {
   cancelInterviewAction,
@@ -611,7 +611,13 @@ function DownloadOfferButton({ application }: { application: RecruitmentApplicat
   );
 }
 
-function HireDialog({ application }: { application: RecruitmentApplication }) {
+function HireDialog({
+  application,
+  onHired,
+}: {
+  application: RecruitmentApplication;
+  onHired: (invited: InviteResult) => void;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <FormDialog
@@ -633,6 +639,10 @@ function HireDialog({ application }: { application: RecruitmentApplication }) {
         jobApplicationId={application.id}
         onCancel={() => {
           setOpen(false);
+        }}
+        onInvited={(invited) => {
+          setOpen(false);
+          onHired(invited);
         }}
       />
     </FormDialog>
@@ -789,6 +799,7 @@ export function RecruitmentBoardView({
 }) {
   const [career, setCareer] = useState("semua");
   const [stage, setStage] = useState<ApplicationStatus>("baru");
+  const [hired, setHired] = useState<InviteResult | null>(null);
   const scoped = useMemo(
     () =>
       career === "semua"
@@ -801,6 +812,24 @@ export function RecruitmentBoardView({
   const visible = scoped.filter((item) => item.status === stage);
   return (
     <div className="grid gap-4">
+      <FormDialog
+        open={hired !== null}
+        onOpenChange={(next) => {
+          if (!next) setHired(null);
+        }}
+        title="Pelamar menjadi karyawan"
+        description="Akun dibuat dengan status kerja dari offering letter."
+        icon={UserAdd01Icon}
+      >
+        {hired ? (
+          <InviteResultCard
+            invited={hired}
+            onClose={() => {
+              setHired(null);
+            }}
+          />
+        ) : null}
+      </FormDialog>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,18rem)_1fr] sm:items-end">
         <Choice
           id="rekrutmen-lowongan"
@@ -867,7 +896,7 @@ export function RecruitmentBoardView({
                       </>
                     )}
                     {canHire && application.status === "penawaran" && application.offer ? (
-                      <HireDialog application={application} />
+                      <HireDialog application={application} onHired={setHired} />
                     ) : null}
                   </>
                 )

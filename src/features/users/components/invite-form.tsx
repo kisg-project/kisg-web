@@ -100,11 +100,13 @@ export function InviteForm({
   onCancel,
   defaults,
   jobApplicationId,
+  onInvited,
 }: {
   allowOwner: boolean;
   onCancel?: () => void;
   defaults?: { fullName: string; email: string };
   jobApplicationId?: string;
+  onInvited?: (invited: InviteResult) => void;
 }) {
   const router = useRouter();
   const form = useForm<InviteUserInput>({
@@ -119,23 +121,20 @@ export function InviteForm({
   });
   const primaryRole = useWatch({ control: form.control, name: "primaryRole" });
   const { execute, result, isExecuting, reset } = useAction(inviteUserAction, {
-    onSuccess() {
+    onSuccess({ data }) {
+      if (onInvited) onInvited(data);
       router.refresh();
     },
   });
 
-  if (result.data) {
+  if (result.data && !onInvited) {
     return (
       <InviteResultCard
         invited={result.data}
-        onDone={
-          jobApplicationId
-            ? undefined
-            : () => {
-                reset();
-                form.reset();
-              }
-        }
+        onDone={() => {
+          reset();
+          form.reset();
+        }}
         onClose={onCancel}
       />
     );
