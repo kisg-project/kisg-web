@@ -13,7 +13,11 @@ import {
 } from "@/config/hr";
 import type { AppRole } from "@/config/roles";
 import { getOrgChart } from "@/features/organization/server";
+import { avatarUrl } from "@/features/users";
+import { env } from "@/env";
+import { qrSvg } from "@/lib/qr/svg";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { cardVerificationSchema } from "./schemas";
 
 export interface EmployeeEmployment {
   nip: string;
@@ -72,11 +76,21 @@ export interface EmployeeDocument {
   createdAt: string;
 }
 
+export interface EmployeeCard {
+  position: { title: string; department: string | null } | null;
+  verifyUrl: string;
+  qrSvg: string;
+  issuedAt: string;
+  rfidUid: string | null;
+  avatarUrl: string | null;
+}
+
 export interface EmployeeFile {
   id: string;
   fullName: string;
   email: string;
   employment: EmployeeEmployment | null;
+  card: EmployeeCard | null;
   positions: { title: string; department: string }[];
   structureManagers: string[];
   personal: EmployeePersonal | null;
@@ -110,13 +124,15 @@ export async function getEmployeeFile(
     await Promise.all([
       supabase
         .from("profiles")
-        .select("id, full_name, email")
+        .select("id, full_name, email, avatar_path")
         .eq("id", userId)
         .is("deleted_at", null)
         .maybeSingle(),
       supabase
         .from("employee_profiles")
-        .select("nip, employment_status, joined_on, ends_on, work_location_id, manager_id")
+        .select(
+          "nip, employment_status, joined_on, ends_on, work_location_id, manager_id, card_token, card_issued_at, rfid_uid",
+        )
         .eq("user_id", userId)
         .maybeSingle(),
       access.personal
@@ -172,6 +188,27 @@ export async function getEmployeeFile(
     }
   }
   const work = employment.data;
+  let card: EmployeeCard | null = null;
+  if (work) {
+    const verifyUrl = `${env.NEXT_PUBLIC_SITE_URL}/verifikasi/karyawan/${work.card_token}`;
+    const [verification, qr, photo] = await Promise.all([
+      supabase.rpc("verify_employee_card", { p_token: work.card_token }),
+      qrSvg(verifyUrl),
+      avatarUrl(profile.data.avatar_path),
+    ]);
+    if (verification.error) {
+      throw new Error(`Kartu pegawai gagal dimuat: ${verification.error.message}`);
+    }
+    const parsed = cardVerificationSchema.safeParse(verification.data);
+    card = {
+      position: parsed.success ? parsed.data.position : null,
+      verifyUrl,
+      qrSvg: qr,
+      issuedAt: work.card_issued_at,
+      rfidUid: work.rfid_uid,
+      avatarUrl: photo,
+    };
+  }
   const own = personal.data;
   const secret = sensitive.data;
   return {
@@ -192,6 +229,7 @@ export async function getEmployeeFile(
           managerName: work.manager_id ? (people.get(work.manager_id) ?? null) : null,
         }
       : null,
+    card,
     positions: held.map((position) => ({
       title: position.title,
       department: departmentName.get(position.departmentId) ?? "",

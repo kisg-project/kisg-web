@@ -7,6 +7,7 @@ Seluruh data dan siklus karyawan, dari lamaran sampai keluar, setara Mekari Tale
 - 22 November 2026: halaman karyawan mengikuti referensi "Employment" (tab status, cari, filter role, halaman).
 - Data sensitif (rekening, NPWP, BPJS) hanya terlihat oleh keuangan, owner, dan karyawan itu sendiri.
 - NIP otomatis (misal `KIS-2026-0001`) dan kartu pegawai digital.
+- Kartu pegawai dan halaman verifikasinya hanya mencantumkan jabatan utama, jabatan rangkap tidak (keputusan owner, 17 Desember 2026). Jabatan utama adalah jabatan aktif yang role bawaannya sama dengan role utama akun, kalau tidak ada yang cocok dipilih jabatan tertinggi lalu yang paling lama dipegang (`private.primary_position`).
 - 17 Desember 2026: karyawan mengisi sendiri data pribadi, keluarga, rekening, NPWP, dan BPJS di Akun saya. Owner dan HR bisa mengubah data pribadi, owner dan keuangan bisa mengubah data sensitif. Semua perubahan tercatat di audit.
 - 17 Desember 2026: status kerja tetap, kontrak, masa percobaan, harian, dan magang. Kontrak, masa percobaan, dan magang wajib punya tanggal berakhir, dan owner serta manajer HR mendapat pengingat 30 hari sebelumnya.
 
@@ -18,7 +19,7 @@ Direktori dan profil
 - [x] Data sensitif: rekening bank, NPWP, BPJS Kesehatan dan Ketenagakerjaan
 - [x] Dokumen karyawan di bucket privat (KTP, KK, ijazah, kontrak) dengan masa berlaku
 - [ ] Struktur perusahaan dan bagan, tim, atasan (halaman /portal/owner/struktur sudah ada, tinggal tim per proyek)
-- [ ] NIP otomatis (sudah: `PREFIX-TAHUN-NOMOR`, prefix di `hr_settings`), kartu pegawai digital dengan QR, PDF ukuran kartu CR80, kolom UID RFID
+- [x] NIP otomatis (`PREFIX-TAHUN-NOMOR`, prefix di `hr_settings`), kartu pegawai digital dengan QR verifikasi (`/verifikasi/karyawan/[token]`, token acak yang diganti saat terbit ulang), PDF ukuran kartu CR80, kolom UID RFID
 
 Siklus karyawan
 - [ ] Rekrutmen: lowongan dari CMS, lamaran dari website, tahap seleksi, jadwal wawancara, catatan penilaian, offering letter PDF, lalu jadi akun karyawan

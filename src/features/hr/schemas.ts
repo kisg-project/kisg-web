@@ -211,3 +211,36 @@ export const employeeDocumentDetailsSchema = z
 export type EmployeeDocumentDetailsInput = z.input<typeof employeeDocumentDetailsSchema>;
 
 export const removeEmployeeDocumentSchema = z.object({ id: z.uuid() });
+
+export const rfidSchema = z.object({
+  userId: z.uuid(),
+  rfidUid: z
+    .string()
+    .optional()
+    .transform((value) => (value ?? "").replace(/[\s:-]/g, "").toUpperCase())
+    .refine(
+      (value) => value === "" || /^[0-9A-F]{8,20}$/.test(value),
+      "UID RFID berisi 8 sampai 20 karakter 0 sampai 9 atau A sampai F.",
+    )
+    .transform((value) => value || null),
+});
+export type RfidInput = z.input<typeof rfidSchema>;
+
+export const employeeIdSchema = z.object({ userId: z.uuid() });
+
+export const cardVerificationSchema = z
+  .object({
+    full_name: z.string(),
+    nip: z.string(),
+    active: z.boolean(),
+    issued_at: z.string(),
+    position: z.object({ title: z.string(), department: z.string().nullable() }).nullable(),
+  })
+  .transform((row) => ({
+    fullName: row.full_name,
+    nip: row.nip,
+    active: row.active,
+    issuedAt: row.issued_at,
+    position: row.position,
+  }));
+export type CardVerification = z.output<typeof cardVerificationSchema>;

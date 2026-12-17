@@ -22,33 +22,33 @@ Aturan kerja:
 
 | No | Fitur | File | Status |
 |---|---|---|---|
-| 1 | Website publik | [website.md](website.md) | Sebagian tayang |
+| 1 | Website publik | [website.md](website.md) | Sebagian tayang (16 dari 22) |
 | 2 | Landing page iklan | [landing-page.md](landing-page.md) | Belum |
-| 3 | Integrasi Meta | [meta.md](meta.md) | Belum |
-| 4 | Chat Jaka | [chat-jaka.md](chat-jaka.md) | Tahap dasar tayang |
-| 5 | Panel CMS | [cms.md](cms.md) | Sebagian tayang |
-| 6 | Akun, role, dan jabatan | [akun-keamanan.md](akun-keamanan.md) | Sebagian tayang |
-| 7 | Platform PWA (navigasi, realtime, notifikasi, offline, ekspor) | [platform-pwa.md](platform-pwa.md) | Sebagian tayang |
-| 8 | Persetujuan digital, stempel, e-Meterai | [persetujuan-digital.md](persetujuan-digital.md) | Sebagian tayang |
-| 9 | Absensi dan laporan harian | [absensi.md](absensi.md) | Sebagian tayang |
-| 10 | Dashboard Direktur Utama | [dashboard-owner.md](dashboard-owner.md) | Sebagian tayang |
-| 11 | HR dan karyawan | [hr.md](hr.md) | Sebagian tayang |
+| 3 | Integrasi Meta | [meta.md](meta.md) | Selesai, tayang |
+| 4 | Chat Jaka | [chat-jaka.md](chat-jaka.md) | Sebagian tayang (8 dari 13) |
+| 5 | Panel CMS | [cms.md](cms.md) | Sebagian tayang (6 dari 19) |
+| 6 | Akun, role, dan jabatan | [akun-keamanan.md](akun-keamanan.md) | Sebagian tayang (12 dari 20) |
+| 7 | Platform PWA (navigasi, realtime, notifikasi, offline, ekspor) | [platform-pwa.md](platform-pwa.md) | Sebagian tayang (9 dari 19) |
+| 8 | Persetujuan digital, stempel, e-Meterai | [persetujuan-digital.md](persetujuan-digital.md) | Sebagian tayang (12 dari 19) |
+| 9 | Absensi dan laporan harian | [absensi.md](absensi.md) | Sebagian tayang (12 dari 19) |
+| 10 | Dashboard Direktur Utama | [dashboard-owner.md](dashboard-owner.md) | Sebagian tayang (3 dari 11) |
+| 11 | HR dan karyawan | [hr.md](hr.md) | Sebagian tayang (6 dari 17) |
 | 12 | Izin, cuti, lembur | [izin-cuti-lembur.md](izin-cuti-lembur.md) | Belum |
 | 13 | Penggajian | [penggajian.md](penggajian.md) | Belum |
 | 14 | Pra-proyek dan lahan | [pra-proyek.md](pra-proyek.md) | Belum |
-| 15 | Produk, kavling, price list | [produk-kavling.md](produk-kavling.md) | Belum |
-| 16 | CRM dan penjualan | [crm-penjualan.md](crm-penjualan.md) | Distribusi lead tayang |
-| 17 | Agen dan broker | [agen-broker.md](agen-broker.md) | Belum |
+| 15 | Produk, kavling, price list | [produk-kavling.md](produk-kavling.md) | Sebagian tayang (8 dari 9) |
+| 16 | CRM dan penjualan | [crm-penjualan.md](crm-penjualan.md) | Selesai, tayang |
+| 17 | Agen dan broker | [agen-broker.md](agen-broker.md) | Selesai, tayang |
 | 18 | Marketing dan KPI | [marketing-kpi.md](marketing-kpi.md) | Belum |
 | 19 | Konstruksi dan lapangan | [konstruksi.md](konstruksi.md) | Belum |
 | 20 | Legal dan sertifikat | [legal-sertifikat.md](legal-sertifikat.md) | Belum |
 | 21 | Expense dan pembelian | [expense-pembelian.md](expense-pembelian.md) | Belum |
-| 22 | Keuangan dan akuntansi | [keuangan-akuntansi.md](keuangan-akuntansi.md) | Belum |
+| 22 | Keuangan dan akuntansi | [keuangan-akuntansi.md](keuangan-akuntansi.md) | Sebagian tayang (2 dari 21) |
 | 23 | Portal konsumen | [portal-konsumen.md](portal-konsumen.md) | Belum |
 | 24 | After-sales dan estate | [after-sales-estate.md](after-sales-estate.md) | Belum |
 | 25 | Administrasi kantor | [administrasi.md](administrasi.md) | Belum |
-| 26 | Integrasi eksternal | [integrasi-eksternal.md](integrasi-eksternal.md) | Sebagian |
-| 27 | Infrastruktur dan rilis | [infrastruktur.md](infrastruktur.md) | Berjalan |
+| 26 | Integrasi eksternal | [integrasi-eksternal.md](integrasi-eksternal.md) | Sebagian tayang (3 dari 8) |
+| 27 | Infrastruktur dan rilis | [infrastruktur.md](infrastruktur.md) | Sebagian tayang (5 dari 15) |
 
 ## Urutan kerja
 

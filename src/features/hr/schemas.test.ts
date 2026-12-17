@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  cardVerificationSchema,
   employeeDocumentDetailsSchema,
   employeeDocumentSchema,
   employmentSchema,
   familyMemberSchema,
   personalSchema,
+  rfidSchema,
   sensitiveSchema,
 } from "./schemas";
 
@@ -206,5 +208,52 @@ describe("employeeDocumentDetailsSchema", () => {
       employeeDocumentDetailsSchema.safeParse({ id, isOther: false, documentNumber: "A-1" })
         .success,
     ).toBe(true);
+  });
+});
+
+describe("rfidSchema", () => {
+  it("menormalkan UID RFID ke heksadesimal huruf besar", () => {
+    expect(rfidSchema.parse({ userId, rfidUid: "04:a1:b2:c3" }).rfidUid).toBe("04A1B2C3");
+  });
+
+  it("mengosongkan UID RFID", () => {
+    expect(rfidSchema.parse({ userId, rfidUid: "  " }).rfidUid).toBeNull();
+  });
+
+  it("menolak UID yang bukan heksadesimal atau terlalu pendek", () => {
+    expect(rfidSchema.safeParse({ userId, rfidUid: "XYZ12345" }).success).toBe(false);
+    expect(rfidSchema.safeParse({ userId, rfidUid: "04A1B2" }).success).toBe(false);
+  });
+});
+
+describe("cardVerificationSchema", () => {
+  it("membaca hasil verifikasi dengan jabatan utama", () => {
+    expect(
+      cardVerificationSchema.parse({
+        full_name: "Nama Karyawan",
+        nip: "KIS-2026-0001",
+        active: true,
+        issued_at: "2026-12-17T01:00:00+00:00",
+        position: { title: "Marketing", department: "Marketing" },
+      }),
+    ).toEqual({
+      fullName: "Nama Karyawan",
+      nip: "KIS-2026-0001",
+      active: true,
+      issuedAt: "2026-12-17T01:00:00+00:00",
+      position: { title: "Marketing", department: "Marketing" },
+    });
+  });
+
+  it("menerima karyawan tanpa jabatan", () => {
+    expect(
+      cardVerificationSchema.parse({
+        full_name: "Nama Karyawan",
+        nip: "KIS-2026-0002",
+        active: false,
+        issued_at: "2026-12-17T01:00:00+00:00",
+        position: null,
+      }).position,
+    ).toBeNull();
   });
 });
