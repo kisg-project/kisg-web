@@ -5,9 +5,11 @@ import { ActionError, authActionClient, roleActionClient } from "@/lib/safe-acti
 import {
   employeeDocumentDetailsSchema,
   employeeDocumentSchema,
+  employeeIdSchema,
   employmentSchema,
   familyMemberSchema,
   personalSchema,
+  rfidSchema,
   removeEmployeeDocumentSchema,
   removeFamilyMemberSchema,
   sensitiveSchema,
@@ -16,6 +18,7 @@ import {
 function writeError(error: { code?: string; message: string }, fallback: string): Error {
   if (error.code === "42501") return new ActionError("Anda tidak bisa mengubah data ini.");
   if (error.code === "22023") return new ActionError(error.message);
+  if (error.code === "23505") return new ActionError("UID RFID sudah dipakai kartu karyawan lain.");
   if (error.code === "23514" || error.code === "23503")
     return new ActionError("Data tidak valid. Periksa isian lalu simpan lagi.");
   return new Error(`${fallback}: ${error.message}`);
@@ -168,4 +171,28 @@ export const removeEmployeeDocumentAction = authActionClient
     });
     if (error) throw writeError(error, "Dokumen gagal dihapus");
     return { removed: true };
+  });
+
+export const saveRfidAction = roleActionClient(HR_ROLES)
+  .inputSchema(rfidSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase
+      .from("employee_profiles")
+      .update({ rfid_uid: parsedInput.rfidUid })
+      .eq("user_id", parsedInput.userId)
+      .select("user_id")
+      .maybeSingle();
+    if (error) throw writeError(error, "UID RFID gagal disimpan");
+    if (!data) throw new ActionError("Data karyawan tidak ditemukan.");
+    return { saved: true };
+  });
+
+export const reissueCardAction = roleActionClient(HR_ROLES)
+  .inputSchema(employeeIdSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("reissue_employee_card", {
+      p_user: parsedInput.userId,
+    });
+    if (error) throw writeError(error, "Kartu gagal diterbitkan ulang");
+    return { reissued: true };
   });

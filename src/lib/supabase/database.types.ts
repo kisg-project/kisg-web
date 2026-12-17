@@ -1071,14 +1071,14 @@ isOneToOne: true
                   ]
                 },"employee_profiles": {
                   Row: {
-                    "created_at": string,"employment_status": Database["public"]['Enums']["employment_status"],"ends_on": string | null,"joined_on": string,"manager_id": string | null,"nip": string,"updated_at": string,"updated_by": string | null,"user_id": string,"work_location_id": string | null
+                    "card_issued_at": string,"card_token": string,"created_at": string,"employment_status": Database["public"]['Enums']["employment_status"],"ends_on": string | null,"joined_on": string,"manager_id": string | null,"nip": string,"rfid_uid": string | null,"updated_at": string,"updated_by": string | null,"user_id": string,"work_location_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"ends_on"?: string | null,"joined_on"?: string,"manager_id"?: string | null,"nip"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id": string,"work_location_id"?: string | null
+                    "card_issued_at"?: string,"card_token"?: string,"created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"ends_on"?: string | null,"joined_on"?: string,"manager_id"?: string | null,"nip"?: string,"rfid_uid"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id": string,"work_location_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"ends_on"?: string | null,"joined_on"?: string,"manager_id"?: string | null,"nip"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_location_id"?: string | null
+                    "card_issued_at"?: string,"card_token"?: string,"created_at"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"ends_on"?: string | null,"joined_on"?: string,"manager_id"?: string | null,"nip"?: string,"rfid_uid"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_location_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -3037,6 +3037,9 @@ isOneToOne: false
 "document_hash":
 { Args: { "p_doc_id": string,"p_doc_type": Database["public"]['Enums']["approval_doc_type"] }; Returns: string
                            },
+"employee_card_avatar":
+{ Args: { "p_token": string }; Returns: string
+                           },
 "employee_document_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -3252,6 +3255,9 @@ isOneToOne: false
               "full_name": string,"id": string,"stage": Database["public"]['Enums']["lead_stage"]
             }[]
                            },
+"reissue_employee_card":
+{ Args: { "p_user": string }; Returns: string
+                           },
 "release_chat":
 { Args: { "p_session": string }; Returns: undefined
                            },
@@ -3390,6 +3396,9 @@ isOneToOne: false
                            },
 "verify_customer_payment":
 { Args: { "p_accept": boolean,"p_payment": string,"p_reason"?: string }; Returns: undefined
+                           },
+"verify_employee_card":
+{ Args: { "p_token": string }; Returns: Json
                            }
           }
           Enums: {

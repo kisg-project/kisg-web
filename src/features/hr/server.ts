@@ -6,3 +6,4 @@ export {
   type EmployeeDocument,
   type EmployeeFile,
 } from "./queries";
+export { verifyEmployeeCard } from "./verify";

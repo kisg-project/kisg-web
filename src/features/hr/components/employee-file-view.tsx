@@ -15,6 +15,7 @@ import {
   RemoveFamilyMemberButton,
   SensitiveDialog,
 } from "./employee-dialogs";
+import { EmployeeCardPanel } from "./employee-card";
 import { EmployeeDocuments } from "./employee-documents";
 
 const EMPTY = "Belum diisi";
@@ -101,6 +102,16 @@ export function EmployeeFileView({ file, self }: { file: EmployeeFile; self: boo
           ]}
         />
       </Panel>
+
+      {file.access.personal && work && file.card ? (
+        <EmployeeCardPanel
+          userId={file.id}
+          fullName={file.fullName}
+          nip={work.nip}
+          card={file.card}
+          canManage={file.access.employment}
+        />
+      ) : null}
 
       {file.access.personal ? (
         <Panel id="karyawan-pribadi" title="Data pribadi" action={<PersonalDialog file={file} />}>
