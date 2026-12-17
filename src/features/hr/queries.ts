@@ -1,8 +1,11 @@
 import "server-only";
 import {
+  EMPLOYEE_DOCUMENT_TYPES,
   HR_ROLES,
   SENSITIVE_ROLES,
   type EducationLevel,
+  type EmployeeDocumentKind,
+  type EmployeeDocumentType,
   type EmploymentStatus,
   type FamilyRelation,
   type Gender,
@@ -57,6 +60,18 @@ export interface EmployeeSensitive {
   bpjsKetenagakerjaan: string | null;
 }
 
+export interface EmployeeDocument {
+  id: string;
+  kind: EmployeeDocumentKind;
+  note: string | null;
+  documentNumber: string | null;
+  issuedOn: string | null;
+  expiresOn: string | null;
+  mimeType: EmployeeDocumentType;
+  sizeBytes: number;
+  createdAt: string;
+}
+
 export interface EmployeeFile {
   id: string;
   fullName: string;
@@ -67,6 +82,7 @@ export interface EmployeeFile {
   personal: EmployeePersonal | null;
   family: EmployeeFamilyMember[];
   sensitive: EmployeeSensitive | null;
+  documents: EmployeeDocument[];
   access: { employment: boolean; personal: boolean; sensitive: boolean };
   options: {
     locations: { id: string; name: string }[];
@@ -90,35 +106,45 @@ export async function getEmployeeFile(
     personal: self || hr,
     sensitive: self || hasAny(viewer.roles, SENSITIVE_ROLES),
   };
-  const [profile, employment, personal, family, sensitive, locations, chart] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, full_name, email")
-      .eq("id", userId)
-      .is("deleted_at", null)
-      .maybeSingle(),
-    supabase
-      .from("employee_profiles")
-      .select("nip, employment_status, joined_on, ends_on, work_location_id, manager_id")
-      .eq("user_id", userId)
-      .maybeSingle(),
-    access.personal
-      ? supabase.from("employee_personal").select("*").eq("user_id", userId).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
-    access.personal
-      ? supabase
-          .from("employee_family")
-          .select("id, full_name, relation, birth_date, is_dependent")
-          .eq("user_id", userId)
-          .order("created_at")
-      : Promise.resolve({ data: [], error: null }),
-    access.sensitive
-      ? supabase.from("employee_sensitive").select("*").eq("user_id", userId).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
-    supabase.from("work_locations").select("id, name").order("name"),
-    getOrgChart(),
-  ]);
-  for (const result of [profile, employment, personal, family, sensitive, locations]) {
+  const [profile, employment, personal, family, sensitive, documents, locations, chart] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, full_name, email")
+        .eq("id", userId)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      supabase
+        .from("employee_profiles")
+        .select("nip, employment_status, joined_on, ends_on, work_location_id, manager_id")
+        .eq("user_id", userId)
+        .maybeSingle(),
+      access.personal
+        ? supabase.from("employee_personal").select("*").eq("user_id", userId).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      access.personal
+        ? supabase
+            .from("employee_family")
+            .select("id, full_name, relation, birth_date, is_dependent")
+            .eq("user_id", userId)
+            .order("created_at")
+        : Promise.resolve({ data: [], error: null }),
+      access.sensitive
+        ? supabase.from("employee_sensitive").select("*").eq("user_id", userId).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      access.personal
+        ? supabase
+            .from("employee_documents")
+            .select(
+              "id, kind, note, document_number, issued_on, expires_on, mime_type, size_bytes, created_at",
+            )
+            .eq("user_id", userId)
+            .order("created_at", { ascending: false })
+        : Promise.resolve({ data: [], error: null }),
+      supabase.from("work_locations").select("id, name").order("name"),
+      getOrgChart(),
+    ]);
+  for (const result of [profile, employment, personal, family, sensitive, documents, locations]) {
     if (result.error) throw new Error(`Data karyawan gagal dimuat: ${result.error.message}`);
   }
   if (!profile.data) return null;
@@ -206,6 +232,24 @@ export async function getEmployeeFile(
           bpjsKetenagakerjaan: secret.bpjs_ketenagakerjaan,
         }
       : null,
+    documents: (documents.data ?? []).flatMap((row) => {
+      const mimeType = EMPLOYEE_DOCUMENT_TYPES.find((type) => type === row.mime_type);
+      return mimeType
+        ? [
+            {
+              id: row.id,
+              kind: row.kind,
+              note: row.note,
+              documentNumber: row.document_number,
+              issuedOn: row.issued_on,
+              expiresOn: row.expires_on,
+              mimeType,
+              sizeBytes: row.size_bytes,
+              createdAt: row.created_at,
+            },
+          ]
+        : [];
+    }),
     access,
     options: {
       locations: (locations.data ?? []).map((row) => ({ id: row.id, name: row.name })),
@@ -215,4 +259,18 @@ export async function getEmployeeFile(
         .sort((a, b) => a.name.localeCompare(b.name, "id")),
     },
   };
+}
+
+export async function employeeDocumentUrl(documentId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("employee_documents")
+    .select("path")
+    .eq("id", documentId)
+    .maybeSingle();
+  if (!data?.path) return null;
+  const { data: signed } = await supabase.storage
+    .from("employee-documents")
+    .createSignedUrl(data.path, 60);
+  return signed?.signedUrl ?? null;
 }

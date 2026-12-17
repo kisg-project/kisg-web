@@ -1,3 +1,8 @@
 import "server-only";
 
-export { getEmployeeFile, type EmployeeFile } from "./queries";
+export {
+  employeeDocumentUrl,
+  getEmployeeFile,
+  type EmployeeDocument,
+  type EmployeeFile,
+} from "./queries";

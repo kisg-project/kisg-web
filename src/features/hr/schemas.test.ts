@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { employmentSchema, familyMemberSchema, personalSchema, sensitiveSchema } from "./schemas";
+import {
+  employeeDocumentDetailsSchema,
+  employeeDocumentSchema,
+  employmentSchema,
+  familyMemberSchema,
+  personalSchema,
+  sensitiveSchema,
+} from "./schemas";
 
 const userId = "7b0c6a3e-4f1d-4a3b-9c2e-1d2f3a4b5c6d";
 const managerId = "8c1d7b4f-5a2e-4b4c-8d3f-2e3a4b5c6d7e";
@@ -145,5 +152,59 @@ describe("sensitiveSchema", () => {
       "Nomor BPJS Kesehatan harus 13 angka.",
       "Nomor BPJS Ketenagakerjaan harus 8 sampai 16 angka.",
     ]);
+  });
+});
+
+describe("employeeDocumentSchema", () => {
+  const base = {
+    userId,
+    kind: "ktp",
+    path: `${userId}/a.jpg`,
+    mimeType: "image/jpeg",
+    size: 1024,
+  };
+
+  it("isian opsional kosong menjadi null", () => {
+    const parsed = employeeDocumentSchema.parse({ ...base, note: "", expiresOn: "" });
+    expect(parsed).toMatchObject({ note: null, documentNumber: null, expiresOn: null });
+  });
+
+  it("jenis lainnya wajib nama, berkas wajib di folder pemilik", () => {
+    const result = employeeDocumentSchema.safeParse({
+      ...base,
+      kind: "lainnya",
+      path: `${managerId}/a.jpg`,
+    });
+    expect(messages(result)).toEqual(
+      expect.arrayContaining(["Tulis nama dokumen.", "Berkas tidak dikenal. Unggah ulang."]),
+    );
+  });
+
+  it("tanggal berlaku tidak boleh sebelum tanggal terbit, ukuran maksimal 5 MB", () => {
+    const result = employeeDocumentSchema.safeParse({
+      ...base,
+      issuedOn: "2026-12-01",
+      expiresOn: "2026-11-01",
+      size: 6 * 1024 * 1024,
+    });
+    expect(messages(result)).toEqual(
+      expect.arrayContaining([
+        "Tanggal berlaku tidak boleh sebelum tanggal terbit.",
+        "Ukuran berkas maksimal 5 MB.",
+      ]),
+    );
+  });
+});
+
+describe("employeeDocumentDetailsSchema", () => {
+  it("dokumen lain tetap wajib nama saat diubah", () => {
+    const id = managerId;
+    expect(
+      messages(employeeDocumentDetailsSchema.safeParse({ id, isOther: true, note: " " })),
+    ).toContain("Tulis nama dokumen.");
+    expect(
+      employeeDocumentDetailsSchema.safeParse({ id, isOther: false, documentNumber: "A-1" })
+        .success,
+    ).toBe(true);
   });
 });

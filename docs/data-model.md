@@ -389,6 +389,7 @@ Batas ukuran di atas adalah batas keras server. Target kompresi client lebih kec
 | `employee_personal` | `user_id` (PK), tempat dan tanggal lahir, jenis kelamin, status perkawinan, alamat KTP dan domisili, kontak darurat (HP E.164), pendidikan terakhir | dibaca dan diubah pemilik atau HR |
 | `employee_family` | `user_id`, `full_name`, `relation` (pasangan, anak, ayah, ibu, saudara), `birth_date`, `is_dependent` | dibaca dan diubah pemilik atau HR |
 | `employee_sensitive` | `user_id` (PK), `nik` (16 angka), `npwp`, rekening bank, `bpjs_kesehatan`, `bpjs_ketenagakerjaan` | hanya pemilik, owner, dan keuangan (`private.sees_sensitive`) |
+| `employee_documents` | `user_id`, `kind` (KTP, KK, NPWP, ijazah, kontrak kerja, kartu BPJS, SIM, sertifikat, dan lainnya), `note`, `document_number`, `issued_on`, `expires_on`, `path` (bucket privat `employee-documents`, folder per karyawan), `mime_type`, `size_bytes`, `deleted_at` | dibaca dan dikelola pemilik atau HR lewat `add_employee_document`, `update_employee_document`, `remove_employee_document` (hapus lunak); pengingat `employee_document_reminders` (pg_cron harian) ke karyawan, owner, dan manajer HR sebelum masa berlaku habis |
 | `hr_settings` | `nip_prefix`, `contract_reminder_days` | satu baris, dibaca staf, diubah owner |
 
 ## Agen dan broker

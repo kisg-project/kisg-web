@@ -67,6 +67,17 @@ const TABLES = [
   "crm_marketing_settings",
   "chat_sessions",
   "chat_messages",
+  "unit_types",
+  "price_lists",
+  "price_list_items",
+  "price_list_overrides",
+  "unit_price_history",
+  "hr_settings",
+  "employee_profiles",
+  "employee_personal",
+  "employee_family",
+  "employee_sensitive",
+  "employee_documents",
 ] as const;
 
 const PAUSE_ATTRIBUTE = "data-tahan-langsung";
