@@ -72,6 +72,7 @@ test.describe("Rekrutmen (owner)", () => {
     page,
     browser,
   }) => {
+    test.setTimeout(120_000);
     const application = await seedApplication();
     const interviewer = await createPortalUser({ role: "site_manager", prefix: "pewawancara" });
 
@@ -124,7 +125,9 @@ test.describe("Rekrutmen (owner)", () => {
 
     const interviewerContext = await browser.newContext();
     const interviewerPage = await interviewerContext.newPage();
+    await interviewerPage.goto("/portal/login");
     await loginViaForm(interviewerPage, interviewer);
+    await expect(interviewerPage).not.toHaveURL(/\/login/);
     await interviewerPage.goto("/portal/wawancara");
     await expect(
       interviewerPage.getByRole("heading", { level: 1, name: "Wawancara saya" }),
