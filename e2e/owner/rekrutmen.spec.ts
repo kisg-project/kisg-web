@@ -123,7 +123,9 @@ test.describe("Rekrutmen (owner)", () => {
       .maybeSingle();
     expect(notice?.href).toBe("/portal/wawancara");
 
-    const interviewerContext = await browser.newContext();
+    const interviewerContext = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
     const interviewerPage = await interviewerContext.newPage();
     await interviewerPage.goto("/portal/login");
     await loginViaForm(interviewerPage, interviewer);
