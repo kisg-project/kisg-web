@@ -13,6 +13,7 @@ import {
   MARITAL_STATUSES,
 } from "./hr";
 import { APP_ROLES } from "./roles";
+import { APPLICATION_STATUSES, INTERVIEW_MODES, INTERVIEW_RESULTS } from "./recruitment";
 import { PROJECT_ROLES, TEAM_KINDS } from "./teams";
 import { UNIT_STATUSES } from "./units";
 
@@ -73,6 +74,13 @@ describe("enum Postgres sama dengan src/config", () => {
   it("enum tim dan proyek", () => {
     expect(enumValues("team_kind")).toEqual([...TEAM_KINDS]);
     expect(enumValues("project_role")).toEqual([...PROJECT_ROLES]);
+  });
+
+  it("enum rekrutmen", () => {
+    expect(enumValues("application_status").sort()).toEqual([...APPLICATION_STATUSES].sort());
+    expect(sql).toMatch(/add value if not exists 'penawaran' before 'diterima'/i);
+    expect(enumValues("interview_mode")).toEqual([...INTERVIEW_MODES]);
+    expect(enumValues("interview_result")).toEqual([...INTERVIEW_RESULTS]);
   });
 
   it("enum CRM", () => {

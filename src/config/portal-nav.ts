@@ -30,6 +30,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement as AppIcon } from "@hugeicons/react";
 import { PORTAL_AREAS, ROLE_HOME } from "./portal";
+import { RECRUITMENT_ROLES } from "./recruitment";
 import { STAFF_ROLES, type AppRole } from "./roles";
 
 export type ShortcutTone = "green" | "violet" | "orange" | "blue" | "red" | "amber" | "gold";
@@ -109,6 +110,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: UserMultiple02Icon,
     tone: "orange",
     roles: OWNER,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/rekrutmen",
+    label: "Rekrutmen",
+    icon: UserSearch01Icon,
+    tone: "violet",
+    roles: RECRUITMENT_ROLES,
     ready: true,
     rail: true,
   },

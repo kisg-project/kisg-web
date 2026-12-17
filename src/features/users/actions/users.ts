@@ -18,7 +18,6 @@ import { manageProblem } from "../utils/rules";
 type ServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
 
-/** Tautan aktivasi di host yang sedang dipakai owner (subdomain portal atau /portal). */
 async function activationLink(tokenHash: string, type: "invite" | "magiclink"): Promise<string> {
   const store = await headers();
   const host = store.get("x-forwarded-host") ?? store.get("host") ?? "";
@@ -39,7 +38,6 @@ async function fullNameOf(client: ServerClient, userId: string): Promise<string>
   return data?.full_name ?? "";
 }
 
-/** Email undangan. Gagal kirim tidak menggagalkan undangan: owner tetap mendapat tautan. */
 async function deliverInvite(input: Parameters<typeof sendInviteEmail>[0]) {
   try {
     return (await sendInviteEmail(input)).sent;
@@ -55,11 +53,6 @@ function roleError(message: string): Error {
     : new Error(`Role gagal disimpan: ${message}`);
 }
 
-/**
- * Mengundang karyawan. Akun dibuat lewat API admin Supabase (generateLink), role ditetapkan lewat
- * public.set_user_roles dengan sesi pengundang (tercatat di audit_log), lalu email undangan berkop
- * dikirim. Kalau email belum dikonfigurasi atau gagal, tautan ditampilkan untuk disalin.
- */
 export const inviteUserAction = adminActionClient
   .inputSchema(inviteUserSchema)
   .action(async ({ parsedInput, ctx }) => {
@@ -92,7 +85,6 @@ export const inviteUserAction = adminActionClient
       p_primary: parsedInput.primaryRole,
     });
     if (rolesError) {
-      // Akun tanpa role tidak bisa masuk portal, jadi hapus supaya bisa diulang.
       await admin.auth.admin.deleteUser(userId);
       throw roleError(rolesError.message);
     }
@@ -107,6 +99,18 @@ export const inviteUserAction = adminActionClient
       })
       .eq("id", userId);
     if (profileError) throw new Error(`Profil undangan gagal disimpan: ${profileError.message}`);
+    if (parsedInput.jobApplicationId) {
+      const { error: hireError } = await ctx.supabase.rpc("hire_applicant", {
+        p_application: parsedInput.jobApplicationId,
+        p_user: userId,
+      });
+      if (hireError) {
+        await admin.auth.admin.deleteUser(userId);
+        throw hireError.code === "22023" || hireError.code === "42501"
+          ? new ActionError(hireError.message)
+          : new Error(`Pelamar gagal dijadikan karyawan: ${hireError.message}`);
+      }
+    }
 
     const link = await activationLink(data.properties.hashed_token, "invite");
     const emailed = await deliverInvite({
@@ -116,10 +120,9 @@ export const inviteUserAction = adminActionClient
       roles,
       link,
     });
-    return { email: parsedInput.email, link, emailed };
+    return { email: parsedInput.email, link, emailed, userId };
   });
 
-/** Akun undangan yang belum aktivasi. Akun aktif tidak boleh dikirim ulang atau dibatalkan. */
 async function pendingAccount(admin: AdminClient, userId: string) {
   const { data } = await admin
     .from("profiles")
@@ -133,10 +136,6 @@ async function pendingAccount(admin: AdminClient, userId: string) {
   return data;
 }
 
-/**
- * Mengirim ulang undangan dengan tautan baru (tautan lama tidak berlaku lagi setelah tautan baru
- * dibuat). Akun yang sudah membuka tautan tetapi belum menyelesaikan aktivasi memakai magic link.
- */
 export const resendInviteAction = adminActionClient
   .inputSchema(pendingInviteSchema)
   .action(async ({ parsedInput, ctx }) => {
@@ -174,7 +173,6 @@ export const resendInviteAction = adminActionClient
     return { email: account.email, link, emailed };
   });
 
-/** Membatalkan undangan yang belum diaktivasi: akun dihapus, tautan tidak berlaku lagi. */
 export const cancelInviteAction = adminActionClient
   .inputSchema(pendingInviteSchema)
   .action(async ({ parsedInput, ctx }) => {
@@ -192,7 +190,6 @@ export const cancelInviteAction = adminActionClient
     return { ok: true as const };
   });
 
-/** Mengubah semua role akun sekaligus (multi role) beserta role utamanya. */
 export const setUserRolesAction = adminActionClient
   .inputSchema(setUserRolesSchema)
   .action(async ({ parsedInput, ctx }) => {
@@ -213,10 +210,6 @@ export const setUserRolesAction = adminActionClient
     return { ok: true as const };
   });
 
-/**
- * Menonaktifkan atau mengaktifkan akun. Akun nonaktif juga diblokir di Supabase Auth, jadi sesinya
- * tidak bisa diperpanjang. Akses langsung tertutup karena setiap halaman dan RLS memeriksa is_active.
- */
 export const setUserActiveAction = adminActionClient
   .inputSchema(setUserActiveSchema)
   .action(async ({ parsedInput, ctx }) => {

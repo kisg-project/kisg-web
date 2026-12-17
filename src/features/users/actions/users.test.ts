@@ -36,7 +36,6 @@ const sendInviteEmail = vi.fn<(input: Record<string, unknown>) => Promise<unknow
   ),
 );
 
-/** Query builder tiruan: daftar role (thenable) dan satu baris profil (maybeSingle). */
 function from(table: string) {
   let target = "";
   const query = {
@@ -138,6 +137,7 @@ describe("inviteUserAction", () => {
       email: "budi@kis.co.id",
       link: "https://kisg-web.vercel.app/portal/auth/confirm?token_hash=tok-invite&type=invite&next=%2Fportal%2Faktivasi",
       emailed: true,
+      userId: TARGET,
     });
     expect(rpc).toHaveBeenCalledWith("set_user_roles", {
       p_user: TARGET,
@@ -160,6 +160,34 @@ describe("inviteUserAction", () => {
   it("email terdaftar ditolak dengan pesan jelas", async () => {
     state.linkError = { code: "email_exists", message: "exists" };
     expect((await inviteUserAction(invite)).serverError).toMatch(/Email sudah terdaftar/);
+  });
+
+  it("pelamar dijadikan karyawan lewat hire_applicant", async () => {
+    const application = "9c7d1a52-3b4e-4f60-8a71-2d3e4f5a6b7c";
+    await inviteUserAction({ ...invite, jobApplicationId: application });
+    expect(rpc).toHaveBeenCalledWith("hire_applicant", {
+      p_application: application,
+      p_user: TARGET,
+    });
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("akun dihapus kalau pelamar gagal dijadikan karyawan", async () => {
+    rpc.mockImplementation((name) =>
+      Promise.resolve({
+        error:
+          name === "hire_applicant"
+            ? { code: "22023", message: "Pelamar harus di tahap Penawaran." }
+            : null,
+      }),
+    );
+    const result = await inviteUserAction({
+      ...invite,
+      jobApplicationId: "9c7d1a52-3b4e-4f60-8a71-2d3e4f5a6b7c",
+    });
+    expect(result.serverError).toMatch(/Penawaran/);
+    expect(deleteUser).toHaveBeenCalledWith(TARGET);
+    rpc.mockImplementation(() => Promise.resolve({ error: state.rpcError }));
   });
 
   it("akun tanpa role dihapus kalau role gagal disimpan", async () => {
