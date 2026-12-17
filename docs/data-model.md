@@ -72,9 +72,9 @@ erDiagram
 |---|---|---|
 | `profiles` | `id` (= `auth.users.id`), `full_name`, `phone`, `avatar_path`, `is_active bool`, `last_seen_at`, `invited_at`, `invited_by`, `activated_at`, `needs_password` | foto profil dan nomor HP wajib sebelum memakai portal; `activated_at` dan `needs_password` hanya diisi server |
 | `user_roles` | PK (`user_id`, `role`), `is_primary` (unik per user) | multi role untuk rangkap jabatan (20 November 2026). Hak akses gabungan semua role, role utama untuk beranda. Diubah lewat `set_user_roles` (role owner hanya oleh owner) |
-| `teams` | `name`, `kind` (marketing, lapangan), `leader_id` | unique `name` |
-| `team_members` | `team_id`, `user_id`, `receives_leads bool`, `lead_project_ids uuid[]` (kosong = semua proyek) | PK (`team_id`, `user_id`), satu tim aktif per user |
-| `project_assignments` | `project_id`, `user_id`, `role_on_project` (supervisor, manager, marketing) | unique (`project_id`, `user_id`) |
+| `teams` | `name`, `kind` (marketing, lapangan), `leader_id`, `deleted_at` | nama unik (tanpa beda huruf besar), diatur owner di Tim dan proyek lewat `save_team` dan `delete_team` (hapus lunak, anggota ikut keluar); ketua otomatis menjadi anggota |
+| `team_members` | `team_id`, `user_id`, `receives_leads bool`, `lead_project_ids uuid[]` (kosong = semua proyek) | PK (`team_id`, `user_id`), satu tim aktif per user; ditambah atau dipindah lewat `set_team_member`, dikeluarkan lewat `remove_team_member` (ketua tidak bisa dikeluarkan); dasar `private.in_same_team` untuk akses manajer |
+| `project_assignments` | `project_id`, `user_id`, `role_on_project` (supervisor, manager, marketing) | unique (`project_id`, `user_id`); diatur owner lewat `assign_to_project` (peran marketing hanya untuk akun marketing); marketing proyek menjadi peserta giliran lead proyek itu |
 
 ## 4. Properti
 

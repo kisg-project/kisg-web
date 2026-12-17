@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 147 butir selesai, 249 butir tersisa (37% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 148 butir selesai, 248 butir tersisa (37% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -18,7 +18,7 @@ Total: 147 butir selesai, 249 butir tersisa (37% selesai). Urutan kerja ada di [
 | 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 12      | 7    | 63%     |
 | 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 12      | 7    | 63%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
-| 11  | [HR dan karyawan](fitur/hr.md)                                                          | 6       | 11   | 35%     |
+| 11  | [HR dan karyawan](fitur/hr.md)                                                          | 7       | 10   | 41%     |
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
@@ -139,7 +139,6 @@ Total: 147 butir selesai, 249 butir tersisa (37% selesai). Urutan kerja ada di [
 
 ### 11. HR dan karyawan
 
-- [ ] Struktur perusahaan dan bagan, tim, atasan (halaman /portal/owner/struktur sudah ada, tinggal tim per proyek)
 - [ ] Rekrutmen: lowongan dari CMS, lamaran dari website, tahap seleksi, jadwal wawancara, catatan penilaian, offering letter PDF, lalu jadi akun karyawan
 - [ ] Onboarding: checklist (dokumen, akun, aset, pengenalan), offboarding: checklist, serah terima aset, exit interview
 - [ ] Kontrak kerja PDF bermeterai, riwayat kontrak, pengingat kontrak habis 30 hari sebelumnya

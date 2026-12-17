@@ -13,6 +13,7 @@ import {
   MARITAL_STATUSES,
 } from "./hr";
 import { APP_ROLES } from "./roles";
+import { PROJECT_ROLES, TEAM_KINDS } from "./teams";
 import { UNIT_STATUSES } from "./units";
 
 const migrationsDir = join(process.cwd(), "supabase", "migrations");
@@ -67,6 +68,11 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(enumValues("education_level")).toEqual([...EDUCATION_LEVELS]);
     expect(enumValues("family_relation")).toEqual([...FAMILY_RELATIONS]);
     expect(enumValues("employee_document_kind")).toEqual([...EMPLOYEE_DOCUMENT_KINDS]);
+  });
+
+  it("enum tim dan proyek", () => {
+    expect(enumValues("team_kind")).toEqual([...TEAM_KINDS]);
+    expect(enumValues("project_role")).toEqual([...PROJECT_ROLES]);
   });
 
   it("enum CRM", () => {

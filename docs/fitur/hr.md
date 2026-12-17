@@ -18,7 +18,7 @@ Direktori dan profil
 - [x] Data pribadi: tanggal lahir, alamat, kontak darurat, pendidikan, keluarga (untuk BPJS dan PPh)
 - [x] Data sensitif: rekening bank, NPWP, BPJS Kesehatan dan Ketenagakerjaan
 - [x] Dokumen karyawan di bucket privat (KTP, KK, ijazah, kontrak) dengan masa berlaku
-- [ ] Struktur perusahaan dan bagan, tim, atasan (halaman /portal/owner/struktur sudah ada, tinggal tim per proyek)
+- [x] Struktur perusahaan dan bagan (`/portal/owner/struktur`), atasan, tim dan penugasan per proyek (`/portal/owner/tim`)
 - [x] NIP otomatis (`PREFIX-TAHUN-NOMOR`, prefix di `hr_settings`), kartu pegawai digital dengan QR verifikasi (`/verifikasi/karyawan/[token]`, token acak yang diganti saat terbit ulang), PDF ukuran kartu CR80, kolom UID RFID
 
 Siklus karyawan
@@ -37,7 +37,7 @@ Siklus karyawan
 `profiles`, `user_roles`, `teams`, `team_members`, `employee_profiles` (NIP, status kerja, tanggal masuk dan berakhir, lokasi, atasan), `employee_personal`, `employee_family`, `employee_sensitive` (hanya pemilik, owner, keuangan), `employee_documents` (bucket privat `employee-documents`, masa berlaku dan pengingat), `hr_settings`. Tabel baru (rencana): `employment_contracts`, `positions`, `departments`, `recruitment_*`, `performance_reviews`, `warning_letters`, `trainings`.
 
 ## Test
-`e2e/owner/karyawan.spec.ts`, `e2e/owner/karyawan-profil.spec.ts`, `supabase/tests/database/56_employee_profiles.test.sql`, `57_employee_documents.test.sql`.
+`e2e/owner/karyawan.spec.ts`, `e2e/owner/karyawan-profil.spec.ts`, `e2e/owner/kartu-pegawai.spec.ts`, `e2e/owner/tim.spec.ts`, `supabase/tests/database/56_employee_profiles.test.sql`, `57_employee_documents.test.sql`, `58_employee_cards.test.sql`, `59_teams_projects.test.sql`.
 
 ## Data dari owner
 - Struktur jabatan dan departemen, status kerja tiap karyawan, apakah memakai kartu RFID fisik.
