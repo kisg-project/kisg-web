@@ -159,11 +159,11 @@ test.describe("Rekrutmen (owner)", () => {
     form = page.getByRole("form", { name: `Buat offering letter ${application.fullName}` });
     await choose(page, form, "Status kerja", "Kontrak");
     await form.getByLabel("Mulai kerja").fill(jakartaDate(14));
+    await form.getByLabel("Gaji pokok per bulan").fill("5500000");
+    await form.getByLabel("Batas jawaban").fill(jakartaDate(7));
     await form.getByRole("button", { name: "Simpan offering letter" }).click();
     await expect(form.getByText("Isi tanggal berakhir.")).toBeVisible();
     await form.getByLabel("Tanggal berakhir").fill(jakartaDate(380));
-    await form.getByLabel("Gaji pokok per bulan").fill("5500000");
-    await form.getByLabel("Batas jawaban").fill(jakartaDate(7));
     await form.getByRole("button", { name: "Simpan offering letter" }).click();
     await expect(
       page.getByText(/^Offering letter OL-\d{4}-\d{4} disimpan\. Email terkirim/),
