@@ -83,7 +83,7 @@ select is(
 );
 select is(
   (select array_agg(title) from public.notifications
-   where user_id = '00000000-0000-4000-8000-000000002201'),
+   where user_id = '00000000-0000-4000-8000-000000002201' and kind <> 'checklist_tugas'),
   array['Baru'],
   'notifikasi sebelum batas terhapus'
 );

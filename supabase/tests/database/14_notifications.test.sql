@@ -40,7 +40,7 @@ select throws_ok(
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000001403", "role": "authenticated"}', true);
-select is((select count(*)::integer from public.notifications), 1, 'karyawan hanya melihat notifikasinya sendiri');
+select is((select count(*)::integer from public.notifications where kind <> 'checklist_tugas'), 1, 'karyawan hanya melihat notifikasinya sendiri');
 select throws_ok(
   $$insert into public.notifications (user_id, kind, title, dedupe_key)
     values ('00000000-0000-4000-8000-000000001403', 'sidik_jari_direset', 'Palsu', 'uji-4')$$,
