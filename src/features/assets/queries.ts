@@ -79,7 +79,7 @@ async function loadAssets(supabase: Client, ids?: string[]): Promise<Asset[]> {
   const { data: rows, error } = await register;
   fail("Aset", error);
   const assets = rows ?? [];
-  const assetIds = assets.map((row) => row.id).filter((id): id is string => id !== null);
+  const assetIds = assets.map((row) => row.id);
   const [handovers, people] = await Promise.all([
     assetIds.length === 0
       ? Promise.resolve({ data: [], error: null })
@@ -122,60 +122,43 @@ async function loadAssets(supabase: Client, ids?: string[]): Promise<Asset[]> {
     });
     byAsset.set(row.asset_id, list);
   }
-  return assets.flatMap((row) => {
-    if (
-      !row.id ||
-      !row.code ||
-      !row.name ||
-      !row.category ||
-      !row.purchase_date ||
-      row.purchase_price === null ||
-      row.useful_life_months === null ||
-      row.residual_value === null ||
-      !row.condition ||
-      !row.status
-    )
-      return [];
-    return [
-      {
-        id: row.id,
-        code: row.code,
-        name: row.name,
-        category: row.category,
-        brand: row.brand,
-        model: row.model,
-        serialNumber: row.serial_number,
-        plateNumber: row.plate_number,
-        purchaseDate: row.purchase_date,
-        purchasePrice: row.purchase_price,
-        usefulLifeMonths: row.useful_life_months,
-        residualValue: row.residual_value,
-        location: row.location,
-        condition: row.condition,
-        status: row.status,
-        photoUrl: row.photo_path ? (urlOf.get(row.photo_path) ?? null) : null,
-        notes: row.notes,
-        disposalKind: row.disposal_kind,
-        disposedOn: row.disposed_on,
-        disposalValue: row.disposal_value,
-        disposalNote: row.disposal_note,
-        monthlyDepreciation: row.monthly_depreciation ?? 0,
-        bookValue: row.book_value ?? row.purchase_price,
-        holder:
-          row.assignment_id && row.holder_id && row.assignment_number && row.handed_at
-            ? {
-                assignmentId: row.assignment_id,
-                number: row.assignment_number,
-                userId: row.holder_id,
-                name: nameOf.get(row.holder_id) ?? "",
-                handedAt: row.handed_at,
-                acknowledgedAt: row.acknowledged_at,
-              }
-            : null,
-        handovers: byAsset.get(row.id) ?? [],
-      },
-    ];
-  });
+  return assets.map((row) => ({
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    category: row.category,
+    brand: row.brand,
+    model: row.model,
+    serialNumber: row.serial_number,
+    plateNumber: row.plate_number,
+    purchaseDate: row.purchase_date,
+    purchasePrice: row.purchase_price,
+    usefulLifeMonths: row.useful_life_months,
+    residualValue: row.residual_value,
+    location: row.location,
+    condition: row.condition,
+    status: row.status,
+    photoUrl: row.photo_path ? (urlOf.get(row.photo_path) ?? null) : null,
+    notes: row.notes,
+    disposalKind: row.disposal_kind,
+    disposedOn: row.disposed_on,
+    disposalValue: row.disposal_value,
+    disposalNote: row.disposal_note,
+    monthlyDepreciation: row.monthly_depreciation ?? 0,
+    bookValue: row.book_value ?? row.purchase_price,
+    holder:
+      row.assignment_id && row.holder_id && row.assignment_number && row.handed_at
+        ? {
+            assignmentId: row.assignment_id,
+            number: row.assignment_number,
+            userId: row.holder_id,
+            name: nameOf.get(row.holder_id) ?? "",
+            handedAt: row.handed_at,
+            acknowledgedAt: row.acknowledged_at,
+          }
+        : null,
+    handovers: byAsset.get(row.id) ?? [],
+  }));
 }
 
 export async function getAssetBoard(): Promise<AssetBoard> {
