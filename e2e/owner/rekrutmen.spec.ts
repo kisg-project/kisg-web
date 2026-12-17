@@ -7,7 +7,7 @@ import { expectNoA11yViolations, expectNotFound, expectResponsive } from "../fix
 import { expect, loginViaForm, storageStateFor, test } from "../fixtures/portal";
 
 async function choose(page: Page, scope: Locator, label: string, option: string) {
-  await scope.getByRole("combobox", { name: label }).click();
+  await scope.getByRole("combobox", { name: label, exact: true }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
