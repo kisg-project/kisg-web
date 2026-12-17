@@ -341,19 +341,19 @@ begin
   where t.checklist_id = p_checklist and t.system_key = 'exit_interview' and t.done_at is null
     and x.checklist_id = p_checklist;
   if exists (select 1 from public.hr_checklist_tasks where checklist_id = p_checklist and done_at is null) then
-    return 'berjalan';
+    return 'berjalan'::public.hr_checklist_status;
   end if;
   if v_row.kind = 'onboarding' then
     update public.hr_checklists set status = 'selesai', completed_at = now() where id = p_checklist;
-    return 'selesai';
+    return 'selesai'::public.hr_checklist_status;
   end if;
   if v_row.last_day >= v_today then
-    return 'berjalan';
+    return 'berjalan'::public.hr_checklist_status;
   end if;
   update public.profiles set is_active = false where id = v_row.user_id and is_active;
   update public.hr_checklists set status = 'selesai', completed_at = now(), deactivated_at = now()
   where id = p_checklist;
-  return 'selesai';
+  return 'selesai'::public.hr_checklist_status;
 end;
 $$;
 
