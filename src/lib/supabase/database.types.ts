@@ -2871,13 +2871,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            
-"assign_to_project": { Args: { "p_project": string; "p_role": Database["public"]["Enums"]["project_role"]; "p_user": string }; Returns: undefined },
-"delete_team": { Args: { "p_team": string }; Returns: undefined },
-"remove_team_member": { Args: { "p_team": string; "p_user": string }; Returns: undefined },
-"save_team": { Args: { "p_id"?: string; "p_kind": Database["public"]["Enums"]["team_kind"]; "p_leader"?: string; "p_name": string }; Returns: string },
-"set_team_member": { Args: { "p_receives_leads": boolean; "p_team": string; "p_user": string }; Returns: undefined },
-"add_customer_document":
+            "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
 "add_employee_document":
@@ -2913,6 +2907,9 @@ isOneToOne: false
                            },
 "approve_sales_commission_payout":
 { Args: { "p_payout": string }; Returns: undefined
+                           },
+"assign_to_project":
+{ Args: { "p_project": string,"p_role": Database["public"]['Enums']["project_role"],"p_user": string }; Returns: undefined
                            },
 "attach_referral_code":
 { Args: { "p_code": string,"p_lead": string }; Returns: undefined
@@ -3034,6 +3031,9 @@ isOneToOne: false
                            },
 "delete_marketing_spend":
 { Args: { "p_spend": string }; Returns: undefined
+                           },
+"delete_team":
+{ Args: { "p_team": string }; Returns: undefined
                            },
 "discount_request_details":
 { Args: { "p_ids": (string)[] }; Returns: {
@@ -3279,6 +3279,9 @@ isOneToOne: false
 "remove_employee_document":
 { Args: { "p_document": string }; Returns: undefined
                            },
+"remove_team_member":
+{ Args: { "p_team": string,"p_user": string }; Returns: undefined
+                           },
 "request_attendance_exception":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string,"p_reason": string }; Returns: string
                            },
@@ -3326,6 +3329,9 @@ isOneToOne: false
 "save_price_list":
 { Args: { "p_effective_at": string,"p_excess": number,"p_garden": number,"p_hook": number,"p_id"?: string,"p_items": Json,"p_name": string,"p_note"?: string,"p_overrides"?: Json,"p_project": string }; Returns: string
                            },
+"save_team":
+{ Args: { "p_id"?: string,"p_kind": Database["public"]['Enums']["team_kind"],"p_leader"?: string,"p_name": string }; Returns: string
+                           },
 "send_chat_reply":
 { Args: { "p_client_id": string,"p_content": string,"p_session": string }; Returns: {
               "message_id": string,"sent_at": string
@@ -3342,6 +3348,9 @@ isOneToOne: false
                            },
 "set_project_siteplan":
 { Args: { "p_height": number,"p_path": string,"p_project": string,"p_width": number }; Returns: string
+                           },
+"set_team_member":
+{ Args: { "p_receives_leads": boolean,"p_team": string,"p_user": string }; Returns: undefined
                            },
 "set_unit_siteplan":
 { Args: { "p_points": Json,"p_unit": string }; Returns: undefined
