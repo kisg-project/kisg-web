@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { APPROVAL_DECISIONS, APPROVAL_DOC_TYPES } from "./approvals";
 import { ASSET_CATEGORIES, ASSET_CONDITIONS, ASSET_DISPOSALS, ASSET_STATUSES } from "./assets";
 import { ATTENDANCE_ROLES, WORK_REPORT_LABEL } from "./attendance";
+import { CONTRACT_STATUSES } from "./contracts";
 import {
   CHECKLIST_KINDS,
   CHECKLIST_PARTIES,
@@ -105,6 +106,10 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(enumValues("hr_checklist_status")).toEqual([...CHECKLIST_STATUSES]);
     expect(enumValues("offboarding_reason")).toEqual([...OFFBOARDING_REASONS]);
     expect(enumValues("exit_reason")).toEqual([...EXIT_REASONS]);
+  });
+
+  it("enum kontrak", () => {
+    expect(enumValues("employment_contract_status")).toEqual([...CONTRACT_STATUSES]);
   });
 
   it("enum CRM", () => {

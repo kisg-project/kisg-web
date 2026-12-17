@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { HeldAssetList } from "@/features/assets";
 import { listAssetsHeldBy } from "@/features/assets/server";
 import { requirePortalUser } from "@/features/auth";
+import { listContractsOf } from "@/features/contracts/server";
+import { CONTRACT_STATUS_LABEL } from "@/config/contracts";
+import { contractMeta } from "@/features/contracts";
 import { EmployeeFileView } from "@/features/hr";
 import { getEmployeeFile } from "@/features/hr/server";
 
@@ -19,7 +22,7 @@ export default async function EmployeeFilePage({ params }: { params: Promise<{ i
   const user = await requirePortalUser(["owner", "admin"]);
   const file = await getEmployeeFile(id, { id: user.id, roles: user.roles });
   if (!file?.employment) notFound();
-  const assets = await listAssetsHeldBy(id);
+  const [assets, contracts] = await Promise.all([listAssetsHeldBy(id), listContractsOf(id)]);
   return (
     <div className="tone-violet grid gap-4">
       <PageHeader
@@ -36,6 +39,39 @@ export default async function EmployeeFilePage({ params }: { params: Promise<{ i
       />
       <div className="mx-auto grid w-full max-w-3xl gap-4">
         <EmployeeFileView file={file} self={file.id === user.id} />
+        <section
+          aria-labelledby="karyawan-kontrak"
+          className="rounded-xl border border-(--line-strong) bg-card p-4"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="karyawan-kontrak" className="text-sm font-semibold">
+              Riwayat kontrak
+            </h2>
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/portal/kontrak?karyawan=${id}`}>
+                Kelola kontrak
+                <Icon icon={ArrowRight01Icon} size={16} className="arrow-nudge" />
+              </Link>
+            </Button>
+          </div>
+          {contracts.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Belum ada kontrak di aplikasi.</p>
+          ) : (
+            <ul aria-label="Riwayat kontrak" className="grid gap-2">
+              {contracts.map((contract) => (
+                <li
+                  key={contract.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--line-strong) px-3 py-2 text-sm"
+                >
+                  <span className="min-w-0">{contractMeta(contract)}</span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {CONTRACT_STATUS_LABEL[contract.status]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <section
           aria-labelledby="karyawan-aset"
           className="rounded-xl border border-(--line-strong) bg-card p-4"

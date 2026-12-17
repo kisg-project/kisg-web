@@ -32,6 +32,8 @@ const TABLES = [
   "assets",
   "asset_assignments",
   "hr_checklists",
+  "employment_contracts",
+  "employment_contract_templates",
   "hr_checklist_tasks",
   "hr_checklist_templates",
   "exit_interviews",
