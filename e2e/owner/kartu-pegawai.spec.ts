@@ -17,9 +17,20 @@ async function cardOf(userId: string) {
 
 async function holdPositions(userId: string, codes: string[]) {
   const supabase = adminClient();
-  const { data: positions } = await supabase.from("positions").select("id").in("code", codes);
-  const rows = (positions ?? []).map((position) => ({ position_id: position.id, user_id: userId }));
-  expect(rows).toHaveLength(codes.length);
+  const [{ data: positions }, { data: held }] = await Promise.all([
+    supabase.from("positions").select("id").in("code", codes),
+    supabase
+      .from("position_holders")
+      .select("position_id")
+      .eq("user_id", userId)
+      .is("ended_at", null),
+  ]);
+  expect(positions ?? []).toHaveLength(codes.length);
+  const current = new Set((held ?? []).map((row) => row.position_id));
+  const rows = (positions ?? [])
+    .filter((position) => !current.has(position.id))
+    .map((position) => ({ position_id: position.id, user_id: userId }));
+  if (rows.length === 0) return;
   const { error } = await supabase.from("position_holders").insert(rows);
   if (error) throw new Error(error.message);
 }

@@ -10,6 +10,8 @@ insert into public.user_roles (user_id, role) values
   ('00000000-0000-4000-8000-000000005801', 'marketing'),
   ('00000000-0000-4000-8000-000000005802', 'hr_staff'),
   ('00000000-0000-4000-8000-000000005803', 'hr_staff');
+delete from public.position_holders
+where user_id in ('00000000-0000-4000-8000-000000005801', '00000000-0000-4000-8000-000000005802');
 insert into public.position_holders (position_id, user_id)
 select id, '00000000-0000-4000-8000-000000005801' from public.positions where code in ('manajer_keuangan', 'marketing');
 insert into public.position_holders (position_id, user_id)
