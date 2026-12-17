@@ -32,7 +32,7 @@ Siklus karyawan
 - [ ] Penilaian kinerja periodik (KPI dan kompetensi), dihubungkan ke [marketing-kpi.md](marketing-kpi.md)
 - [ ] Surat peringatan (SP1 sampai SP3) dengan masa berlaku
 - [ ] Pelatihan dan sertifikasi dengan masa berlaku
-- [ ] Aset yang dipegang karyawan (laptop, HP, kendaraan), terhubung ke [administrasi.md](administrasi.md)
+- [x] Aset yang dipegang karyawan (laptop, HP, kendaraan) di Akun saya dan profil karyawan, dengan konfirmasi terima dan berita acara, terhubung ke [administrasi.md](administrasi.md)
 - [ ] Surat keterangan kerja dan surat lain dari template, bernomor
 - [ ] Pengumuman perusahaan dengan tanda sudah dibaca
 

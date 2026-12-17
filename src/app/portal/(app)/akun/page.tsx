@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { AwayPanel, FingerprintSetup } from "@/features/approvals";
 import { getFaceStatus } from "@/features/attendance";
 import { activeCredential, getAwayOverview } from "@/features/approvals/server";
+import { HeldAssetList } from "@/features/assets";
+import { listAssetsHeldBy } from "@/features/assets/server";
 import { requirePortalUser } from "@/features/auth";
 import { PushSetup } from "@/features/notifications";
 import { pushConfigured } from "@/features/notifications/server";
@@ -20,10 +22,11 @@ export const metadata: Metadata = { title: "Akun saya" };
 
 export default async function AccountPage() {
   const user = await requirePortalUser(undefined, { skipWorkReport: true });
-  const [away, chart, face] = await Promise.all([
+  const [away, chart, face, assets] = await Promise.all([
     getAwayOverview(user.id),
     getOrgChart(),
     getFaceStatus(),
+    listAssetsHeldBy(user.id),
   ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
   const panel = "rounded-xl border border-(--line-strong) bg-card p-4";
@@ -63,6 +66,17 @@ export default async function AccountPage() {
               </Link>
             </Button>
           </div>
+        </section>
+
+        <section id="aset" aria-labelledby="akun-aset" className={panel}>
+          <h2 id="akun-aset" className={heading}>
+            Aset yang saya pegang
+          </h2>
+          <HeldAssetList
+            assets={assets}
+            selfService
+            emptyText="Anda tidak sedang memegang aset perusahaan."
+          />
         </section>
 
         <section aria-labelledby="akun-role" className={panel}>

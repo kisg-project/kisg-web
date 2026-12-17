@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 149 butir selesai, 247 butir tersisa (38% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 151 butir selesai, 245 butir tersisa (38% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -18,7 +18,7 @@ Total: 149 butir selesai, 247 butir tersisa (38% selesai). Urutan kerja ada di [
 | 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 12      | 7    | 63%     |
 | 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 12      | 7    | 63%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
-| 11  | [HR dan karyawan](fitur/hr.md)                                                          | 8       | 9    | 47%     |
+| 11  | [HR dan karyawan](fitur/hr.md)                                                          | 9       | 8    | 53%     |
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
@@ -32,7 +32,7 @@ Total: 149 butir selesai, 247 butir tersisa (38% selesai). Urutan kerja ada di [
 | 22  | [Keuangan dan akuntansi](fitur/keuangan-akuntansi.md)                                   | 2       | 19   | 10%     |
 | 23  | [Portal konsumen](fitur/portal-konsumen.md)                                             | 0       | 9    | 0%      |
 | 24  | [After-sales dan estate](fitur/after-sales-estate.md)                                   | 0       | 10   | 0%      |
-| 25  | [Administrasi kantor](fitur/administrasi.md)                                            | 0       | 9    | 0%      |
+| 25  | [Administrasi kantor](fitur/administrasi.md)                                            | 1       | 8    | 11%     |
 | 26  | [Integrasi eksternal](fitur/integrasi-eksternal.md)                                     | 3       | 5    | 38%     |
 | 27  | [Infrastruktur dan rilis](fitur/infrastruktur.md)                                       | 5       | 10   | 33%     |
 
@@ -145,7 +145,6 @@ Total: 149 butir selesai, 247 butir tersisa (38% selesai). Urutan kerja ada di [
 - [ ] Penilaian kinerja periodik (KPI dan kompetensi), dihubungkan ke [marketing-kpi.md](fitur/marketing-kpi.md)
 - [ ] Surat peringatan (SP1 sampai SP3) dengan masa berlaku
 - [ ] Pelatihan dan sertifikasi dengan masa berlaku
-- [ ] Aset yang dipegang karyawan (laptop, HP, kendaraan), terhubung ke [administrasi.md](fitur/administrasi.md)
 - [ ] Surat keterangan kerja dan surat lain dari template, bernomor
 - [ ] Pengumuman perusahaan dengan tanda sudah dibaca
 
@@ -330,7 +329,6 @@ Total: 149 butir selesai, 247 butir tersisa (38% selesai). Urutan kerja ada di [
 - [ ] Tugas lintas divisi: penugasan, tenggat, status, komentar, lampiran, pengingat
 - [ ] Surat masuk dan keluar bernomor otomatis dari template, disposisi, arsip
 - [ ] Arsip dokumen perusahaan dengan folder, hak akses, dan pencarian
-- [ ] Aset perusahaan: kendaraan, laptop, HP, peralatan, pemegang, lokasi, penyusutan (ke akuntansi)
 - [ ] Peminjaman kendaraan dan ruang rapat dengan kalender
 - [ ] Perawatan aset dan kendaraan terjadwal (servis, pajak kendaraan)
 - [ ] Pengumuman perusahaan dengan tanda sudah dibaca
