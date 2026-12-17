@@ -1,5 +1,6 @@
 import {
   LaptopIcon,
+  TaskDone01Icon,
   Agreement01Icon,
   Building03Icon,
   HierarchyIcon,
@@ -31,6 +32,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement as AppIcon } from "@hugeicons/react";
 import { ASSET_ROLES } from "./assets";
+import { CHECKLIST_ROLES } from "./onboarding";
 import { PORTAL_AREAS, ROLE_HOME } from "./portal";
 import { RECRUITMENT_ROLES } from "./recruitment";
 import { STAFF_ROLES, type AppRole } from "./roles";
@@ -130,6 +132,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: LaptopIcon,
     tone: "blue",
     roles: ASSET_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/onboarding",
+    label: "Onboarding",
+    icon: TaskDone01Icon,
+    tone: "green",
+    roles: CHECKLIST_ROLES,
     ready: true,
     rail: true,
   },

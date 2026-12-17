@@ -5,6 +5,192 @@ export type Database = {
   
   "public": {
           Tables: {
+      hr_checklist_templates: {
+        Row: {
+          id: string
+          kind: Database["public"]["Enums"]["hr_checklist_kind"]
+          title: string
+          description: string | null
+          party: Database["public"]["Enums"]["hr_checklist_party"]
+          due_days: number
+          system_key: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+          deleted_at: string | null
+        }
+        Insert: {
+          id?: string
+          kind?: Database["public"]["Enums"]["hr_checklist_kind"]
+          title?: string
+          description?: string | null
+          party?: Database["public"]["Enums"]["hr_checklist_party"]
+          due_days?: number
+          system_key?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+          deleted_at?: string | null
+        }
+        Update: {
+          id?: string
+          kind?: Database["public"]["Enums"]["hr_checklist_kind"]
+          title?: string
+          description?: string | null
+          party?: Database["public"]["Enums"]["hr_checklist_party"]
+          due_days?: number
+          system_key?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+          deleted_at?: string | null
+        }
+        Relationships: []
+      }
+      hr_checklists: {
+        Row: {
+          id: string
+          user_id: string
+          kind: Database["public"]["Enums"]["hr_checklist_kind"]
+          status: Database["public"]["Enums"]["hr_checklist_status"]
+          last_day: string | null
+          reason: Database["public"]["Enums"]["offboarding_reason"] | null
+          note: string | null
+          completed_at: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          cancel_note: string | null
+          deactivated_at: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          kind?: Database["public"]["Enums"]["hr_checklist_kind"]
+          status?: Database["public"]["Enums"]["hr_checklist_status"]
+          last_day?: string | null
+          reason?: Database["public"]["Enums"]["offboarding_reason"] | null
+          note?: string | null
+          completed_at?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cancel_note?: string | null
+          deactivated_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          kind?: Database["public"]["Enums"]["hr_checklist_kind"]
+          status?: Database["public"]["Enums"]["hr_checklist_status"]
+          last_day?: string | null
+          reason?: Database["public"]["Enums"]["offboarding_reason"] | null
+          note?: string | null
+          completed_at?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cancel_note?: string | null
+          deactivated_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      hr_checklist_tasks: {
+        Row: {
+          id: string
+          checklist_id: string
+          template_id: string | null
+          title: string
+          description: string | null
+          party: Database["public"]["Enums"]["hr_checklist_party"]
+          due_days: number
+          system_key: string | null
+          done_at: string | null
+          done_by: string | null
+          note: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          checklist_id?: string
+          template_id?: string | null
+          title?: string
+          description?: string | null
+          party?: Database["public"]["Enums"]["hr_checklist_party"]
+          due_days?: number
+          system_key?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          note?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          checklist_id?: string
+          template_id?: string | null
+          title?: string
+          description?: string | null
+          party?: Database["public"]["Enums"]["hr_checklist_party"]
+          due_days?: number
+          system_key?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          note?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      exit_interviews: {
+        Row: {
+          checklist_id: string
+          user_id: string
+          reason: Database["public"]["Enums"]["exit_reason"]
+          rating: number
+          liked: string | null
+          improve: string | null
+          would_return: boolean
+          notes: string | null
+          filled_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          checklist_id?: string
+          user_id?: string
+          reason?: Database["public"]["Enums"]["exit_reason"]
+          rating?: number
+          liked?: string | null
+          improve?: string | null
+          would_return?: boolean
+          notes?: string | null
+          filled_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          checklist_id?: string
+          user_id?: string
+          reason?: Database["public"]["Enums"]["exit_reason"]
+          rating?: number
+          liked?: string | null
+          improve?: string | null
+          would_return?: boolean
+          notes?: string | null
+          filled_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
             "agent_claims": {
                   Row: {
                     "agent_id": string,"cancel_reason": string | null,"closed_at": string | null,"created_at": string,"created_by": string | null,"expires_at": string,"id": string,"lead_id": string,"note": string | null,"reminded_at": string | null,"status": Database["public"]['Enums']["agent_claim_status"],"updated_at": string
@@ -3034,6 +3220,40 @@ isOneToOne: false
                 }
           }
           Views: {
+      hr_checklist_task_list: {
+        Row: {
+          id: string
+          checklist_id: string
+          title: string
+          description: string | null
+          party: Database["public"]["Enums"]["hr_checklist_party"]
+          due_days: number
+          system_key: string | null
+          done_at: string | null
+          done_by: string | null
+          note: string | null
+          due_on: string | null
+        }
+        Relationships: []
+      }
+      hr_checklist_overview: {
+        Row: {
+          id: string
+          user_id: string
+          kind: Database["public"]["Enums"]["hr_checklist_kind"]
+          status: Database["public"]["Enums"]["hr_checklist_status"]
+          last_day: string | null
+          reason: Database["public"]["Enums"]["offboarding_reason"] | null
+          note: string | null
+          created_at: string
+          completed_at: string | null
+          deactivated_at: string | null
+          cancel_note: string | null
+          base_date: string | null
+          manager_id: string | null
+        }
+        Relationships: []
+      }
             "asset_register": {
                   Row: {
                     "acknowledged_at": string | null,"assignment_id": string | null,"assignment_number": string | null,"book_value": number | null,"brand": string | null,"category": Database["public"]['Enums']["asset_category"],"code": string,"condition": Database["public"]['Enums']["asset_condition"],"created_at": string,"disposal_kind": Database["public"]['Enums']["asset_disposal"] | null,"disposal_note": string | null,"disposal_value": number | null,"disposed_on": string | null,"handed_at": string | null,"holder_id": string | null,"id": string,"location": string | null,"model": string | null,"monthly_depreciation": number | null,"name": string,"notes": string | null,"photo_path": string | null,"plate_number": string | null,"purchase_date": string,"purchase_price": number,"residual_value": number,"serial_number": string | null,"status": Database["public"]['Enums']["asset_status"],"updated_at": string,"useful_life_months": number
@@ -3051,6 +3271,14 @@ isOneToOne: false
                 }
           }
           Functions: {
+      checklist_recipients: { Args: { p_checklist: string }; Returns: { user_id: string; tasks: number }[] }
+      save_checklist_template: { Args: { p_kind: Database["public"]["Enums"]["hr_checklist_kind"]; p_title: string; p_party: Database["public"]["Enums"]["hr_checklist_party"]; p_due_days: number; p_id?: string; p_description?: string }; Returns: string }
+      delete_checklist_template: { Args: { p_id: string }; Returns: undefined }
+      start_offboarding: { Args: { p_user: string; p_reason: Database["public"]["Enums"]["offboarding_reason"]; p_last_day: string; p_note?: string }; Returns: string }
+      set_checklist_task: { Args: { p_task: string; p_done: boolean; p_note?: string }; Returns: Database["public"]["Enums"]["hr_checklist_status"] }
+      save_exit_interview: { Args: { p_checklist: string; p_reason: Database["public"]["Enums"]["exit_reason"]; p_rating: number; p_would_return: boolean; p_liked?: string; p_improve?: string; p_notes?: string }; Returns: Database["public"]["Enums"]["hr_checklist_status"] }
+      cancel_checklist: { Args: { p_checklist: string; p_note: string }; Returns: undefined }
+      offboarding_sweep: { Args: never; Returns: number }
             "acknowledge_asset":
 { Args: { "p_assignment": string }; Returns: undefined
                            },
@@ -3644,7 +3872,12 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "agent_claim_status": "aktif"|"closing"|"kedaluwarsa"|"dibatalkan","agent_kind": "perorangan"|"kantor","app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor"|"agen","application_status": "baru"|"diproses"|"wawancara"|"penawaran"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi"|"koreksi_absen"|"spr"|"ppjb"|"pembatalan"|"pindah_unit"|"diskon"|"alih_nama"|"analisa_konsumen"|"daftar_harga","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","asset_category": "kendaraan"|"laptop"|"hp"|"peralatan"|"furnitur"|"lainnya","asset_condition": "baik"|"perlu_perbaikan"|"rusak","asset_disposal": "dijual"|"hilang"|"rusak_total"|"dihibahkan","asset_status": "tersedia"|"dipegang"|"perbaikan"|"dilepas","attendance_kind": "masuk"|"pulang","attendance_liveness": "warna"|"kedip","audit_action": "insert"|"update"|"delete"|"soft_delete"|"ekspor","booking_fee_status": "menunggu_bukti"|"menunggu_verifikasi"|"terverifikasi"|"ditolak","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","commission_basis": "persen"|"nominal","commission_stage": "booking"|"akad","commission_status": "perlu_harga"|"berjalan"|"selesai"|"batal","content_status": "draft"|"terjadwal"|"terbit"|"arsip","customer_document_kind": "ktp"|"ktp_pasangan"|"kk"|"surat_nikah"|"npwp"|"slip_gaji"|"sk_kerja"|"rekening_koran"|"izin_usaha"|"lainnya","customer_document_status": "menunggu_cek"|"valid"|"ditolak","customer_payment_status": "menunggu_verifikasi"|"diterima"|"ditolak","deal_status": "booking"|"spr"|"ppjb"|"akad"|"serah_terima"|"batal","education_level": "sd"|"smp"|"sma"|"d1"|"d2"|"d3"|"d4"|"s1"|"s2"|"s3","employee_document_kind": "ktp"|"kk"|"npwp"|"ijazah"|"transkrip"|"cv"|"kontrak_kerja"|"kartu_bpjs_kesehatan"|"kartu_bpjs_ketenagakerjaan"|"buku_rekening"|"sim"|"sertifikat"|"surat_sehat"|"lainnya","employment_status": "tetap"|"kontrak"|"percobaan"|"harian"|"magang","family_relation": "pasangan"|"anak"|"ayah"|"ibu"|"saudara"|"lainnya","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat"|"buku_tamu","gender_kind": "laki_laki"|"perempuan","installment_status": "belum_bayar"|"sebagian"|"lunas","interview_mode": "langsung"|"online","interview_result": "lolos"|"tidak_lolos","kpr_disbursement_kind": "termin"|"retensi","kpr_stage": "berkas"|"slik"|"appraisal"|"sp3k"|"akad_kredit"|"pencairan"|"selesai"|"ditolak"|"batal","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_appointment_kind": "survei"|"pertemuan","lead_appointment_status": "terjadwal"|"selesai"|"tidak_datang"|"batal","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_lost_reason": "harga"|"lokasi"|"kpr_ditolak"|"dana_belum_siap"|"beli_di_tempat_lain"|"tidak_bisa_dihubungi"|"batal_rencana"|"lainnya","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral"|"agen","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","lead_temperature": "panas"|"hangat"|"dingin","marital_status": "belum_kawin"|"kawin"|"cerai_hidup"|"cerai_mati","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat"|"absen_belum_pulang"|"koreksi_absen_diajukan"|"koreksi_absen_diputuskan"|"janji_temu_pengingat"|"tugas_jatuh_tempo"|"hold_unit_berakhir"|"klaim_agen_berakhir"|"konsumen_agen_closing"|"komisi_agen_siap"|"komisi_agen_dibayar"|"referral_hadiah_siap"|"booking_perlu_verifikasi"|"booking_diverifikasi"|"booking_dibatalkan"|"spr_diputuskan"|"tagihan_jatuh_tempo"|"pembayaran_perlu_verifikasi"|"pembayaran_diverifikasi"|"berkas_konsumen_ditolak"|"kpr_tahap"|"ppjb_diputuskan"|"pembatalan_diputuskan"|"refund_dibayar"|"pindah_unit_diputuskan"|"diskon_diputuskan"|"alih_nama_diputuskan"|"analisa_konsumen_diputuskan"|"komisi_tim_siap"|"komisi_tim_disetujui"|"komisi_tim_dibayar"|"chat_menunggu"|"chat_pesan"|"daftar_harga_diputuskan"|"kontrak_karyawan_berakhir"|"dokumen_karyawan_berakhir"|"lamaran_baru"|"wawancara_dijadwalkan"|"aset_diserahkan","payment_method": "cash_keras"|"cash_bertahap"|"kpr"|"inhouse","payout_status": "menunggu"|"siap"|"disetujui"|"dibayar"|"batal","price_list_status": "draf"|"menunggu"|"disetujui"|"ditolak"|"berlaku"|"diganti"|"dibatalkan","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","sales_commission_role": "marketing"|"manajer","sales_commission_stage": "uang_muka"|"akad","schedule_kind": "booking_fee"|"uang_muka"|"angsuran"|"pelunasan"|"pencairan_kpr","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan"|"wajah","spr_status": "draf"|"menunggu_persetujuan"|"ditolak"|"disetujui"|"ditandatangani","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_position": "standar"|"hook"|"depan_taman","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
+      hr_checklist_kind: "onboarding" | "offboarding"
+      hr_checklist_party: "hr" | "keuangan" | "it" | "atasan" | "karyawan"
+      hr_checklist_status: "berjalan" | "selesai" | "dibatalkan"
+      offboarding_reason: "resign" | "kontrak_selesai" | "phk" | "pensiun" | "meninggal" | "lainnya"
+      exit_reason: "gaji" | "karier" | "atasan" | "beban_kerja" | "lingkungan" | "lokasi" | "keluarga" | "pendidikan" | "kesehatan" | "lainnya"
+            "agent_claim_status": "aktif"|"closing"|"kedaluwarsa"|"dibatalkan","agent_kind": "perorangan"|"kantor","app_role": "owner"|"admin"|"marketing_manager"|"marketing"|"site_manager"|"site_supervisor"|"finance"|"cms"|"direktur"|"general_manager"|"marketing_supervisor"|"marketing_admin"|"kpr_officer"|"finance_manager"|"cashier"|"collection_staff"|"tax_staff"|"purchasing_staff"|"warehouse_staff"|"project_manager"|"quantity_surveyor"|"drafter"|"qc_staff"|"legal_manager"|"legal_staff"|"hr_manager"|"hr_staff"|"ga_staff"|"customer_service"|"estate_manager"|"auditor"|"agen","application_status": "baru"|"diproses"|"wawancara"|"penawaran"|"diterima"|"ditolak","approval_decision": "disetujui"|"ditolak","approval_doc_type": "absen_luar_lokasi"|"koreksi_absen"|"spr"|"ppjb"|"pembatalan"|"pindah_unit"|"diskon"|"alih_nama"|"analisa_konsumen"|"daftar_harga","approval_step_kind": "atasan"|"jabatan","approval_task_status": "menunggu"|"disetujui"|"ditolak"|"dilewati"|"dieskalasi"|"dibatalkan","asset_category": "kendaraan"|"laptop"|"hp"|"peralatan"|"furnitur"|"lainnya","asset_condition": "baik"|"perlu_perbaikan"|"rusak","asset_disposal": "dijual"|"hilang"|"rusak_total"|"dihibahkan","asset_status": "tersedia"|"dipegang"|"perbaikan"|"dilepas","attendance_kind": "masuk"|"pulang","attendance_liveness": "warna"|"kedip","audit_action": "insert"|"update"|"delete"|"soft_delete"|"ekspor","booking_fee_status": "menunggu_bukti"|"menunggu_verifikasi"|"terverifikasi"|"ditolak","career_level": "berpengalaman"|"lulusan_baru"|"lapangan"|"magang","commission_basis": "persen"|"nominal","commission_stage": "booking"|"akad","commission_status": "perlu_harga"|"berjalan"|"selesai"|"batal","content_status": "draft"|"terjadwal"|"terbit"|"arsip","customer_document_kind": "ktp"|"ktp_pasangan"|"kk"|"surat_nikah"|"npwp"|"slip_gaji"|"sk_kerja"|"rekening_koran"|"izin_usaha"|"lainnya","customer_document_status": "menunggu_cek"|"valid"|"ditolak","customer_payment_status": "menunggu_verifikasi"|"diterima"|"ditolak","deal_status": "booking"|"spr"|"ppjb"|"akad"|"serah_terima"|"batal","education_level": "sd"|"smp"|"sma"|"d1"|"d2"|"d3"|"d4"|"s1"|"s2"|"s3","employee_document_kind": "ktp"|"kk"|"npwp"|"ijazah"|"transkrip"|"cv"|"kontrak_kerja"|"kartu_bpjs_kesehatan"|"kartu_bpjs_ketenagakerjaan"|"buku_rekening"|"sim"|"sertifikat"|"surat_sehat"|"lainnya","employment_status": "tetap"|"kontrak"|"percobaan"|"harian"|"magang","family_relation": "pasangan"|"anak"|"ayah"|"ibu"|"saudara"|"lainnya","form_kind": "minat"|"kontak"|"brosur"|"landing_page"|"karir"|"chat"|"buku_tamu","gender_kind": "laki_laki"|"perempuan","installment_status": "belum_bayar"|"sebagian"|"lunas","interview_mode": "langsung"|"online","interview_result": "lolos"|"tidak_lolos","kpr_disbursement_kind": "termin"|"retensi","kpr_stage": "berkas"|"slik"|"appraisal"|"sp3k"|"akad_kredit"|"pencairan"|"selesai"|"ditolak"|"batal","lead_activity_type": "telepon"|"whatsapp"|"email"|"survei"|"pertemuan"|"catatan"|"perubahan_tahap"|"dokumen"|"sistem","lead_appointment_kind": "survei"|"pertemuan","lead_appointment_status": "terjadwal"|"selesai"|"tidak_datang"|"batal","lead_assignment_reason": "giliran"|"manual"|"sla_lewat"|"tanpa_marketing"|"dibuat_sendiri","lead_lost_reason": "harga"|"lokasi"|"kpr_ditolak"|"dana_belum_siap"|"beli_di_tempat_lain"|"tidak_bisa_dihubungi"|"batal_rencana"|"lainnya","lead_source_kind": "website"|"landing_page"|"meta_lead_ads"|"chat"|"manual"|"walk_in"|"instagram"|"whatsapp"|"referral"|"agen","lead_stage": "baru"|"dihubungi"|"prospek"|"jadwal_survei"|"sudah_survei"|"negosiasi"|"booking_fee"|"proses_berkas"|"akad"|"batal","lead_temperature": "panas"|"hangat"|"dingin","marital_status": "belum_kawin"|"kawin"|"cerai_hidup"|"cerai_mati","media_kind": "foto"|"video"|"siteplan"|"denah"|"brosur","notification_kind": "checklist_tugas"|"offboarding_tertunda"|"absen_luar_lokasi_diajukan"|"absen_luar_lokasi_diputuskan"|"sidik_jari_direset"|"lead_baru"|"lead_antrean"|"lead_sla_lewat"|"persetujuan_baru"|"persetujuan_pengingat"|"absen_belum_pulang"|"koreksi_absen_diajukan"|"koreksi_absen_diputuskan"|"janji_temu_pengingat"|"tugas_jatuh_tempo"|"hold_unit_berakhir"|"klaim_agen_berakhir"|"konsumen_agen_closing"|"komisi_agen_siap"|"komisi_agen_dibayar"|"referral_hadiah_siap"|"booking_perlu_verifikasi"|"booking_diverifikasi"|"booking_dibatalkan"|"spr_diputuskan"|"tagihan_jatuh_tempo"|"pembayaran_perlu_verifikasi"|"pembayaran_diverifikasi"|"berkas_konsumen_ditolak"|"kpr_tahap"|"ppjb_diputuskan"|"pembatalan_diputuskan"|"refund_dibayar"|"pindah_unit_diputuskan"|"diskon_diputuskan"|"alih_nama_diputuskan"|"analisa_konsumen_diputuskan"|"komisi_tim_siap"|"komisi_tim_disetujui"|"komisi_tim_dibayar"|"chat_menunggu"|"chat_pesan"|"daftar_harga_diputuskan"|"kontrak_karyawan_berakhir"|"dokumen_karyawan_berakhir"|"lamaran_baru"|"wawancara_dijadwalkan"|"aset_diserahkan","payment_method": "cash_keras"|"cash_bertahap"|"kpr"|"inhouse","payout_status": "menunggu"|"siap"|"disetujui"|"dibayar"|"batal","price_list_status": "draf"|"menunggu"|"disetujui"|"ditolak"|"berlaku"|"diganti"|"dibatalkan","project_role": "supervisor"|"manager"|"marketing","project_status": "segera"|"tersedia"|"sold_out","request_status": "menunggu"|"disetujui"|"ditolak","sales_commission_role": "marketing"|"manajer","sales_commission_stage": "uang_muka"|"akad","schedule_kind": "booking_fee"|"uang_muka"|"angsuran"|"pelunasan"|"pencairan_kpr","schedule_scope": "perusahaan"|"lokasi"|"karyawan"|"role","signature_method": "password"|"biometrik"|"cadangan"|"wajah","spr_status": "draf"|"menunggu_persetujuan"|"ditolak"|"disetujui"|"ditandatangani","submission_status": "diterima"|"ditolak_validasi"|"ditolak_honeypot"|"ditolak_rate_limit"|"ditolak_turnstile","team_kind": "marketing"|"lapangan","unit_position": "standar"|"hook"|"depan_taman","unit_status": "tersedia"|"hold"|"booking"|"terjual","work_location_kind": "kantor"|"proyek","work_report_kind": "rencana"|"hasil"
           }
           CompositeTypes: {
             [_ in never]: never
