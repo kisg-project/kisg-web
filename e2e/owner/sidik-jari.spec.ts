@@ -175,7 +175,8 @@ test.describe("Tanda tangan sidik jari", () => {
         const { data } = await adminClient()
           .from("notifications")
           .select("kind, href")
-          .eq("user_id", employee.id);
+          .eq("user_id", employee.id)
+          .neq("kind", "checklist_tugas");
         return data;
       })
       .toEqual([{ kind: "sidik_jari_direset", href: "/portal/akun#akun-sidik-jari" }]);

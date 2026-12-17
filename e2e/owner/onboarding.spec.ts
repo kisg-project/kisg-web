@@ -69,7 +69,6 @@ test.describe("Onboarding dan offboarding (owner)", () => {
     expect(list.status).toBe("berjalan");
 
     await page.goto(`/portal/onboarding?checklist=${list.id}`);
-    await expect(page.getByRole("heading", { level: 1, name: "Onboarding" })).toBeVisible();
     const detail = page.getByRole("dialog", { name: `Onboarding ${employee.fullName}` });
     await expect(detail).toBeVisible();
     await expectNoA11yViolations(page);
@@ -86,6 +85,7 @@ test.describe("Onboarding dan offboarding (owner)", () => {
       .single();
     expect(data?.done_at).not.toBeNull();
     await detail.getByRole("button", { name: "Tutup" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Onboarding" })).toBeVisible();
     await expectResponsive(page);
   });
 

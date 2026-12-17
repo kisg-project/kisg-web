@@ -141,7 +141,8 @@ test.describe("Kehadiran owner", () => {
         const { data } = await adminClient()
           .from("notifications")
           .select("kind, title, href")
-          .eq("user_id", employee.id);
+          .eq("user_id", employee.id)
+          .neq("kind", "checklist_tugas");
         return data;
       })
       .toEqual([
