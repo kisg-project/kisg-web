@@ -179,7 +179,7 @@ create policy "foto aset: dibaca pengelola dan pemegang" on storage.objects
   for select to authenticated
   using (
     bucket_id = 'asset-photos'
-    and exists (select 1 from public.assets a where a.photo_path = name)
+    and exists (select 1 from public.assets a where a.photo_path = objects.name)
   );
 
 create or replace function private.require_asset_manager()
