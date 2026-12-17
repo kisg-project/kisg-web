@@ -672,6 +672,7 @@ export function DisposeDialog({ asset, today }: { asset: Asset; today: string })
             setOpen(false);
           }}
           saveLabel="Lepas aset"
+          tone="danger"
         />
       </form>
     </FormDialog>

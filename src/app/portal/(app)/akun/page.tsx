@@ -12,6 +12,8 @@ import { activeCredential, getAwayOverview } from "@/features/approvals/server";
 import { HeldAssetList } from "@/features/assets";
 import { listAssetsHeldBy } from "@/features/assets/server";
 import { requirePortalUser } from "@/features/auth";
+import { MyChecklists } from "@/features/onboarding";
+import { listMyChecklists } from "@/features/onboarding/server";
 import { PushSetup } from "@/features/notifications";
 import { pushConfigured } from "@/features/notifications/server";
 import { env } from "@/env";
@@ -22,11 +24,12 @@ export const metadata: Metadata = { title: "Akun saya" };
 
 export default async function AccountPage() {
   const user = await requirePortalUser(undefined, { skipWorkReport: true });
-  const [away, chart, face, assets] = await Promise.all([
+  const [away, chart, face, assets, checklists] = await Promise.all([
     getAwayOverview(user.id),
     getOrgChart(),
     getFaceStatus(),
     listAssetsHeldBy(user.id),
+    listMyChecklists({ id: user.id, roles: user.roles }),
   ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
   const panel = "rounded-xl border border-(--line-strong) bg-card p-4";
@@ -67,6 +70,15 @@ export default async function AccountPage() {
             </Button>
           </div>
         </section>
+
+        {checklists.length > 0 ? (
+          <section id="checklist" aria-labelledby="akun-checklist" className={panel}>
+            <h2 id="akun-checklist" className={heading}>
+              Checklist saya
+            </h2>
+            <MyChecklists checklists={checklists} today={today} />
+          </section>
+        ) : null}
 
         <section id="aset" aria-labelledby="akun-aset" className={panel}>
           <h2 id="akun-aset" className={heading}>
