@@ -104,6 +104,15 @@ export const FEATURES: readonly NavFeature[] = [
     rail: true,
   },
   {
+    href: "/portal/owner/tim",
+    label: "Tim dan proyek",
+    icon: UserMultiple02Icon,
+    tone: "orange",
+    roles: OWNER,
+    ready: true,
+    rail: true,
+  },
+  {
     href: "/portal/owner/alur-persetujuan",
     label: "Alur persetujuan",
     icon: WorkflowSquare01Icon,

@@ -2871,7 +2871,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_customer_document":
+            
+"assign_to_project": { Args: { "p_project": string; "p_role": Database["public"]["Enums"]["project_role"]; "p_user": string }; Returns: undefined },
+"delete_team": { Args: { "p_team": string }; Returns: undefined },
+"remove_team_member": { Args: { "p_team": string; "p_user": string }; Returns: undefined },
+"save_team": { Args: { "p_id"?: string; "p_kind": Database["public"]["Enums"]["team_kind"]; "p_leader"?: string; "p_name": string }; Returns: string },
+"set_team_member": { Args: { "p_receives_leads": boolean; "p_team": string; "p_user": string }; Returns: undefined },
+"add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
 "add_employee_document":
