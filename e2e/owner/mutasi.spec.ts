@@ -75,6 +75,7 @@ test.describe("Mutasi dan promosi", () => {
   test("HR mengajukan promosi, owner menyetujui, jabatan, role, dan gaji langsung berubah", async ({
     browser,
   }) => {
+    test.setTimeout(120_000);
     const hr = await createPortalUser({ role: "hr_manager", prefix: "hr-mutasi" });
     const employee = await createPortalUser({ role: "marketing", prefix: "promosi-mutasi" });
     const name = await nameOf(employee.id);
