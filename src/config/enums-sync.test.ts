@@ -5,6 +5,7 @@ import { APPROVAL_DECISIONS, APPROVAL_DOC_TYPES } from "./approvals";
 import { ASSET_CATEGORIES, ASSET_CONDITIONS, ASSET_DISPOSALS, ASSET_STATUSES } from "./assets";
 import { ATTENDANCE_ROLES, WORK_REPORT_LABEL } from "./attendance";
 import { CONTRACT_STATUSES } from "./contracts";
+import { CHANGE_KINDS, CHANGE_STATUSES } from "./employment-changes";
 import {
   CHECKLIST_KINDS,
   CHECKLIST_PARTIES,
@@ -110,6 +111,11 @@ describe("enum Postgres sama dengan src/config", () => {
 
   it("enum kontrak", () => {
     expect(enumValues("employment_contract_status")).toEqual([...CONTRACT_STATUSES]);
+  });
+
+  it("enum mutasi", () => {
+    expect(enumValues("employment_change_kind")).toEqual([...CHANGE_KINDS]);
+    expect(enumValues("employment_change_status")).toEqual([...CHANGE_STATUSES]);
   });
 
   it("enum CRM", () => {

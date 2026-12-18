@@ -11,6 +11,9 @@ import { requirePortalUser } from "@/features/auth";
 import { listContractsOf } from "@/features/contracts/server";
 import { CONTRACT_STATUS_LABEL } from "@/config/contracts";
 import { contractMeta } from "@/features/contracts";
+import { CHANGE_STATUS_LABEL } from "@/config/employment-changes";
+import { changeMeta } from "@/features/employment-changes";
+import { listChangesOf } from "@/features/employment-changes/server";
 import { EmployeeFileView } from "@/features/hr";
 import { getEmployeeFile } from "@/features/hr/server";
 
@@ -22,7 +25,11 @@ export default async function EmployeeFilePage({ params }: { params: Promise<{ i
   const user = await requirePortalUser(["owner", "admin"]);
   const file = await getEmployeeFile(id, { id: user.id, roles: user.roles });
   if (!file?.employment) notFound();
-  const [assets, contracts] = await Promise.all([listAssetsHeldBy(id), listContractsOf(id)]);
+  const [assets, contracts, changes] = await Promise.all([
+    listAssetsHeldBy(id),
+    listContractsOf(id),
+    listChangesOf(id),
+  ]);
   return (
     <div className="tone-violet grid gap-4">
       <PageHeader
@@ -66,6 +73,39 @@ export default async function EmployeeFilePage({ params }: { params: Promise<{ i
                   <span className="min-w-0 [overflow-wrap:anywhere]">{contractMeta(contract)}</span>
                   <span className="text-xs font-medium text-muted-foreground">
                     {CONTRACT_STATUS_LABEL[contract.status]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section
+          aria-labelledby="karyawan-mutasi"
+          className="rounded-xl border border-(--line-strong) bg-card p-4"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="karyawan-mutasi" className="text-sm font-semibold">
+              Riwayat mutasi
+            </h2>
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/portal/mutasi?karyawan=${id}`}>
+                Kelola mutasi
+                <Icon icon={ArrowRight01Icon} size={16} className="arrow-nudge" />
+              </Link>
+            </Button>
+          </div>
+          {changes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Belum ada mutasi atau promosi.</p>
+          ) : (
+            <ul aria-label="Riwayat mutasi" className="grid gap-2">
+              {changes.map((change) => (
+                <li
+                  key={change.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--line-strong) px-3 py-2 text-sm"
+                >
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{changeMeta(change)}</span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {CHANGE_STATUS_LABEL[change.status]}
                   </span>
                 </li>
               ))}

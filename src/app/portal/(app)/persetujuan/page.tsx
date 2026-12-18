@@ -46,6 +46,8 @@ import {
 } from "@/features/sales/server";
 import { ContractApprovalCard } from "@/features/contracts";
 import { getContractsByIds } from "@/features/contracts/server";
+import { ChangeApprovalCard } from "@/features/employment-changes";
+import { getChangesByIds } from "@/features/employment-changes/server";
 import { PriceListCard } from "@/features/units";
 import { getPriceListsByIds } from "@/features/units/server";
 import { formatDateTimeWIB } from "@/lib/format";
@@ -133,6 +135,7 @@ export default async function ApprovalInboxPage() {
     analyses,
     priceLists,
     contracts,
+    changes,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -145,7 +148,9 @@ export default async function ApprovalInboxPage() {
     getAnalysisRequestsByIds(idsOf("analisa_konsumen")),
     getPriceListsByIds(idsOf("daftar_harga")),
     getContractsByIds(idsOf("kontrak_kerja")),
+    getChangesByIds(idsOf("mutasi_karyawan")),
   ]);
+  const changeOf = new Map(changes.map((item) => [item.id, item]));
   const contractOf = new Map(contracts.map((item) => [item.id, item]));
   const priceListOf = new Map(priceLists.map((item) => [item.id, item]));
   const analysisOf = new Map(analyses.map((item) => [item.id, item]));
@@ -195,6 +200,20 @@ export default async function ApprovalInboxPage() {
               <ContractApprovalCard
                 key={task.id}
                 contract={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "mutasi_karyawan") {
+        const item = changeOf.get(task.docId);
+        return item
+          ? [
+              <ChangeApprovalCard
+                key={task.id}
+                change={item}
                 fingerprint={fingerprint}
                 face={faceStatus.enrolled}
                 context={context(task)}

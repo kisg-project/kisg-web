@@ -34,6 +34,7 @@ const TABLES = [
   "hr_checklists",
   "employment_contracts",
   "employment_contract_templates",
+  "employment_changes",
   "hr_checklist_tasks",
   "hr_checklist_templates",
   "exit_interviews",

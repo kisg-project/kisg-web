@@ -28,6 +28,7 @@ import {
   UserMultiple02Icon,
   UserSearch01Icon,
   UserStar01Icon,
+  UserSwitchIcon,
   WorkflowSquare01Icon,
   Wrench01Icon,
 } from "@hugeicons/core-free-icons";
@@ -151,6 +152,15 @@ export const FEATURES: readonly NavFeature[] = [
     label: "Kontrak",
     icon: LegalDocument01Icon,
     tone: "violet",
+    roles: CONTRACT_READ_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/mutasi",
+    label: "Mutasi",
+    icon: UserSwitchIcon,
+    tone: "orange",
     roles: CONTRACT_READ_ROLES,
     ready: true,
     rail: true,
