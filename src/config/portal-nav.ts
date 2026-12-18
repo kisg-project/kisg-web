@@ -4,6 +4,7 @@ import {
   Certificate01Icon,
   LaptopIcon,
   LegalDocument01Icon,
+  Mortarboard01Icon,
   TaskDone01Icon,
   Agreement01Icon,
   Building03Icon,
@@ -44,6 +45,7 @@ import { PORTAL_AREAS, ROLE_HOME } from "./portal";
 import { RECRUITMENT_ROLES } from "./recruitment";
 import { STAFF_ROLES, type AppRole } from "./roles";
 import { CERTIFICATE_ROLES } from "./certificates";
+import { TRAINING_ROLES } from "./trainings";
 import { WARNING_ROLES } from "./warnings";
 
 export type ShortcutTone = "green" | "violet" | "orange" | "blue" | "red" | "amber" | "gold";
@@ -195,6 +197,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: Certificate01Icon,
     tone: "gold",
     roles: CERTIFICATE_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/pelatihan",
+    label: "Pelatihan",
+    icon: Mortarboard01Icon,
+    tone: "blue",
+    roles: TRAINING_ROLES,
     ready: true,
     rail: true,
   },
