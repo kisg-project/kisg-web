@@ -277,16 +277,23 @@ test.describe("Pelatihan", () => {
     await expectNoA11yViolations(employeePage);
     await upload.getByRole("button", { name: "Simpan" }).click();
     await toastDone(employeePage, "Sertifikat pelatihan tersimpan.");
-    const { data: certificate } = await admin
+    const { data: holder } = await admin
       .from("training_participants")
-      .select("certificate_document_id, employee_documents(kind, certificate_type_id, title)")
+      .select("certificate_document_id")
       .eq("program_id", program?.id ?? "")
       .eq("user_id", employee.id)
       .single();
-    expect(certificate?.employee_documents).toMatchObject({
+    const { data: certificate } = await admin
+      .from("employee_documents")
+      .select("user_id, kind, certificate_type_id, note, issued_on")
+      .eq("id", holder?.certificate_document_id ?? "")
+      .single();
+    expect(certificate).toEqual({
+      user_id: employee.id,
       kind: "sertifikat",
       certificate_type_id: type.id,
-      title,
+      note: title,
+      issued_on: wibDate(0),
     });
     await expect(
       (await openDetail(employeePage, title)).getByRole("link", { name: "Lihat sertifikat" }),
