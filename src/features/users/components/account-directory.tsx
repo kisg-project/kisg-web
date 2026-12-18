@@ -39,9 +39,11 @@ function pages(current: number, total: number): (number | "jeda")[] {
 export function AccountDirectory({
   accounts,
   actor,
+  certificateIssues = {},
 }: {
   accounts: readonly PortalAccount[];
   actor: { id: string; roles: AppRole[] };
+  certificateIssues?: Readonly<Record<string, number>>;
 }) {
   const [tab, setTab] = useState<AccountStatus | "semua">("semua");
   const [query, setQuery] = useState("");
@@ -162,7 +164,7 @@ export function AccountDirectory({
           title={accounts.length === 0 ? "Belum ada karyawan" : "Tidak ada akun yang cocok"}
         />
       ) : (
-        <AccountList accounts={paged} actor={actor} />
+        <AccountList accounts={paged} actor={actor} certificateIssues={certificateIssues} />
       )}
 
       {shown.length > 0 ? (

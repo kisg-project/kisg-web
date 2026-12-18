@@ -55,9 +55,11 @@ const STATUS: Record<AccountStatus, { label: string; tone: string; dot: string }
 export function AccountList({
   accounts,
   actor,
+  certificateIssues = {},
 }: {
   accounts: readonly PortalAccount[];
   actor: { id: string; roles: AppRole[] };
+  certificateIssues?: Readonly<Record<string, number>>;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<PortalAccount | null>(null);
@@ -110,6 +112,7 @@ export function AccountList({
               {status.label}
             </span>
           );
+          const issues = certificateIssues[account.id] ?? 0;
           return (
             <DetailCard
               key={account.id}
@@ -121,7 +124,18 @@ export function AccountList({
                   : account.email
               }
               leading={<Avatar src={account.avatarUrl} name={name} className="size-9" />}
-              status={chip}
+              status={
+                issues > 0 ? (
+                  <span className="flex flex-wrap justify-end gap-1">
+                    {chip}
+                    <span className="inline-flex items-center rounded-full bg-danger-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-danger-700 dark:bg-danger-950 dark:text-danger-200">
+                      Sertifikat kurang
+                    </span>
+                  </span>
+                ) : (
+                  chip
+                )
+              }
               dialogTitle={name}
               dialogDescription={account.email}
               dialogIcon={UserCheck01Icon}

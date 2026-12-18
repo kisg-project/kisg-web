@@ -40,7 +40,7 @@ import {
 } from "../actions";
 import { employeeDocumentDetailsSchema, employeeDocumentSchema } from "../schemas";
 import { documentLabel, expiryState } from "../utils";
-import type { EmployeeDocument } from "../queries";
+import type { CertificateTypeOption, EmployeeDocument } from "../queries";
 
 const BERKAS_PATH = "/portal/akun/berkas";
 
@@ -124,6 +124,63 @@ function DetailFields({
   );
 }
 
+function CertificateTypeField({
+  id,
+  types,
+  value,
+  error,
+  onChange,
+}: {
+  id: string;
+  types: readonly CertificateTypeOption[];
+  value: string;
+  error: string | undefined;
+  onChange: (next: string) => void;
+}) {
+  const chosen = types.find((item) => item.id === value);
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={id}>Jenis sertifikat</Label>
+      <Select value={value || undefined} onValueChange={onChange}>
+        <SelectTrigger
+          id={id}
+          aria-invalid={error ? true : undefined}
+          className="h-11 w-full rounded-md px-3"
+        >
+          <SelectValue placeholder="Pilih jenis sertifikat" />
+        </SelectTrigger>
+        <SelectContent position="popper">
+          {types.map((item) => (
+            <SelectItem key={item.id} value={item.id} className="min-h-10">
+              {item.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {chosen?.validMonths ? (
+        <p className="text-xs text-muted-foreground">
+          Berlaku {chosen.validMonths} bulan sejak tanggal terbit kalau tanggal berlaku dikosongkan.
+        </p>
+      ) : null}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </div>
+  );
+}
+
+function certificateProblem(
+  types: readonly CertificateTypeOption[],
+  typeId: string,
+  details: Details,
+): string | undefined {
+  if (types.length === 0) return undefined;
+  const chosen = types.find((item) => item.id === typeId);
+  if (!chosen) return "Pilih jenis sertifikat.";
+  if (chosen.validMonths && !details.issuedOn && !details.expiresOn) {
+    return "Isi tanggal terbit atau tanggal berlaku sertifikat.";
+  }
+  return undefined;
+}
+
 function fieldErrors(issues: readonly { path: readonly PropertyKey[]; message: string }[]) {
   const errors: Partial<Record<keyof Details, string>> = {};
   for (const issue of issues) {
@@ -135,11 +192,19 @@ function fieldErrors(issues: readonly { path: readonly PropertyKey[]; message: s
   return errors;
 }
 
-function UploadDocumentDialog({ userId }: { userId: string }) {
+function UploadDocumentDialog({
+  userId,
+  certificateTypes,
+}: {
+  userId: string;
+  certificateTypes: readonly CertificateTypeOption[];
+}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<EmployeeDocumentKind | "">("");
+  const [typeId, setTypeId] = useState("");
+  const [typeError, setTypeError] = useState<string>();
   const [details, setDetails] = useState<Details>(EMPTY_DETAILS);
   const [errors, setErrors] = useState<Partial<Record<keyof Details, string>>>({});
   const [file, setFile] = useState<File | null>(null);
@@ -160,6 +225,12 @@ function UploadDocumentDialog({ userId }: { userId: string }) {
       setProblem("Pilih jenis dokumen.");
       return;
     }
+    const certificate = kind === "sertifikat" && certificateTypes.length > 0;
+    const typeIssue = certificate
+      ? certificateProblem(certificateTypes, typeId, details)
+      : undefined;
+    setTypeError(typeIssue);
+    if (typeIssue) return;
     const check = employeeDocumentSchema.safeParse({
       userId,
       kind,
@@ -200,7 +271,15 @@ function UploadDocumentDialog({ userId }: { userId: string }) {
         setProblem(json?.message ?? "Berkas gagal diunggah. Coba lagi.");
         return;
       }
-      execute({ userId, kind, path: json.path, mimeType, size: json.size, ...details });
+      execute({
+        userId,
+        kind,
+        path: json.path,
+        mimeType,
+        size: json.size,
+        ...details,
+        ...(certificate ? { certificateTypeId: typeId } : {}),
+      });
     } catch {
       setProblem("Berkas gagal diunggah. Periksa koneksi, lalu coba lagi.");
     } finally {
@@ -213,6 +292,8 @@ function UploadDocumentDialog({ userId }: { userId: string }) {
       onOpenChange={(next) => {
         if (next) {
           setKind("");
+          setTypeId("");
+          setTypeError(undefined);
           setDetails(EMPTY_DETAILS);
           setErrors({});
           setFile(null);
@@ -262,6 +343,18 @@ function UploadDocumentDialog({ userId }: { userId: string }) {
             </SelectContent>
           </Select>
         </div>
+        {kind === "sertifikat" && certificateTypes.length > 0 ? (
+          <CertificateTypeField
+            id="dokumen-sertifikat"
+            types={certificateTypes}
+            value={typeId}
+            error={typeError}
+            onChange={(value) => {
+              setTypeId(value);
+              setTypeError(undefined);
+            }}
+          />
+        ) : null}
         <DetailFields
           isOther={kind === "lainnya"}
           value={details}
@@ -305,7 +398,13 @@ function UploadDocumentDialog({ userId }: { userId: string }) {
   );
 }
 
-function EditDocumentDialog({ document }: { document: EmployeeDocument }) {
+function EditDocumentDialog({
+  document,
+  certificateTypes,
+}: {
+  document: EmployeeDocument;
+  certificateTypes: readonly CertificateTypeOption[];
+}) {
   const router = useRouter();
   const label = documentLabel(document);
   const initial = (): Details => ({
@@ -314,8 +413,11 @@ function EditDocumentDialog({ document }: { document: EmployeeDocument }) {
     issuedOn: document.issuedOn ?? "",
     expiresOn: document.expiresOn ?? "",
   });
+  const certificate = document.kind === "sertifikat" && certificateTypes.length > 0;
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState<Details>(initial);
+  const [typeId, setTypeId] = useState(document.certificateTypeId ?? "");
+  const [typeError, setTypeError] = useState<string>();
   const [errors, setErrors] = useState<Partial<Record<keyof Details, string>>>({});
   const { execute, isExecuting, result, reset } = useAction(updateEmployeeDocumentAction, {
     onSuccess() {
@@ -330,6 +432,8 @@ function EditDocumentDialog({ document }: { document: EmployeeDocument }) {
       onOpenChange={(next) => {
         if (next) {
           setDetails(initial());
+          setTypeId(document.certificateTypeId ?? "");
+          setTypeError(undefined);
           setErrors({});
           reset();
         }
@@ -351,15 +455,34 @@ function EditDocumentDialog({ document }: { document: EmployeeDocument }) {
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          const input = { id: document.id, isOther: document.kind === "lainnya", ...details };
+          const input = {
+            id: document.id,
+            isOther: document.kind === "lainnya",
+            ...details,
+            ...(certificate ? { certificateTypeId: typeId } : {}),
+          };
           const check = employeeDocumentDetailsSchema.safeParse(input);
-          if (!check.success) {
-            setErrors(fieldErrors(check.error.issues));
-            return;
-          }
+          const typeIssue = certificate
+            ? certificateProblem(certificateTypes, typeId, details)
+            : undefined;
+          setTypeError(typeIssue);
+          setErrors(check.success ? {} : fieldErrors(check.error.issues));
+          if (!check.success || typeIssue) return;
           execute(input);
         }}
       >
+        {certificate ? (
+          <CertificateTypeField
+            id={`ubah-sertifikat-${document.id}`}
+            types={certificateTypes}
+            value={typeId}
+            error={typeError}
+            onChange={(value) => {
+              setTypeId(value);
+              setTypeError(undefined);
+            }}
+          />
+        ) : null}
         <DetailFields
           isOther={document.kind === "lainnya"}
           value={details}
@@ -420,10 +543,12 @@ function RemoveDocumentButton({ document }: { document: EmployeeDocument }) {
 export function EmployeeDocuments({
   userId,
   documents,
+  certificateTypes,
   today,
 }: {
   userId: string;
   documents: readonly EmployeeDocument[];
+  certificateTypes: readonly CertificateTypeOption[];
   today: string;
 }) {
   return (
@@ -435,7 +560,7 @@ export function EmployeeDocuments({
         <h2 id="karyawan-dokumen" className="text-sm font-semibold">
           Dokumen
         </h2>
-        <UploadDocumentDialog userId={userId} />
+        <UploadDocumentDialog userId={userId} certificateTypes={certificateTypes} />
       </div>
       {documents.length === 0 ? (
         <p className="text-[0.8125rem] text-muted-foreground">Belum ada dokumen.</p>
@@ -486,7 +611,7 @@ export function EmployeeDocuments({
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <EditDocumentDialog document={document} />
+                  <EditDocumentDialog document={document} certificateTypes={certificateTypes} />
                   <RemoveDocumentButton document={document} />
                 </div>
               </li>

@@ -1,4 +1,5 @@
 import "server-only";
+import { isCertificateStatus, type CertificateStatus } from "@/config/certificates";
 import {
   EMPLOYEE_DOCUMENT_TYPES,
   HR_ROLES,
@@ -74,6 +75,21 @@ export interface EmployeeDocument {
   mimeType: EmployeeDocumentType;
   sizeBytes: number;
   createdAt: string;
+  certificateTypeId: string | null;
+  certificateTypeName: string | null;
+}
+
+export interface RequiredCertificate {
+  typeId: string;
+  typeName: string;
+  status: CertificateStatus;
+  expiresOn: string | null;
+}
+
+export interface CertificateTypeOption {
+  id: string;
+  name: string;
+  validMonths: number | null;
 }
 
 export interface EmployeeCard {
@@ -97,10 +113,12 @@ export interface EmployeeFile {
   family: EmployeeFamilyMember[];
   sensitive: EmployeeSensitive | null;
   documents: EmployeeDocument[];
+  certificates: RequiredCertificate[];
   access: { employment: boolean; personal: boolean; sensitive: boolean };
   options: {
     locations: { id: string; name: string }[];
     managers: { id: string; name: string }[];
+    certificateTypes: CertificateTypeOption[];
   };
 }
 
@@ -120,47 +138,71 @@ export async function getEmployeeFile(
     personal: self || hr,
     sensitive: self || hasAny(viewer.roles, SENSITIVE_ROLES),
   };
-  const [profile, employment, personal, family, sensitive, documents, locations, chart] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, full_name, email, avatar_path")
-        .eq("id", userId)
-        .is("deleted_at", null)
-        .maybeSingle(),
-      supabase
-        .from("employee_profiles")
-        .select(
-          "nip, employment_status, joined_on, ends_on, work_location_id, manager_id, card_token, card_issued_at, rfid_uid",
-        )
-        .eq("user_id", userId)
-        .maybeSingle(),
-      access.personal
-        ? supabase.from("employee_personal").select("*").eq("user_id", userId).maybeSingle()
-        : Promise.resolve({ data: null, error: null }),
-      access.personal
-        ? supabase
-            .from("employee_family")
-            .select("id, full_name, relation, birth_date, is_dependent")
-            .eq("user_id", userId)
-            .order("created_at")
-        : Promise.resolve({ data: [], error: null }),
-      access.sensitive
-        ? supabase.from("employee_sensitive").select("*").eq("user_id", userId).maybeSingle()
-        : Promise.resolve({ data: null, error: null }),
-      access.personal
-        ? supabase
-            .from("employee_documents")
-            .select(
-              "id, kind, note, document_number, issued_on, expires_on, mime_type, size_bytes, created_at",
-            )
-            .eq("user_id", userId)
-            .order("created_at", { ascending: false })
-        : Promise.resolve({ data: [], error: null }),
-      supabase.from("work_locations").select("id, name").order("name"),
-      getOrgChart(),
-    ]);
-  for (const result of [profile, employment, personal, family, sensitive, documents, locations]) {
+  const [
+    profile,
+    employment,
+    personal,
+    family,
+    sensitive,
+    documents,
+    locations,
+    chart,
+    types,
+    compliance,
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, full_name, email, avatar_path")
+      .eq("id", userId)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    supabase
+      .from("employee_profiles")
+      .select(
+        "nip, employment_status, joined_on, ends_on, work_location_id, manager_id, card_token, card_issued_at, rfid_uid",
+      )
+      .eq("user_id", userId)
+      .maybeSingle(),
+    access.personal
+      ? supabase.from("employee_personal").select("*").eq("user_id", userId).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    access.personal
+      ? supabase
+          .from("employee_family")
+          .select("id, full_name, relation, birth_date, is_dependent")
+          .eq("user_id", userId)
+          .order("created_at")
+      : Promise.resolve({ data: [], error: null }),
+    access.sensitive
+      ? supabase.from("employee_sensitive").select("*").eq("user_id", userId).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    access.personal
+      ? supabase
+          .from("employee_documents")
+          .select(
+            "id, kind, note, document_number, issued_on, expires_on, mime_type, size_bytes, created_at, certificate_type_id, certificate_type:certificate_types(name)",
+          )
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [], error: null }),
+    supabase.from("work_locations").select("id, name").order("name"),
+    getOrgChart(),
+    access.personal
+      ? supabase.from("certificate_types").select("id, name, valid_months").order("name")
+      : Promise.resolve({ data: [], error: null }),
+    supabase.rpc("certificate_compliance", { p_user: userId }),
+  ]);
+  for (const result of [
+    profile,
+    employment,
+    personal,
+    family,
+    sensitive,
+    documents,
+    locations,
+    types,
+    compliance,
+  ]) {
     if (result.error) throw new Error(`Data karyawan gagal dimuat: ${result.error.message}`);
   }
   if (!profile.data) return null;
@@ -284,10 +326,24 @@ export async function getEmployeeFile(
               mimeType,
               sizeBytes: row.size_bytes,
               createdAt: row.created_at,
+              certificateTypeId: row.certificate_type_id,
+              certificateTypeName: row.certificate_type?.name ?? null,
             },
           ]
         : [];
     }),
+    certificates: (compliance.data ?? []).flatMap((row) =>
+      isCertificateStatus(row.status)
+        ? [
+            {
+              typeId: row.certificate_type_id,
+              typeName: row.type_name,
+              status: row.status,
+              expiresOn: row.expires_on,
+            },
+          ]
+        : [],
+    ),
     access,
     options: {
       locations: (locations.data ?? []).map((row) => ({ id: row.id, name: row.name })),
@@ -295,6 +351,11 @@ export async function getEmployeeFile(
         .filter(([id]) => id !== userId)
         .map(([id, name]) => ({ id, name }))
         .sort((a, b) => a.name.localeCompare(b.name, "id")),
+      certificateTypes: (types.data ?? []).map((row) => ({
+        id: row.id,
+        name: row.name,
+        validMonths: row.valid_months,
+      })),
     },
   };
 }

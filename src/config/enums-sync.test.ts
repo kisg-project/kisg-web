@@ -125,6 +125,10 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(enumValues("warning_letter_status")).toEqual([...WARNING_STATUSES]);
   });
 
+  it("notifikasi sertifikat", () => {
+    expect(sql).toMatch(/notification_kind add value if not exists 'sertifikat_berakhir'/i);
+  });
+
   it("enum penilaian kinerja", () => {
     expect(enumValues("performance_review_status")).toEqual([...REVIEW_STATUSES]);
     expect(enumValues("performance_cycle_status")).toEqual([...CYCLE_STATUSES]);

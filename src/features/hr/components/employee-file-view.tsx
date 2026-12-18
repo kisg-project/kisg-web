@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CERTIFICATE_STATUS_LABEL, CERTIFICATE_STATUS_TONE } from "@/config/certificates";
 import {
   EDUCATION_LEVEL_LABEL,
   EMPLOYMENT_STATUS_LABEL,
@@ -203,10 +204,40 @@ export function EmployeeFileView({ file, self }: { file: EmployeeFile; self: boo
         </Panel>
       ) : null}
 
+      {file.certificates.length > 0 ? (
+        <Panel id="karyawan-sertifikat" title="Sertifikat wajib">
+          <ul aria-label="Sertifikat wajib" className="grid grid-cols-[minmax(0,1fr)] gap-2">
+            {file.certificates.map((item) => (
+              <li
+                key={item.typeId}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--line-strong) px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-[0.8125rem] font-medium">{item.typeName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.expiresOn
+                      ? `Berlaku sampai ${formatDateWIB(item.expiresOn)}`
+                      : item.status === "berlaku"
+                        ? "Tanpa masa berlaku"
+                        : "Unggah di bagian dokumen"}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${CERTIFICATE_STATUS_TONE[item.status]}`}
+                >
+                  {CERTIFICATE_STATUS_LABEL[item.status]}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
+
       {file.access.personal ? (
         <EmployeeDocuments
           userId={file.id}
           documents={file.documents}
+          certificateTypes={file.options.certificateTypes}
           today={toJakartaDateString(new Date())}
         />
       ) : null}

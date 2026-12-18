@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowRight01Icon,
   CalendarCheckIn01Icon,
+  Certificate01Icon,
   Login03Icon,
   Logout03Icon,
   TaskDaily01Icon,
@@ -11,17 +12,54 @@ import {
 import { Icon } from "@/components/shared/icon";
 import { StatCard, StatStrip } from "@/components/shared/stat-card";
 import { mustAttend } from "@/config/attendance";
+import { CERTIFICATE_ROLES } from "@/config/certificates";
 import type { AppRole } from "@/config/roles";
 import type { InheritedDuty } from "@/lib/auth/account-roles";
 import { PORTAL_AREAS, ROLE_HOME } from "@/config/portal";
 import { getMyAttendance, getMyWorkReports } from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
+import { getCertificateAttention } from "@/features/certificates/server";
 import { formatTimeWIB } from "@/lib/format";
 import { HomeHeader } from "./home-header";
 import { NextStepCard, type NextStep } from "./next-step-card";
 import { ShortcutSection } from "./shortcut-section";
 
 const clock = (value: string) => formatTimeWIB(value).replace(" WIB", "");
+
+async function CertificateAlert({ roles, userId }: { roles: readonly AppRole[]; userId: string }) {
+  const attention = await getCertificateAttention();
+  const team = roles.some((role) => CERTIFICATE_ROLES.includes(role));
+  const others = [...attention.keys()].filter((id) => id !== userId).length;
+  const own = attention.get(userId) ?? 0;
+  const alert =
+    team && others > 0
+      ? {
+          href: "/portal/sertifikat",
+          title: `${String(others)} karyawan perlu memperbarui sertifikat`,
+          text: "Sertifikat wajib belum ada, habis, atau segera habis",
+        }
+      : own > 0
+        ? {
+            href: "/portal/akun/data-karyawan",
+            title: `${String(own)} sertifikat wajib Anda perlu diperbarui`,
+            text: "Unggah sertifikat terbaru di data karyawan",
+          }
+        : null;
+  if (!alert) return null;
+  return (
+    <Link
+      href={alert.href}
+      className="group flex min-h-14 items-center gap-3 rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-3 text-warning-800 transition-colors hover:bg-warning-100 dark:border-warning-900 dark:bg-warning-950 dark:text-warning-200"
+    >
+      <Icon icon={Certificate01Icon} className="size-5 shrink-0" />
+      <span className="min-w-0 flex-1 text-[0.8125rem] font-semibold">
+        {alert.title}
+        <span className="block text-xs font-normal">{alert.text}</span>
+      </span>
+      <Icon icon={ArrowRight01Icon} className="arrow-nudge size-4 shrink-0" />
+    </Link>
+  );
+}
 
 async function AttendanceStats({ userId }: { userId: string }) {
   const [{ today, history, needsCorrection }, reports] = await Promise.all([
@@ -154,6 +192,7 @@ export function HomeIntro({
     <>
       <HomeHeader roles={roles} duties={duties} description={label} />
       {mustAttend(roles) ? <AttendanceStats userId={userId} /> : null}
+      <CertificateAlert roles={roles} userId={userId} />
     </>
   );
 }
