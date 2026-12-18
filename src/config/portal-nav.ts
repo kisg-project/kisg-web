@@ -1,6 +1,7 @@
 import {
   Alert02Icon,
   Award01Icon,
+  Certificate01Icon,
   LaptopIcon,
   LegalDocument01Icon,
   TaskDone01Icon,
@@ -42,6 +43,7 @@ import { PERFORMANCE_ROLES } from "./performance";
 import { PORTAL_AREAS, ROLE_HOME } from "./portal";
 import { RECRUITMENT_ROLES } from "./recruitment";
 import { STAFF_ROLES, type AppRole } from "./roles";
+import { CERTIFICATE_ROLES } from "./certificates";
 import { WARNING_ROLES } from "./warnings";
 
 export type ShortcutTone = "green" | "violet" | "orange" | "blue" | "red" | "amber" | "gold";
@@ -184,6 +186,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: Alert02Icon,
     tone: "red",
     roles: WARNING_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/sertifikat",
+    label: "Sertifikat",
+    icon: Certificate01Icon,
+    tone: "gold",
+    roles: CERTIFICATE_ROLES,
     ready: true,
     rail: true,
   },

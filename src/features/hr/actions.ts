@@ -134,6 +134,21 @@ export const saveSensitiveAction = authActionClient
 export const addEmployeeDocumentAction = authActionClient
   .inputSchema(employeeDocumentSchema)
   .action(async ({ parsedInput, ctx }) => {
+    if (parsedInput.certificateTypeId) {
+      const { data, error } = await ctx.supabase.rpc("add_employee_certificate", {
+        p_user: parsedInput.userId,
+        p_type: parsedInput.certificateTypeId,
+        p_path: parsedInput.path,
+        p_mime: parsedInput.mimeType,
+        p_size: parsedInput.size,
+        ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+        ...(parsedInput.documentNumber ? { p_number: parsedInput.documentNumber } : {}),
+        ...(parsedInput.issuedOn ? { p_issued_on: parsedInput.issuedOn } : {}),
+        ...(parsedInput.expiresOn ? { p_expires_on: parsedInput.expiresOn } : {}),
+      });
+      if (error) throw writeError(error, "Sertifikat gagal disimpan");
+      return { id: data };
+    }
     const { data, error } = await ctx.supabase.rpc("add_employee_document", {
       p_user: parsedInput.userId,
       p_kind: parsedInput.kind,
@@ -152,6 +167,18 @@ export const addEmployeeDocumentAction = authActionClient
 export const updateEmployeeDocumentAction = authActionClient
   .inputSchema(employeeDocumentDetailsSchema)
   .action(async ({ parsedInput, ctx }) => {
+    if (parsedInput.certificateTypeId) {
+      const { error } = await ctx.supabase.rpc("update_employee_certificate", {
+        p_document: parsedInput.id,
+        p_type: parsedInput.certificateTypeId,
+        ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+        ...(parsedInput.documentNumber ? { p_number: parsedInput.documentNumber } : {}),
+        ...(parsedInput.issuedOn ? { p_issued_on: parsedInput.issuedOn } : {}),
+        ...(parsedInput.expiresOn ? { p_expires_on: parsedInput.expiresOn } : {}),
+      });
+      if (error) throw writeError(error, "Sertifikat gagal diperbarui");
+      return { saved: true };
+    }
     const { error } = await ctx.supabase.rpc("update_employee_document", {
       p_document: parsedInput.id,
       ...(parsedInput.note ? { p_note: parsedInput.note } : {}),

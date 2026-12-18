@@ -7,7 +7,11 @@ import {
 export function documentLabel(document: {
   kind: EmployeeDocumentKind;
   note: string | null;
+  certificateTypeName?: string | null;
 }): string {
+  if (document.kind === "sertifikat" && document.certificateTypeName) {
+    return document.certificateTypeName;
+  }
   return document.kind === "lainnya" && document.note
     ? document.note
     : EMPLOYEE_DOCUMENT_LABEL[document.kind];

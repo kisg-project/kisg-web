@@ -183,11 +183,19 @@ export const employeeDocumentSchema = z
     path: z.string().min(1).max(300),
     mimeType: z.enum(EMPLOYEE_DOCUMENT_TYPES),
     size: z.number().int().min(1).max(EMPLOYEE_DOCUMENT_MAX_BYTES, "Ukuran berkas maksimal 5 MB."),
+    certificateTypeId: z.uuid().nullable().optional(),
     ...documentDetails,
   })
   .superRefine((value, ctx) => {
     if (value.kind === "lainnya" && !value.note) {
       ctx.addIssue({ code: "custom", path: ["note"], message: "Tulis nama dokumen." });
+    }
+    if (value.certificateTypeId && value.kind !== "sertifikat") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["certificateTypeId"],
+        message: "Jenis sertifikat hanya untuk dokumen sertifikat.",
+      });
     }
     if (!value.path.startsWith(`${value.userId}/`)) {
       ctx.addIssue({
@@ -201,7 +209,12 @@ export const employeeDocumentSchema = z
 export type EmployeeDocumentInput = z.input<typeof employeeDocumentSchema>;
 
 export const employeeDocumentDetailsSchema = z
-  .object({ id: z.uuid(), isOther: z.boolean(), ...documentDetails })
+  .object({
+    id: z.uuid(),
+    isOther: z.boolean(),
+    certificateTypeId: z.uuid().nullable().optional(),
+    ...documentDetails,
+  })
   .superRefine((value, ctx) => {
     if (value.isOther && !value.note) {
       ctx.addIssue({ code: "custom", path: ["note"], message: "Tulis nama dokumen." });

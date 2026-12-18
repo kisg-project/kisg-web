@@ -7,6 +7,15 @@ describe("documentLabel", () => {
     expect(documentLabel({ kind: "lainnya", note: "Surat referensi" })).toBe("Surat referensi");
     expect(documentLabel({ kind: "lainnya", note: null })).toBe("Dokumen lain");
   });
+
+  it("memakai nama jenis sertifikat kalau ada", () => {
+    expect(
+      documentLabel({ kind: "sertifikat", note: null, certificateTypeName: "Sertifikat K3 Umum" }),
+    ).toBe("Sertifikat K3 Umum");
+    expect(documentLabel({ kind: "sertifikat", note: null, certificateTypeName: null })).toBe(
+      "Sertifikat",
+    );
+  });
 });
 
 describe("expiryState", () => {

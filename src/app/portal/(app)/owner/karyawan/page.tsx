@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shared/page-header";
 import { requirePortalUser } from "@/features/auth";
+import { getCertificateAttention } from "@/features/certificates/server";
 import { AccountDirectory, InviteDialog, listPortalAccounts } from "@/features/users";
 
 export const metadata: Metadata = { title: "Karyawan" };
 
 export default async function EmployeesPage() {
   const user = await requirePortalUser(["owner", "admin"]);
-  const accounts = await listPortalAccounts();
+  const [accounts, attention] = await Promise.all([
+    listPortalAccounts(),
+    getCertificateAttention(),
+  ]);
   return (
     <div className="tone-violet grid gap-4">
       <PageHeader
@@ -19,7 +23,11 @@ export default async function EmployeesPage() {
         <h2 id="daftar-judul" className="sr-only">
           Semua karyawan
         </h2>
-        <AccountDirectory accounts={accounts} actor={{ id: user.id, roles: user.roles }} />
+        <AccountDirectory
+          accounts={accounts}
+          actor={{ id: user.id, roles: user.roles }}
+          certificateIssues={Object.fromEntries(attention)}
+        />
       </section>
     </div>
   );
