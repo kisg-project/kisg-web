@@ -37,6 +37,7 @@ const TABLES = [
   "employment_changes",
   "performance_cycles",
   "performance_reviews",
+  "warning_letters",
   "hr_checklist_tasks",
   "hr_checklist_templates",
   "exit_interviews",

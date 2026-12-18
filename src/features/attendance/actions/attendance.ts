@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { CACHE_TAGS } from "@/config/cache-tags";
 import { CHANGE_KIND_LABEL } from "@/config/employment-changes";
+import { WARNING_LEVEL_LABEL } from "@/config/warnings";
 import { safeNextPath } from "@/config/portal";
 import type { Json } from "@/lib/supabase/database.types";
 import {
@@ -327,6 +328,12 @@ const DECISION = {
     key: "mutasi",
     table: "employment_changes",
   },
+  surat_peringatan: {
+    rpc: "decide_warning_letter",
+    label: "Surat peringatan",
+    key: "sp",
+    table: "warning_letters",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -468,6 +475,38 @@ export const decideExceptionAction = authActionClient
             (approved ? "Menunggu tanda tangan karyawan." : "Perbaiki kontrak lalu ajukan lagi."),
           href: `/portal/kontrak?kontrak=${parsedInput.id}`,
           dedupeKey: `kontrak-kerja:${parsedInput.id}:diputuskan:${parsed.data.verify_code.slice(0, 12)}`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "surat_peringatan") {
+      const { data: letter } = await createSupabaseAdminClient()
+        .from("warning_letters")
+        .select("number, level, user_id, submitted_by, status")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (letter?.status === "terbit") {
+        await notify([letter.user_id], {
+          kind: "sp_terbit",
+          title: `${WARNING_LEVEL_LABEL[letter.level]} ${letter.number} untuk Anda`,
+          body: "Baca isinya, lalu tanda tangani tanda terima di Akun saya.",
+          href: "/portal/akun#sp",
+          dedupeKey: `sp:${parsedInput.id}:terbit`,
+          email: true,
+        });
+      }
+      if (letter?.submitted_by && letter.submitted_by !== ctx.userId) {
+        await notify([letter.submitted_by], {
+          kind: "sp_diputuskan",
+          title: `${WARNING_LEVEL_LABEL[letter.level]} ${letter.number} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved
+              ? "Surat sudah terbit dan menunggu tanda tangan karyawan."
+              : "Perbaiki pengajuan lalu ajukan lagi."),
+          href: `/portal/surat-peringatan?sp=${parsedInput.id}`,
+          dedupeKey: `sp:${parsedInput.id}:diputuskan:${parsed.data.verify_code.slice(0, 12)}`,
           email: true,
         });
       }

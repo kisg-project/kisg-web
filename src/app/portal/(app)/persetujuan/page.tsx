@@ -49,6 +49,8 @@ import { getContractsByIds } from "@/features/contracts/server";
 import { ChangeApprovalCard } from "@/features/employment-changes";
 import { getChangesByIds } from "@/features/employment-changes/server";
 import { PriceListCard } from "@/features/units";
+import { WarningApprovalCard } from "@/features/warnings";
+import { getWarningsByIds } from "@/features/warnings/server";
 import { getPriceListsByIds } from "@/features/units/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -136,6 +138,7 @@ export default async function ApprovalInboxPage() {
     priceLists,
     contracts,
     changes,
+    warnings,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -149,7 +152,9 @@ export default async function ApprovalInboxPage() {
     getPriceListsByIds(idsOf("daftar_harga")),
     getContractsByIds(idsOf("kontrak_kerja")),
     getChangesByIds(idsOf("mutasi_karyawan")),
+    getWarningsByIds(idsOf("surat_peringatan")),
   ]);
+  const warningOf = new Map(warnings.map((item) => [item.id, item]));
   const changeOf = new Map(changes.map((item) => [item.id, item]));
   const contractOf = new Map(contracts.map((item) => [item.id, item]));
   const priceListOf = new Map(priceLists.map((item) => [item.id, item]));
@@ -200,6 +205,20 @@ export default async function ApprovalInboxPage() {
               <ContractApprovalCard
                 key={task.id}
                 contract={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "surat_peringatan") {
+        const item = warningOf.get(task.docId);
+        return item
+          ? [
+              <WarningApprovalCard
+                key={task.id}
+                letter={item}
                 fingerprint={fingerprint}
                 face={faceStatus.enrolled}
                 context={context(task)}

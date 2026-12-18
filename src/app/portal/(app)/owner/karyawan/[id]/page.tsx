@@ -15,6 +15,9 @@ import { CHANGE_STATUS_LABEL } from "@/config/employment-changes";
 import { changeMeta } from "@/features/employment-changes";
 import { listChangesOf } from "@/features/employment-changes/server";
 import { EmployeeFileView } from "@/features/hr";
+import { warningMeta, warningStatusLabel } from "@/features/warnings";
+import { listWarningsOf } from "@/features/warnings/server";
+import { toJakartaDateString } from "@/lib/format";
 import { getEmployeeFile } from "@/features/hr/server";
 
 export const metadata: Metadata = { title: "Data karyawan" };
@@ -25,11 +28,13 @@ export default async function EmployeeFilePage({ params }: { params: Promise<{ i
   const user = await requirePortalUser(["owner", "admin"]);
   const file = await getEmployeeFile(id, { id: user.id, roles: user.roles });
   if (!file?.employment) notFound();
-  const [assets, contracts, changes] = await Promise.all([
+  const [assets, contracts, changes, warnings] = await Promise.all([
     listAssetsHeldBy(id),
     listContractsOf(id),
     listChangesOf(id),
+    listWarningsOf(id),
   ]);
+  const today = toJakartaDateString(new Date());
   return (
     <div className="tone-violet grid gap-4">
       <PageHeader
@@ -106,6 +111,39 @@ export default async function EmployeeFilePage({ params }: { params: Promise<{ i
                   <span className="min-w-0 [overflow-wrap:anywhere]">{changeMeta(change)}</span>
                   <span className="text-xs font-medium text-muted-foreground">
                     {CHANGE_STATUS_LABEL[change.status]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section
+          aria-labelledby="karyawan-sp"
+          className="rounded-xl border border-(--line-strong) bg-card p-4"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="karyawan-sp" className="text-sm font-semibold">
+              Riwayat surat peringatan
+            </h2>
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/portal/surat-peringatan?karyawan=${id}`}>
+                Kelola surat peringatan
+                <Icon icon={ArrowRight01Icon} size={16} className="arrow-nudge" />
+              </Link>
+            </Button>
+          </div>
+          {warnings.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Belum pernah mendapat surat peringatan.</p>
+          ) : (
+            <ul aria-label="Riwayat surat peringatan" className="grid gap-2">
+              {warnings.map((letter) => (
+                <li
+                  key={letter.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--line-strong) px-3 py-2 text-sm"
+                >
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{warningMeta(letter)}</span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {warningStatusLabel(letter, today)}
                   </span>
                 </li>
               ))}

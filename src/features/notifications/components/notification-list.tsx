@@ -2,6 +2,7 @@
 
 import { useAction } from "next-safe-action/hooks";
 import {
+  Alert02Icon,
   Award01Icon,
   ArrowRight01Icon,
   BubbleChatIcon,
@@ -38,6 +39,10 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   penilaian_atasan: { icon: Award01Icon, tone: "bg-warning-100 text-warning-800" },
   penilaian_hr: { icon: Award01Icon, tone: "bg-info-100 text-info-800" },
   penilaian_selesai: { icon: Award01Icon, tone: "bg-primary-100 text-primary-700" },
+  sp_diputuskan: { icon: Alert02Icon, tone: "bg-primary-100 text-primary-700" },
+  sp_terbit: { icon: Alert02Icon, tone: "bg-danger-100 text-danger-700" },
+  sp_diterima: { icon: Alert02Icon, tone: "bg-info-100 text-info-800" },
+  sp_berakhir: { icon: Alert02Icon, tone: "bg-neutral-100 text-neutral-700" },
   offboarding_tertunda: { icon: Task01Icon, tone: "bg-warning-100 text-warning-800" },
   lamaran_baru: { icon: UserAdd01Icon, tone: "bg-violet-100 text-violet-700" },
   wawancara_dijadwalkan: { icon: Calendar03Icon, tone: "bg-violet-100 text-violet-700" },

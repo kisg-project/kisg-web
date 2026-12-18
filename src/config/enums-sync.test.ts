@@ -27,6 +27,7 @@ import { APP_ROLES } from "./roles";
 import { APPLICATION_STATUSES, INTERVIEW_MODES, INTERVIEW_RESULTS } from "./recruitment";
 import { PROJECT_ROLES, TEAM_KINDS } from "./teams";
 import { UNIT_STATUSES } from "./units";
+import { WARNING_LEVELS, WARNING_STATUSES } from "./warnings";
 
 const migrationsDir = join(process.cwd(), "supabase", "migrations");
 const sql = readdirSync(migrationsDir)
@@ -117,6 +118,11 @@ describe("enum Postgres sama dengan src/config", () => {
   it("enum mutasi", () => {
     expect(enumValues("employment_change_kind")).toEqual([...CHANGE_KINDS]);
     expect(enumValues("employment_change_status")).toEqual([...CHANGE_STATUSES]);
+  });
+
+  it("enum surat peringatan", () => {
+    expect(enumValues("warning_level")).toEqual([...WARNING_LEVELS]);
+    expect(enumValues("warning_letter_status")).toEqual([...WARNING_STATUSES]);
   });
 
   it("enum penilaian kinerja", () => {
