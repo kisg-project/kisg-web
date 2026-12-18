@@ -366,7 +366,7 @@ test.describe("Penilaian kinerja", () => {
     const page = await login(browser, owner);
     try {
       await page.goto("/portal/penilaian");
-      await page.getByRole("button", { name: "Bobot nilai" }).click();
+      await page.getByRole("button", { name: "Bobot nilai", exact: true }).click();
       const weight = page.getByRole("dialog", { name: "Bobot nilai akhir" });
       await weight.getByLabel("Bobot sasaran kerja").fill("70");
       await expect(weight.getByRole("status")).toHaveText("Bobot kompetensi 30%");
@@ -378,7 +378,7 @@ test.describe("Penilaian kinerja", () => {
         .single();
       expect(after?.goal_weight).toBe(70);
 
-      await page.getByRole("button", { name: "Template kompetensi" }).click();
+      await page.getByRole("button", { name: "Template kompetensi", exact: true }).click();
       const form = page.getByRole("dialog", { name: "Template kompetensi" });
       await form.getByRole("combobox", { name: "Jabatan", exact: true }).click();
       await page.getByRole("option", { name: title }).click();
@@ -403,7 +403,7 @@ test.describe("Penilaian kinerja", () => {
       expect(items.at(-1)?.name).toBe("Penguasaan produk");
       expect(items.length).toBe(7);
 
-      await page.getByRole("button", { name: "Template kompetensi" }).click();
+      await page.getByRole("button", { name: "Template kompetensi", exact: true }).click();
       await form.getByRole("combobox", { name: "Jabatan", exact: true }).click();
       await page.getByRole("option", { name: `${title}, template sendiri` }).click();
       await form.getByRole("button", { name: "Pakai template bawaan" }).click();
@@ -434,7 +434,9 @@ test.describe("Penilaian kinerja", () => {
     await page.goto("/portal/penilaian");
     await expect(page.getByRole("heading", { level: 1, name: "Penilaian kinerja" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Buka periode" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Template kompetensi" })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Template kompetensi", exact: true }),
+    ).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Semua karyawan" })).toHaveCount(0);
     await expect(page.getByText("Tidak ada penilaian.")).toBeVisible();
     await expectNoA11yViolations(page);
