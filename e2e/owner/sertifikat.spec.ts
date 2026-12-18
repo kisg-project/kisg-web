@@ -46,12 +46,29 @@ async function createPosition(stamp: string) {
       department_id: root?.department_id ?? "",
       parent_id: root?.id ?? null,
       level: 6,
+      sort_order: 32_000,
       default_role: "site_supervisor",
     })
     .select("id")
     .single();
   if (error) throw new Error(error.message);
   return { id: data.id, title };
+}
+
+async function holdPosition(positionId: string, userId: string) {
+  const admin = adminClient();
+  const { data: held } = await admin
+    .from("position_holders")
+    .select("id")
+    .eq("position_id", positionId)
+    .eq("user_id", userId)
+    .is("ended_at", null)
+    .maybeSingle();
+  if (held) return;
+  const { error } = await admin
+    .from("position_holders")
+    .insert({ position_id: positionId, user_id: userId });
+  if (error) throw new Error(error.message);
 }
 
 test.describe("Sertifikat wajib", () => {
@@ -72,15 +89,12 @@ test.describe("Sertifikat wajib", () => {
       prefix: `pengawas-sert-${stamp}`,
     });
     const name = await nameOf(employee.id);
+    await holdPosition(position.id, employee.id);
     {
       const { error } = await admin
-        .from("position_holders")
-        .insert({ position_id: position.id, user_id: employee.id });
-      if (error) throw new Error(error.message);
-      const { error: managerError } = await admin
         .from("employee_profiles")
         .upsert({ user_id: employee.id, manager_id: manager.id }, { onConflict: "user_id" });
-      if (managerError) throw new Error(managerError.message);
+      if (error) throw new Error(error.message);
     }
 
     const hrPage = await login(browser, hr);
@@ -202,10 +216,11 @@ test.describe("Sertifikat wajib", () => {
       .select("id")
       .single();
     if (error) throw new Error(error.message);
-    await admin
+    const { error: linkError } = await admin
       .from("position_certificates")
       .insert({ position_id: position.id, certificate_type_id: type.id });
-    await admin.from("position_holders").insert({ position_id: position.id, user_id: employee.id });
+    if (linkError) throw new Error(linkError.message);
+    await holdPosition(position.id, employee.id);
 
     const context = await browser.newContext({ storageState: storageStateFor("owner") });
     const page = await context.newPage();

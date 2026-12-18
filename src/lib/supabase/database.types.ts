@@ -669,6 +669,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"certificate_types": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"id": string,"issuer": string | null,"name": string,"updated_at": string,"valid_months": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"id"?: string,"issuer"?: string | null,"name": string,"updated_at"?: string,"valid_months"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"id"?: string,"issuer"?: string | null,"name"?: string,"updated_at"?: string,"valid_months"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certificate_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"chat_messages": {
                   Row: {
                     "client_id": string | null,"content": string,"created_at": string,"id": string,"input_tokens": number | null,"output_tokens": number | null,"role": string,"sender_id": string | null,"session_id": string
@@ -1035,58 +1055,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"certificate_types": {
-                  Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"id": string,"issuer": string | null,"name": string,"updated_at": string,"valid_months": number | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"id"?: string,"issuer"?: string | null,"name": string,"updated_at"?: string,"valid_months"?: number | null
-                  }
-                  Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"id"?: string,"issuer"?: string | null,"name"?: string,"updated_at"?: string,"valid_months"?: number | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "certificate_types_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"position_certificates": {
-                  Row: {
-                    "certificate_type_id": string,"created_at": string,"created_by": string | null,"position_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "certificate_type_id": string,"created_at"?: string,"created_by"?: string | null,"position_id": string
-                  }
-                  Update: {
-                    "certificate_type_id"?: string,"created_at"?: string,"created_by"?: string | null,"position_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "position_certificates_certificate_type_id_fkey"
-      columns: ["certificate_type_id"]
-isOneToOne: false
-      referencedRelation: "certificate_types"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "position_certificates_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "position_certificates_position_id_fkey"
-      columns: ["position_id"]
-isOneToOne: false
-      referencedRelation: "positions"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"departments": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"name": string,"sort_order": number,"updated_at": string
@@ -1141,7 +1109,7 @@ isOneToOne: false
                   ]
                 },"employee_documents": {
                   Row: {
-                    "created_at": string,"certificate_type_id": string | null,"created_by": string | null,"deleted_at": string | null,"document_number": string | null,"expires_on": string | null,"id": string,"issued_on": string | null,"kind": Database["public"]['Enums']["employee_document_kind"],"mime_type": string,"note": string | null,"path": string,"size_bytes": number,"updated_at": string,"user_id": string
+                    "certificate_type_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"document_number": string | null,"expires_on": string | null,"id": string,"issued_on": string | null,"kind": Database["public"]['Enums']["employee_document_kind"],"mime_type": string,"note": string | null,"path": string,"size_bytes": number,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
@@ -2469,6 +2437,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"position_certificates": {
+                  Row: {
+                    "certificate_type_id": string,"created_at": string,"created_by": string | null,"position_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "certificate_type_id": string,"created_at"?: string,"created_by"?: string | null,"position_id": string
+                  }
+                  Update: {
+                    "certificate_type_id"?: string,"created_at"?: string,"created_by"?: string | null,"position_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "position_certificates_certificate_type_id_fkey"
+      columns: ["certificate_type_id"]
+isOneToOne: false
+      referencedRelation: "certificate_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "position_certificates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "position_certificates_position_id_fkey"
+      columns: ["position_id"]
+isOneToOne: false
+      referencedRelation: "positions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"position_holders": {
                   Row: {
                     "created_at": string,"created_by": string | null,"ended_at": string | null,"id": string,"position_id": string,"started_at": string,"user_id": string
@@ -3662,6 +3662,9 @@ isOneToOne: false
 "add_customer_document":
 { Args: { "p_kind": Database["public"]['Enums']["customer_document_kind"],"p_lead": string,"p_mime": string,"p_note"?: string,"p_path": string,"p_size": number }; Returns: string
                            },
+"add_employee_certificate":
+{ Args: { "p_expires_on"?: string,"p_issued_on"?: string,"p_mime": string,"p_note"?: string,"p_number"?: string,"p_path": string,"p_size": number,"p_type": string,"p_user": string }; Returns: string
+                           },
 "add_employee_document":
 { Args: { "p_expires_on"?: string,"p_issued_on"?: string,"p_kind": Database["public"]['Enums']["employee_document_kind"],"p_mime": string,"p_note"?: string,"p_number"?: string,"p_path": string,"p_size": number,"p_user": string }; Returns: string
                            },
@@ -3754,8 +3757,13 @@ isOneToOne: false
 "cancel_price_list":
 { Args: { "p_id": string }; Returns: undefined
                            },
-"add_employee_certificate":
-{ Args: { "p_expires_on"?: string,"p_issued_on"?: string,"p_mime": string,"p_note"?: string,"p_number"?: string,"p_path": string,"p_size": number,"p_type": string,"p_user": string }; Returns: string
+"cancel_warning_letter":
+{ Args: { "p_id": string,"p_note": string }; Returns: undefined
+                           },
+"cancellation_request_details":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "buyer_name": string,"created_at": string,"deal_code": string,"deal_id": string,"forfeit": number,"id": string,"paid_total": number,"penalty": number,"project_name": string,"reason": string,"refund_amount": number,"requested_by_name": string,"stage": Database["public"]['Enums']["deal_status"],"unit_code": string
+            }[]
                            },
 "certificate_compliance":
 { Args: { "p_user"?: string }; Returns: {
@@ -3764,26 +3772,6 @@ isOneToOne: false
                            },
 "certificate_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
-                           },
-"remove_certificate_type":
-{ Args: { "p_id": string }; Returns: undefined
-                           },
-"save_certificate_type":
-{ Args: { "p_description"?: string,"p_id"?: string,"p_issuer"?: string,"p_name": string,"p_valid_months"?: number }; Returns: string
-                           },
-"set_position_certificates":
-{ Args: { "p_position": string,"p_types": (string)[] }; Returns: undefined
-                           },
-"update_employee_certificate":
-{ Args: { "p_document": string,"p_expires_on"?: string,"p_issued_on"?: string,"p_note"?: string,"p_number"?: string,"p_type": string }; Returns: undefined
-                           },
-"cancel_warning_letter":
-{ Args: { "p_id": string,"p_note": string }; Returns: undefined
-                           },
-"cancellation_request_details":
-{ Args: { "p_ids": (string)[] }; Returns: {
-              "buyer_name": string,"created_at": string,"deal_code": string,"deal_id": string,"forfeit": number,"id": string,"paid_total": number,"penalty": number,"project_name": string,"reason": string,"refund_amount": number,"requested_by_name": string,"stage": Database["public"]['Enums']["deal_status"],"unit_code": string
-            }[]
                            },
 "change_candidates":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -4199,6 +4187,9 @@ isOneToOne: false
 "release_unit_hold":
 { Args: { "p_unit": string }; Returns: undefined
                            },
+"remove_certificate_type":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "remove_customer_document":
 { Args: { "p_document": string }; Returns: undefined
                            },
@@ -4264,6 +4255,9 @@ isOneToOne: false
 "save_asset":
 { Args: { "p_brand"?: string,"p_category": Database["public"]['Enums']["asset_category"],"p_condition"?: Database["public"]['Enums']["asset_condition"],"p_id"?: string,"p_location"?: string,"p_model"?: string,"p_name": string,"p_notes"?: string,"p_photo_path"?: string,"p_plate_number"?: string,"p_purchase_date": string,"p_purchase_price": number,"p_residual_value"?: number,"p_serial_number"?: string,"p_useful_life_months": number }; Returns: Json
                            },
+"save_certificate_type":
+{ Args: { "p_description"?: string,"p_id"?: string,"p_issuer"?: string,"p_name": string,"p_valid_months"?: number }; Returns: string
+                           },
 "save_checklist_template":
 { Args: { "p_description"?: string,"p_due_days": number,"p_id"?: string,"p_kind": Database["public"]['Enums']["hr_checklist_kind"],"p_party": Database["public"]['Enums']["hr_checklist_party"],"p_title": string }; Returns: string
                            },
@@ -4328,6 +4322,9 @@ isOneToOne: false
                            },
 "set_meta_form_project":
 { Args: { "p_form_id": string,"p_project": string }; Returns: undefined
+                           },
+"set_position_certificates":
+{ Args: { "p_position": string,"p_types": (string)[] }; Returns: undefined
                            },
 "set_project_siteplan":
 { Args: { "p_height": number,"p_path": string,"p_project": string,"p_width": number }; Returns: string
@@ -4404,6 +4401,9 @@ isOneToOne: false
 { Args: { "p_ids": (string)[] }; Returns: {
               "buyer_name": string,"created_at": string,"credit_amount": number,"deal_code": string,"deal_id": string,"discount": number,"id": string,"new_list_price": number,"new_unit_code": string,"old_unit_code": string,"project_name": string,"reason": string,"requested_by_name": string
             }[]
+                           },
+"update_employee_certificate":
+{ Args: { "p_document": string,"p_expires_on"?: string,"p_issued_on"?: string,"p_note"?: string,"p_number"?: string,"p_type": string }; Returns: undefined
                            },
 "update_employee_document":
 { Args: { "p_document": string,"p_expires_on"?: string,"p_issued_on"?: string,"p_note"?: string,"p_number"?: string }; Returns: undefined
