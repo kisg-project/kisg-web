@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { CACHE_TAGS } from "@/config/cache-tags";
+import { CHANGE_KIND_LABEL } from "@/config/employment-changes";
 import { safeNextPath } from "@/config/portal";
 import type { Json } from "@/lib/supabase/database.types";
 import {
@@ -320,6 +321,12 @@ const DECISION = {
     key: "kontrak-kerja",
     table: "employment_contracts",
   },
+  mutasi_karyawan: {
+    rpc: "decide_employment_change",
+    label: "Mutasi karyawan",
+    key: "mutasi",
+    table: "employment_changes",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -461,6 +468,44 @@ export const decideExceptionAction = authActionClient
             (approved ? "Menunggu tanda tangan karyawan." : "Perbaiki kontrak lalu ajukan lagi."),
           href: `/portal/kontrak?kontrak=${parsedInput.id}`,
           dedupeKey: `kontrak-kerja:${parsedInput.id}:diputuskan:${parsed.data.verify_code.slice(0, 12)}`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "mutasi_karyawan") {
+      const { data: change } = await createSupabaseAdminClient()
+        .from("employment_changes")
+        .select("number, kind, user_id, submitted_by, status, effective_on")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (change && approved) {
+        const label = `Surat keputusan ${CHANGE_KIND_LABEL[change.kind].toLowerCase()} ${change.number}`;
+        await notify([change.user_id], {
+          kind: "mutasi_berlaku",
+          title:
+            change.status === "berlaku"
+              ? `${label} berlaku hari ini`
+              : `${label} berlaku mulai ${formatDateWIB(change.effective_on)}`,
+          body: "Lihat dan unduh surat keputusannya di Akun saya.",
+          href: "/portal/akun#mutasi",
+          dedupeKey: `mutasi:${parsedInput.id}:disetujui`,
+          email: true,
+        });
+      }
+      if (change?.submitted_by && change.submitted_by !== ctx.userId) {
+        await notify([change.submitted_by], {
+          kind: "mutasi_diputuskan",
+          title: `${CHANGE_KIND_LABEL[change.kind]} ${change.number} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved
+              ? change.status === "berlaku"
+                ? "Perubahan sudah diterapkan."
+                : "Perubahan diterapkan otomatis pada tanggal berlaku."
+              : "Perbaiki pengajuan lalu ajukan lagi."),
+          href: `/portal/mutasi?mutasi=${parsedInput.id}`,
+          dedupeKey: `mutasi:${parsedInput.id}:diputuskan:${parsed.data.verify_code.slice(0, 12)}`,
           email: true,
         });
       }

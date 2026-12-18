@@ -14,6 +14,7 @@ import {
   LegalDocument01Icon,
   Task01Icon,
   UserAdd01Icon,
+  UserSwitchIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type AppIcon } from "@/components/shared/icon";
 import { toast } from "@/components/shared/toast";
@@ -29,6 +30,8 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   kontrak_kerja_tanda_tangan: { icon: LegalDocument01Icon, tone: "bg-violet-100 text-violet-700" },
   kontrak_kerja_diputuskan: { icon: LegalDocument01Icon, tone: "bg-primary-100 text-primary-700" },
   kontrak_kerja_ditandatangani: { icon: LegalDocument01Icon, tone: "bg-info-100 text-info-800" },
+  mutasi_diputuskan: { icon: UserSwitchIcon, tone: "bg-primary-100 text-primary-700" },
+  mutasi_berlaku: { icon: UserSwitchIcon, tone: "bg-orange-100 text-orange-700" },
   offboarding_tertunda: { icon: Task01Icon, tone: "bg-warning-100 text-warning-800" },
   lamaran_baru: { icon: UserAdd01Icon, tone: "bg-violet-100 text-violet-700" },
   wawancara_dijadwalkan: { icon: Calendar03Icon, tone: "bg-violet-100 text-violet-700" },

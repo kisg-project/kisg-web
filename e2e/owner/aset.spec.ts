@@ -100,13 +100,17 @@ test.describe("Aset (owner)", () => {
       .single();
     expect(assignment?.number).toMatch(/^BAST-\d{4}-\d{4}$/);
     expect(assignment?.acknowledged_at).toBeNull();
-    const { data: notice } = await adminClient()
-      .from("notifications")
-      .select("href")
-      .eq("user_id", holder.id)
-      .eq("kind", "aset_diserahkan")
-      .single();
-    expect(notice?.href).toBe("/portal/akun#aset");
+    await expect
+      .poll(async () => {
+        const { data } = await adminClient()
+          .from("notifications")
+          .select("href")
+          .eq("user_id", holder.id)
+          .eq("kind", "aset_diserahkan")
+          .maybeSingle();
+        return data?.href ?? null;
+      })
+      .toBe("/portal/akun#aset");
 
     const holderContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const holderPage = await holderContext.newPage();

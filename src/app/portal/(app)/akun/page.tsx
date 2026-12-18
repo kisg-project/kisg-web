@@ -14,6 +14,8 @@ import { listAssetsHeldBy } from "@/features/assets/server";
 import { requirePortalUser } from "@/features/auth";
 import { MyContracts } from "@/features/contracts";
 import { listMyContracts } from "@/features/contracts/server";
+import { MyChanges } from "@/features/employment-changes";
+import { listChangesOf } from "@/features/employment-changes/server";
 import { MyChecklists } from "@/features/onboarding";
 import { listMyChecklists } from "@/features/onboarding/server";
 import { PushSetup } from "@/features/notifications";
@@ -26,15 +28,20 @@ export const metadata: Metadata = { title: "Akun saya" };
 
 export default async function AccountPage() {
   const user = await requirePortalUser(undefined, { skipWorkReport: true });
-  const [away, chart, face, assets, checklists, contracts, credential] = await Promise.all([
-    getAwayOverview(user.id),
-    getOrgChart(),
-    getFaceStatus(),
-    listAssetsHeldBy(user.id),
-    listMyChecklists({ id: user.id, roles: user.roles }),
-    listMyContracts({ id: user.id, roles: user.roles }),
-    activeCredential(user.id),
-  ]);
+  const [away, chart, face, assets, checklists, contracts, allChanges, credential] =
+    await Promise.all([
+      getAwayOverview(user.id),
+      getOrgChart(),
+      getFaceStatus(),
+      listAssetsHeldBy(user.id),
+      listMyChecklists({ id: user.id, roles: user.roles }),
+      listMyContracts({ id: user.id, roles: user.roles }),
+      listChangesOf(user.id),
+      activeCredential(user.id),
+    ]);
+  const changes = allChanges.filter(
+    (item) => item.status === "terjadwal" || item.status === "berlaku",
+  );
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
   const panel = "rounded-xl border border-(--line-strong) bg-card p-4";
   const heading = "mb-3 text-sm font-semibold";
@@ -96,6 +103,15 @@ export default async function AccountPage() {
               today={today}
               verifyBase={env.NEXT_PUBLIC_SITE_URL}
             />
+          </section>
+        ) : null}
+
+        {changes.length > 0 ? (
+          <section id="mutasi" aria-labelledby="akun-mutasi" className={panel}>
+            <h2 id="akun-mutasi" className={heading}>
+              Riwayat jabatan
+            </h2>
+            <MyChanges changes={changes} verifyBase={env.NEXT_PUBLIC_SITE_URL} />
           </section>
         ) : null}
 

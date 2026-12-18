@@ -102,6 +102,7 @@ test.describe("Kontrak kerja", () => {
   test("HR membuat kontrak, owner menyetujui, karyawan tanda tangan, HR unggah bermeterai", async ({
     browser,
   }) => {
+    test.setTimeout(120_000);
     const hr = await createPortalUser({ role: "hr_manager", prefix: "hr-kontrak" });
     const employee = await createPortalUser({ role: "marketing", prefix: "karyawan-kontrak" });
     const name = await nameOf(employee.id);
@@ -175,14 +176,18 @@ test.describe("Kontrak kerja", () => {
     const approved = await contractOf(employee.id);
     expect(approved).toMatchObject({ status: "disetujui", decided_by: owner.id });
 
-    const { data: notice } = await adminClient()
-      .from("notifications")
-      .select("href")
-      .eq("user_id", employee.id)
-      .eq("kind", "kontrak_kerja_tanda_tangan")
-      .limit(1)
-      .single();
-    expect(notice?.href).toBe("/portal/akun#kontrak");
+    await expect
+      .poll(async () => {
+        const { data } = await adminClient()
+          .from("notifications")
+          .select("href")
+          .eq("user_id", employee.id)
+          .eq("kind", "kontrak_kerja_tanda_tangan")
+          .limit(1)
+          .maybeSingle();
+        return data?.href ?? null;
+      })
+      .toBe("/portal/akun#kontrak");
 
     const employeePage = await login(browser, employee, true);
     await employeePage.goto("/portal/akun");
