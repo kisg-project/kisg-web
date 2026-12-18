@@ -1203,26 +1203,6 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"employment_contract_templates": {
-                  Row: {
-                    "clauses": NonNullable<Json>,"employment_status": Database["public"]['Enums']["employment_status"],"title": string,"updated_at": string,"updated_by": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "clauses"?: NonNullable<Json>,"employment_status": Database["public"]['Enums']["employment_status"],"title": string,"updated_at"?: string,"updated_by"?: string | null
-                  }
-                  Update: {
-                    "clauses"?: NonNullable<Json>,"employment_status"?: Database["public"]['Enums']["employment_status"],"title"?: string,"updated_at"?: string,"updated_by"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "employment_contract_templates_updated_by_fkey"
-      columns: ["updated_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"employment_changes": {
                   Row: {
                     "applied_at": string | null,"cancel_note": string | null,"change_location": boolean,"change_manager": boolean,"change_position": boolean,"change_salary": boolean,"created_at": string,"created_by": string | null,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"effective_on": string,"from_allowance": number | null,"from_base_salary": number | null,"from_location_id": string | null,"from_manager_id": string | null,"from_position_id": string | null,"id": string,"kind": Database["public"]['Enums']["employment_change_kind"],"note": string | null,"number": string,"reason": string,"status": Database["public"]['Enums']["employment_change_status"],"submitted_at": string | null,"submitted_by": string | null,"to_allowance": number | null,"to_base_salary": number | null,"to_location_id": string | null,"to_manager_id": string | null,"to_position_id": string | null,"updated_at": string,"user_id": string
@@ -1292,6 +1272,26 @@ isOneToOne: false
     },{
       foreignKeyName: "employment_changes_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"employment_contract_templates": {
+                  Row: {
+                    "clauses": NonNullable<Json>,"employment_status": Database["public"]['Enums']["employment_status"],"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clauses"?: NonNullable<Json>,"employment_status": Database["public"]['Enums']["employment_status"],"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "clauses"?: NonNullable<Json>,"employment_status"?: Database["public"]['Enums']["employment_status"],"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "employment_contract_templates_updated_by_fkey"
+      columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -3331,7 +3331,9 @@ isOneToOne: false
                     "base_salary": number | null,"fixed_allowance": number | null,"since": string | null,"source": string | null,"source_id": string | null,"user_id": string | null
                   }
                   ComputedFields: never
-                  Relationships: []
+                  Relationships: [
+                    
+                  ]
                 },"hr_checklist_overview": {
                   Row: {
                     "base_date": string | null,"cancel_note": string | null,"completed_at": string | null,"created_at": string,"deactivated_at": string | null,"id": string,"kind": Database["public"]['Enums']["hr_checklist_kind"],"last_day": string | null,"manager_id": string | null,"note": string | null,"reason": Database["public"]['Enums']["offboarding_reason"] | null,"status": Database["public"]['Enums']["hr_checklist_status"],"user_id": string
@@ -3412,6 +3414,9 @@ isOneToOne: false
 "agent_register_claim":
 { Args: { "p_consent": boolean,"p_full_name": string,"p_note"?: string,"p_phone": string,"p_project"?: string }; Returns: string
                            },
+"apply_due_employment_changes":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "apply_due_employment_contracts":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -3470,6 +3475,9 @@ isOneToOne: false
 "cancel_checklist":
 { Args: { "p_checklist": string,"p_note": string }; Returns: undefined
                            },
+"cancel_employment_change":
+{ Args: { "p_id": string,"p_note": string }; Returns: undefined
+                           },
 "cancel_employment_contract":
 { Args: { "p_id": string,"p_note": string }; Returns: undefined
                            },
@@ -3482,6 +3490,11 @@ isOneToOne: false
 "cancellation_request_details":
 { Args: { "p_ids": (string)[] }; Returns: {
               "buyer_name": string,"created_at": string,"deal_code": string,"deal_id": string,"forfeit": number,"id": string,"paid_total": number,"penalty": number,"project_name": string,"reason": string,"refund_amount": number,"requested_by_name": string,"stage": Database["public"]['Enums']["deal_status"],"unit_code": string
+            }[]
+                           },
+"change_candidates":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "base_salary": number,"fixed_allowance": number,"full_name": string,"location_id": string,"location_name": string,"manager_id": string,"manager_name": string,"nip": string,"position_id": string,"position_level": number,"position_title": string,"user_id": string
             }[]
                            },
 "chat_can_take":
@@ -3566,30 +3579,8 @@ isOneToOne: false
 "decide_discount":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
-"apply_due_employment_changes":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
-"cancel_employment_change":
-{ Args: { "p_id": string,"p_note": string }; Returns: undefined
-                           },
-"change_candidates":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "base_salary": number,"fixed_allowance": number,"full_name": string,"location_id": string,"location_name": string,"manager_id": string,"manager_name": string,"nip": string,"position_id": string,"position_level": number,"position_title": string,"user_id": string
-            }[]
-                           },
 "decide_employment_change":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"employment_change_details":
-{ Args: { "p_ids": (string)[] }; Returns: {
-              "cancel_note": string,"change_location": boolean,"change_manager": boolean,"change_position": boolean,"change_salary": boolean,"company_stamp": Json,"decision_note": string,"effective_on": string,"from_allowance": number,"from_base_salary": number,"from_location": string,"from_manager": string,"from_position": string,"full_name": string,"id": string,"kind": Database["public"]['Enums']["employment_change_kind"],"nip": string,"note": string,"number": string,"reason": string,"status": Database["public"]['Enums']["employment_change_status"],"submitted_by_name": string,"to_allowance": number,"to_base_salary": number,"to_location": string,"to_location_id": string,"to_manager": string,"to_manager_id": string,"to_position": string,"to_position_id": string,"user_id": string
-            }[]
-                           },
-"save_employment_change":
-{ Args: { "p_change_location"?: boolean,"p_change_manager"?: boolean,"p_change_position"?: boolean,"p_change_salary"?: boolean,"p_effective_on": string,"p_id"?: string,"p_kind": Database["public"]['Enums']["employment_change_kind"],"p_note"?: string,"p_reason": string,"p_to_allowance"?: number,"p_to_base_salary"?: number,"p_to_location"?: string,"p_to_manager"?: string,"p_to_position"?: string,"p_user": string }; Returns: string
-                           },
-"submit_employment_change":
-{ Args: { "p_id": string }; Returns: string
                            },
 "decide_employment_contract":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
@@ -3637,6 +3628,11 @@ isOneToOne: false
                            },
 "employee_document_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"employment_change_details":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "cancel_note": string,"change_location": boolean,"change_manager": boolean,"change_position": boolean,"change_salary": boolean,"company_stamp": Json,"decision_note": string,"effective_on": string,"from_allowance": number,"from_base_salary": number,"from_location": string,"from_manager": string,"from_position": string,"full_name": string,"id": string,"kind": Database["public"]['Enums']["employment_change_kind"],"nip": string,"note": string,"number": string,"reason": string,"status": Database["public"]['Enums']["employment_change_status"],"submitted_by_name": string,"to_allowance": number,"to_base_salary": number,"to_location": string,"to_location_id": string,"to_manager": string,"to_manager_id": string,"to_position": string,"to_position_id": string,"user_id": string
+            }[]
                            },
 "employment_contract_details":
 { Args: { "p_ids": (string)[] }; Returns: {
@@ -3944,6 +3940,9 @@ isOneToOne: false
 "save_contract_template":
 { Args: { "p_clauses": Json,"p_status": Database["public"]['Enums']["employment_status"],"p_title": string }; Returns: undefined
                            },
+"save_employment_change":
+{ Args: { "p_change_location"?: boolean,"p_change_manager"?: boolean,"p_change_position"?: boolean,"p_change_salary"?: boolean,"p_effective_on": string,"p_id"?: string,"p_kind": Database["public"]['Enums']["employment_change_kind"],"p_note"?: string,"p_reason": string,"p_to_allowance"?: number,"p_to_base_salary"?: number,"p_to_location"?: string,"p_to_manager"?: string,"p_to_position"?: string,"p_user": string }; Returns: string
+                           },
 "save_employment_contract":
 { Args: { "p_allowance"?: number,"p_base_salary": number,"p_ends_on"?: string,"p_extra_terms"?: string,"p_id"?: string,"p_location"?: string,"p_note"?: string,"p_position": string,"p_starts_on": string,"p_status": Database["public"]['Enums']["employment_status"],"p_user": string }; Returns: string
                            },
@@ -4025,6 +4024,9 @@ isOneToOne: false
                            },
 "submit_customer_payment":
 { Args: { "p_amount": number,"p_paid_on": string,"p_path": string,"p_schedule": string }; Returns: string
+                           },
+"submit_employment_change":
+{ Args: { "p_id": string }; Returns: string
                            },
 "submit_employment_contract":
 { Args: { "p_id": string }; Returns: string
