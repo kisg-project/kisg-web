@@ -96,9 +96,10 @@ async function approve(page: Page, number: string) {
     .getByRole("dialog", { name: "Setujui pengajuan" })
     .getByRole("button", { name: "Setujui" })
     .click();
-  const camera = page.getByRole("dialog", { name: "Kamera tanda tangan wajah" });
-  const shutter = camera.getByRole("button", { name: "Ambil foto (mode uji)" });
-  if (await shutter.isVisible({ timeout: 5_000 }).catch(() => false)) await shutter.click();
+  await page
+    .getByRole("dialog", { name: "Kamera tanda tangan wajah" })
+    .getByRole("button", { name: "Ambil foto (mode uji)" })
+    .click();
 }
 
 async function requestOf(userId: string, title: string) {

@@ -1055,108 +1055,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"training_requests": {
-                  Row: {
-                    "cost": number,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"ends_on": string,"id": string,"kind": Database["public"]['Enums']["training_kind"],"location": string | null,"number": string,"organizer": string,"program_id": string | null,"reason": string,"starts_on": string,"status": Database["public"]['Enums']["training_request_status"],"title": string,"updated_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "cost"?: number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_on": string,"id"?: string,"kind": Database["public"]['Enums']["training_kind"],"location"?: string | null,"number": string,"organizer": string,"program_id"?: string | null,"reason": string,"starts_on": string,"status"?: Database["public"]['Enums']["training_request_status"],"title": string,"updated_at"?: string,"user_id": string
-                  }
-                  Update: {
-                    "cost"?: number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_on"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["training_kind"],"location"?: string | null,"number"?: string,"organizer"?: string,"program_id"?: string | null,"reason"?: string,"starts_on"?: string,"status"?: Database["public"]['Enums']["training_request_status"],"title"?: string,"updated_at"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "training_requests_decided_by_fkey"
-      columns: ["decided_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "training_requests_program_fkey"
-      columns: ["program_id"]
-isOneToOne: false
-      referencedRelation: "training_programs"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "training_requests_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"training_programs": {
-                  Row: {
-                    "certificate_type_id": string | null,"cost_per_person": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"ends_on": string,"id": string,"kind": Database["public"]['Enums']["training_kind"],"location": string | null,"organizer": string,"request_id": string | null,"starts_on": string,"status": Database["public"]['Enums']["training_status"],"status_note": string | null,"title": string,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "certificate_type_id"?: string | null,"cost_per_person"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"ends_on": string,"id"?: string,"kind": Database["public"]['Enums']["training_kind"],"location"?: string | null,"organizer": string,"request_id"?: string | null,"starts_on": string,"status"?: Database["public"]['Enums']["training_status"],"status_note"?: string | null,"title": string,"updated_at"?: string
-                  }
-                  Update: {
-                    "certificate_type_id"?: string | null,"cost_per_person"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"ends_on"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["training_kind"],"location"?: string | null,"organizer"?: string,"request_id"?: string | null,"starts_on"?: string,"status"?: Database["public"]['Enums']["training_status"],"status_note"?: string | null,"title"?: string,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "training_programs_certificate_type_id_fkey"
-      columns: ["certificate_type_id"]
-isOneToOne: false
-      referencedRelation: "certificate_types"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "training_programs_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "training_programs_request_id_fkey"
-      columns: ["request_id"]
-isOneToOne: true
-      referencedRelation: "training_requests"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"training_participants": {
-                  Row: {
-                    "attendance": Database["public"]['Enums']["training_attendance"],"certificate_document_id": string | null,"created_at": string,"created_by": string | null,"id": string,"note": string | null,"program_id": string,"result": Database["public"]['Enums']["training_result"] | null,"score": number | null,"updated_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "attendance"?: Database["public"]['Enums']["training_attendance"],"certificate_document_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"program_id": string,"result"?: Database["public"]['Enums']["training_result"] | null,"score"?: number | null,"updated_at"?: string,"user_id": string
-                  }
-                  Update: {
-                    "attendance"?: Database["public"]['Enums']["training_attendance"],"certificate_document_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"program_id"?: string,"result"?: Database["public"]['Enums']["training_result"] | null,"score"?: number | null,"updated_at"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "training_participants_certificate_document_id_fkey"
-      columns: ["certificate_document_id"]
-isOneToOne: false
-      referencedRelation: "employee_documents"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "training_participants_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "training_participants_program_id_fkey"
-      columns: ["program_id"]
-isOneToOne: false
-      referencedRelation: "training_programs"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "training_participants_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"departments": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"name": string,"sort_order": number,"updated_at": string
@@ -3261,6 +3159,108 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"training_participants": {
+                  Row: {
+                    "attendance": Database["public"]['Enums']["training_attendance"],"certificate_document_id": string | null,"created_at": string,"created_by": string | null,"id": string,"note": string | null,"program_id": string,"result": Database["public"]['Enums']["training_result"] | null,"score": number | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attendance"?: Database["public"]['Enums']["training_attendance"],"certificate_document_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"program_id": string,"result"?: Database["public"]['Enums']["training_result"] | null,"score"?: number | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "attendance"?: Database["public"]['Enums']["training_attendance"],"certificate_document_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"program_id"?: string,"result"?: Database["public"]['Enums']["training_result"] | null,"score"?: number | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_participants_certificate_document_id_fkey"
+      columns: ["certificate_document_id"]
+isOneToOne: false
+      referencedRelation: "employee_documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_participants_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_participants_program_id_fkey"
+      columns: ["program_id"]
+isOneToOne: false
+      referencedRelation: "training_programs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_participants_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"training_programs": {
+                  Row: {
+                    "certificate_type_id": string | null,"cost_per_person": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"ends_on": string,"id": string,"kind": Database["public"]['Enums']["training_kind"],"location": string | null,"organizer": string,"request_id": string | null,"starts_on": string,"status": Database["public"]['Enums']["training_status"],"status_note": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "certificate_type_id"?: string | null,"cost_per_person"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"ends_on": string,"id"?: string,"kind": Database["public"]['Enums']["training_kind"],"location"?: string | null,"organizer": string,"request_id"?: string | null,"starts_on": string,"status"?: Database["public"]['Enums']["training_status"],"status_note"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "certificate_type_id"?: string | null,"cost_per_person"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"ends_on"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["training_kind"],"location"?: string | null,"organizer"?: string,"request_id"?: string | null,"starts_on"?: string,"status"?: Database["public"]['Enums']["training_status"],"status_note"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_programs_certificate_type_id_fkey"
+      columns: ["certificate_type_id"]
+isOneToOne: false
+      referencedRelation: "certificate_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_programs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_programs_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: true
+      referencedRelation: "training_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"training_requests": {
+                  Row: {
+                    "cost": number,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"ends_on": string,"id": string,"kind": Database["public"]['Enums']["training_kind"],"location": string | null,"number": string,"organizer": string,"program_id": string | null,"reason": string,"starts_on": string,"status": Database["public"]['Enums']["training_request_status"],"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost"?: number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_on": string,"id"?: string,"kind": Database["public"]['Enums']["training_kind"],"location"?: string | null,"number": string,"organizer": string,"program_id"?: string | null,"reason": string,"starts_on": string,"status"?: Database["public"]['Enums']["training_request_status"],"title": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "cost"?: number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_on"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["training_kind"],"location"?: string | null,"number"?: string,"organizer"?: string,"program_id"?: string | null,"reason"?: string,"starts_on"?: string,"status"?: Database["public"]['Enums']["training_request_status"],"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_requests_program_fkey"
+      columns: ["program_id"]
+isOneToOne: false
+      referencedRelation: "training_programs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"transfer_requests": {
                   Row: {
                     "created_at": string,"credit_amount": number,"deal_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"discount": number,"id": string,"new_deal_id": string | null,"new_list_price": number,"new_unit_id": string,"old_unit_id": string,"reason": string,"requested_by": string,"status": Database["public"]['Enums']["request_status"],"updated_at": string
@@ -3770,6 +3770,9 @@ isOneToOne: false
 "add_employee_document":
 { Args: { "p_expires_on"?: string,"p_issued_on"?: string,"p_kind": Database["public"]['Enums']["employee_document_kind"],"p_mime": string,"p_note"?: string,"p_number"?: string,"p_path": string,"p_size": number,"p_user": string }; Returns: string
                            },
+"add_training_certificate":
+{ Args: { "p_expires_on"?: string,"p_issued_on"?: string,"p_mime": string,"p_number"?: string,"p_participant": string,"p_path": string,"p_size": number }; Returns: string
+                           },
 "agent_available_units":
 { Args: { "p_project"?: string }; Returns: {
               "building_area": number,"cluster": string,"code": string,"facing": string,"id": string,"land_area": number,"position": Database["public"]['Enums']["unit_position"],"price": number,"project_id": string,"project_name": string,"project_slug": string,"type_name": string
@@ -3859,34 +3862,8 @@ isOneToOne: false
 "cancel_price_list":
 { Args: { "p_id": string }; Returns: undefined
                            },
-"add_training_certificate":
-{ Args: { "p_expires_on"?: string,"p_issued_on"?: string,"p_mime": string,"p_number"?: string,"p_participant": string,"p_path": string,"p_size": number }; Returns: string
-                           },
 "cancel_training_request":
 { Args: { "p_id": string }; Returns: undefined
-                           },
-"close_training_program":
-{ Args: { "p_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["training_status"] }; Returns: undefined
-                           },
-"decide_training_request":
-{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"record_training_result":
-{ Args: { "p_attendance": Database["public"]['Enums']["training_attendance"],"p_note"?: string,"p_participant": string,"p_result"?: Database["public"]['Enums']["training_result"],"p_score"?: number }; Returns: undefined
-                           },
-"save_training_program":
-{ Args: { "p_certificate_type"?: string,"p_cost"?: number,"p_description"?: string,"p_ends_on": string,"p_id"?: string,"p_kind": Database["public"]['Enums']["training_kind"],"p_location"?: string,"p_organizer": string,"p_starts_on": string,"p_title": string }; Returns: string
-                           },
-"set_training_participants":
-{ Args: { "p_program": string,"p_users": (string)[] }; Returns: number
-                           },
-"submit_training_request":
-{ Args: { "p_cost"?: number,"p_ends_on": string,"p_kind": Database["public"]['Enums']["training_kind"],"p_location"?: string,"p_organizer": string,"p_reason": string,"p_starts_on": string,"p_title": string }; Returns: string
-                           },
-"training_candidates":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "full_name": string,"nip": string,"position_title": string,"user_id": string
-            }[]
                            },
 "cancel_warning_letter":
 { Args: { "p_id": string,"p_note": string }; Returns: undefined
@@ -3931,6 +3908,9 @@ isOneToOne: false
                            },
 "close_performance_cycle":
 { Args: { "p_cycle": string }; Returns: undefined
+                           },
+"close_training_program":
+{ Args: { "p_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["training_status"] }; Returns: undefined
                            },
 "consumer_analysis_details":
 { Args: { "p_ids": (string)[] }; Returns: {
@@ -4007,6 +3987,9 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_spr":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
+"decide_training_request":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
 "decide_unit_transfer":
@@ -4298,6 +4281,9 @@ isOneToOne: false
 "record_spr_signed":
 { Args: { "p_deal": string,"p_meterai_serial": string,"p_path": string }; Returns: undefined
                            },
+"record_training_result":
+{ Args: { "p_attendance": Database["public"]['Enums']["training_attendance"],"p_note"?: string,"p_participant": string,"p_result"?: Database["public"]['Enums']["training_result"],"p_score"?: number }; Returns: undefined
+                           },
 "referral_lead_names":
 { Args: { "p_leads": (string)[] }; Returns: {
               "full_name": string,"id": string,"stage": Database["public"]['Enums']["lead_stage"]
@@ -4422,6 +4408,9 @@ isOneToOne: false
 "save_team":
 { Args: { "p_id"?: string,"p_kind": Database["public"]['Enums']["team_kind"],"p_leader"?: string,"p_name": string }; Returns: string
                            },
+"save_training_program":
+{ Args: { "p_certificate_type"?: string,"p_cost"?: number,"p_description"?: string,"p_ends_on": string,"p_id"?: string,"p_kind": Database["public"]['Enums']["training_kind"],"p_location"?: string,"p_organizer": string,"p_starts_on": string,"p_title": string }; Returns: string
+                           },
 "save_warning_letter":
 { Args: { "p_chronology": string,"p_evidence"?: Json,"p_id"?: string,"p_incident_on": string,"p_keep"?: (string)[],"p_level": Database["public"]['Enums']["warning_level"],"p_user": string,"p_violation": string }; Returns: string
                            },
@@ -4462,6 +4451,9 @@ isOneToOne: false
                            },
 "set_team_member":
 { Args: { "p_receives_leads": boolean,"p_team": string,"p_user": string }; Returns: undefined
+                           },
+"set_training_participants":
+{ Args: { "p_program": string,"p_users": (string)[] }; Returns: number
                            },
 "set_unit_siteplan":
 { Args: { "p_points": Json,"p_unit": string }; Returns: undefined
@@ -4516,6 +4508,9 @@ isOneToOne: false
 "submit_self_review":
 { Args: { "p_comment"?: string,"p_review": string,"p_scores": Json }; Returns: undefined
                            },
+"submit_training_request":
+{ Args: { "p_cost"?: number,"p_ends_on": string,"p_kind": Database["public"]['Enums']["training_kind"],"p_location"?: string,"p_organizer": string,"p_reason": string,"p_starts_on": string,"p_title": string }; Returns: string
+                           },
 "submit_warning_letter":
 { Args: { "p_id": string }; Returns: string
                            },
@@ -4524,6 +4519,11 @@ isOneToOne: false
                            },
 "take_chat":
 { Args: { "p_session": string }; Returns: undefined
+                           },
+"training_candidates":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "full_name": string,"nip": string,"position_title": string,"user_id": string
+            }[]
                            },
 "transfer_chat":
 { Args: { "p_agent": string,"p_session": string }; Returns: undefined

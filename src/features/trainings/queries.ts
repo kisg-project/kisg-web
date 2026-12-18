@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { TrainingBoard, TrainingParticipant, TrainingRequest } from "./types";
 
 const REQUEST_FIELDS =
-  "id, number, user_id, title, kind, organizer, location, starts_on, ends_on, cost, reason, status, decision_note, program_id, created_at, requester:profiles!training_requests_user_id_fkey(full_name)";
+  "id, number, user_id, title, kind, organizer, location, starts_on, ends_on, cost, reason, status, decision_note, program_id, created_at";
 
 type RequestRow = {
   id: string;
@@ -22,15 +22,25 @@ type RequestRow = {
   decision_note: string | null;
   program_id: string | null;
   created_at: string;
-  requester: { full_name: string } | null;
 };
 
-function mapRequest(row: RequestRow): TrainingRequest {
+async function namesOf(ids: readonly string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return new Map();
+  const { data, error } = await createSupabaseAdminClient()
+    .from("profiles")
+    .select("id, full_name, email")
+    .in("id", unique);
+  if (error) throw new Error(`Nama karyawan gagal dimuat: ${error.message}`);
+  return new Map(data.map((row) => [row.id, row.full_name || row.email]));
+}
+
+function mapRequest(row: RequestRow, names: Map<string, string>): TrainingRequest {
   return {
     id: row.id,
     number: row.number,
     userId: row.user_id,
-    fullName: row.requester?.full_name ?? "",
+    fullName: names.get(row.user_id) ?? "Tanpa nama",
     title: row.title,
     kind: row.kind,
     organizer: row.organizer,
@@ -64,9 +74,7 @@ export async function getTrainingBoard({
       .limit(300),
     supabase
       .from("training_participants")
-      .select(
-        "id, program_id, user_id, attendance, result, score, note, certificate_document_id, person:profiles!training_participants_user_id_fkey(full_name)",
-      ),
+      .select("id, program_id, user_id, attendance, result, score, note, certificate_document_id"),
     supabase
       .from("training_requests")
       .select(REQUEST_FIELDS)
@@ -80,11 +88,15 @@ export async function getTrainingBoard({
   for (const result of [programs, participants, requests, candidates, types]) {
     if (result.error) throw new Error(`Data pelatihan gagal dimuat: ${result.error.message}`);
   }
+  const names = await namesOf([
+    ...(participants.data ?? []).map((row) => row.user_id),
+    ...(requests.data ?? []).map((row) => row.user_id),
+  ]);
   const people: TrainingParticipant[] = (participants.data ?? []).map((row) => ({
     id: row.id,
     programId: row.program_id,
     userId: row.user_id,
-    fullName: row.person.full_name,
+    fullName: names.get(row.user_id) ?? "Tanpa nama",
     attendance: row.attendance,
     result: row.result,
     score: row.score,
@@ -113,7 +125,7 @@ export async function getTrainingBoard({
         .filter((item) => item.programId === row.id)
         .toSorted((a, b) => a.fullName.localeCompare(b.fullName, "id")),
     })),
-    requests: (requests.data ?? []).map(mapRequest),
+    requests: (requests.data ?? []).map((row) => mapRequest(row, names)),
     candidates: (candidates.data ?? []).map((row) => ({
       userId: row.user_id,
       fullName: row.full_name,
@@ -131,5 +143,6 @@ export async function getTrainingRequestsByIds(ids: readonly string[]): Promise<
     .select(REQUEST_FIELDS)
     .in("id", [...ids]);
   if (error) throw new Error(`Pengajuan pelatihan gagal dimuat: ${error.message}`);
-  return data.map(mapRequest);
+  const names = await namesOf(data.map((row) => row.user_id));
+  return data.map((row) => mapRequest(row, names));
 }
