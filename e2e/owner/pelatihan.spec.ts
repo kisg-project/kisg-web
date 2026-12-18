@@ -71,7 +71,11 @@ async function setManager(userId: string, managerId: string) {
 
 async function openDetail(page: Page, title: string): Promise<Locator> {
   const detail = page.getByRole("dialog", { name: title, exact: true });
-  if (await detail.isVisible()) return detail;
+  const open = await detail
+    .waitFor({ state: "visible", timeout: 3_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (open) return detail;
   await page
     .getByRole("listitem", { name: `Pelatihan ${title}` })
     .getByRole("button")
@@ -224,6 +228,7 @@ test.describe("Pelatihan", () => {
       closing.getByText("Catat kehadiran semua peserta sebelum menutup pelatihan."),
     ).toBeVisible();
     await closing.getByRole("button", { name: "Batal" }).click();
+    await expect(closing).toBeHidden();
 
     detail = await openDetail(hrPage, title);
     await detail
