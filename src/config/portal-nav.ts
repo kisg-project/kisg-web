@@ -4,6 +4,7 @@ import {
   Certificate01Icon,
   LaptopIcon,
   LegalDocument01Icon,
+  Mail01Icon,
   Mortarboard01Icon,
   TaskDone01Icon,
   Agreement01Icon,
@@ -46,6 +47,7 @@ import { RECRUITMENT_ROLES } from "./recruitment";
 import { STAFF_ROLES, type AppRole } from "./roles";
 import { CERTIFICATE_ROLES } from "./certificates";
 import { TRAINING_ROLES } from "./trainings";
+import { LETTER_ROLES } from "./letters";
 import { WARNING_ROLES } from "./warnings";
 
 export type ShortcutTone = "green" | "violet" | "orange" | "blue" | "red" | "amber" | "gold";
@@ -206,6 +208,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: Mortarboard01Icon,
     tone: "blue",
     roles: TRAINING_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/surat",
+    label: "Surat",
+    icon: Mail01Icon,
+    tone: "violet",
+    roles: LETTER_ROLES,
     ready: true,
     rail: true,
   },
