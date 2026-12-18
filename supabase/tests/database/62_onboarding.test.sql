@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000006201', 'onb-owner@kis.test'),
@@ -8,12 +8,20 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000006203', 'onb-fin@kis.test'),
   ('00000000-0000-4000-8000-000000006204', 'onb-baru@kis.test'),
   ('00000000-0000-4000-8000-000000006205', 'onb-lain@kis.test'),
-  ('00000000-0000-4000-8000-000000006206', 'onb-atasan@kis.test');
+  ('00000000-0000-4000-8000-000000006206', 'onb-atasan@kis.test'),
+  ('00000000-0000-4000-8000-000000006207', 'onb-hr-undangan@kis.test');
 insert into public.user_roles (user_id, role) values
   ('00000000-0000-4000-8000-000000006201', 'owner'),
   ('00000000-0000-4000-8000-000000006202', 'hr_manager'),
   ('00000000-0000-4000-8000-000000006203', 'finance'),
-  ('00000000-0000-4000-8000-000000006206', 'site_manager');
+  ('00000000-0000-4000-8000-000000006206', 'site_manager'),
+  ('00000000-0000-4000-8000-000000006207', 'hr_staff');
+update public.profiles set activated_at = now()
+where id in (
+  '00000000-0000-4000-8000-000000006202',
+  '00000000-0000-4000-8000-000000006203',
+  '00000000-0000-4000-8000-000000006206'
+);
 insert into public.user_roles (user_id, role) values
   ('00000000-0000-4000-8000-000000006204', 'marketing'),
   ('00000000-0000-4000-8000-000000006205', 'marketing');
@@ -41,6 +49,12 @@ select is(
    where user_id = '00000000-0000-4000-8000-000000006202' and kind = 'checklist_tugas'
      and dedupe_key = 'checklist:' || (select id from uji_onb where name = 'onboarding')),
   1, 'HR mendapat notifikasi tugas onboarding'
+);
+select is(
+  (select count(*)::int from public.notifications
+   where user_id = '00000000-0000-4000-8000-000000006207' and kind = 'checklist_tugas'
+     and dedupe_key = 'checklist:' || (select id from uji_onb where name = 'onboarding')),
+  0, 'akun HR yang belum aktivasi tidak mendapat tugas'
 );
 select is(
   (select count(*)::int from public.notifications

@@ -837,8 +837,22 @@
   --band-soft: var(--color-warning-50);
 }
 
+.tone-red {
+  --band: var(--color-danger-100);
+  --band-soft: var(--color-danger-50);
+}
+
 :is(.dark, [data-tema="gelap"])
-  :is(.tone-mint, .tone-green, .tone-violet, .tone-blue, .tone-orange, .tone-gold, .tone-amber) {
+  :is(
+    .tone-mint,
+    .tone-green,
+    .tone-violet,
+    .tone-blue,
+    .tone-orange,
+    .tone-gold,
+    .tone-amber,
+    .tone-red
+  ) {
   --band: var(--color-neutral-900);
   --band-soft: var(--color-neutral-900);
 }

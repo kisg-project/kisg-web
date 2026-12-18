@@ -17,6 +17,8 @@ import { listMyContracts } from "@/features/contracts/server";
 import { MyChanges } from "@/features/employment-changes";
 import { listChangesOf } from "@/features/employment-changes/server";
 import { MyChecklists } from "@/features/onboarding";
+import { MyWarnings } from "@/features/warnings";
+import { listWarningsOf } from "@/features/warnings/server";
 import { listMyChecklists } from "@/features/onboarding/server";
 import { PushSetup } from "@/features/notifications";
 import { pushConfigured } from "@/features/notifications/server";
@@ -28,7 +30,7 @@ export const metadata: Metadata = { title: "Akun saya" };
 
 export default async function AccountPage() {
   const user = await requirePortalUser(undefined, { skipWorkReport: true });
-  const [away, chart, face, assets, checklists, contracts, allChanges, credential] =
+  const [away, chart, face, assets, checklists, contracts, allChanges, credential, warnings] =
     await Promise.all([
       getAwayOverview(user.id),
       getOrgChart(),
@@ -38,6 +40,7 @@ export default async function AccountPage() {
       listMyContracts({ id: user.id, roles: user.roles }),
       listChangesOf(user.id),
       activeCredential(user.id),
+      listWarningsOf(user.id),
     ]);
   const changes = allChanges.filter(
     (item) => item.status === "terjadwal" || item.status === "berlaku",
@@ -112,6 +115,21 @@ export default async function AccountPage() {
               Riwayat jabatan
             </h2>
             <MyChanges changes={changes} verifyBase={env.NEXT_PUBLIC_SITE_URL} />
+          </section>
+        ) : null}
+
+        {warnings.length > 0 ? (
+          <section id="sp" aria-labelledby="akun-sp" className={panel}>
+            <h2 id="akun-sp" className={heading}>
+              Surat peringatan
+            </h2>
+            <MyWarnings
+              letters={warnings}
+              fingerprint={Boolean(credential)}
+              face={face.enrolled}
+              today={today}
+              verifyBase={env.NEXT_PUBLIC_SITE_URL}
+            />
           </section>
         ) : null}
 
