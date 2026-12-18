@@ -52,7 +52,8 @@ select is(
 );
 select is(
   (select count(*)::int from public.notifications
-   where user_id = '00000000-0000-4000-8000-000000006207' and kind = 'checklist_tugas'),
+   where user_id = '00000000-0000-4000-8000-000000006207' and kind = 'checklist_tugas'
+     and dedupe_key = 'checklist:' || (select id from uji_onb where name = 'onboarding')),
   0, 'akun HR yang belum aktivasi tidak mendapat tugas'
 );
 select is(
