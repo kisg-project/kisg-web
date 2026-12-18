@@ -12,6 +12,8 @@ import { activeCredential, getAwayOverview } from "@/features/approvals/server";
 import { HeldAssetList } from "@/features/assets";
 import { listAssetsHeldBy } from "@/features/assets/server";
 import { requirePortalUser } from "@/features/auth";
+import { MyContracts } from "@/features/contracts";
+import { listMyContracts } from "@/features/contracts/server";
 import { MyChecklists } from "@/features/onboarding";
 import { listMyChecklists } from "@/features/onboarding/server";
 import { PushSetup } from "@/features/notifications";
@@ -24,12 +26,14 @@ export const metadata: Metadata = { title: "Akun saya" };
 
 export default async function AccountPage() {
   const user = await requirePortalUser(undefined, { skipWorkReport: true });
-  const [away, chart, face, assets, checklists] = await Promise.all([
+  const [away, chart, face, assets, checklists, contracts, credential] = await Promise.all([
     getAwayOverview(user.id),
     getOrgChart(),
     getFaceStatus(),
     listAssetsHeldBy(user.id),
     listMyChecklists({ id: user.id, roles: user.roles }),
+    listMyContracts({ id: user.id, roles: user.roles }),
+    activeCredential(user.id),
   ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
   const panel = "rounded-xl border border-(--line-strong) bg-card p-4";
@@ -80,6 +84,21 @@ export default async function AccountPage() {
           </section>
         ) : null}
 
+        {contracts.length > 0 ? (
+          <section id="kontrak" aria-labelledby="akun-kontrak" className={panel}>
+            <h2 id="akun-kontrak" className={heading}>
+              Kontrak kerja
+            </h2>
+            <MyContracts
+              contracts={contracts}
+              fingerprint={Boolean(credential)}
+              face={face.enrolled}
+              today={today}
+              verifyBase={env.NEXT_PUBLIC_SITE_URL}
+            />
+          </section>
+        ) : null}
+
         <section id="aset" aria-labelledby="akun-aset" className={panel}>
           <h2 id="akun-aset" className={heading}>
             Aset yang saya pegang
@@ -114,7 +133,7 @@ export default async function AccountPage() {
           <h2 id="akun-sidik-jari" className={heading}>
             Sidik jari
           </h2>
-          <FingerprintSetup registered={await activeCredential(user.id)} />
+          <FingerprintSetup registered={credential} />
         </section>
 
         <section aria-labelledby="akun-wajah" className={panel}>

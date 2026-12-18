@@ -314,6 +314,12 @@ const DECISION = {
     key: "daftar-harga",
     table: "price_lists",
   },
+  kontrak_kerja: {
+    rpc: "decide_employment_contract",
+    label: "Kontrak kerja",
+    key: "kontrak-kerja",
+    table: "employment_contracts",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -425,6 +431,36 @@ export const decideExceptionAction = authActionClient
                 : "Harga baru berlaku sesuai tanggal mulai."),
           href: "/portal/crm/daftar-harga",
           dedupeKey: `daftar-harga:${parsedInput.id}:diputuskan`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "kontrak_kerja") {
+      const { data: contract } = await createSupabaseAdminClient()
+        .from("employment_contracts")
+        .select("number, user_id, submitted_by")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (contract && approved) {
+        await notify([contract.user_id], {
+          kind: "kontrak_kerja_tanda_tangan",
+          title: `Kontrak kerja ${contract.number} menunggu tanda tangan Anda`,
+          body: "Baca isinya, lalu tanda tangani di Akun saya.",
+          href: "/portal/akun#kontrak",
+          dedupeKey: `kontrak-kerja:${parsedInput.id}:tanda-tangan`,
+          email: true,
+        });
+      }
+      if (contract?.submitted_by && contract.submitted_by !== ctx.userId) {
+        await notify([contract.submitted_by], {
+          kind: "kontrak_kerja_diputuskan",
+          title: `Kontrak kerja ${contract.number} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved ? "Menunggu tanda tangan karyawan." : "Perbaiki kontrak lalu ajukan lagi."),
+          href: `/portal/kontrak?kontrak=${parsedInput.id}`,
+          dedupeKey: `kontrak-kerja:${parsedInput.id}:diputuskan:${parsed.data.verify_code.slice(0, 12)}`,
           email: true,
         });
       }

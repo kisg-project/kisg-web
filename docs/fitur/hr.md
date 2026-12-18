@@ -15,6 +15,7 @@ Seluruh data dan siklus karyawan, dari lamaran sampai keluar, setara Mekari Tale
 - 17 Desember 2026: pelamar menerima email undangan wawancara, pemberitahuan tidak lolos, dan offering letter PDF. HR bisa memilih tidak mengirim email di setiap aksi. Email dikirim dari `notifikasi@` dengan alamat balasan `corporate@`.
 
 - 17 Desember 2026: checklist onboarding dan offboarding memakai template yang diatur owner dan HR: nama tugas, pihak yang mengerjakan (HR, keuangan, IT dan umum, atasan langsung, karyawan), dan tenggat dalam hari dari tanggal masuk atau hari kerja terakhir. Onboarding dibuat otomatis saat akun karyawan dibuat. Offboarding dimulai HR, wajib berisi tugas otomatis pengembalian aset (selesai saat tidak ada aset yang dipegang) dan exit interview (diisi karyawan atau HR, hanya dibaca owner dan HR). Akun dinonaktifkan otomatis setelah hari kerja terakhir lewat dan semua tugas selesai. Pihak yang tidak ada pemegangnya tidak dikirimi notifikasi; owner melihat semuanya di halaman Onboarding.
+- 18 Desember 2026: kontrak kerja dibuat HR dari template pasal per status kerja (draf awal mengikuti PP 35/2021, bisa diubah owner dan manajer HR, wajib diperiksa owner atau konsultan hukum sebelum dipakai). Alurnya: HR mengajukan, owner menyetujui di Persetujuan dengan cap digital, karyawan membaca dan menandatangani di Akun saya (sidik jari atau wajah) atau meminta perbaikan, lalu HR mengunggah PDF yang sudah dicetak dan diberi meterai Rp10.000 beserta nomor seri meterainya. Kontrak baru berlaku setelah unggahan itu, pada tanggal mulainya. Gaji pokok dan tunjangan tetap di kontrak yang berlaku menjadi sumber gaji untuk penggajian. Satu karyawan hanya punya satu kontrak dalam proses dan satu kontrak berlaku; kontrak lama otomatis menjadi riwayat.
 
 ## Cakupan
 Direktori dan profil
@@ -29,7 +30,7 @@ Direktori dan profil
 Siklus karyawan
 - [x] Rekrutmen (`/portal/rekrutmen`): lowongan dari CMS, lamaran dari website, tahap seleksi, jadwal wawancara, catatan penilaian (`/portal/wawancara`), offering letter PDF, lalu jadi akun karyawan
 - [x] Onboarding: checklist (dokumen, akun, aset, pengenalan), offboarding: checklist, serah terima aset, exit interview (`/portal/onboarding`, template diatur owner dan HR, checklist saya di Akun saya, akun nonaktif otomatis setelah hari kerja terakhir)
-- [ ] Kontrak kerja PDF bermeterai, riwayat kontrak, pengingat kontrak habis 30 hari sebelumnya
+- [x] Kontrak kerja PDF bermeterai, riwayat kontrak, pengingat kontrak habis 30 hari sebelumnya (`/portal/kontrak`, template pasal per status, persetujuan owner, tanda tangan karyawan di Akun saya, unggah PDF bermeterai, riwayat di profil karyawan)
 - [ ] Mutasi, promosi, perubahan gaji dengan persetujuan dan riwayat
 - [ ] Penilaian kinerja periodik (KPI dan kompetensi), dihubungkan ke [marketing-kpi.md](marketing-kpi.md)
 - [ ] Surat peringatan (SP1 sampai SP3) dengan masa berlaku
@@ -39,10 +40,10 @@ Siklus karyawan
 - [ ] Pengumuman perusahaan dengan tanda sudah dibaca
 
 ## Data
-`profiles`, `user_roles`, `teams`, `team_members`, `employee_profiles` (NIP, status kerja, tanggal masuk dan berakhir, lokasi, atasan), `employee_personal`, `employee_family`, `employee_sensitive` (hanya pemilik, owner, keuangan), `employee_documents` (bucket privat `employee-documents`, masa berlaku dan pengingat), `hr_settings`. Tabel baru (rencana): `employment_contracts`, `positions`, `departments`, `recruitment_*`, `performance_reviews`, `warning_letters`, `trainings`.
+`profiles`, `user_roles`, `teams`, `team_members`, `employee_profiles` (NIP, status kerja, tanggal masuk dan berakhir, lokasi, atasan), `employee_personal`, `employee_family`, `employee_sensitive` (hanya pemilik, owner, keuangan), `employee_documents` (bucket privat `employee-documents`, masa berlaku dan pengingat), `hr_settings`, `employment_contracts` dan `employment_contract_templates` (kontrak dan template pasal). Tabel baru (rencana): `positions`, `departments`, `recruitment_*`, `performance_reviews`, `warning_letters`, `trainings`.
 
 ## Test
-`e2e/owner/karyawan.spec.ts`, `e2e/owner/karyawan-profil.spec.ts`, `e2e/owner/kartu-pegawai.spec.ts`, `e2e/owner/tim.spec.ts`, `supabase/tests/database/56_employee_profiles.test.sql`, `57_employee_documents.test.sql`, `58_employee_cards.test.sql`, `59_teams_projects.test.sql`.
+`e2e/owner/karyawan.spec.ts`, `e2e/owner/karyawan-profil.spec.ts`, `e2e/owner/kartu-pegawai.spec.ts`, `e2e/owner/tim.spec.ts`, `e2e/owner/kontrak.spec.ts`, `supabase/tests/database/56_employee_profiles.test.sql`, `57_employee_documents.test.sql`, `58_employee_cards.test.sql`, `59_teams_projects.test.sql`, `63_employment_contracts.test.sql`.
 
 ## Data dari owner
 - Struktur jabatan dan departemen, status kerja tiap karyawan, apakah memakai kartu RFID fisik.

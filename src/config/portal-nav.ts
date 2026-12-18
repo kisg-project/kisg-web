@@ -1,5 +1,6 @@
 import {
   LaptopIcon,
+  LegalDocument01Icon,
   TaskDone01Icon,
   Agreement01Icon,
   Building03Icon,
@@ -32,6 +33,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement as AppIcon } from "@hugeicons/react";
 import { ASSET_ROLES } from "./assets";
+import { CONTRACT_READ_ROLES } from "./contracts";
 import { CHECKLIST_ROLES } from "./onboarding";
 import { PORTAL_AREAS, ROLE_HOME } from "./portal";
 import { RECRUITMENT_ROLES } from "./recruitment";
@@ -141,6 +143,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: TaskDone01Icon,
     tone: "green",
     roles: CHECKLIST_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/kontrak",
+    label: "Kontrak",
+    icon: LegalDocument01Icon,
+    tone: "violet",
+    roles: CONTRACT_READ_ROLES,
     ready: true,
     rail: true,
   },

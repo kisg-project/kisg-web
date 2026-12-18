@@ -110,6 +110,8 @@ export function ApprovalDialog({
   onSign,
   open,
   onOpenChange,
+  labels,
+  withNote = true,
 }: {
   decision: ApprovalDecision;
   docType: ApprovalDocType;
@@ -123,9 +125,11 @@ export function ApprovalDialog({
   onSign: (signed: SignedDecision) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  labels?: { trigger: string; title: string; submit: string };
+  withNote?: boolean;
 }) {
   const id = useId();
-  const copy = COPY[decision];
+  const copy = labels ?? COPY[decision];
   const [password, setPassword] = useState("");
   const [note, setNote] = useState("");
   const [working, setWorking] = useState(false);
@@ -297,27 +301,29 @@ export function ApprovalDialog({
         }}
       >
         <div className="grid gap-1 rounded-2xl bg-surface p-4 text-sm">{summary}</div>
-        <div className="grid gap-1.5">
-          <Label htmlFor={`${id}-catatan`}>
-            {decision === "ditolak" ? "Alasan penolakan" : "Catatan (opsional)"}
-          </Label>
-          <Textarea
-            id={`${id}-catatan`}
-            rows={2}
-            maxLength={500}
-            value={note}
-            aria-invalid={noteError ? true : undefined}
-            aria-describedby={noteError ? `${id}-catatan-error` : undefined}
-            onChange={(event) => {
-              setNote(event.target.value);
-            }}
-          />
-          {noteError ? (
-            <p id={`${id}-catatan-error`} className="text-sm text-destructive">
-              {noteError}
-            </p>
-          ) : null}
-        </div>
+        {withNote ? (
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-catatan`}>
+              {decision === "ditolak" ? "Alasan penolakan" : "Catatan (opsional)"}
+            </Label>
+            <Textarea
+              id={`${id}-catatan`}
+              rows={2}
+              maxLength={500}
+              value={note}
+              aria-invalid={noteError ? true : undefined}
+              aria-describedby={noteError ? `${id}-catatan-error` : undefined}
+              onChange={(event) => {
+                setNote(event.target.value);
+              }}
+            />
+            {noteError ? (
+              <p id={`${id}-catatan-error`} className="text-sm text-destructive">
+                {noteError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {backup ? (
           <PasswordField
             label="Password akun Anda"
