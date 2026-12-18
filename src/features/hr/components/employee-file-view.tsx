@@ -206,7 +206,7 @@ export function EmployeeFileView({ file, self }: { file: EmployeeFile; self: boo
 
       {file.certificates.length > 0 ? (
         <Panel id="karyawan-sertifikat" title="Sertifikat wajib">
-          <ul aria-label="Sertifikat wajib" className="grid gap-2">
+          <ul aria-label="Sertifikat wajib" className="grid grid-cols-[minmax(0,1fr)] gap-2">
             {file.certificates.map((item) => (
               <li
                 key={item.typeId}

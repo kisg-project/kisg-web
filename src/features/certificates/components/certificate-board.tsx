@@ -59,7 +59,7 @@ function ComplianceList({
   const flagged = scoped.filter((item) => attentionCount(item) > 0);
   const visible = onlyAttention ? flagged : scoped;
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="w-full sm:max-w-xs">
           <TextField
@@ -99,7 +99,10 @@ function ComplianceList({
           }
         />
       ) : (
-        <ul aria-label="Kepatuhan sertifikat" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <ul
+          aria-label="Kepatuhan sertifikat"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 xl:grid-cols-3"
+        >
           {visible.map((employee) => {
             const count = attentionCount(employee);
             return (
@@ -125,7 +128,10 @@ function ComplianceList({
                 }
                 dialogIcon={Certificate01Icon}
               >
-                <ul aria-label={`Sertifikat wajib ${employee.fullName}`} className="grid gap-2">
+                <ul
+                  aria-label={`Sertifikat wajib ${employee.fullName}`}
+                  className="grid grid-cols-[minmax(0,1fr)] gap-2"
+                >
                   {employee.items.map((item) => (
                     <li
                       key={item.typeId}
@@ -157,7 +163,7 @@ function ComplianceList({
 function TypeList({ board }: { board: CertificateBoard }) {
   const titles = new Map(board.positions.map((item) => [item.id, item.title]));
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex justify-end">
         <CertificateTypeDialog />
       </div>
@@ -167,7 +173,10 @@ function TypeList({ board }: { board: CertificateBoard }) {
           description="Tambahkan dari tombol Tambah sertifikat."
         />
       ) : (
-        <ul aria-label="Jenis sertifikat" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <ul
+          aria-label="Jenis sertifikat"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 xl:grid-cols-3"
+        >
           {board.types.map((type) => {
             const required = type.positionIds.flatMap((id) => titles.get(id) ?? []);
             return (
@@ -233,7 +242,7 @@ function PositionList({ board }: { board: CertificateBoard }) {
   return (
     <ul
       aria-label="Sertifikat wajib per jabatan"
-      className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3"
+      className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 xl:grid-cols-3"
     >
       {board.positions.map((position) => {
         const required = position.typeIds.flatMap((id) => names.get(id) ?? []);
@@ -270,7 +279,7 @@ export function CertificateBoardView({
   const [view, setView] = useState<View>("kepatuhan");
   const views = board.canManage ? (Object.keys(VIEWS) as View[]) : (["kepatuhan"] as View[]);
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {views.length > 1 ? (
         <div role="group" aria-label="Tampilan sertifikat" className="flex flex-wrap gap-2">
           {views.map((value) => (
