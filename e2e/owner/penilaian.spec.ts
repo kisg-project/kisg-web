@@ -372,6 +372,7 @@ test.describe("Penilaian kinerja", () => {
       await expect(weight.getByRole("status")).toHaveText("Bobot kompetensi 30%");
       await weight.getByRole("button", { name: "Simpan bobot" }).click();
       await expect(page.getByText("Bobot nilai disimpan.")).toBeVisible();
+      await expect(page.getByText("Bobot nilai disimpan.")).toBeHidden();
       const { data: after } = await admin
         .from("performance_settings")
         .select("goal_weight")
