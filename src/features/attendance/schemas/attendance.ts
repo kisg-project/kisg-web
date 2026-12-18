@@ -164,6 +164,7 @@ export const decideExceptionSchema = z
         "kontrak_kerja",
         "mutasi_karyawan",
         "surat_peringatan",
+        "pelatihan",
       ])
       .default("absen_luar_lokasi"),
     id: z.uuid(),

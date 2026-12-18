@@ -26,6 +26,13 @@ import {
 import { APP_ROLES } from "./roles";
 import { APPLICATION_STATUSES, INTERVIEW_MODES, INTERVIEW_RESULTS } from "./recruitment";
 import { PROJECT_ROLES, TEAM_KINDS } from "./teams";
+import {
+  TRAINING_ATTENDANCES,
+  TRAINING_KINDS,
+  TRAINING_REQUEST_STATUSES,
+  TRAINING_RESULTS,
+  TRAINING_STATUSES,
+} from "./trainings";
 import { UNIT_STATUSES } from "./units";
 import { WARNING_LEVELS, WARNING_STATUSES } from "./warnings";
 
@@ -127,6 +134,16 @@ describe("enum Postgres sama dengan src/config", () => {
 
   it("notifikasi sertifikat", () => {
     expect(sql).toMatch(/notification_kind add value if not exists 'sertifikat_berakhir'/i);
+  });
+
+  it("enum pelatihan", () => {
+    expect(enumValues("training_kind")).toEqual([...TRAINING_KINDS]);
+    expect(enumValues("training_status")).toEqual([...TRAINING_STATUSES]);
+    expect(enumValues("training_attendance")).toEqual([...TRAINING_ATTENDANCES]);
+    expect(enumValues("training_result")).toEqual([...TRAINING_RESULTS]);
+    expect(enumValues("training_request_status")).toEqual([...TRAINING_REQUEST_STATUSES]);
+    expect(sql).toMatch(/notification_kind add value if not exists 'pelatihan_peserta'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'pelatihan_diputuskan'/i);
   });
 
   it("enum penilaian kinerja", () => {

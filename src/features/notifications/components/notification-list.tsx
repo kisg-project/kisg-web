@@ -76,6 +76,8 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   kontrak_karyawan_berakhir: { icon: Calendar03Icon, tone: "bg-warning-100 text-warning-800" },
   dokumen_karyawan_berakhir: { icon: Calendar03Icon, tone: "bg-warning-100 text-warning-800" },
   sertifikat_berakhir: { icon: Calendar03Icon, tone: "bg-warning-100 text-warning-800" },
+  pelatihan_peserta: { icon: Calendar03Icon, tone: "bg-info-100 text-info-800" },
+  pelatihan_diputuskan: { icon: Calendar03Icon, tone: "bg-info-100 text-info-800" },
   komisi_tim_disetujui: { icon: CheckmarkCircle02Icon, tone: "bg-sky-100 text-sky-800" },
   komisi_tim_dibayar: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },
   referral_hadiah_siap: { icon: Task01Icon, tone: "bg-amber-100 text-amber-800" },

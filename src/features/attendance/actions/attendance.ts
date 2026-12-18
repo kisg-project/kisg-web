@@ -334,6 +334,12 @@ const DECISION = {
     key: "sp",
     table: "warning_letters",
   },
+  pelatihan: {
+    rpc: "decide_training_request",
+    label: "Pengajuan pelatihan",
+    key: "pelatihan",
+    table: "training_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -507,6 +513,30 @@ export const decideExceptionAction = authActionClient
               : "Perbaiki pengajuan lalu ajukan lagi."),
           href: `/portal/surat-peringatan?sp=${parsedInput.id}`,
           dedupeKey: `sp:${parsedInput.id}:diputuskan:${parsed.data.verify_code.slice(0, 12)}`,
+          email: true,
+        });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "pelatihan") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("training_requests")
+        .select("number, title, user_id, program_id")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify([request.user_id], {
+          kind: "pelatihan_diputuskan",
+          title: `Pengajuan pelatihan ${request.number} ${verdict}`,
+          body:
+            parsedInput.note ??
+            (approved
+              ? `${request.title} masuk jadwal pelatihan Anda.`
+              : "Ajukan lagi kalau perlu."),
+          href: request.program_id
+            ? `/portal/pelatihan?pelatihan=${request.program_id}`
+            : "/portal/pelatihan",
+          dedupeKey: `pelatihan:${parsedInput.id}:diputuskan`,
           email: true,
         });
       }

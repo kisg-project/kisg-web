@@ -51,6 +51,8 @@ import { getChangesByIds } from "@/features/employment-changes/server";
 import { PriceListCard } from "@/features/units";
 import { WarningApprovalCard } from "@/features/warnings";
 import { getWarningsByIds } from "@/features/warnings/server";
+import { TrainingApprovalCard } from "@/features/trainings";
+import { getTrainingRequestsByIds } from "@/features/trainings/server";
 import { getPriceListsByIds } from "@/features/units/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -139,6 +141,7 @@ export default async function ApprovalInboxPage() {
     contracts,
     changes,
     warnings,
+    trainings,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -153,8 +156,10 @@ export default async function ApprovalInboxPage() {
     getContractsByIds(idsOf("kontrak_kerja")),
     getChangesByIds(idsOf("mutasi_karyawan")),
     getWarningsByIds(idsOf("surat_peringatan")),
+    getTrainingRequestsByIds(idsOf("pelatihan")),
   ]);
   const warningOf = new Map(warnings.map((item) => [item.id, item]));
+  const trainingOf = new Map(trainings.map((item) => [item.id, item]));
   const changeOf = new Map(changes.map((item) => [item.id, item]));
   const contractOf = new Map(contracts.map((item) => [item.id, item]));
   const priceListOf = new Map(priceLists.map((item) => [item.id, item]));
@@ -219,6 +224,20 @@ export default async function ApprovalInboxPage() {
               <WarningApprovalCard
                 key={task.id}
                 letter={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "pelatihan") {
+        const item = trainingOf.get(task.docId);
+        return item
+          ? [
+              <TrainingApprovalCard
+                key={task.id}
+                request={item}
                 fingerprint={fingerprint}
                 face={faceStatus.enrolled}
                 context={context(task)}
