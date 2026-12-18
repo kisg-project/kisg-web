@@ -423,7 +423,7 @@ begin
   if v_row.change_manager then
     update public.employee_profiles set manager_id = v_row.to_manager_id where user_id = v_row.user_id;
   end if;
-  update public.employment_changes set status = 'berlaku', applied_at = now() where id = p_id;
+  update public.employment_changes set status = 'berlaku', applied_at = clock_timestamp() where id = p_id;
 end;
 $$;
 
