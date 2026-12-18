@@ -1,7 +1,7 @@
 import { formatDateTimeWIB, formatDateWIB, formatRupiah } from "@/lib/format";
 
 export type ExportKind =
-  "text" | "center" | "number" | "decimal" | "rupiah" | "percent" | "date" | "datetime";
+  "text" | "center" | "number" | "decimal" | "score" | "rupiah" | "percent" | "date" | "datetime";
 export type ExportValue = string | number | null;
 
 export interface ExportColumn {
@@ -33,6 +33,10 @@ const decimal = new Intl.NumberFormat("id-ID", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
+const score = new Intl.NumberFormat("id-ID", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 const percentFormat = new Intl.NumberFormat("id-ID", {
   style: "percent",
   maximumFractionDigits: 1,
@@ -41,6 +45,7 @@ const percentFormat = new Intl.NumberFormat("id-ID", {
 export const EXCEL_NUMBER_FORMAT: Partial<Record<ExportKind, string>> = {
   number: "#,##0",
   decimal: "#,##0.0",
+  score: "0.00",
   rupiah: '"Rp" #,##0',
   percent: "0.0%",
   date: "dd/mm/yyyy",
@@ -48,7 +53,13 @@ export const EXCEL_NUMBER_FORMAT: Partial<Record<ExportKind, string>> = {
 };
 
 export function alignmentOf(kind: ExportKind): "left" | "center" | "right" {
-  if (kind === "number" || kind === "decimal" || kind === "rupiah" || kind === "percent") {
+  if (
+    kind === "number" ||
+    kind === "decimal" ||
+    kind === "score" ||
+    kind === "rupiah" ||
+    kind === "percent"
+  ) {
     return "right";
   }
   if (kind === "text") return "left";
@@ -65,6 +76,7 @@ export function displayValue(kind: ExportKind, value: ExportValue): string {
   if (kind === "rupiah") return formatRupiah(value);
   if (kind === "percent") return percentFormat.format(value);
   if (kind === "decimal") return decimal.format(value);
+  if (kind === "score") return score.format(value);
   return integer.format(value);
 }
 

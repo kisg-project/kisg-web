@@ -1,4 +1,5 @@
 import {
+  Award01Icon,
   LaptopIcon,
   LegalDocument01Icon,
   TaskDone01Icon,
@@ -36,6 +37,7 @@ import type { IconSvgElement as AppIcon } from "@hugeicons/react";
 import { ASSET_ROLES } from "./assets";
 import { CONTRACT_READ_ROLES } from "./contracts";
 import { CHECKLIST_ROLES } from "./onboarding";
+import { PERFORMANCE_ROLES } from "./performance";
 import { PORTAL_AREAS, ROLE_HOME } from "./portal";
 import { RECRUITMENT_ROLES } from "./recruitment";
 import { STAFF_ROLES, type AppRole } from "./roles";
@@ -162,6 +164,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: UserSwitchIcon,
     tone: "orange",
     roles: CONTRACT_READ_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/penilaian",
+    label: "Penilaian kinerja",
+    icon: Award01Icon,
+    tone: "violet",
+    roles: PERFORMANCE_ROLES,
     ready: true,
     rail: true,
   },
