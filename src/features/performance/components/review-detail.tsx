@@ -10,7 +10,7 @@ function ScoreChip({ label, score }: { label: string; score: PerformanceItem["se
   if (score === null) return null;
   return (
     <span
-      className="rounded-md border border-(--line-strong) px-1.5 py-0.5 tabular-nums"
+      className="rounded-md border border-(--line-strong) px-1.5 py-0.5 text-foreground tabular-nums"
       title={SCORE_LABEL[score]}
     >
       {label} {score}
@@ -29,7 +29,7 @@ function ItemList({ items, label }: { items: readonly PerformanceItem[]; label: 
             </p>
             <div className="flex shrink-0 flex-wrap gap-1 text-[0.6875rem] text-muted-foreground">
               {item.weight === null ? null : (
-                <span className="rounded-md bg-muted px-1.5 py-0.5 tabular-nums">
+                <span className="rounded-md bg-muted px-1.5 py-0.5 text-foreground tabular-nums">
                   Bobot {item.weight}%
                 </span>
               )}

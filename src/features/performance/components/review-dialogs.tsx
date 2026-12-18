@@ -468,12 +468,12 @@ export function ScoreDialog({
                   </p>
                   <div className="flex shrink-0 gap-1 text-[0.6875rem] text-muted-foreground">
                     {item.weight === null ? null : (
-                      <span className="rounded-md bg-muted px-1.5 py-0.5 tabular-nums">
+                      <span className="rounded-md bg-muted px-1.5 py-0.5 text-foreground tabular-nums">
                         Bobot {item.weight}%
                       </span>
                     )}
                     {manager && item.selfScore !== null ? (
-                      <span className="rounded-md border border-(--line-strong) px-1.5 py-0.5 tabular-nums">
+                      <span className="rounded-md border border-(--line-strong) px-1.5 py-0.5 text-foreground tabular-nums">
                         Diri {item.selfScore}
                       </span>
                     ) : null}

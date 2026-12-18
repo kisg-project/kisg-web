@@ -339,7 +339,7 @@ export function TemplateDialog({ board }: { board: PerformanceBoard }) {
           ]}
         />
         {position !== DEFAULT_TEMPLATE && !own ? (
-          <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+          <p className="rounded-lg bg-muted px-3 py-2 text-xs">
             Jabatan ini memakai template bawaan. Simpan untuk membuat template sendiri.
           </p>
         ) : null}
