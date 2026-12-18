@@ -32,7 +32,7 @@ select throws_ok(
   '42501', null, 'karyawan biasa tidak bisa membuka periode'
 );
 select throws_ok(
-  $$select public.save_competency_template(null, '[{"name": "Disiplin"}]'::jsonb)$$,
+  $$select public.save_competency_template('[{"name": "Disiplin"}]'::jsonb)$$,
   '42501', null, 'karyawan biasa tidak bisa mengubah template kompetensi'
 );
 

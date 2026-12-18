@@ -198,7 +198,7 @@ begin
 end;
 $$;
 
-create or replace function public.save_competency_template(p_position uuid, p_items jsonb)
+create or replace function public.save_competency_template(p_items jsonb, p_position uuid default null)
 returns uuid
 language plpgsql
 security definer
@@ -757,8 +757,8 @@ revoke all on function private.lock_review(uuid, public.performance_review_statu
 revoke all on function private.apply_scores(uuid, jsonb, text) from public, anon, authenticated;
 revoke all on function public.save_performance_settings(integer) from public, anon;
 grant execute on function public.save_performance_settings(integer) to authenticated;
-revoke all on function public.save_competency_template(uuid, jsonb) from public, anon;
-grant execute on function public.save_competency_template(uuid, jsonb) to authenticated;
+revoke all on function public.save_competency_template(jsonb, uuid) from public, anon;
+grant execute on function public.save_competency_template(jsonb, uuid) to authenticated;
 revoke all on function public.delete_competency_template(uuid) from public, anon;
 grant execute on function public.delete_competency_template(uuid) to authenticated;
 revoke all on function public.open_performance_cycle(text, date, date, date, date) from public, anon;

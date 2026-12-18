@@ -213,7 +213,6 @@ test.describe("Penilaian kinerja", () => {
       { title: "Survei lokasi", description: null, weight: 40 },
     ]);
 
-    detail = await openDetail(bossPage, label, `Penilaian ${name}`);
     await detail.getByRole("button", { name: "Kirim sasaran" }).click();
     await bossPage
       .getByRole("dialog", { name: "Kirim sasaran?" })
@@ -290,6 +289,8 @@ test.describe("Penilaian kinerja", () => {
     await expect(hrPage.getByText("Hasil penilaian dikunci.")).toBeVisible();
     expect(await reviewOf(review.id)).toMatchObject({ status: "selesai", finalized_by: hr.id });
     await notified(employee.id, "penilaian_selesai");
+    await detail.getByRole("button", { name: "Tutup", exact: true }).click();
+    await expect(detail).toHaveCount(0);
 
     await hrPage.getByLabel("Cari nama atau NIP").fill("");
     const pending = hrPage.waitForEvent("download");
