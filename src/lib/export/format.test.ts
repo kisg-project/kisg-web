@@ -64,6 +64,8 @@ describe("displayValue", () => {
     expect(displayValue("percent", 0.125)).toBe("12,5%");
     expect(displayValue("decimal", 2.25)).toBe("2,3");
     expect(displayValue("decimal", 3)).toBe("3,0");
+    expect(displayValue("score", 4.2)).toBe("4,20");
+    expect(alignmentOf("score")).toBe("right");
     expect(displayValue("date", "2026-12-01")).toBe(displayValue("date", "2026-12-01T00:00:00Z"));
     expect(displayValue("datetime", "2026-12-16T03:15:00Z")).toContain("10.15 WIB");
     expect(displayValue("text", "Baru")).toBe("Baru");

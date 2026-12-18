@@ -35,6 +35,8 @@ const TABLES = [
   "employment_contracts",
   "employment_contract_templates",
   "employment_changes",
+  "performance_cycles",
+  "performance_reviews",
   "hr_checklist_tasks",
   "hr_checklist_templates",
   "exit_interviews",
@@ -124,20 +126,31 @@ export function LiveRefresh({ url, publishableKey }: { url: string; publishableK
         if (document.visibilityState === "visible" && !paused()) router.refresh();
       }, 400);
     };
-    const channel = supabase.channel("portal-langsung");
+    let fallback: number | undefined;
+    const ready = () => {
+      window.clearTimeout(fallback);
+      document.documentElement.setAttribute("data-langsung", "siap");
+    };
+    const channel = supabase.channel("portal-langsung", {
+      config: { broadcast: { replication_ready: true } },
+    });
     for (const table of TABLES) {
       channel.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
     }
-    channel.subscribe((status) => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison -- enum REALTIME_SUBSCRIBE_STATES tidak diekspor @supabase/supabase-js
-      if (status === "SUBSCRIBED") document.documentElement.setAttribute("data-langsung", "siap");
+    channel.on("system", {}, (payload: { extension?: string; status?: string }) => {
+      if (payload.status !== "ok") return;
+      if (payload.extension === "system") ready();
+      else if (payload.extension === "postgres_changes" && fallback === undefined)
+        fallback = window.setTimeout(ready, 5000);
     });
+    channel.subscribe();
     const onVisible = () => {
       if (document.visibilityState === "visible" && !paused()) router.refresh();
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(fallback);
       document.removeEventListener("visibilitychange", onVisible);
       document.documentElement.removeAttribute("data-langsung");
       void supabase.removeChannel(channel);
