@@ -65,6 +65,17 @@ export async function expectNoA11yViolations(page: Page, options: { exclude?: st
         .every((animation) => animation.playState !== "running"),
     ),
   );
+  await page.waitForFunction(() =>
+    [
+      ...document.querySelectorAll(
+        '[role="dialog"], [role="alertdialog"], [data-slot$="-overlay"]',
+      ),
+    ].every((element) =>
+      element
+        .getAnimations({ subtree: true })
+        .every((animation) => animation.playState !== "running"),
+    ),
+  );
   await page.waitForFunction(() => document.title.trim() !== "");
   const results = await builder.analyze();
   const summary = results.violations.map(
