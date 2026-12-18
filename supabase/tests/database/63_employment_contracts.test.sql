@@ -58,7 +58,7 @@ insert into uji_pk values ('pertama', public.save_employment_contract(
   '00000000-0000-4000-8000-000000006303', 'kontrak', 'Marketing Executive', current_date, 5000000,
   null, 'Kantor Bekasi', current_date + 180, 750000, 'Target penjualan dibahas setiap bulan.'
 ));
-select like(
+select alike(
   (select number from public.employment_contracts where id = (select id from uji_pk where name = 'pertama')),
   'PK-____-0%', 'nomor kontrak dibuat otomatis'
 );

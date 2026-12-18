@@ -17,7 +17,7 @@ export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   draf: "Draf",
   menunggu: "Menunggu persetujuan",
   ditolak: "Perlu perbaikan",
-  disetujui: "Menunggu tanda tangan karyawan",
+  disetujui: "Belum ditandatangani",
   ditandatangani: "Menunggu meterai",
   terjadwal: "Terjadwal",
   berlaku: "Berlaku",

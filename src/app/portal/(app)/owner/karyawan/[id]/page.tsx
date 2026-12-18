@@ -63,7 +63,7 @@ export default async function EmployeeFilePage({ params }: { params: Promise<{ i
                   key={contract.id}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--line-strong) px-3 py-2 text-sm"
                 >
-                  <span className="min-w-0">{contractMeta(contract)}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{contractMeta(contract)}</span>
                   <span className="text-xs font-medium text-muted-foreground">
                     {CONTRACT_STATUS_LABEL[contract.status]}
                   </span>

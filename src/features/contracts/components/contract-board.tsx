@@ -140,7 +140,7 @@ export function ContractBoardView({
                 aria-label={`Berakhir ${person.name}`}
                 className="flex flex-wrap items-center justify-between gap-2 text-sm"
               >
-                <span className="min-w-0">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   <span className="font-medium">{person.name}</span>
                   <span className="block text-xs text-muted-foreground">
                     {EMPLOYMENT_STATUS_LABEL[person.status]}
