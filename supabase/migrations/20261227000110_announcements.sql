@@ -69,6 +69,7 @@ as $$
     from public.announcements a
     join public.profiles p on p.id = p_user and p.is_active and p.deleted_at is null
     where a.id = p_id
+      and a.created_by <> p_user
       and exists (select 1 from public.user_roles r where r.user_id = p_user)
       and not exists (
         select 1 from public.user_roles r where r.user_id = p_user and r.role in ('cms', 'agen')
@@ -363,7 +364,7 @@ begin
     return;
   end if;
   return query
-    select t.id from private.announcement_recipients(p_id) t(id) where t.id <> v_row.created_by;
+    select t.id from private.announcement_recipients(p_id) t(id);
 end;
 $$;
 
@@ -389,7 +390,6 @@ begin
       '/portal/pengumuman?pengumuman=' || v_row.id,
       'pengumuman:' || v_row.id || ':' || t.id
     from private.announcement_recipients(v_row.id) t(id)
-    where t.id <> v_row.created_by
     on conflict do nothing;
     v_count := v_count + 1;
   end loop;

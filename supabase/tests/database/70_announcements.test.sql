@@ -204,7 +204,7 @@ select is(
 select is(
   (select count(*)::int from public.announcement_readers((select id from uji_png where name = 'semua'))
    where user_id in ('00000000-0000-4000-8000-000000007002', '00000000-0000-4000-8000-000000007005')),
-  0, 'daftar pembaca tanpa akun CMS'
+  0, 'daftar pembaca tanpa pembuat dan akun CMS'
 );
 select lives_ok(
   $$select public.withdraw_announcement((select id from uji_png where name = 'lokasi_png'))$$,
