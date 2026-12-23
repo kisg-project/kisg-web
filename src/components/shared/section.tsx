@@ -24,7 +24,8 @@ export function Section({
       aria-labelledby={title && headingId ? headingId : undefined}
       className={cn(
         "py-16 sm:py-24 lg:py-28",
-        tone === "surface" && "bg-surface text-surface-foreground",
+        tone === "surface" &&
+          "bg-surface text-surface-foreground [--muted-foreground:var(--color-neutral-700)]",
         tone === "dark" && "bg-primary-950 text-white",
         className,
       )}
