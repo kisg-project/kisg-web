@@ -39,7 +39,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
                   onClick={() => {
                     setOpen(false);
                   }}
-                  className="flex h-12 items-center rounded-full px-4 text-base font-semibold transition-colors hover:bg-primary-50 hover:text-primary-800"
+                  className="flex h-12 items-center border-b border-neutral-100 px-2 text-base font-medium transition-colors hover:text-primary-800"
                 >
                   {item.label}
                 </Link>

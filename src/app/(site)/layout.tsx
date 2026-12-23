@@ -27,7 +27,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       ? { url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY }
       : null;
   return (
-    <>
+    <div className="site flex min-h-full flex-1 flex-col">
       <a
         href="#konten"
         className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -45,6 +45,6 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         <MetaPixel pixelId={env.NEXT_PUBLIC_META_PIXEL_ID ?? null} />
       </Suspense>
       <ConsentBanner />
-    </>
+    </div>
   );
 }

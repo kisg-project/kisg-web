@@ -234,7 +234,7 @@ export function UnitHighlights({
         {unitType.price !== null ? (
           <Link
             href="/simulasi-kpr"
-            className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full bg-primary-50 px-5 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100"
+            className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-sm bg-primary-50 px-5 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100"
           >
             <Icon icon={Calculator01Icon} aria-hidden="true" className="size-4" />
             Hitung cicilan KPR tipe ini

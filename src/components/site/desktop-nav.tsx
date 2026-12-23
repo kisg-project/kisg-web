@@ -11,26 +11,24 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${base}/`) || pathname === base;
 }
 
-/** Menu lengkap di layar lebar. Latar pil mint muncul saat di-hover dan pada halaman aktif. */
 export function DesktopNav({ items }: { items: readonly NavItem[] }) {
   return <NavLinks items={items} pathname={usePathname()} />;
 }
 
-/** Tanpa penanda halaman aktif. Dipakai sebagai fallback Suspense sebelum path diketahui. */
 export function NavLinks({ items, pathname }: { items: readonly NavItem[]; pathname: string }) {
   return (
-    <nav aria-label="Navigasi utama" className="hidden lg:block">
-      <ul className="flex items-center gap-1">
+    <nav aria-label="Navigasi utama" className="hidden h-full lg:block">
+      <ul className="flex h-full items-stretch gap-1 xl:gap-2">
         {items.map((item) => {
           const active = isActive(pathname, item.href);
           return (
-            <li key={item.label}>
+            <li key={item.label} className="flex">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-neutral-800 transition-colors duration-200 hover:bg-primary-50 hover:text-primary-800",
-                  active && "bg-primary-50 text-primary-800",
+                  "relative inline-flex items-center px-3 text-[0.9375rem] font-medium text-neutral-700 transition-colors duration-200 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-highlight after:transition-transform after:duration-300 hover:text-primary-950 hover:after:scale-x-100",
+                  active && "font-semibold text-primary-950 after:scale-x-100",
                 )}
               >
                 {item.label}

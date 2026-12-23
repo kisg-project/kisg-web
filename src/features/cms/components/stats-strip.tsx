@@ -9,11 +9,6 @@ function format(value: number): string {
   return new Intl.NumberFormat("id-ID", { useGrouping: value >= 10_000 }).format(value);
 }
 
-/**
- * Angka yang berhitung naik saat masuk layar (keputusan owner, Fase 3). Server merender angka akhir,
- * jadi tanpa JavaScript atau dengan prefers-reduced-motion angka tetap benar dan layout tidak bergeser
- * (lebar dijaga tabular-nums).
- */
 function CountUp({ stat }: { stat: HomeStat }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(stat.value);
@@ -53,24 +48,21 @@ function CountUp({ stat }: { stat: HomeStat }) {
   );
 }
 
-/**
- * Fakta singkat di bawah hero dalam tiga kartu. Disembunyikan kalau belum ada angka asli (CLAUDE.md:
- * tanpa data karangan).
- */
 export function StatsStrip({ stats }: { stats: readonly HomeStat[] }) {
   if (stats.length === 0) return null;
   return (
-    <section aria-label="KIS Group dalam angka" className="bg-background">
-      <dl className="mx-auto grid w-full max-w-7xl gap-3 px-4 pt-10 sm:grid-cols-3 sm:gap-4 sm:px-6 sm:pt-14 lg:px-8">
+    <section
+      aria-label="KIS Group dalam angka"
+      className="border-b border-neutral-200 bg-background"
+    >
+      <dl className="mx-auto grid w-full max-w-7xl px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="flex items-center gap-4 rounded-2xl bg-surface px-5 py-5 sm:flex-col sm:items-start sm:gap-1 sm:px-6 sm:py-6"
+            className="flex items-baseline gap-4 border-b border-neutral-200 py-6 last:border-b-0 sm:flex-col sm:gap-2 sm:border-b-0 sm:border-l sm:py-10 sm:pl-8 sm:first:border-l-0 sm:first:pl-0 lg:py-12"
           >
-            <dt className="order-2 text-sm font-medium text-subtle-foreground sm:text-base">
-              {stat.label}
-            </dt>
-            <dd className="order-1 min-w-20 text-3xl font-extrabold tracking-tight text-primary-800 sm:text-4xl">
+            <dt className="order-2 text-sm text-subtle-foreground sm:text-base">{stat.label}</dt>
+            <dd className="order-1 min-w-20 text-4xl font-bold tracking-[-0.03em] text-primary-950 sm:text-5xl lg:text-6xl">
               <CountUp stat={stat} />
             </dd>
           </div>

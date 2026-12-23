@@ -150,7 +150,7 @@ export default async function AboutPage() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 lift items-center gap-2 rounded-full border border-primary-100 bg-card px-5 font-semibold"
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-neutral-300 bg-card px-5 font-semibold transition-colors hover:border-primary-700 hover:text-primary-800"
           >
             <Icon icon={Call02Icon} aria-hidden="true" className="size-4 text-primary" />
             WhatsApp {siteConfig.whatsapp.display}
@@ -160,7 +160,7 @@ export default async function AboutPage() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Instagram ${siteConfig.instagram.handle}`}
-            className="inline-flex min-h-11 lift items-center gap-2 rounded-full border border-primary-100 bg-card px-5 font-semibold"
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-neutral-300 bg-card px-5 font-semibold transition-colors hover:border-primary-700 hover:text-primary-800"
           >
             <InstagramIcon aria-hidden="true" className="size-4 text-primary" />
             {siteConfig.instagram.handle}
