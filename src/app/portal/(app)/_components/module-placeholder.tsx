@@ -18,6 +18,8 @@ import type { InheritedDuty } from "@/lib/auth/account-roles";
 import { PORTAL_AREAS, ROLE_HOME } from "@/config/portal";
 import { getMyAttendance, getMyWorkReports } from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
+import { MandatoryAnnouncements } from "@/features/announcements";
+import { getUnreadMandatory } from "@/features/announcements/server";
 import { getCertificateAttention } from "@/features/certificates/server";
 import { formatTimeWIB } from "@/lib/format";
 import { HomeHeader } from "./home-header";
@@ -59,6 +61,10 @@ async function CertificateAlert({ roles, userId }: { roles: readonly AppRole[]; 
       <Icon icon={ArrowRight01Icon} className="arrow-nudge size-4 shrink-0" />
     </Link>
   );
+}
+
+async function MandatoryReading() {
+  return <MandatoryAnnouncements items={await getUnreadMandatory()} />;
 }
 
 async function AttendanceStats({ userId }: { userId: string }) {
@@ -191,6 +197,7 @@ export function HomeIntro({
   return (
     <>
       <HomeHeader roles={roles} duties={duties} description={label} />
+      <MandatoryReading />
       {mustAttend(roles) ? <AttendanceStats userId={userId} /> : null}
       <CertificateAlert roles={roles} userId={userId} />
     </>

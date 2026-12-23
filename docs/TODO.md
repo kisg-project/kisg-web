@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 158 butir selesai, 238 butir tersisa (40% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 159 butir selesai, 237 butir tersisa (40% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -18,7 +18,7 @@ Total: 158 butir selesai, 238 butir tersisa (40% selesai). Urutan kerja ada di [
 | 8   | [Persetujuan digital, stempel, e-Meterai](fitur/persetujuan-digital.md)                 | 12      | 7    | 63%     |
 | 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 12      | 7    | 63%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
-| 11  | [HR dan karyawan](fitur/hr.md)                                                          | 16      | 1    | 94%     |
+| 11  | [HR dan karyawan](fitur/hr.md)                                                          | 17      | 0    | 100%    |
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
@@ -136,10 +136,6 @@ Total: 158 butir selesai, 238 butir tersisa (40% selesai). Urutan kerja ada di [
 - [ ] Inbox persetujuan semua modul
 - [ ] Peringatan otomatis: anggaran lewat, SLA lead lewat, tagihan jatuh tempo, izin usaha kedaluwarsa
 - [ ] Filter periode dan proyek, drill-down sampai data mentah, ekspor PDF dan Excel
-
-### 11. HR dan karyawan
-
-- [ ] Pengumuman perusahaan dengan tanda sudah dibaca
 
 ### 12. Izin, cuti, lembur
 

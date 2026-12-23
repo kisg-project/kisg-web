@@ -5,6 +5,7 @@ import {
   LaptopIcon,
   LegalDocument01Icon,
   Mail01Icon,
+  Megaphone01Icon,
   Mortarboard01Icon,
   TaskDone01Icon,
   Agreement01Icon,
@@ -48,6 +49,7 @@ import { STAFF_ROLES, type AppRole } from "./roles";
 import { CERTIFICATE_ROLES } from "./certificates";
 import { TRAINING_ROLES } from "./trainings";
 import { LETTER_ROLES } from "./letters";
+import { ANNOUNCEMENT_ROLES } from "./announcements";
 import { WARNING_ROLES } from "./warnings";
 
 export type ShortcutTone = "green" | "violet" | "orange" | "blue" | "red" | "amber" | "gold";
@@ -217,6 +219,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: Mail01Icon,
     tone: "violet",
     roles: LETTER_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/pengumuman",
+    label: "Pengumuman",
+    icon: Megaphone01Icon,
+    tone: "orange",
+    roles: ANNOUNCEMENT_ROLES,
     ready: true,
     rail: true,
   },

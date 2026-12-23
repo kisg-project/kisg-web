@@ -45,6 +45,8 @@ const TABLES = [
   "training_requests",
   "hr_letters",
   "hr_letter_types",
+  "announcements",
+  "announcement_reads",
   "hr_checklist_tasks",
   "hr_checklist_templates",
   "exit_interviews",
