@@ -165,6 +165,8 @@ test.describe("Proses KPR", () => {
     await advance("Appraisal");
     await box.getByRole("button", { name: `Ubah tahap KPR ${bankName}` }).click();
     const sp3k = owner.getByRole("dialog", { name: `Ubah tahap KPR ${bankName}` });
+    await expect(sp3k.getByText("Sekarang: Appraisal.")).toBeVisible();
+    await expect(sp3k.getByRole("combobox", { name: "Tahap baru" })).toHaveText("SP3K terbit");
     await sp3k.getByRole("button", { name: "Simpan tahap" }).click();
     await expect(sp3k.getByText("Isi nomor SP3K.")).toBeVisible();
     await sp3k.getByRole("button", { name: "Batal" }).click();

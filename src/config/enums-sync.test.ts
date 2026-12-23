@@ -25,6 +25,7 @@ import {
 } from "./hr";
 import { APP_ROLES } from "./roles";
 import { APPLICATION_STATUSES, INTERVIEW_MODES, INTERVIEW_RESULTS } from "./recruitment";
+import { LETTER_PLACEHOLDERS, LETTER_STATUSES, LETTER_SUBJECTS } from "./letters";
 import { PROJECT_ROLES, TEAM_KINDS } from "./teams";
 import {
   TRAINING_ATTENDANCES,
@@ -144,6 +145,15 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(enumValues("training_request_status")).toEqual([...TRAINING_REQUEST_STATUSES]);
     expect(sql).toMatch(/notification_kind add value if not exists 'pelatihan_peserta'/i);
     expect(sql).toMatch(/notification_kind add value if not exists 'pelatihan_diputuskan'/i);
+  });
+
+  it("enum surat HR", () => {
+    expect(enumValues("hr_letter_status")).toEqual([...LETTER_STATUSES]);
+    expect(enumValues("hr_letter_subject")).toEqual([...LETTER_SUBJECTS]);
+    expect(sql).toMatch(/approval_doc_type add value if not exists 'surat_hr'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'surat_hr_diajukan'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'surat_hr_diputuskan'/i);
+    for (const { key } of LETTER_PLACEHOLDERS) expect(sql).toContain(`'${key}'`);
   });
 
   it("enum penilaian kinerja", () => {

@@ -340,6 +340,12 @@ const DECISION = {
     key: "pelatihan",
     table: "training_requests",
   },
+  surat_hr: {
+    rpc: "decide_hr_letter",
+    label: "Surat",
+    key: "surat",
+    table: "hr_letters",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -539,6 +545,36 @@ export const decideExceptionAction = authActionClient
           dedupeKey: `pelatihan:${parsedInput.id}:diputuskan`,
           email: true,
         });
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "surat_hr") {
+      const { data: letter } = await createSupabaseAdminClient()
+        .from("hr_letters")
+        .select("number, type_name, user_id, requested_by, reviewed_by")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (letter) {
+        const recipients = approved
+          ? [letter.user_id, letter.requested_by]
+          : letter.reviewed_by
+            ? [letter.reviewed_by]
+            : [];
+        await notify(
+          [...new Set(recipients)].filter((person) => person !== ctx.userId),
+          {
+            kind: "surat_hr_diputuskan",
+            title: approved
+              ? `${letter.type_name} ${letter.number} terbit`
+              : `${letter.type_name} ${letter.number} dikembalikan`,
+            body:
+              parsedInput.note ??
+              (approved ? "PDF surat sudah bisa diunduh." : "Perbaiki isi surat lalu ajukan lagi."),
+            href: `/portal/surat?surat=${parsedInput.id}`,
+            dedupeKey: `surat:${parsedInput.id}:diputuskan:${parsed.data.verify_code.slice(0, 12)}`,
+            email: true,
+          },
+        );
       }
       return { verifyCode: parsed.data.verify_code, final: true };
     }

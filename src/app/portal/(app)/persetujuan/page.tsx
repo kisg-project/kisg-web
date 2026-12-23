@@ -53,6 +53,8 @@ import { WarningApprovalCard } from "@/features/warnings";
 import { getWarningsByIds } from "@/features/warnings/server";
 import { TrainingApprovalCard } from "@/features/trainings";
 import { getTrainingRequestsByIds } from "@/features/trainings/server";
+import { LetterApprovalCard } from "@/features/letters";
+import { getLettersByIds } from "@/features/letters/server";
 import { getPriceListsByIds } from "@/features/units/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -142,6 +144,7 @@ export default async function ApprovalInboxPage() {
     changes,
     warnings,
     trainings,
+    letters,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -157,9 +160,11 @@ export default async function ApprovalInboxPage() {
     getChangesByIds(idsOf("mutasi_karyawan")),
     getWarningsByIds(idsOf("surat_peringatan")),
     getTrainingRequestsByIds(idsOf("pelatihan")),
+    getLettersByIds(idsOf("surat_hr")),
   ]);
   const warningOf = new Map(warnings.map((item) => [item.id, item]));
   const trainingOf = new Map(trainings.map((item) => [item.id, item]));
+  const letterOf = new Map(letters.map((item) => [item.id, item]));
   const changeOf = new Map(changes.map((item) => [item.id, item]));
   const contractOf = new Map(contracts.map((item) => [item.id, item]));
   const priceListOf = new Map(priceLists.map((item) => [item.id, item]));
@@ -222,6 +227,20 @@ export default async function ApprovalInboxPage() {
         return item
           ? [
               <WarningApprovalCard
+                key={task.id}
+                letter={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "surat_hr") {
+        const item = letterOf.get(task.docId);
+        return item
+          ? [
+              <LetterApprovalCard
                 key={task.id}
                 letter={item}
                 fingerprint={fingerprint}
