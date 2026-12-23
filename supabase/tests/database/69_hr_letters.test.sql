@@ -191,7 +191,7 @@ select is(
 select results_eq(
   $$select l.issued_on = (now() at time zone 'Asia/Jakarta')::date,
       (select count(*)::int from public.approval_stamps s where s.doc_type = 'surat_hr' and s.doc_id = l.id and s.decision = 'disetujui'),
-      (select v.label from public.verify_approval((select s.verify_code from public.approval_stamps s where s.doc_type = 'surat_hr' and s.doc_id = l.id and s.decision = 'disetujui')) v limit 1) like 'Surat keterangan kerja SRT-%'
+      public.verify_approval((select s.verify_code from public.approval_stamps s where s.doc_type = 'surat_hr' and s.doc_id = l.id and s.decision = 'disetujui')) ->> 'document' like 'Surat keterangan kerja SRT-%'
     from public.hr_letters l where l.id = (select id from uji_srt where name = 'minta')$$,
   $$values (true, 1, true)$$,
   'surat terbit hari ini dengan cap digital yang bisa diverifikasi'
