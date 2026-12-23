@@ -234,7 +234,7 @@ test.describe("Pengumuman", () => {
       .fill("Semua tagihan tahun ini diserahkan paling lambat tanggal 28.");
     await form.getByRole("combobox", { name: "Penerima" }).click();
     await page.getByRole("option", { name: "Per role" }).click();
-    await form.getByRole("checkbox", { name: "Keuangan" }).check();
+    await form.getByRole("checkbox", { name: "Keuangan", exact: true }).check();
     await form.getByRole("checkbox", { name: "Jadwalkan tayang" }).check();
     await form.getByRole("button", { name: "Jadwalkan" }).click();
     await expect(form.getByText("Pilih tanggal dan jam tayang.")).toBeVisible();

@@ -217,6 +217,84 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"announcement_files": {
+                  Row: {
+                    "announcement_id": string,"created_at": string,"id": string,"mime": string,"name": string,"path": string,"size": number,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "announcement_id": string,"created_at"?: string,"id"?: string,"mime": string,"name": string,"path": string,"size": number,"sort_order"?: number
+                  }
+                  Update: {
+                    "announcement_id"?: string,"created_at"?: string,"id"?: string,"mime"?: string,"name"?: string,"path"?: string,"size"?: number,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcement_files_announcement_id_fkey"
+      columns: ["announcement_id"]
+isOneToOne: false
+      referencedRelation: "announcements"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcement_reads": {
+                  Row: {
+                    "announcement_id": string,"read_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "announcement_id": string,"read_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "announcement_id"?: string,"read_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcement_reads_announcement_id_fkey"
+      columns: ["announcement_id"]
+isOneToOne: false
+      referencedRelation: "announcements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcement_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcements": {
+                  Row: {
+                    "audience": Database["public"]['Enums']["announcement_audience"],"body": string,"created_at": string,"created_by": string,"department_ids": (string)[],"id": string,"location_ids": (string)[],"must_read": boolean,"notified_at": string | null,"publish_at": string,"roles": (Database["public"]['Enums']["app_role"])[],"title": string,"updated_at": string,"updated_by": string | null,"withdrawn_at": string | null,"withdrawn_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience"?: Database["public"]['Enums']["announcement_audience"],"body": string,"created_at"?: string,"created_by": string,"department_ids"?: (string)[],"id"?: string,"location_ids"?: (string)[],"must_read"?: boolean,"notified_at"?: string | null,"publish_at"?: string,"roles"?: (Database["public"]['Enums']["app_role"])[],"title": string,"updated_at"?: string,"updated_by"?: string | null,"withdrawn_at"?: string | null,"withdrawn_by"?: string | null
+                  }
+                  Update: {
+                    "audience"?: Database["public"]['Enums']["announcement_audience"],"body"?: string,"created_at"?: string,"created_by"?: string,"department_ids"?: (string)[],"id"?: string,"location_ids"?: (string)[],"must_read"?: boolean,"notified_at"?: string | null,"publish_at"?: string,"roles"?: (Database["public"]['Enums']["app_role"])[],"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"withdrawn_at"?: string | null,"withdrawn_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcements_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcements_withdrawn_by_fkey"
+      columns: ["withdrawn_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"approval_delegations": {
                   Row: {
                     "created_at": string,"delegate_id": string | null,"ends_on": string,"id": string,"starts_on": string,"user_id": string
@@ -1052,84 +1130,6 @@ isOneToOne: false
       columns: ["unit_id"]
 isOneToOne: false
       referencedRelation: "units"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"announcement_files": {
-                  Row: {
-                    "announcement_id": string,"created_at": string,"id": string,"mime": string,"name": string,"path": string,"size": number,"sort_order": number
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "announcement_id": string,"created_at"?: string,"id"?: string,"mime": string,"name": string,"path": string,"size": number,"sort_order"?: number
-                  }
-                  Update: {
-                    "announcement_id"?: string,"created_at"?: string,"id"?: string,"mime"?: string,"name"?: string,"path"?: string,"size"?: number,"sort_order"?: number
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "announcement_files_announcement_id_fkey"
-      columns: ["announcement_id"]
-isOneToOne: false
-      referencedRelation: "announcements"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"announcement_reads": {
-                  Row: {
-                    "announcement_id": string,"read_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "announcement_id": string,"read_at"?: string,"user_id": string
-                  }
-                  Update: {
-                    "announcement_id"?: string,"read_at"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "announcement_reads_announcement_id_fkey"
-      columns: ["announcement_id"]
-isOneToOne: false
-      referencedRelation: "announcements"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "announcement_reads_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"announcements": {
-                  Row: {
-                    "audience": Database["public"]['Enums']["announcement_audience"],"body": string,"created_at": string,"created_by": string,"department_ids": string[],"id": string,"location_ids": string[],"must_read": boolean,"notified_at": string | null,"publish_at": string,"roles": Database["public"]['Enums']["app_role"][],"title": string,"updated_at": string,"updated_by": string | null,"withdrawn_at": string | null,"withdrawn_by": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "audience"?: Database["public"]['Enums']["announcement_audience"],"body": string,"created_at"?: string,"created_by": string,"department_ids"?: string[],"id"?: string,"location_ids"?: string[],"must_read"?: boolean,"notified_at"?: string | null,"publish_at"?: string,"roles"?: Database["public"]['Enums']["app_role"][],"title": string,"updated_at"?: string,"updated_by"?: string | null,"withdrawn_at"?: string | null,"withdrawn_by"?: string | null
-                  }
-                  Update: {
-                    "audience"?: Database["public"]['Enums']["announcement_audience"],"body"?: string,"created_at"?: string,"created_by"?: string,"department_ids"?: string[],"id"?: string,"location_ids"?: string[],"must_read"?: boolean,"notified_at"?: string | null,"publish_at"?: string,"roles"?: Database["public"]['Enums']["app_role"][],"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"withdrawn_at"?: string | null,"withdrawn_by"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "announcements_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "announcements_updated_by_fkey"
-      columns: ["updated_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "announcements_withdrawn_by_fkey"
-      columns: ["withdrawn_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -3937,6 +3937,16 @@ isOneToOne: false
 "agent_register_claim":
 { Args: { "p_consent": boolean,"p_full_name": string,"p_note"?: string,"p_phone": string,"p_project"?: string }; Returns: string
                            },
+"announcement_readers":
+{ Args: { "p_id": string }; Returns: {
+              "full_name": string,"nip": string,"read_at": string,"user_id": string
+            }[]
+                           },
+"announcement_stats":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "announcement_id": string,"reads": number,"recipients": number
+            }[]
+                           },
 "apply_due_employment_changes":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -4016,36 +4026,6 @@ isOneToOne: false
 "cancel_training_request":
 { Args: { "p_id": string }; Returns: undefined
                            },
-"announcement_readers":
-{ Args: { "p_id": string }; Returns: {
-              "full_name": string,"nip": string,"read_at": string,"user_id": string
-            }[]
-                           },
-"announcement_stats":
-{ Args: { "p_ids": string[] }; Returns: {
-              "announcement_id": string,"reads": number,"recipients": number
-            }[]
-                           },
-"claim_announcement_notice":
-{ Args: { "p_id": string }; Returns: string[]
-                           },
-"mark_announcement_read":
-{ Args: { "p_id": string }; Returns: undefined
-                           },
-"my_announcements":
-{ Args: { "p_limit"?: number }; Returns: {
-              "body": string,"created_by": string,"id": string,"must_read": boolean,"publish_at": string,"read_at": string,"title": string
-            }[]
-                           },
-"publish_due_announcements":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
-"save_announcement":
-{ Args: { "p_audience": Database["public"]['Enums']["announcement_audience"],"p_body": string,"p_department_ids": string[],"p_files"?: Json,"p_id"?: string,"p_location_ids": string[],"p_must_read": boolean,"p_publish_at"?: string,"p_roles": Database["public"]['Enums']["app_role"][],"p_title": string }; Returns: string
-                           },
-"withdraw_announcement":
-{ Args: { "p_id": string }; Returns: undefined
-                           },
 "cancel_warning_letter":
 { Args: { "p_id": string,"p_note": string }; Returns: undefined
                            },
@@ -4080,6 +4060,9 @@ isOneToOne: false
 { Args: { "p_checklist": string }; Returns: {
               "tasks": number,"user_id": string
             }[]
+                           },
+"claim_announcement_notice":
+{ Args: { "p_id": string }; Returns: string[]
                            },
 "clear_unit_type_floor_plan":
 { Args: { "p_type": string }; Returns: string
@@ -4281,6 +4264,9 @@ isOneToOne: false
 "log_export":
 { Args: { "p_detail": Json,"p_report": string }; Returns: undefined
                            },
+"mark_announcement_read":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "mark_offer_sent":
 { Args: { "p_offer": string }; Returns: undefined
                            },
@@ -4377,6 +4363,11 @@ isOneToOne: false
               "cancel_reason": string,"closed_at": string,"created_at": string,"expires_at": string,"full_name": string,"id": string,"lead_id": string,"marketing_name": string,"phone": string,"project_name": string,"stage": Database["public"]['Enums']["lead_stage"],"status": Database["public"]['Enums']["agent_claim_status"]
             }[]
                            },
+"my_announcements":
+{ Args: { "p_limit"?: number }; Returns: {
+              "body": string,"created_by": string,"id": string,"must_read": boolean,"publish_at": string,"read_at": string,"title": string
+            }[]
+                           },
 "my_face_enrolled":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -4442,6 +4433,9 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: {
               "new_price": number,"old_price": number,"type_name": string,"unit_code": string,"unit_id": string,"unit_status": Database["public"]['Enums']["unit_status"]
             }[]
+                           },
+"publish_due_announcements":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
@@ -4563,6 +4557,9 @@ isOneToOne: false
 { Args: { "p_users": (string)[] }; Returns: {
               "full_name": string,"id": string
             }[]
+                           },
+"save_announcement":
+{ Args: { "p_audience": Database["public"]['Enums']["announcement_audience"],"p_body": string,"p_department_ids": (string)[],"p_files"?: Json,"p_id"?: string,"p_location_ids": (string)[],"p_must_read": boolean,"p_publish_at"?: string,"p_roles": (Database["public"]['Enums']["app_role"])[],"p_title": string }; Returns: string
                            },
 "save_approval_flow":
 { Args: { "p_doc_type": Database["public"]['Enums']["approval_doc_type"],"p_escalate_hours": number,"p_reminder_hours": number,"p_steps": Json }; Returns: undefined
@@ -4775,6 +4772,9 @@ isOneToOne: false
                            },
 "warning_letters_expired":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"withdraw_announcement":
+{ Args: { "p_id": string }; Returns: undefined
                            }
           }
           Enums: {
