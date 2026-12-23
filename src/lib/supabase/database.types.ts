@@ -1055,70 +1055,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"hr_letter_types": {
-                  Row: {
-                    "body": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"needs_assignment": boolean,"self_service": boolean,"sort_order": number,"subject": Database["public"]['Enums']["hr_letter_subject"],"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"needs_assignment"?: boolean,"self_service"?: boolean,"sort_order"?: number,"subject"?: Database["public"]['Enums']["hr_letter_subject"],"updated_at"?: string
-                  }
-                  Update: {
-                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"needs_assignment"?: boolean,"self_service"?: boolean,"sort_order"?: number,"subject"?: Database["public"]['Enums']["hr_letter_subject"],"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "hr_letter_types_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"hr_letters": {
-                  Row: {
-                    "body": string | null,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"destination": string | null,"id": string,"issued_on": string | null,"number": string,"purpose": string,"requested_by": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["hr_letter_status"],"task_ends_on": string | null,"task_starts_on": string | null,"type_id": string,"type_name": string,"updated_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "body"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"destination"?: string | null,"id"?: string,"issued_on"?: string | null,"number": string,"purpose": string,"requested_by": string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["hr_letter_status"],"task_ends_on"?: string | null,"task_starts_on"?: string | null,"type_id": string,"type_name": string,"updated_at"?: string,"user_id": string
-                  }
-                  Update: {
-                    "body"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"destination"?: string | null,"id"?: string,"issued_on"?: string | null,"number"?: string,"purpose"?: string,"requested_by"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["hr_letter_status"],"task_ends_on"?: string | null,"task_starts_on"?: string | null,"type_id"?: string,"type_name"?: string,"updated_at"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "hr_letters_decided_by_fkey"
-      columns: ["decided_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "hr_letters_requested_by_fkey"
-      columns: ["requested_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "hr_letters_reviewed_by_fkey"
-      columns: ["reviewed_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "hr_letters_type_id_fkey"
-      columns: ["type_id"]
-isOneToOne: false
-      referencedRelation: "hr_letter_types"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "hr_letters_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"departments": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"name": string,"sort_order": number,"updated_at": string
@@ -1711,6 +1647,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "hr_checklists_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hr_letter_types": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"needs_assignment": boolean,"self_service": boolean,"sort_order": number,"subject": Database["public"]['Enums']["hr_letter_subject"],"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"needs_assignment"?: boolean,"self_service"?: boolean,"sort_order"?: number,"subject"?: Database["public"]['Enums']["hr_letter_subject"],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"needs_assignment"?: boolean,"self_service"?: boolean,"sort_order"?: number,"subject"?: Database["public"]['Enums']["hr_letter_subject"],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hr_letter_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hr_letter_types_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hr_letters": {
+                  Row: {
+                    "body": string | null,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"destination": string | null,"id": string,"issued_on": string | null,"number": string,"purpose": string,"requested_by": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["hr_letter_status"],"task_ends_on": string | null,"task_starts_on": string | null,"type_id": string,"type_name": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"destination"?: string | null,"id"?: string,"issued_on"?: string | null,"number": string,"purpose": string,"requested_by": string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["hr_letter_status"],"task_ends_on"?: string | null,"task_starts_on"?: string | null,"type_id": string,"type_name": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"destination"?: string | null,"id"?: string,"issued_on"?: string | null,"number"?: string,"purpose"?: string,"requested_by"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["hr_letter_status"],"task_ends_on"?: string | null,"task_starts_on"?: string | null,"type_id"?: string,"type_name"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hr_letters_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hr_letters_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hr_letters_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hr_letters_type_id_fkey"
+      columns: ["type_id"]
+isOneToOne: false
+      referencedRelation: "hr_letter_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hr_letters_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -3920,6 +3926,9 @@ isOneToOne: false
 "cancel_employment_contract":
 { Args: { "p_id": string,"p_note": string }; Returns: undefined
                            },
+"cancel_hr_letter":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "cancel_interview":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -3928,32 +3937,6 @@ isOneToOne: false
                            },
 "cancel_training_request":
 { Args: { "p_id": string }; Returns: undefined
-                           },
-"cancel_hr_letter":
-{ Args: { "p_id": string }; Returns: undefined
-                           },
-"decide_hr_letter":
-{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
-                           },
-"hr_letter_candidates":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "full_name": string,"is_active": boolean,"nip": string,"user_id": string
-            }[]
-                           },
-"reject_hr_letter":
-{ Args: { "p_id": string,"p_note": string }; Returns: undefined
-                           },
-"remove_hr_letter_type":
-{ Args: { "p_id": string }; Returns: undefined
-                           },
-"request_hr_letter":
-{ Args: { "p_destination"?: string,"p_purpose": string,"p_task_ends_on"?: string,"p_task_starts_on"?: string,"p_type": string,"p_user"?: string }; Returns: string
-                           },
-"save_hr_letter_type":
-{ Args: { "p_body": string,"p_id"?: string,"p_name": string,"p_needs_assignment": boolean,"p_self_service": boolean,"p_subject": Database["public"]['Enums']["hr_letter_subject"] }; Returns: string
-                           },
-"submit_hr_letter":
-{ Args: { "p_body": string,"p_id": string }; Returns: string
                            },
 "cancel_warning_letter":
 { Args: { "p_id": string,"p_note": string }; Returns: undefined
@@ -4070,6 +4053,9 @@ isOneToOne: false
 "decide_employment_contract":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
+"decide_hr_letter":
+{ Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
+                           },
 "decide_ppjb":
 { Args: { "p_actor": string,"p_credential_id"?: string,"p_decision": Database["public"]['Enums']["approval_decision"],"p_id": string,"p_lat"?: number,"p_lng"?: number,"p_method"?: Database["public"]['Enums']["signature_method"],"p_note"?: string,"p_user_agent"?: string }; Returns: Json
                            },
@@ -4159,6 +4145,11 @@ isOneToOne: false
                            },
 "hold_unit":
 { Args: { "p_lead"?: string,"p_note"?: string,"p_unit": string }; Returns: string
+                           },
+"hr_letter_candidates":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "full_name": string,"is_active": boolean,"nip": string,"user_id": string
+            }[]
                            },
 "ingest_meta_lead":
 { Args: { "p_email": string,"p_event": string,"p_form_id": string,"p_form_name": string,"p_full_name": string,"p_note": string,"p_phone": string }; Returns: {
@@ -4385,6 +4376,9 @@ isOneToOne: false
 "reissue_employee_card":
 { Args: { "p_user": string }; Returns: string
                            },
+"reject_hr_letter":
+{ Args: { "p_id": string,"p_note": string }; Returns: undefined
+                           },
 "release_chat":
 { Args: { "p_session": string }; Returns: undefined
                            },
@@ -4402,6 +4396,9 @@ isOneToOne: false
                            },
 "remove_employee_document":
 { Args: { "p_document": string }; Returns: undefined
+                           },
+"remove_hr_letter_type":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "remove_team_member":
 { Args: { "p_team": string,"p_user": string }; Returns: undefined
@@ -4423,6 +4420,9 @@ isOneToOne: false
                            },
 "request_discount":
 { Args: { "p_amount"?: number,"p_deal": string,"p_promo"?: string,"p_reason"?: string }; Returns: Json
+                           },
+"request_hr_letter":
+{ Args: { "p_destination"?: string,"p_purpose": string,"p_task_ends_on"?: string,"p_task_starts_on"?: string,"p_type": string,"p_user"?: string }; Returns: string
                            },
 "request_ppjb":
 { Args: { "p_deal": string }; Returns: string
@@ -4482,6 +4482,9 @@ isOneToOne: false
                            },
 "save_exit_interview":
 { Args: { "p_checklist": string,"p_improve"?: string,"p_liked"?: string,"p_notes"?: string,"p_rating": number,"p_reason": Database["public"]['Enums']["exit_reason"],"p_would_return": boolean }; Returns: Database["public"]['Enums']["hr_checklist_status"]
+                           },
+"save_hr_letter_type":
+{ Args: { "p_body": string,"p_id"?: string,"p_name": string,"p_needs_assignment": boolean,"p_self_service": boolean,"p_subject": Database["public"]['Enums']["hr_letter_subject"] }; Returns: string
                            },
 "save_job_offer":
 { Args: { "p_application": string,"p_department"?: string,"p_employment_status": Database["public"]['Enums']["employment_status"],"p_ends_on"?: string,"p_notes"?: string,"p_position_title": string,"p_salary": number,"p_start_on": string,"p_valid_until": string }; Returns: Json
@@ -4585,6 +4588,9 @@ isOneToOne: false
                            },
 "submit_employment_contract":
 { Args: { "p_id": string }; Returns: string
+                           },
+"submit_hr_letter":
+{ Args: { "p_body": string,"p_id": string }; Returns: string
                            },
 "submit_manager_review":
 { Args: { "p_comment"?: string,"p_review": string,"p_scores": Json }; Returns: undefined
