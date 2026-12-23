@@ -104,21 +104,13 @@ function SlideContent({
 function PricePanel({ price, project }: { price: number; project: HeroProject }) {
   return (
     <div
-      className="hero-rise hidden w-72 border-t-2 border-highlight bg-white/95 px-6 py-5 text-primary-950 shadow-lg backdrop-blur-sm sm:block"
+      className="hero-rise w-full border-t-2 border-highlight bg-white/95 px-6 py-5 text-primary-950 shadow-lg backdrop-blur-sm"
       style={{ ["--rise-delay" as string]: "560ms" }}
     >
       <p className="text-sm text-subtle-foreground">Harga {project.name}</p>
       <p className="mt-1 text-2xl font-bold tracking-tight">Mulai {formatRupiahRange(price)}</p>
       <p className="mt-3 text-sm text-subtle-foreground">Bisa KPR konvensional dan syariah.</p>
     </div>
-  );
-}
-
-function PriceLine({ price }: { price: number }) {
-  return (
-    <p className="mt-6 text-lg font-semibold text-white sm:hidden">
-      Mulai {formatRupiahRange(price)}
-    </p>
   );
 }
 
@@ -145,12 +137,7 @@ export function HeroBanner({
     id: banner.id,
     label: banner.title,
     image: slideImage(banner),
-    content: (
-      <>
-        <SlideContent banner={banner} project={project} isFirst={index === 0} />
-        {price ? <PriceLine price={price} /> : null}
-      </>
-    ),
+    content: <SlideContent banner={banner} project={project} isFirst={index === 0} />,
     aside: project && price ? <PricePanel price={price} project={project} /> : undefined,
   }));
   return <HeroCarousel slides={slides} />;

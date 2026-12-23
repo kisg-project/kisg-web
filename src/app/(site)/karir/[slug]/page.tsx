@@ -60,7 +60,7 @@ export default async function CareerPage({ params }: PageProps<"/karir/[slug]">)
         ) : null}
         <section
           aria-labelledby="kirim-lamaran"
-          className="max-w-3xl rounded-3xl border border-primary-100 bg-card p-5 shadow-xs sm:p-6"
+          className="max-w-3xl rounded-3xl border border-neutral-200 bg-card p-5 sm:p-6"
         >
           <h2 id="kirim-lamaran" className="mb-4 text-xl font-bold">
             Kirim lamaran

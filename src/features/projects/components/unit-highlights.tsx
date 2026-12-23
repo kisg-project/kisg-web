@@ -163,10 +163,7 @@ export function UnitHighlights({
   return (
     <section
       aria-labelledby={`unit-${unitType.slug}`}
-      className={cn(
-        "rounded-[2rem] border border-primary-100 bg-card p-5 shadow-sm sm:p-8",
-        className,
-      )}
+      className={cn("rounded-md border border-neutral-200 bg-card p-5 sm:p-8", className)}
     >
       <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>

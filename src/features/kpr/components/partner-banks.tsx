@@ -5,12 +5,7 @@ import { cn } from "@/lib/utils";
 /** Logo bank rekanan KPR. SVG dipakai apa adanya (unoptimized). Bank tanpa logo tampil sebagai nama. */
 export function PartnerBanks({ className }: { className?: string }) {
   return (
-    <div
-      className={cn(
-        "rounded-3xl bg-white p-5 shadow-xs ring-1 ring-primary-100/60 sm:p-6",
-        className,
-      )}
-    >
+    <div className={cn("rounded-3xl bg-white p-5 ring-1 ring-neutral-200 sm:p-6", className)}>
       <h3 className="text-base font-bold">Bank rekanan KPR</h3>
       <ul aria-label="Bank rekanan KPR" className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {PARTNER_BANKS.map((bank) => (

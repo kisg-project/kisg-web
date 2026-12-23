@@ -55,7 +55,7 @@ export default async function AboutPage() {
             <Reveal
               key={fact.label}
               delay={index * 80}
-              className="flex h-full lift flex-col gap-2 rounded-3xl border border-primary-100 bg-card p-5"
+              className="flex h-full lift flex-col gap-2 rounded-3xl border border-neutral-200 bg-card p-5"
             >
               <dt className="flex items-center gap-3 text-sm font-semibold text-muted-foreground">
                 <span className="icon-chip flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
@@ -71,7 +71,7 @@ export default async function AboutPage() {
 
       <Section tone="surface" title="Visi dan misi">
         <div className="grid gap-6 lg:grid-cols-12">
-          <Reveal className="lift rounded-3xl border border-primary-100 bg-card p-6 lg:col-span-5">
+          <Reveal className="lift rounded-3xl border border-neutral-200 bg-card p-6 lg:col-span-5">
             <h3 className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
               Visi
             </h3>
@@ -79,7 +79,7 @@ export default async function AboutPage() {
           </Reveal>
           <Reveal
             delay={80}
-            className="lift rounded-3xl border border-primary-100 bg-card p-6 lg:col-span-7"
+            className="lift rounded-3xl border border-neutral-200 bg-card p-6 lg:col-span-7"
           >
             <h3 className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
               Misi
@@ -106,7 +106,7 @@ export default async function AboutPage() {
               <li key={service.title}>
                 <Reveal
                   delay={index * 80}
-                  className="flex h-full lift flex-col gap-3 rounded-3xl border border-primary-100 bg-card p-5"
+                  className="flex h-full lift flex-col gap-3 rounded-3xl border border-neutral-200 bg-card p-5"
                 >
                   <span className="icon-chip flex size-11 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
                     <Icon icon={serviceIcon} className="size-5" />
@@ -122,7 +122,7 @@ export default async function AboutPage() {
 
       {projects.length > 0 ? (
         <Section tone="surface" title="Proyek">
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project, index) => {
               const price = lowestPrice(project.unitTypes);
               return (

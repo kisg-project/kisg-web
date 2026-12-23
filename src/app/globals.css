@@ -1018,3 +1018,11 @@
     animation: none;
   }
 }
+
+@media (hover: hover) {
+  .site .lift:hover {
+    translate: none;
+    box-shadow: none;
+    border-color: var(--color-primary-700);
+  }
+}

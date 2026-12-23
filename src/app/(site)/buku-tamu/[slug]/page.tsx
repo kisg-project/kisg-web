@@ -29,7 +29,7 @@ export default async function GuestBookPage({ params }: PageProps<"/buku-tamu/[s
             Isi nama dan nomor WhatsApp. Marketing yang bertugas segera menemui Anda.
           </p>
         </div>
-        <div className="rounded-3xl border border-primary-100 bg-card p-5 sm:p-6">
+        <div className="rounded-3xl border border-neutral-200 bg-card p-5 sm:p-6">
           <LeadForm
             formKind="buku_tamu"
             projectSlug={project.slug}

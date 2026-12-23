@@ -77,7 +77,7 @@ export default async function PostPage({ params }: PageProps<"/berita/[slug]">) 
       </Container>
       {others.length > 0 ? (
         <Section id="berita-lainnya" tone="surface" title="Berita lainnya">
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((item) => (
               <li key={item.id}>
                 <MediaCard

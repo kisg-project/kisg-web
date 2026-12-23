@@ -6,7 +6,7 @@ import type { ConstructionUpdate } from "../types";
 /** Linimasa progres pembangunan yang sudah disetujui dan terbit. */
 export function ConstructionUpdates({ items }: { items: readonly ConstructionUpdate[] }) {
   return (
-    <ol className="relative grid gap-6 border-l-2 border-primary-100 pl-6">
+    <ol className="relative grid gap-6 border-l-2 border-neutral-200 pl-6">
       {items.map((item, index) => (
         <li key={item.id}>
           <Reveal delay={index * 60}>

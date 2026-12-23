@@ -22,6 +22,7 @@ import { KprTeaser } from "@/features/kpr";
 import {
   formatAddress,
   getFeaturedProject,
+  getPublishedProjects,
   lowestPrice,
   shortArea,
   UnitHighlights,
@@ -72,13 +73,15 @@ function mapsUrl(project: ProjectDetail): string {
 }
 
 export default async function HomePage() {
-  const [banners, project, promos, posts, stats] = await Promise.all([
+  const [banners, project, promos, posts, stats, projects] = await Promise.all([
     getActiveBanners(),
     getFeaturedProject(),
     getActivePromos(),
     getPublishedPosts(3),
     getHomeStats(),
+    getPublishedProjects(),
   ]);
+  const delivered = projects.filter((item) => item.status === "sold_out");
   const firstUnit = project?.unitTypes[0];
   const projectPath = project ? `/proyek/${project.slug}` : "/";
 
@@ -278,9 +281,46 @@ export default async function HomePage() {
         </Section>
       )}
 
+      {delivered.length > 0 ? (
+        <Section
+          id="rekam-jejak"
+          title="Rekam jejak"
+          description="Proyek KIS Group yang seluruh unitnya sudah terjual."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/proyek">
+                Semua proyek
+                <Icon icon={ArrowRight02Icon} aria-hidden="true" />
+              </Link>
+            </Button>
+          }
+        >
+          <ul
+            aria-label="Proyek terjual habis"
+            className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {delivered.slice(0, 3).map((item, index) => (
+              <li key={item.id}>
+                <Reveal delay={index * 80} className="h-full">
+                  <MediaCard
+                    href={`/proyek/${item.slug}`}
+                    title={item.name}
+                    image={item.cover}
+                    badge="Sold out"
+                    meta="Terjual habis"
+                  >
+                    {formatAddress(item.address)}
+                  </MediaCard>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
       {promos.length > 0 ? (
         <Section id="promo" tone="surface" title="Promo berlaku">
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {promos.slice(0, 3).map((promo, index) => (
               <li key={promo.id}>
                 <Reveal delay={index * 80} className="h-full">
@@ -315,7 +355,7 @@ export default async function HomePage() {
             </Button>
           }
         >
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post, index) => (
               <li key={post.id}>
                 <Reveal delay={index * 80} className="h-full">

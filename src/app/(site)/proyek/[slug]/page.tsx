@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Reveal } from "@/components/shared/reveal";
+import { RoofLine } from "@/components/shared/roof-line";
 import { Section } from "@/components/shared/section";
 import { PageHero } from "@/components/site/page-hero";
 import { Button } from "@/components/ui/button";
@@ -134,7 +135,9 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
       {project.description ? (
         <Section id="tentang-proyek" title="Tentang proyek" className="scroll-mt-(--header-height)">
           <Reveal>
-            <p className="max-w-3xl text-lg leading-relaxed">{project.description}</p>
+            <p className="max-w-4xl text-xl leading-relaxed text-primary-950 sm:text-2xl sm:leading-relaxed">
+              {project.description}
+            </p>
           </Reveal>
         </Section>
       ) : null}
@@ -215,7 +218,7 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
       ) : null}
 
       <Section id="lokasi" tone="surface" title="Lokasi" className="scroll-mt-(--header-height)">
-        <Reveal className="flex flex-col gap-4 rounded-3xl border border-primary-100 bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <Reveal className="flex flex-col gap-4 rounded-3xl border border-neutral-200 bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <p className="flex max-w-2xl gap-3 text-base">
             <Icon
               icon={Location01Icon}
@@ -250,7 +253,7 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
           className="scroll-mt-(--header-height)"
         >
           <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-            <Reveal className="rounded-3xl border border-primary-100 bg-card p-5 shadow-xs sm:p-6 lg:col-span-7">
+            <Reveal className="rounded-3xl border border-neutral-200 bg-card p-5 sm:p-6 lg:col-span-7">
               <LeadForm
                 formKind="minat"
                 projectSlug={project.slug}
@@ -260,7 +263,7 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
             </Reveal>
             <Reveal
               delay={80}
-              className="rounded-3xl border border-primary-100 bg-card p-5 shadow-xs sm:p-6 lg:col-span-5"
+              className="rounded-3xl border border-neutral-200 bg-card p-5 sm:p-6 lg:col-span-5"
             >
               <h3 className="text-lg font-bold">Unduh brosur</h3>
               <p className="mt-1 mb-4 text-sm text-subtle-foreground">
@@ -285,15 +288,22 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
         </Section>
       ) : null}
 
-      <section aria-labelledby="cta-proyek" className="bg-primary-900 py-12 text-white sm:py-16">
-        <Reveal className="mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+      <section
+        aria-labelledby="cta-proyek"
+        className="relative isolate overflow-hidden bg-primary-950 py-20 text-white sm:py-24"
+      >
+        <RoofLine
+          strokeWidth={1.5}
+          className="absolute -right-10 bottom-0 -z-10 h-48 w-[32rem] text-highlight/40 sm:h-64 sm:w-[44rem]"
+        />
+        <Reveal className="mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-4 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
           {soldOut ? (
             <>
               <div>
-                <h2 id="cta-proyek" className="text-2xl font-bold sm:text-3xl">
+                <h2 id="cta-proyek" className="max-w-2xl text-headline">
                   Semua unit {project.name} sudah terjual
                 </h2>
-                <p className="mt-2 text-primary-100">
+                <p className="mt-4 max-w-2xl text-lead text-primary-100">
                   {available
                     ? `Unit yang masih tersedia ada di ${available.name}.`
                     : "Tanya proyek berikutnya lewat WhatsApp."}
@@ -311,10 +321,10 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
           ) : (
             <>
               <div>
-                <h2 id="cta-proyek" className="text-2xl font-bold sm:text-3xl">
+                <h2 id="cta-proyek" className="max-w-2xl text-headline">
                   Tertarik dengan {project.name}?
                 </h2>
-                <p className="mt-2 text-primary-100">
+                <p className="mt-4 max-w-2xl text-lead text-primary-100">
                   Tanya unit tersedia, simulasi cicilan, atau jadwal survei lewat WhatsApp.
                 </p>
               </div>
