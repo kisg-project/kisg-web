@@ -34,13 +34,14 @@ export function LetterApprovalCard({
         {context ? <span className="text-xs text-muted-foreground">{context}</span> : null}
       </div>
       {letter.body ? (
-        <p
+        <div
+          role="region"
           tabIndex={0}
           aria-label={`Isi ${letter.number}`}
           className="max-h-64 overflow-y-auto rounded-lg border border-(--line-strong) p-3 text-[0.8125rem] [overflow-wrap:anywhere] whitespace-pre-line"
         >
           {letter.body}
-        </p>
+        </div>
       ) : null}
       <ExceptionDecision
         id={letter.id}
