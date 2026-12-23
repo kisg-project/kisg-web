@@ -35,8 +35,9 @@ with w as (
 )
 insert into uji_png select 'lokasi', id from w;
 with p as (
-  insert into public.positions (code, title, department_id, level, default_role)
-  values ('UJIPNG-1', 'Pengawas Uji Pengumuman', (select id from uji_png where name = 'departemen'), 5, 'site_supervisor')
+  insert into public.positions (code, title, department_id, level, default_role, parent_id)
+  values ('UJIPNG-1', 'Pengawas Uji Pengumuman', (select id from uji_png where name = 'departemen'), 5, 'site_supervisor',
+    (select id from public.positions where code = 'direktur_utama'))
   returning id
 )
 insert into uji_png select 'jabatan', id from p;
