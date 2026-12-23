@@ -151,6 +151,15 @@ begin
   if char_length(v_body) not between 20 and 5000 then
     raise exception 'Isi template surat 20 sampai 5.000 karakter.' using errcode = '22023';
   end if;
+  if exists (
+    select 1 from regexp_matches(v_body, '\{([a-z_]+)\}', 'g') m
+    where m[1] <> all (array[
+      'nama', 'nip', 'jabatan', 'departemen', 'status', 'mulai', 'berakhir', 'gaji',
+      'keperluan', 'tujuan', 'tugas_mulai', 'tugas_selesai', 'perusahaan'
+    ])
+  ) then
+    raise exception 'Ada isian yang tidak dikenal. Pakai isian dari daftar.' using errcode = '22023';
+  end if;
   if p_subject is null then
     raise exception 'Pilih untuk siapa surat ini.' using errcode = '22023';
   end if;

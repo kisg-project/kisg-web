@@ -47,7 +47,7 @@ test.describe("Tipe unit", () => {
     browser,
   }) => {
     const project = await seedProject();
-    const typeName = `Tipe ${String(randomInt(30, 99))}/${String(randomInt(60, 99))}`;
+    const typeName = `Tipe ${String(randomInt(100, 999))}/${String(randomInt(100, 999))}`;
     const context = await browser.newContext({
       storageState: storageStateFor("marketing_manager"),
     });
