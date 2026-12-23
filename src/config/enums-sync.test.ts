@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ANNOUNCEMENT_AUDIENCES } from "./announcements";
 import { APPROVAL_DECISIONS, APPROVAL_DOC_TYPES } from "./approvals";
 import { ASSET_CATEGORIES, ASSET_CONDITIONS, ASSET_DISPOSALS, ASSET_STATUSES } from "./assets";
 import { ATTENDANCE_ROLES, WORK_REPORT_LABEL } from "./attendance";
@@ -154,6 +155,11 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(sql).toMatch(/notification_kind add value if not exists 'surat_hr_diajukan'/i);
     expect(sql).toMatch(/notification_kind add value if not exists 'surat_hr_diputuskan'/i);
     for (const { key } of LETTER_PLACEHOLDERS) expect(sql).toContain(`'${key}'`);
+  });
+
+  it("enum pengumuman", () => {
+    expect(enumValues("announcement_audience")).toEqual([...ANNOUNCEMENT_AUDIENCES]);
+    expect(sql).toMatch(/notification_kind add value if not exists 'pengumuman'/i);
   });
 
   it("enum penilaian kinerja", () => {
