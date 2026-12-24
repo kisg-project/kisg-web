@@ -118,6 +118,14 @@ test.describe("Detail proyek", () => {
     await expect(dialog.getByText("6 / 6")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
+
+    const listBox = await gallery.boundingBox();
+    const lastBox = await gallery.getByRole("listitem").last().boundingBox();
+    expect(listBox).not.toBeNull();
+    expect(lastBox).not.toBeNull();
+    if (listBox && lastBox) {
+      expect(Math.abs(listBox.x + listBox.width - lastBox.x - lastBox.width)).toBeLessThan(2);
+    }
   });
 
   test("pita judul berfoto, ringkasan unit, dan galeri tanpa foto pita", async ({ page }) => {
