@@ -52,14 +52,14 @@ export default async function AboutPage() {
         </Reveal>
         <dl className="grid gap-x-8 gap-y-6 border-y border-neutral-200 py-8 sm:grid-cols-2 lg:grid-cols-3">
           {facts.map((fact, index) => (
-            <Reveal key={fact.label} delay={index * 80} className="flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700">
-                <Icon icon={fact.icon} aria-hidden="true" className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-                <dd className="mt-1 font-semibold text-primary-950">{fact.value}</dd>
-              </div>
+            <Reveal key={fact.label} delay={index * 80} className="min-w-0">
+              <dt className="flex items-center gap-3 text-sm text-muted-foreground">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700">
+                  <Icon icon={fact.icon} aria-hidden="true" className="size-5" />
+                </span>
+                {fact.label}
+              </dt>
+              <dd className="mt-2 pl-14 font-semibold text-primary-950">{fact.value}</dd>
             </Reveal>
           ))}
         </dl>
@@ -134,7 +134,21 @@ export default async function AboutPage() {
       <CtaPanel
         id="hubungi-kami"
         title="Hubungi kami"
-        description={`WhatsApp marketing ${siteConfig.whatsapp.display}, Instagram ${siteConfig.instagram.handle}, atau datang ke kantor pemasaran di Bekasi Utara.`}
+        description={
+          <>
+            WhatsApp marketing {siteConfig.whatsapp.display}, Instagram{" "}
+            <a
+              href={siteConfig.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Instagram ${siteConfig.instagram.handle}`}
+              className="font-semibold text-white underline underline-offset-4"
+            >
+              {siteConfig.instagram.handle}
+            </a>
+            , atau datang ke kantor pemasaran di Bekasi Utara.
+          </>
+        }
         action={
           <Button asChild variant="highlight" size="lg">
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
