@@ -10,6 +10,7 @@ import { ActionError, actionClient } from "@/lib/safe-action";
 import { clientIp, hashKey, hitRateLimit } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { normalizePhoneID } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 import { leadFormSchema } from "../schemas/lead";
@@ -33,6 +34,7 @@ async function recordSubmission(input: {
   pagePath: string | undefined;
   ipHash: string;
   leadId?: string;
+  landingPageId?: string | null;
   payload?: Record<string, unknown>;
 }) {
   const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
@@ -45,6 +47,7 @@ async function recordSubmission(input: {
       ip_hash: input.ipHash,
       user_agent: userAgent,
       lead_id: input.leadId ?? null,
+      landing_page_id: input.landingPageId ?? null,
       payload: (input.payload ??
         {}) as Database["public"]["Tables"]["form_submissions"]["Insert"]["payload"],
     });
@@ -87,8 +90,23 @@ export const submitLeadAction = actionClient
     }
 
     const admin = createSupabaseAdminClient();
-    let projectId: string | null = null;
-    if (input.projectSlug) {
+    let landing: { id: string; title: string; project_id: string } | null = null;
+    if (input.formKind === "landing_page") {
+      const { data } = input.landingPageId
+        ? await createSupabasePublicClient()
+            .from("landing_pages")
+            .select("id, title, project_id")
+            .eq("id", input.landingPageId)
+            .maybeSingle()
+        : { data: null };
+      if (!data) {
+        await recordSubmission({ ...base, status: "ditolak_validasi" });
+        throw new ActionError("Halaman ini sudah tidak aktif. Hubungi marketing lewat WhatsApp.");
+      }
+      landing = data;
+    }
+    let projectId: string | null = landing?.project_id ?? null;
+    if (!projectId && input.projectSlug) {
       const { data } = await admin
         .from("projects")
         .select("id")
@@ -108,8 +126,12 @@ export const submitLeadAction = actionClient
       p_email: input.email || null,
       p_project_id: projectId,
       p_unit_type_id: null,
-      p_source_kind: input.formKind === "buku_tamu" ? "walk_in" : "website",
-      p_source_detail: SOURCE_DETAIL[input.formKind],
+      p_source_kind: landing
+        ? "landing_page"
+        : input.formKind === "buku_tamu"
+          ? "walk_in"
+          : "website",
+      p_source_detail: landing ? `Landing page: ${landing.title}` : SOURCE_DETAIL[input.formKind],
       p_note: note || null,
       p_consent_text_version: PRIVACY_POLICY_VERSION,
     } as unknown as Database["public"]["Functions"]["upsert_lead"]["Args"];
@@ -137,6 +159,7 @@ export const submitLeadAction = actionClient
         fbclid: tracking.fbclid ?? null,
         referrer: tracking.referrer ?? null,
         landing_path: tracking.landingPath ?? null,
+        landing_page_id: landing?.id ?? null,
       });
     }
 
@@ -144,6 +167,7 @@ export const submitLeadAction = actionClient
       ...base,
       status: "diterima",
       leadId: lead.lead_id,
+      landingPageId: landing?.id ?? null,
       payload: { project: input.projectSlug ?? null, has_email: Boolean(input.email) },
     });
 

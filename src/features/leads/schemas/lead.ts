@@ -21,7 +21,7 @@ export const trackingSchema = z
 
 export type Tracking = z.infer<typeof trackingSchema>;
 
-export const LEAD_FORM_KINDS = ["minat", "kontak", "brosur", "buku_tamu"] as const;
+export const LEAD_FORM_KINDS = ["minat", "kontak", "brosur", "buku_tamu", "landing_page"] as const;
 
 export const leadFormSchema = z.object({
   fullName: z
@@ -50,6 +50,7 @@ export const leadFormSchema = z.object({
   website: z.string().max(200).optional(),
   formKind: z.enum(LEAD_FORM_KINDS),
   projectSlug: z.string().max(120).optional(),
+  landingPageId: z.uuid().optional(),
   pagePath: z.string().max(300).optional(),
   turnstileToken: z.string().max(4096).optional(),
   metaEventId: z.uuid().optional(),

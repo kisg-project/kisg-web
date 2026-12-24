@@ -32,7 +32,7 @@ Disusun di Fase 0, diimplementasikan sebagai migrasi di Fase 2 (dan fase fitur t
 | `lead_document_kind` | ktp, kk, npwp, slip_gaji, rekening_koran, surat_nikah, lainnya |
 | `form_kind` | minat, kontak, brosur, landing_page, karir, chat |
 | `submission_status` | diterima, ditolak_validasi, ditolak_honeypot, ditolak_rate_limit, ditolak_turnstile |
-| `lp_block_type` | hero, keunggulan, tipe_unit, galeri, lokasi, simulasi_kpr, promo, faq, form_lead, cta_wa |
+| `lp_block_type` | hero, keunggulan, tipe_unit, galeri, lokasi, simulasi_kpr, promo, testimoni, faq, form_lead, cta_wa |
 | `outbox_status` | pending, processing, sent, failed, dead, expired |
 | `webhook_status` | diterima, diproses, gagal, duplikat |
 | `report_status` | draft, diajukan, disetujui, dikembalikan |
@@ -159,10 +159,10 @@ erDiagram
 |---|---|---|
 | `campaigns` | `name`, `platform` (meta, google, offline, lainnya), `project_id`, `meta_campaign_id`, `starts_on`, `ends_on`, `is_active` | |
 | `campaign_spend` | `campaign_id`, `spend_date date`, `amount bigint` | unique (`campaign_id`, `spend_date`) |
-| `landing_pages` | `slug`, `title`, `project_id`, `campaign_id`, `content_status`, `variant_of uuid null`, `variant_key`, `traffic_weight int`, `chat_enabled bool`, `seo jsonb` | unique `slug where variant_of is null`, unique (`variant_of`, `variant_key`) |
+| `landing_pages` | `slug`, `title`, `project_id`, `meta_campaign_id` (ke `meta_campaigns`), `content_status`, `publish_at` (wajib untuk terjadwal), `variant_of uuid null`, `variant_key`, `traffic_weight int`, `chat_enabled bool`, `seo_title`, `seo_description` | unique `slug` where `variant_of is null`, unique (`variant_of`, `variant_key`). Tayang lewat `private.landing_page_live` (terbit, atau terjadwal yang sudah lewat, dan proyek terbit) |
 | `landing_page_blocks` | `landing_page_id`, `type lp_block_type`, `sort_order`, `is_visible`, `content jsonb` (divalidasi schema Zod per tipe) | index (`landing_page_id`, `sort_order`) |
-| `form_submissions` | `form_kind`, `page_path`, `landing_page_id`, `lead_id`, `status submission_status`, `ip_hash`, `user_agent`, `payload jsonb` (tanpa data sensitif) | index (`form_kind`, `created_at`) |
-| `utm_touchpoints` | `visitor_id` (cookie first-party), `lead_id`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `fbclid`, `fbp`, `fbc`, `referrer`, `landing_path`, `lp_variant_id`, `occurred_at` | index `visitor_id`, `lead_id` |
+| `form_submissions` | `form_kind`, `page_path`, `landing_page_id` (halaman atau varian yang dikirim), `lead_id`, `status submission_status`, `ip_hash`, `user_agent`, `payload jsonb` (tanpa data sensitif) | index (`form_kind`, `created_at`) |
+| `utm_touchpoints` | `visitor_id` (cookie first-party), `lead_id`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `fbclid`, `fbp`, `fbc`, `referrer`, `landing_path`, `landing_page_id` (halaman atau varian), `occurred_at` | index `visitor_id`, `lead_id` |
 
 ## 7. Meta
 
