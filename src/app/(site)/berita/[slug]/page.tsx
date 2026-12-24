@@ -31,7 +31,6 @@ export default async function PostPage({ params }: PageProps<"/berita/[slug]">) 
   const post = await getPostBySlug(slug);
   if (!post) notFound();
   const path = `/berita/${post.slug}`;
-  // Tautan internal ke berita lain (SEO dan lama kunjungan).
   const others = (await getPublishedPosts(4)).filter((item) => item.id !== post.id).slice(0, 3);
 
   return (
@@ -45,7 +44,6 @@ export default async function PostPage({ params }: PageProps<"/berita/[slug]">) 
             image: post.cover?.src ?? null,
             description: post.excerpt,
           }),
-          // Penulis dan penerbit artikel menunjuk ke node ini.
           organizationJsonLd(env.NEXT_PUBLIC_SITE_URL),
         ])}
       />
@@ -77,7 +75,7 @@ export default async function PostPage({ params }: PageProps<"/berita/[slug]">) 
       </Container>
       {others.length > 0 ? (
         <Section id="berita-lainnya" tone="surface" title="Berita lainnya">
-          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((item) => (
               <li key={item.id}>
                 <MediaCard

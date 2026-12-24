@@ -20,8 +20,8 @@ export function MediaCard({
   children?: ReactNode;
 }) {
   return (
-    <article className="group relative flex h-full flex-col border-b border-neutral-200 pb-6 outline-offset-4 outline-ring has-[a:focus-visible]:outline-2">
-      <div className="relative aspect-[3/2] overflow-hidden rounded-sm bg-surface">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-card outline-offset-4 outline-ring transition-colors duration-200 hover:border-primary-300 has-[a:focus-visible]:outline-2">
+      <div className="relative aspect-[3/2] overflow-hidden bg-primary-50">
         {image ? (
           <Image
             src={image.src}
@@ -36,12 +36,12 @@ export function MediaCard({
           </div>
         )}
         {badge ? (
-          <span className="absolute top-3 left-3 rounded-sm bg-primary-950/85 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+          <span className="absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-primary-900">
             {badge}
           </span>
         ) : null}
       </div>
-      <div className="flex flex-1 flex-col gap-2 pt-5">
+      <div className="flex flex-1 flex-col gap-2 p-5 sm:p-6">
         {meta ? <p className="text-sm text-muted-foreground">{meta}</p> : null}
         <h3 className="text-title text-primary-950">
           <Link
