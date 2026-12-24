@@ -9,6 +9,54 @@ import type { ProjectImage } from "../types";
 import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 
+type Tile = readonly [span: string, aspect: string];
+type Scale = { columns: number; normal: Tile; fill: readonly Tile[] };
+
+const SCALES: readonly Scale[] = [
+  { columns: 2, normal: ["col-span-1", "aspect-[4/3]"], fill: [["col-span-2", "aspect-[8/3]"]] },
+  {
+    columns: 3,
+    normal: ["sm:col-span-2", "sm:aspect-[4/3]"],
+    fill: [
+      ["sm:col-span-6", "sm:aspect-[4/1]"],
+      ["sm:col-span-3", "sm:aspect-[2/1]"],
+    ],
+  },
+  {
+    columns: 4,
+    normal: ["lg:col-span-3", "lg:aspect-[4/3]"],
+    fill: [
+      ["lg:col-span-12", "lg:aspect-[16/3]"],
+      ["lg:col-span-6", "lg:aspect-[8/3]"],
+      ["lg:col-span-4", "lg:aspect-[16/9]"],
+    ],
+  },
+];
+
+function trailingCount(count: number, columns: number) {
+  const rest = count - 1 - 2 * (columns - 2);
+  return rest > 0 ? rest % columns : 0;
+}
+
+function tileLayout(index: number, count: number) {
+  if (index === 0) {
+    return {
+      item: "col-span-2 row-span-2 sm:col-span-4 lg:col-span-6",
+      tile: "aspect-[4/3]",
+      wide: true,
+    };
+  }
+  const tiles = SCALES.map(({ columns, normal, fill }) => {
+    const last = trailingCount(count, columns);
+    return last > 0 && index >= count - last ? (fill[last - 1] ?? normal) : normal;
+  });
+  return {
+    item: tiles.map(([span]) => span).join(" "),
+    tile: tiles.map(([, aspect]) => aspect).join(" "),
+    wide: tiles.some((tile, scale) => tile !== SCALES[scale]?.normal),
+  };
+}
+
 export function ProjectGallery({
   images,
   projectName,
@@ -25,37 +73,42 @@ export function ProjectGallery({
   return (
     <>
       <ul
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-6 lg:grid-cols-12"
         aria-label={`Galeri ${projectName}`}
       >
-        {images.map((image, index) => (
-          <li
-            key={image.id}
-            className={cn(index === 0 && "col-span-2 row-span-2 sm:col-span-2 lg:col-span-2")}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(index);
-              }}
-              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-3xl bg-surface"
-              aria-label={`Perbesar foto: ${image.alt}`}
-            >
-              <Image
-                src={image.src}
-                alt={image.alt}
-                fill
-                sizes={
-                  index === 0 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"
-                }
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-              />
-              <span className="absolute right-2 bottom-2 flex size-9 items-center justify-center rounded-full bg-primary-950/60 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                <Icon icon={ArrowExpand01Icon} aria-hidden="true" className="size-4" />
-              </span>
-            </button>
-          </li>
-        ))}
+        {images.map((image, index) => {
+          const layout = tileLayout(index, images.length);
+          return (
+            <li key={image.id} className={layout.item}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(index);
+                }}
+                className={cn(
+                  "group relative block w-full overflow-hidden rounded-3xl bg-surface",
+                  layout.tile,
+                )}
+                aria-label={`Perbesar foto: ${image.alt}`}
+              >
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  sizes={
+                    layout.wide
+                      ? "(min-width: 1024px) 50vw, 100vw"
+                      : "(min-width: 1024px) 25vw, 50vw"
+                  }
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+                <span className="absolute right-2 bottom-2 flex size-9 items-center justify-center rounded-full bg-primary-950/60 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <Icon icon={ArrowExpand01Icon} aria-hidden="true" className="size-4" />
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       <Dialog
