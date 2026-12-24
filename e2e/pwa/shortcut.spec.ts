@@ -44,4 +44,50 @@ test.describe("Shortcut beranda", () => {
     await dialog.getByRole("button", { name: "Batal" }).click();
     await expect(dialog).toBeHidden();
   });
+
+  test("shortcut tampil dua baris per halaman, sisanya digeser, header tanpa blur", async ({
+    page,
+  }) => {
+    const owner = await createPortalUser({ role: "owner", prefix: "pintasan-geser" });
+    await page.goto("/portal/login");
+    await loginViaForm(page, owner);
+    await expect(page).toHaveURL("/portal/owner");
+
+    await expect(page.getByRole("banner")).toHaveCSS("backdrop-filter", "none");
+
+    const grid = page.getByRole("list", { name: "Modul owner" });
+    await expect(grid.getByRole("link").first()).toBeVisible();
+    const total = await grid.getByRole("link").count();
+    expect(total).toBeGreaterThan(8);
+
+    const inView = () =>
+      grid.evaluate((list) => {
+        const box = list.getBoundingClientRect();
+        return Array.from(list.querySelectorAll("a"))
+          .filter((link) => {
+            const rect = link.getBoundingClientRect();
+            return rect.left >= box.left - 1 && rect.right <= box.right + 1;
+          })
+          .map((link) => link.innerText.trim());
+      });
+
+    const firstPage = await inView();
+    expect(firstPage).toHaveLength(8);
+    const rows = await grid.evaluate(
+      (list) => new Set(Array.from(list.querySelectorAll("li")).map((item) => item.offsetTop)).size,
+    );
+    expect(rows).toBe(2);
+
+    await grid.evaluate((list) => {
+      list.scrollLeft = list.clientWidth;
+    });
+    await expect.poll(async () => (await inView())[0]).not.toBe(firstPage[0]);
+    expect(await inView()).not.toContain(firstPage[0]);
+
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await grid.evaluate((list) => {
+      list.scrollLeft = 0;
+    });
+    await expect.poll(async () => (await inView()).length).toBe(Math.min(total, 12));
+  });
 });

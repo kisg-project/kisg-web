@@ -443,7 +443,7 @@ export function AppSidebarNav({
 
 export function StickyHeader({ children }: { children: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-(--line-strong) bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-(--line-strong) bg-card pt-[env(safe-area-inset-top)]">
       {children}
     </header>
   );

@@ -338,6 +338,7 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 | Lonceng: jumlah belum dibaca, buka notifikasi menandai dibaca dan menuju halaman tujuan, tandai semua dibaca (`pwa/notifikasi.spec.ts`) | C | 8 | Ditulis |
 | Lonceng realtime: notifikasi baru muncul tanpa memuat ulang, notifikasi akun lain tidak terlihat, keadaan kosong | C | 8 | Ditulis |
 | Pemicu: ajukan absen luar lokasi memberi tahu owner, keputusan memberi tahu karyawan (lonceng dan email Mailpit), reset sidik jari memberi tahu karyawan | C | 8 | Ditulis |
+| Shortcut beranda: dua baris per halaman (8 di HP, 12 di tablet 820 px), geser ke halaman berikutnya, header portal tanpa blur (`pwa/shortcut.spec.ts`) | C | 8 | Ditulis |
 | Akun saya: status notifikasi HP saat kunci VAPID belum diisi. Kirim push asli tidak diuji E2E (butuh layanan push browser), payload diuji unit | C | 8 | Ditulis |
 
 ### Rilis (Fase 9)

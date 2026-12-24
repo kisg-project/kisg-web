@@ -238,7 +238,7 @@ Professional corporate. Bersih, tegas, banyak ruang putih, foto proyek sebagai e
 - Portal internal: padat informasi tapi rapi, mobile first (dipakai di lapangan), target sentuh minimal 44px, mendukung dark mode.
 - Tampilan portal PWA, halaman masuk portal, dan halaman masuk CMS mengikuti gaya aplikasi Shaflow (keputusan owner, 21 November 2026), menggantikan aturan radius kecil dan tanpa glassmorphism khusus untuk area itu:
   - halaman masuk: foto proyek besar dengan lembar form bersudut lebar;
-  - header lengket yang buram saat digulir;
+  - header lengket putih solid tanpa efek blur (keputusan owner, 25 Desember 2026, karena header blur tampil buram di iPad);
   - menu pil melayang di bawah (HP) dan rel melayang di kiri (desktop);
   - kartu sapaan berfoto dengan chip semi-transparan;
   - kartu `app-card` (radius 1,5 rem, bayangan lembut);
@@ -252,7 +252,7 @@ Professional corporate. Bersih, tegas, banyak ruang putih, foto proyek sebagai e
   - rel ikon di kiri (desktop), bottom bar ikon saja yang simetris (HP), drawer menu berikon;
   - pita judul halaman (`PageHeader`) abu selebar layar tepat di bawah header, bergaris bawah, berisi judul, keterangan singkat, dan aksi kecil. Beranda memakai tanggal sebagai judul dan badge role;
   - rel kiri desktop mulai dari atas: logo bulat, garis titik-titik, ikon dalam lingkaran bergaris, aktif lingkaran hijau penuh, pengaturan akun di bawah;
-  - kartu KPI (`StatCard`) dan grid shortcut fitur, bukan kartu modul besar;
+  - kartu KPI (`StatCard`) dan grid shortcut fitur, bukan kartu modul besar. Grid shortcut dua baris per halaman (4 kolom di HP, 6 kolom di tablet), sisanya digeser ke samping dengan titik penanda halaman, tidak menjejer ke bawah (keputusan owner, 25 Desember 2026);
   - warna kategori (ungu, oranye, biru, merah, kuning) hanya untuk ikon, badge, dan acara. Warna utama tetap hijau KIS.
 - Lanjutan rombakan PWA (keputusan owner, 22 November 2026):
   - colorful pastel konsisten, tidak ada bagian polos: setiap modul punya satu warna pastel (kelas `tone-*`, sama dengan warna ikonnya di menu) untuk pita judul (`--band`), baris judul tabel dan panel grid (`--band-soft`); kartu KPI berlatar pastel sesuai ikonnya; isi tabel dan grafik tetap putih;
