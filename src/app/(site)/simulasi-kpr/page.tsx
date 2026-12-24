@@ -7,7 +7,6 @@ import { getFeaturedProject } from "@/features/projects";
 import { formatRupiah } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
-/** Harga contoh kalkulator kalau belum ada tipe unit berharga di database. */
 const EXAMPLE_PRICE = 500_000_000;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SimulasiKprPage() {
   const project = await getFeaturedProject();
   const unit = project?.unitTypes.find((item) => item.price !== null);
-  // Tanpa harga dari database, kalkulator memakai harga contoh yang bisa diubah pengunjung.
   const price = unit?.price ?? EXAMPLE_PRICE;
 
   return (
@@ -36,8 +34,8 @@ export default async function SimulasiKprPage() {
           project && unit ? (
             <>
               {project.name}, rumah {unit.name} seharga{" "}
-              <span className="font-semibold text-white tabular">{formatRupiah(price)}</span>. Pilih
-              produk bank, atur uang muka dan jangka waktu, lalu unduh hasilnya dalam PDF.
+              <span className="font-semibold text-primary-950 tabular">{formatRupiah(price)}</span>.
+              Pilih produk bank, atur uang muka dan jangka waktu, lalu unduh hasilnya dalam PDF.
             </>
           ) : (
             "Pilih produk bank, atur uang muka dan jangka waktu, lalu unduh hasilnya dalam PDF."

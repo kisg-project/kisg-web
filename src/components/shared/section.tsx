@@ -5,7 +5,7 @@ import { Container } from "./container";
 interface SectionProps extends Omit<ComponentProps<"section">, "title"> {
   title?: ReactNode;
   description?: ReactNode;
-  tone?: "default" | "surface" | "dark";
+  tone?: "default" | "surface";
   action?: ReactNode;
 }
 
@@ -23,33 +23,25 @@ export function Section({
     <section
       aria-labelledby={title && headingId ? headingId : undefined}
       className={cn(
-        "py-16 sm:py-24 lg:py-28",
+        "py-16 sm:py-20 lg:py-24",
         tone === "surface" &&
           "bg-surface text-surface-foreground [--muted-foreground:var(--color-neutral-700)]",
-        tone === "dark" && "bg-primary-950 text-white",
         className,
       )}
       {...props}
     >
       <Container>
         {title ? (
-          <header className="mb-10 flex flex-col gap-5 sm:mb-14 md:flex-row md:items-end md:justify-between">
+          <header className="mb-10 flex flex-col gap-5 sm:mb-12 md:flex-row md:items-end md:justify-between">
             <div className="max-w-3xl">
-              <h2
-                id={headingId}
-                className={cn("text-headline", tone === "dark" ? "text-white" : "text-primary-950")}
-              >
+              <h2 id={headingId} className="text-headline text-primary-950">
                 {title}
               </h2>
               {description ? (
                 <p
                   className={cn(
-                    "mt-4 max-w-2xl text-lead",
-                    tone === "dark"
-                      ? "text-primary-100"
-                      : tone === "surface"
-                        ? "text-subtle-foreground"
-                        : "text-muted-foreground",
+                    "mt-3 max-w-2xl text-lead",
+                    tone === "surface" ? "text-subtle-foreground" : "text-muted-foreground",
                   )}
                 >
                   {description}

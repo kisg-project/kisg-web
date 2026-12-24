@@ -37,7 +37,7 @@ export default async function PromosPage() {
             description="Tanyakan penawaran terbaru ke marketing lewat WhatsApp."
           />
         ) : (
-          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {promos.map((promo, index) => (
               <li key={promo.id}>
                 <Reveal delay={(index % 3) * 80} className="h-full">

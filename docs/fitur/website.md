@@ -9,12 +9,13 @@ Profil perusahaan dan etalase proyek yang mengubah pengunjung menjadi lead di CR
 - 21 November 2026: gaya corporate, clean, playful, friendly. Kartu 20px, foto 28px, panel 40px, tombol pil. Hero beranda terang tanpa garis atap.
 - 22 November 2026: harga ringkas "Rp 570 jutaan" di judul, hero, kartu, dan brosur. Harga lengkap di detail unit, simulasi KPR, dan JSON-LD.
 - 22 November 2026: brosur PDF diunduh setelah form brosur.
+- 24 Desember 2026: gaya terang dan lapang menggantikan gaya gelap 23 Desember. Hero beranda dua kolom di latar mint (judul kiri, foto proyek besar kanan dengan chip harga), tanpa garis atap dan tanpa strip angka di bawah hero.
 - Fase 3: banyak gerak halus, scrollbar minimalis, dropdown custom.
 - Detail aturan tampilan, SEO, dan responsif ada di `CLAUDE.md` bagian 6.
 
 ## Cakupan
 Halaman
-- [x] Beranda: hero carousel, strip statistik, proyek, berita, promo, CTA, footer dengan peta titik
+- [x] Beranda: hero carousel, proyek, berita, promo, CTA, footer dengan peta titik
 - [x] Tentang, kontak, kebijakan privasi, syarat ketentuan
 - [x] Daftar dan detail proyek: galeri, sorotan tipe unit, fasilitas, lokasi sekitar, progres pembangunan, FAQ
 - [x] Proyek sold out sebagai portofolio dengan ajakan ke proyek tersedia
@@ -24,7 +25,7 @@ Halaman
 - [x] Simulasi KPR dengan PDF berkop
 - [x] Brosur lewat form singkat
 - [x] Halaman verifikasi dokumen `/verifikasi/[kode]` (noindex)
-- [x] Halaman 404 dan error bergaya website (motif garis atap, tautan cepat, WhatsApp), `global-error` bergaya KIS
+- [x] Halaman 404 dan error bergaya website (tautan cepat, WhatsApp), `global-error` bergaya KIS
 - [x] Siteplan interaktif: klik kavling untuk melihat tipe, status, dan harga (data dari [produk-kavling.md](produk-kavling.md))
 - [ ] Daftar unit tersedia per proyek dengan filter tipe dan harga
 - [ ] Halaman testimoni konsumen asli (hanya data asli)

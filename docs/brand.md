@@ -147,12 +147,12 @@ Pasangan yang gagal tidak boleh dipakai. Token di atas sudah menghindarinya:
 ## Pemakaian
 
 - Foto proyek adalah elemen utama. Warna brand mendukung, tidak menutupi foto.
-- Emas dipakai hemat: satu CTA aksen per layar, garis tipis (indikator menu, panel harga, footer, indikator banner), garis atap yang tergambar.
-- Latar gelap website (hero, pita judul halaman, panel ajakan, footer) memakai primary-950. Di atasnya teks putih, teks pendukung primary-100 atau primary-200, dan aksen emas.
-- Gaya website sejak 23 Desember 2026: corporate developer properti, kanvas putih, sudut tegas, garis tipis neutral-200 sebagai pemisah, tipografi besar (`text-display`, `text-headline`, `text-title`, `text-lead`). Token radius dan tombol diatur di kelas `.site` di `globals.css`, jadi portal dan CMS tidak terpengaruh.
+- Emas dipakai hemat: satu CTA aksen per layar, garis bawah judul kartu saat hover, indikator menu, footer.
+- Gaya website sejak 24 Desember 2026 (menggantikan gaya gelap 23 Desember): terang dan lapang. Hero beranda dan pita judul halaman berlatar primary-50 dengan judul primary-950 dan teks pendukung neutral-700. Foto proyek besar bersudut lebar (`rounded-3xl`), kartu putih bergaris neutral-200 bersudut sedang (`rounded-2xl`), tombol pil hijau KIS. Panel ajakan berlatar primary-700 (`bg-primary`) dengan teks putih dan tombol emas. Footer tetap primary-950. Tanpa motif garis atap dan tanpa strip angka di bawah hero.
+- Token radius diatur di kelas `.site` di `globals.css` (12, 16, 24, 32 px), jadi portal dan CMS tidak terpengaruh. Tipografi `text-display`, `text-headline`, `text-title`, `text-lead` di file yang sama.
 - Logo di latar terang dan gelap memakai `logo-kis.png` yang sama. Ruang kosong di sekitar logo minimal setinggi huruf "G" pada tulisan GROUP. Lebar minimal 96 px di layar.
 - Font: Plus Jakarta Sans untuk heading dan body. Angka di tabel dan dashboard memakai `tabular-nums`.
-- Radius 6 sampai 8 px di website, tanpa bayangan kartu, tanpa gradien neon dan glassmorphism (CLAUDE.md bagian 6).
+- Tanpa bayangan kartu (kecuali chip harga yang melayang di atas foto hero), tanpa gradien neon dan glassmorphism (CLAUDE.md bagian 6).
 
 ## Pola UI portal (keputusan owner, 20 November 2026)
 
