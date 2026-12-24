@@ -7,11 +7,20 @@ const state = {
   project: { id: "p1" } as { id: string } | null,
   consent: false,
   metaFails: false,
-  landing: { id: "lp-1", title: "SGV Desember", project_id: "p9" } as {
+  landing: {
+    id: "lp-1",
+    title: "SGV Desember",
+    project_id: "p9",
+    variant_key: null,
+    variant_of: null,
+  } as {
     id: string;
     title: string;
     project_id: string;
+    variant_key: string | null;
+    variant_of: string | null;
   } | null,
+  parent: { title: "SGV Utama" } as { title: string } | null,
 };
 const metaEvents: Record<string, unknown>[] = [];
 const inserts: { table: string; row: Record<string, unknown> }[] = [];
@@ -42,10 +51,18 @@ vi.mock("@/features/crm/server", () => ({ notifyLeadEntry: () => Promise.resolve
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({ from, rpc }) }));
 vi.mock("@/lib/supabase/public", () => ({
   createSupabasePublicClient: () => {
+    let id: unknown = null;
     const query = {
       select: () => query,
-      eq: () => query,
-      maybeSingle: () => Promise.resolve({ data: state.landing, error: null }),
+      eq: (_column: string, value: unknown) => {
+        id = value;
+        return query;
+      },
+      maybeSingle: () =>
+        Promise.resolve({
+          data: id !== null && id === state.landing?.variant_of ? state.parent : state.landing,
+          error: null,
+        }),
     };
     return { from: () => query };
   },
@@ -95,7 +112,14 @@ beforeEach(() => {
   state.project = { id: "p1" };
   state.consent = false;
   state.metaFails = false;
-  state.landing = { id: "lp-1", title: "SGV Desember", project_id: "p9" };
+  state.landing = {
+    id: "lp-1",
+    title: "SGV Desember",
+    project_id: "p9",
+    variant_key: null,
+    variant_of: null,
+  };
+  state.parent = { title: "SGV Utama" };
   inserts.length = 0;
   metaEvents.length = 0;
   rpc.mockClear();
@@ -236,6 +260,31 @@ describe("submitLeadAction", () => {
       form_kind: "landing_page",
       landing_page_id: "lp-1",
       status: "diterima",
+    });
+  });
+
+  it("lead dari varian mencatat id varian dan nama halaman utama dengan huruf varian", async () => {
+    state.landing = {
+      id: "lp-b",
+      title: "SGV Utama, varian B",
+      project_id: "p9",
+      variant_key: "b",
+      variant_of: "lp-1",
+    };
+    const result = await submitLeadAction({
+      ...valid,
+      formKind: "landing_page",
+      projectSlug: undefined,
+      landingPageId: "0b8a3c7e-1d2f-4a5b-9c6d-7e8f9a0b1c2d",
+      message: "",
+    });
+    expect(result.data?.ok).toBe(true);
+    expect(rpc).toHaveBeenCalledWith(
+      "upsert_lead",
+      expect.objectContaining({ p_source_detail: "Landing page: SGV Utama (varian B)" }),
+    );
+    expect(inserts.find((i) => i.table === "form_submissions")?.row).toMatchObject({
+      landing_page_id: "lp-b",
     });
   });
 

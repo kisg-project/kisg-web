@@ -2085,6 +2085,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"landing_page_visits": {
+                  Row: {
+                    "created_at": string,"landing_page_id": string,"visited_on": string,"visitor_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"landing_page_id": string,"visited_on"?: string,"visitor_key": string
+                  }
+                  Update: {
+                    "created_at"?: string,"landing_page_id"?: string,"visited_on"?: string,"visitor_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "landing_page_visits_landing_page_id_fkey"
+      columns: ["landing_page_id"]
+isOneToOne: false
+      referencedRelation: "landing_pages"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"landing_pages": {
                   Row: {
                     "chat_enabled": boolean,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"meta_campaign_id": string | null,"project_id": string,"publish_at": string | null,"seo_description": string | null,"seo_title": string | null,"slug": string,"title": string,"traffic_weight": number,"updated_at": string,"variant_key": string | null,"variant_of": string | null
@@ -4150,6 +4170,9 @@ isOneToOne: false
               "employment_status": Database["public"]['Enums']["employment_status"],"ends_on": string,"full_name": string,"joined_on": string,"location_name": string,"nip": string,"position_title": string,"user_id": string
             }[]
                            },
+"create_landing_variant":
+{ Args: { "p_parent": string,"p_source"?: string }; Returns: string
+                           },
 "create_payment_schedule":
 { Args: { "p_deal": string,"p_down_payment"?: number,"p_months"?: number,"p_start"?: string }; Returns: number
                            },
@@ -4319,6 +4342,11 @@ isOneToOne: false
                            },
 "kpr_disburse":
 { Args: { "p_amount": number,"p_application": string,"p_date": string,"p_kind": Database["public"]['Enums']["kpr_disbursement_kind"],"p_label": string }; Returns: string
+                           },
+"landing_page_report":
+{ Args: { "p_from": string,"p_project"?: string,"p_to": string }; Returns: {
+              "closings": number,"content_status": Database["public"]['Enums']["content_status"],"is_deleted": boolean,"landing_page_id": string,"leads": number,"project_name": string,"slug": string,"title": string,"traffic_weight": number,"variant_id": string,"variant_key": string,"visitors": number,"visits": number
+            }[]
                            },
 "lead_duplicates":
 { Args: { "p_lead": string }; Returns: {
@@ -4498,6 +4526,9 @@ isOneToOne: false
               "new_price": number,"old_price": number,"type_name": string,"unit_code": string,"unit_id": string,"unit_status": Database["public"]['Enums']["unit_status"]
             }[]
                            },
+"promote_landing_variant":
+{ Args: { "p_variant": string }; Returns: undefined
+                           },
 "publish_due_announcements":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -4518,6 +4549,9 @@ isOneToOne: false
                            },
 "record_handover":
 { Args: { "p_date": string,"p_deal": string,"p_keys": number,"p_meter_electric"?: string,"p_meter_water"?: string,"p_note"?: string }; Returns: string
+                           },
+"record_landing_visit":
+{ Args: { "p_page": string,"p_visitor": string }; Returns: boolean
                            },
 "record_ppjb_signed":
 { Args: { "p_deal": string,"p_meterai_serial": string,"p_path": string }; Returns: undefined

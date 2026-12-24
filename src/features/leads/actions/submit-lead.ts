@@ -92,10 +92,11 @@ export const submitLeadAction = actionClient
     const admin = createSupabaseAdminClient();
     let landing: { id: string; title: string; project_id: string } | null = null;
     if (input.formKind === "landing_page") {
+      const pages = createSupabasePublicClient();
       const { data } = input.landingPageId
-        ? await createSupabasePublicClient()
+        ? await pages
             .from("landing_pages")
-            .select("id, title, project_id")
+            .select("id, title, project_id, variant_key, variant_of")
             .eq("id", input.landingPageId)
             .maybeSingle()
         : { data: null };
@@ -103,7 +104,16 @@ export const submitLeadAction = actionClient
         await recordSubmission({ ...base, status: "ditolak_validasi" });
         throw new ActionError("Halaman ini sudah tidak aktif. Hubungi marketing lewat WhatsApp.");
       }
-      landing = data;
+      let title = data.title;
+      if (data.variant_of && data.variant_key) {
+        const { data: parent } = await pages
+          .from("landing_pages")
+          .select("title")
+          .eq("id", data.variant_of)
+          .maybeSingle();
+        title = `${parent?.title ?? data.title} (varian ${data.variant_key.toUpperCase()})`;
+      }
+      landing = { id: data.id, title, project_id: data.project_id };
     }
     let projectId: string | null = landing?.project_id ?? null;
     if (!projectId && input.projectSlug) {

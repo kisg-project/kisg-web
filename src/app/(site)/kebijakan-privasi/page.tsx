@@ -77,6 +77,12 @@ export default function PrivacyPage() {
           di bagian bawah website.
         </p>
         <p>
+          Halaman penawaran (/lp) menyimpan cookie kis_lpv berisi kode acak selama 400 hari. Kode
+          ini membuat Anda selalu melihat versi halaman yang sama dan menghitung kunjungan sekali
+          per hari. Cookie ini tidak berisi nama, nomor HP, atau email, dan tidak dikirim ke pihak
+          lain.
+        </p>
+        <p>
           Untuk calon pembeli yang sudah mengisi form, kami mengirim status tindak lanjut (misalnya
           sudah survei atau sudah membeli) ke Meta dalam bentuk kode acak dari nomor HP atau email,
           supaya iklan kami menjangkau orang yang benar-benar berminat.

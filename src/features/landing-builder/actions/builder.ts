@@ -9,11 +9,13 @@ import { LP_BLOCK_SCHEMAS } from "../schemas/blocks";
 import {
   blockVisibilitySchema,
   createLandingPageSchema,
+  createVariantSchema,
   defaultBlocks,
   idSchema,
   landingSettingsSchema,
   reorderBlocksSchema,
   saveBlockSchema,
+  variantSettingsSchema,
 } from "../schemas/builder";
 
 const UNIQUE_VIOLATION = "23505";
@@ -223,5 +225,57 @@ export const deleteLandingPageAction = cmsActionClient
     if (error) throw new Error(`Gagal menghapus landing page: ${error.message}`);
     if (!data) throw new ActionError("Landing page tidak ditemukan. Muat ulang halaman.");
     refresh([data.slug]);
+    return { ok: true as const };
+  });
+
+function rpcError(error: { code?: string; message: string }, what: string): Error {
+  return error.code === "22023" || error.code === "42501"
+    ? new ActionError(error.message)
+    : new Error(`Gagal ${what}: ${error.message}`);
+}
+
+export const createLandingVariantAction = cmsActionClient
+  .inputSchema(createVariantSchema)
+  .action(async ({ parsedInput: input, ctx }) => {
+    const slug = await pageSlug(ctx.supabase, input.parentId);
+    const { data, error } = await ctx.supabase.rpc("create_landing_variant", {
+      p_parent: input.parentId,
+      ...(input.sourceId ? { p_source: input.sourceId } : {}),
+    });
+    if (error) throw rpcError(error, "membuat varian");
+    refresh([slug]);
+    return { id: data };
+  });
+
+export const saveVariantSettingsAction = cmsActionClient
+  .inputSchema(variantSettingsSchema)
+  .action(async ({ parsedInput: input, ctx }) => {
+    const { data: row } = await ctx.supabase
+      .from("landing_pages")
+      .select("slug, variant_of")
+      .eq("id", input.id)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (!row) throw new ActionError("Landing page tidak ditemukan. Muat ulang halaman.");
+    const { error } = await ctx.supabase
+      .from("landing_pages")
+      .update(
+        row.variant_of && input.status
+          ? { traffic_weight: input.weight, content_status: input.status }
+          : { traffic_weight: input.weight },
+      )
+      .eq("id", input.id);
+    if (error) throw new Error(`Gagal menyimpan varian: ${error.message}`);
+    refresh([row.slug]);
+    return { ok: true as const };
+  });
+
+export const promoteLandingVariantAction = cmsActionClient
+  .inputSchema(idSchema)
+  .action(async ({ parsedInput: input, ctx }) => {
+    const slug = await pageSlug(ctx.supabase, input.id);
+    const { error } = await ctx.supabase.rpc("promote_landing_variant", { p_variant: input.id });
+    if (error) throw rpcError(error, "memakai varian");
+    refresh([slug]);
     return { ok: true as const };
   });

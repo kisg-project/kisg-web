@@ -44,6 +44,9 @@ export default async function CmsLandingPagesPage() {
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+                  {page.variants > 0 ? (
+                    <span>{`${String(page.variants + 1)} versi diuji`}</span>
+                  ) : null}
                   {page.status === "terjadwal" && page.publishAt ? (
                     <span>Terbit {formatDateTimeWIB(page.publishAt)}</span>
                   ) : null}

@@ -1,6 +1,7 @@
 import "server-only";
 import type { LeadSource } from "@/config/crm";
 import type { DealStatus, PaymentMethod } from "@/config/sales";
+import type { Database } from "@/lib/supabase/database.types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { crmReportSchema, salesReportRowSchema, type CrmReport } from "./schemas";
 import type { ReportPeriod } from "./utils";
@@ -140,6 +141,50 @@ export async function listCampaignReport(
     impressions: row.impressions,
     clicks: row.clicks,
     metaLeads: row.meta_leads,
+    leads: row.leads,
+    closings: row.closings,
+  }));
+}
+
+export interface LandingReportRow {
+  landingPageId: string;
+  variantId: string;
+  variantKey: string;
+  title: string;
+  slug: string;
+  projectName: string;
+  status: Database["public"]["Enums"]["content_status"];
+  weight: number;
+  isDeleted: boolean;
+  visits: number;
+  visitors: number;
+  leads: number;
+  closings: number;
+}
+
+export async function listLandingReport(
+  period: ReportPeriod,
+  projectId: string | null,
+): Promise<LandingReportRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("landing_page_report", {
+    p_from: period.from,
+    p_to: period.to,
+    ...(projectId ? { p_project: projectId } : {}),
+  });
+  if (error) throw new Error(`Laporan landing page gagal dimuat: ${error.message}`);
+  return data.map((row) => ({
+    landingPageId: row.landing_page_id,
+    variantId: row.variant_id,
+    variantKey: row.variant_key,
+    title: row.title,
+    slug: row.slug,
+    projectName: row.project_name,
+    status: row.content_status,
+    weight: row.traffic_weight,
+    isDeleted: row.is_deleted,
+    visits: row.visits,
+    visitors: row.visitors,
     leads: row.leads,
     closings: row.closings,
   }));

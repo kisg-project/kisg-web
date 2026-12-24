@@ -95,6 +95,7 @@ const TABLES = [
   "crm_marketing_settings",
   "chat_sessions",
   "chat_messages",
+  "landing_pages",
   "unit_types",
   "price_lists",
   "price_list_items",

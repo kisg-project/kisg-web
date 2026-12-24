@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
+import { abBucket, AB_COOKIE, AB_COOKIE_MAX_AGE, isAbSeed, newAbSeed } from "@/lib/ab-test";
 import { agentAccess } from "@/config/agen";
 import { cmsAccess } from "@/config/cms";
 import { hasPortalRole, isAppRole, type AppRole } from "@/config/roles";
@@ -57,7 +58,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const portal = resolvePortalRoute({ host, pathname, portalHost: process.env.PORTAL_HOST });
-  if (portal.kind === "passthrough") return NextResponse.next();
+  if (portal.kind === "passthrough") return landingVariant(request) ?? NextResponse.next();
   const early = earlyResponse(portal, request);
   if (early) return early;
   if (portal.kind !== "portal") return NextResponse.next();
@@ -74,6 +75,28 @@ export async function proxy(request: NextRequest) {
       return primary && hasPortalRole(roles) ? ROLE_HOME[primary] : null;
     },
   });
+}
+
+const LANDING_PATH = /^\/lp\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
+function landingVariant(request: NextRequest): NextResponse | null {
+  const slug = LANDING_PATH.exec(request.nextUrl.pathname)?.[1];
+  if (!slug) return null;
+  const existing = request.cookies.get(AB_COOKIE)?.value;
+  const seed = isAbSeed(existing) ? existing : newAbSeed();
+  const target = request.nextUrl.clone();
+  target.pathname = `/lp/${slug}/${String(abBucket(seed, slug))}`;
+  const response = NextResponse.rewrite(target);
+  if (seed !== existing) {
+    response.cookies.set(AB_COOKIE, seed, {
+      maxAge: AB_COOKIE_MAX_AGE,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      path: "/",
+    });
+  }
+  return response;
 }
 
 function earlyResponse(
@@ -184,6 +207,7 @@ export const config = {
     "/portal/:path*",
     "/cms/:path*",
     "/agen/:path*",
+    "/lp/:slug",
     {
       source:
         "/((?!_next/static|_next/image|images/|brand/|vendor/|favicon.ico|robots.txt|sitemap.xml).*)",

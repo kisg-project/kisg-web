@@ -146,3 +146,52 @@ export function spendTitle(spend: {
 }): string {
   return `${spend.source ? LEAD_SOURCE_LABEL[spend.source] : "Umum"}, ${spend.projectName ?? "semua proyek"}, ${monthLabel(spend.month)}`;
 }
+
+export interface LandingReportGroup<T> {
+  landingPageId: string;
+  title: string;
+  slug: string;
+  projectName: string;
+  visits: number;
+  visitors: number;
+  leads: number;
+  closings: number;
+  variants: T[];
+}
+
+export function groupLandingReport<
+  T extends {
+    landingPageId: string;
+    title: string;
+    slug: string;
+    projectName: string;
+    visits: number;
+    visitors: number;
+    leads: number;
+    closings: number;
+  },
+>(rows: readonly T[]): LandingReportGroup<T>[] {
+  const groups = new Map<string, LandingReportGroup<T>>();
+  for (const row of rows) {
+    const group = groups.get(row.landingPageId) ?? {
+      landingPageId: row.landingPageId,
+      title: row.title,
+      slug: row.slug,
+      projectName: row.projectName,
+      visits: 0,
+      visitors: 0,
+      leads: 0,
+      closings: 0,
+      variants: [],
+    };
+    group.visits += row.visits;
+    group.visitors += row.visitors;
+    group.leads += row.leads;
+    group.closings += row.closings;
+    group.variants.push(row);
+    groups.set(row.landingPageId, group);
+  }
+  return [...groups.values()].sort(
+    (a, b) => b.leads - a.leads || b.visitors - a.visitors || a.title.localeCompare(b.title),
+  );
+}

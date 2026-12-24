@@ -196,4 +196,67 @@ describe("crmReportExport", () => {
       1_000_000,
     ]);
   });
+  it("landing page: satu baris per versi, konversi dari pengunjung, dan total", () => {
+    const base = {
+      landingPageId: "lp-1",
+      title: "SGV promo",
+      slug: "sgv-promo",
+      projectName: "Sejahtera Green Village",
+      status: "terbit" as const,
+      weight: 50,
+      closings: 0,
+    };
+    const result = crmReportExport({
+      report: null,
+      sales: [],
+      landing: [
+        {
+          ...base,
+          variantId: "a1",
+          variantKey: "a",
+          isDeleted: false,
+          visits: 120,
+          visitors: 100,
+          leads: 5,
+        },
+        {
+          ...base,
+          variantId: "b1",
+          variantKey: "b",
+          isDeleted: true,
+          visits: 90,
+          visitors: 80,
+          leads: 8,
+        },
+      ],
+      period,
+      projectName: null,
+      generatedAt: "2026-12-16T03:00:00Z",
+    });
+    const sheet = result.sheets.find((item) => item.name === "Landing page");
+    expect(sheet?.columns.map((column) => column.header)).toEqual([
+      "Landing page",
+      "Versi",
+      "Proyek",
+      "Pengunjung",
+      "Kunjungan",
+      "Lead",
+      "Konversi",
+      "Closing",
+    ]);
+    expect(sheet?.rows).toEqual([
+      ["SGV promo (/lp/sgv-promo)", "Utama", "Sejahtera Green Village", 100, 120, 5, 0.05, 0],
+      [
+        "SGV promo (/lp/sgv-promo)",
+        "Varian B, dihapus",
+        "Sejahtera Green Village",
+        80,
+        90,
+        8,
+        0.1,
+        0,
+      ],
+    ]);
+    expect(sheet?.totals).toEqual(["Total", null, null, 180, 210, 13, 13 / 180, 0]);
+  });
 });

@@ -4,6 +4,7 @@ export {
   formatDecimal,
   formatMinutes,
   formatPercent,
+  groupLandingReport,
   monthLabel,
   monthsOfStock,
   percent,
