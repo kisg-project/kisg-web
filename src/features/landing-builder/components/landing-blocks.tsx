@@ -2,7 +2,6 @@ import Image from "next/image";
 import { Container } from "@/components/shared/container";
 import { Icon } from "@/components/shared/icon";
 import { Reveal } from "@/components/shared/reveal";
-import { RoofLine } from "@/components/shared/roof-line";
 import { Section } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
 import { whatsappLink } from "@/config/site";
@@ -98,8 +97,7 @@ function HeroBlock({ content, ctx }: { content: LpBlockContent<"hero">; ctx: Blo
       />
       <Container className="grid gap-10 pt-12 pb-14 sm:pt-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
         <div className="lg:col-span-7">
-          <RoofLine strokeWidth={2} className="roof-trace h-7 w-24 text-highlight" />
-          <p className="mt-5 flex items-center gap-2 text-sm font-medium text-primary-100">
+          <p className="flex items-center gap-2 text-sm font-medium text-primary-100">
             <Icon icon={Location01Icon} aria-hidden="true" className="size-4" />
             {project.name}
             {area ? `, ${area}` : null}
@@ -332,10 +330,6 @@ function PromoBlock({
       aria-labelledby={`${id}-judul`}
       className="relative isolate overflow-hidden bg-primary-950 py-16 text-white sm:py-20"
     >
-      <RoofLine
-        strokeWidth={1.5}
-        className="absolute -right-10 bottom-0 -z-10 h-40 w-[28rem] text-highlight/30 sm:h-56 sm:w-[40rem]"
-      />
       <Container className="grid gap-8 lg:grid-cols-12 lg:items-end">
         <Reveal className="lg:col-span-8">
           <h2 id={`${id}-judul`} className="text-headline">
@@ -462,10 +456,6 @@ function CtaWaBlock({ content, id }: { content: LpBlockContent<"cta_wa">; id: st
       aria-labelledby={`${id}-judul`}
       className="relative isolate overflow-hidden bg-primary-950 py-16 text-white sm:py-20"
     >
-      <RoofLine
-        strokeWidth={1.5}
-        className="absolute -right-10 bottom-0 -z-10 h-40 w-[28rem] text-highlight/30 sm:h-56 sm:w-[40rem]"
-      />
       <Container className="flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
         <Reveal>
           <h2 id={`${id}-judul`} className="max-w-2xl text-headline">
