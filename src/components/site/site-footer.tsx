@@ -13,12 +13,12 @@ import { Icon } from "@/components/shared/icon";
 const linkClass =
   "inline-flex min-h-10 items-center underline-offset-4 transition-colors hover:text-white hover:underline";
 
-const headingClass = "text-sm font-bold text-gold-400";
+const headingClass = "text-sm font-semibold text-gold-400";
 
 export async function SiteFooter() {
   const projectsHref = await getProjectsHref();
   return (
-    <footer className="rounded-t-4xl bg-footer pb-safe text-sm text-primary-100">
+    <footer className="border-t-2 border-highlight bg-footer pb-safe text-sm text-primary-100">
       <Container className="grid gap-10 border-b border-primary-800 py-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-12">
         <div className="min-w-0">
           <Logo tone="light" imageClassName="h-14 w-auto min-w-24" />

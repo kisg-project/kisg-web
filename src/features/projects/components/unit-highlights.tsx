@@ -163,10 +163,7 @@ export function UnitHighlights({
   return (
     <section
       aria-labelledby={`unit-${unitType.slug}`}
-      className={cn(
-        "rounded-[2rem] border border-primary-100 bg-card p-5 shadow-sm sm:p-8",
-        className,
-      )}
+      className={cn("rounded-md border border-neutral-200 bg-card p-5 sm:p-8", className)}
     >
       <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -234,7 +231,7 @@ export function UnitHighlights({
         {unitType.price !== null ? (
           <Link
             href="/simulasi-kpr"
-            className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full bg-primary-50 px-5 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100"
+            className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-sm bg-primary-50 px-5 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100"
           >
             <Icon icon={Calculator01Icon} aria-hidden="true" className="size-4" />
             Hitung cicilan KPR tipe ini

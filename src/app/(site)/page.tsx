@@ -22,6 +22,7 @@ import { KprTeaser } from "@/features/kpr";
 import {
   formatAddress,
   getFeaturedProject,
+  getPublishedProjects,
   lowestPrice,
   shortArea,
   UnitHighlights,
@@ -72,13 +73,15 @@ function mapsUrl(project: ProjectDetail): string {
 }
 
 export default async function HomePage() {
-  const [banners, project, promos, posts, stats] = await Promise.all([
+  const [banners, project, promos, posts, stats, projects] = await Promise.all([
     getActiveBanners(),
     getFeaturedProject(),
     getActivePromos(),
     getPublishedPosts(3),
     getHomeStats(),
+    getPublishedProjects(),
   ]);
+  const delivered = projects.filter((item) => item.status === "sold_out");
   const firstUnit = project?.unitTypes[0];
   const projectPath = project ? `/proyek/${project.slug}` : "/";
 
@@ -128,23 +131,24 @@ export default async function HomePage() {
             description="Rumah yang sedang dipasarkan, lengkap dengan harga dan spesifikasi."
             className="scroll-mt-(--header-height)"
           >
-            <div className="grid gap-8 rounded-4xl bg-surface p-5 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
-              <Reveal className="lg:col-span-5">
-                <h3 className="text-3xl font-extrabold tracking-tight text-primary-950 sm:text-4xl">
-                  {project.name}
-                </h3>
-                <p className="mt-4 flex gap-2 text-subtle-foreground">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
+              <Reveal className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:col-span-5">
+                <h3 className="text-headline text-primary-950">{project.name}</h3>
+                <p className="mt-5 flex gap-2 text-lead text-subtle-foreground">
                   <Icon
                     icon={Location01Icon}
                     aria-hidden="true"
-                    className="mt-0.5 size-5 shrink-0 text-primary"
+                    className="mt-1 size-5 shrink-0 text-primary"
                   />
                   {formatAddress(project.address)}
                 </p>
                 {lowestPrice(project.unitTypes) ? (
-                  <p className="mt-5 inline-flex rounded-full bg-white px-4 py-2 text-lg font-extrabold text-highlight-text shadow-xs ring-1 ring-gold-200">
-                    Mulai {formatRupiahRange(lowestPrice(project.unitTypes) ?? 0)}
-                  </p>
+                  <dl className="mt-8 border-y border-neutral-200 py-5">
+                    <dt className="text-sm text-muted-foreground">Harga mulai</dt>
+                    <dd className="mt-1 text-3xl font-bold tracking-tight text-primary-950">
+                      {formatRupiahRange(lowestPrice(project.unitTypes) ?? 0)}
+                    </dd>
+                  </dl>
                 ) : null}
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <Button asChild size="lg">
@@ -153,34 +157,33 @@ export default async function HomePage() {
                       <Icon icon={ArrowRight02Icon} aria-hidden="true" />
                     </Link>
                   </Button>
-                  <Button
-                    asChild
-                    size="lg"
-                    variant="outline"
-                    className="border-primary-200 bg-white hover:bg-primary-50"
-                  >
+                  <Button asChild size="lg" variant="outline">
                     <Link href="/simulasi-kpr">Hitung cicilan</Link>
                   </Button>
                 </div>
               </Reveal>
               {homeGallery.length > 0 ? (
                 <ul
-                  className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-7"
+                  className="grid grid-cols-3 gap-2 sm:gap-3 lg:col-span-7"
                   aria-label={`Foto ${project.name}`}
                 >
                   {homeGallery.map((image, index) => (
-                    <li key={image.id}>
+                    <li key={image.id} className={index === 0 ? "col-span-3" : undefined}>
                       <Reveal delay={index * 80}>
                         <Link
                           href={`${projectPath}#galeri`}
-                          className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-primary-100"
+                          className={`group relative block overflow-hidden rounded-sm bg-primary-100 ${index === 0 ? "aspect-[16/10]" : "aspect-square"}`}
                         >
                           <Image
                             src={image.src}
                             alt={image.alt}
                             fill
-                            sizes="(min-width: 1024px) 28vw, 50vw"
-                            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                            sizes={
+                              index === 0
+                                ? "(min-width: 1024px) 56vw, 100vw"
+                                : "(min-width: 1024px) 19vw, 33vw"
+                            }
+                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                           />
                         </Link>
                       </Reveal>
@@ -221,18 +224,22 @@ export default async function HomePage() {
             tone="surface"
             className="scroll-mt-(--header-height)"
           >
-            <Reveal className="grid gap-6 rounded-4xl bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-10">
+            <Reveal className="grid gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="lg:col-span-5">
-                <p className="flex gap-3 text-base">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
-                    <Icon icon={Location01Icon} aria-hidden="true" className="size-5" />
-                  </span>
+                <p className="flex gap-3">
+                  <Icon
+                    icon={Location01Icon}
+                    aria-hidden="true"
+                    className="mt-1 size-5 shrink-0 text-primary"
+                  />
                   <span>
-                    <span className="block text-lg font-bold text-primary-950">{project.name}</span>
-                    <span className="text-subtle-foreground">{formatAddress(project.address)}</span>
+                    <span className="block text-title text-primary-950">{project.name}</span>
+                    <span className="mt-2 block text-subtle-foreground">
+                      {formatAddress(project.address)}
+                    </span>
                   </span>
                 </p>
-                <Button asChild variant="outline" className="mt-6 border-primary-200">
+                <Button asChild variant="outline" className="mt-8">
                   <a href={mapsUrl(project)} target="_blank" rel="noopener noreferrer">
                     Buka di Google Maps
                     <Icon icon={ArrowUpRight01Icon} aria-hidden="true" />
@@ -240,16 +247,22 @@ export default async function HomePage() {
                 </Button>
               </div>
               {project.nearby.length > 0 ? (
-                <ul aria-label="Tempat terdekat" className="flex flex-wrap gap-2.5 lg:col-span-7">
+                <ul
+                  aria-label="Tempat terdekat"
+                  className="grid content-start border-t border-neutral-300 lg:col-span-7"
+                >
                   {project.nearby.map((place) => (
                     <li
                       key={place.id}
-                      className="rounded-full bg-surface px-4 py-2.5 text-sm font-semibold text-primary-900"
+                      className="flex items-baseline justify-between gap-6 border-b border-neutral-300 py-4"
                     >
-                      {place.name}
+                      <span className="text-base font-medium text-primary-950">{place.name}</span>
                       {place.travelMinutes !== null ? (
-                        <span className="font-medium text-subtle-foreground">
-                          {` ${String(place.travelMinutes)} menit`}
+                        <span className="shrink-0 text-sm text-subtle-foreground tabular-nums">
+                          <span className="text-xl font-bold text-primary-950">
+                            {String(place.travelMinutes)}
+                          </span>{" "}
+                          menit
                         </span>
                       ) : null}
                     </li>
@@ -268,9 +281,46 @@ export default async function HomePage() {
         </Section>
       )}
 
+      {delivered.length > 0 ? (
+        <Section
+          id="rekam-jejak"
+          title="Rekam jejak"
+          description="Proyek KIS Group yang seluruh unitnya sudah terjual."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/proyek">
+                Semua proyek
+                <Icon icon={ArrowRight02Icon} aria-hidden="true" />
+              </Link>
+            </Button>
+          }
+        >
+          <ul
+            aria-label="Proyek terjual habis"
+            className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {delivered.slice(0, 3).map((item, index) => (
+              <li key={item.id}>
+                <Reveal delay={index * 80} className="h-full">
+                  <MediaCard
+                    href={`/proyek/${item.slug}`}
+                    title={item.name}
+                    image={item.cover}
+                    badge="Sold out"
+                    meta="Terjual habis"
+                  >
+                    {formatAddress(item.address)}
+                  </MediaCard>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
       {promos.length > 0 ? (
         <Section id="promo" tone="surface" title="Promo berlaku">
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {promos.slice(0, 3).map((promo, index) => (
               <li key={promo.id}>
                 <Reveal delay={index * 80} className="h-full">
@@ -305,7 +355,7 @@ export default async function HomePage() {
             </Button>
           }
         >
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post, index) => (
               <li key={post.id}>
                 <Reveal delay={index * 80} className="h-full">
@@ -326,23 +376,26 @@ export default async function HomePage() {
         </Section>
       ) : null}
 
-      <section aria-labelledby="cta-judul" className="px-4 pb-14 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24">
-        <Reveal className="relative isolate mx-auto flex w-full max-w-7xl flex-col items-start gap-6 overflow-hidden rounded-4xl bg-primary-900 px-6 py-10 text-white sm:px-10 sm:py-14 md:flex-row md:items-center md:justify-between lg:px-14">
-          <RoofLine
-            strokeWidth={4}
-            className="absolute -right-24 -bottom-16 -z-10 h-32 w-[26rem] text-gold-400/25"
-          />
-          <div className="max-w-xl">
-            <h2 id="cta-judul" className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <section
+        aria-labelledby="cta-judul"
+        className="relative isolate overflow-hidden bg-primary-950 text-white"
+      >
+        <RoofLine
+          strokeWidth={1.5}
+          className="absolute -right-10 bottom-0 -z-10 h-48 w-[32rem] text-highlight/40 sm:h-64 sm:w-[44rem]"
+        />
+        <Reveal className="mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-4 py-20 sm:px-6 sm:py-24 md:flex-row md:items-end md:justify-between lg:px-8 lg:py-28">
+          <div className="max-w-2xl">
+            <h2 id="cta-judul" className="text-headline">
               Jadwalkan survei lokasi
             </h2>
-            <p className="mt-3 text-lg text-primary-100">
+            <p className="mt-5 text-lead text-primary-100">
               Lihat rumah contoh dan lingkungannya langsung. Marketing kami mengatur jadwal
               kunjungan
               {project ? ` ke ${project.name}` : ""}.
             </p>
           </div>
-          <Button asChild variant="highlight" size="lg" className="shadow-lg">
+          <Button asChild variant="highlight" size="lg" className="shrink-0">
             <a
               href={whatsappLink(
                 project

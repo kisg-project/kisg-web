@@ -2,6 +2,7 @@ import { getImageProps } from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/shared/container";
+import { RoofLine } from "@/components/shared/roof-line";
 import { whatsappLink } from "@/config/site";
 import { formatRupiahRange } from "@/lib/format";
 import type { Banner } from "../types";
@@ -16,7 +17,7 @@ export interface HeroProject {
 }
 
 function slideImage(banner: Banner) {
-  const common = { alt: banner.alt, fill: true, sizes: "(min-width: 1024px) 50vw, 100vw" } as const;
+  const common = { alt: banner.alt, fill: true, sizes: "100vw" } as const;
   const desktop = getImageProps({ ...common, src: banner.image }).props;
   const mobile = getImageProps({ ...common, src: banner.mobileImage ?? banner.image }).props;
   return {
@@ -39,22 +40,37 @@ function SlideContent({
 }) {
   const Title = isFirst ? "h1" : "p";
   return (
-    <div className="max-w-xl">
+    <div className="max-w-2xl">
+      <RoofLine strokeWidth={2} className="roof-trace h-7 w-24 text-highlight" />
       {project?.area ? (
-        <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-primary-800 shadow-xs ring-1 ring-primary-100">
-          <Icon icon={Location01Icon} aria-hidden="true" className="size-4 text-primary-600" />
+        <p
+          className="hero-rise mt-5 flex items-center gap-2 text-sm font-medium text-primary-100 sm:text-base"
+          style={{ ["--rise-delay" as string]: "100ms" }}
+        >
+          <Icon icon={Location01Icon} aria-hidden="true" className="size-4 text-highlight" />
           {project.name}, {project.area}
         </p>
       ) : null}
-      <Title className="mt-5 text-4xl font-extrabold tracking-tight text-balance text-primary-950 sm:text-5xl lg:text-6xl">
+      <Title
+        className="hero-rise mt-4 text-display text-white"
+        style={{ ["--rise-delay" as string]: "200ms" }}
+      >
         {banner.title}
       </Title>
       {banner.subtitle ? (
-        <p className="mt-5 text-lg text-subtle-foreground sm:text-xl">{banner.subtitle}</p>
+        <p
+          className="hero-rise mt-5 max-w-xl text-lead text-primary-100"
+          style={{ ["--rise-delay" as string]: "320ms" }}
+        >
+          {banner.subtitle}
+        </p>
       ) : null}
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      <div
+        className="hero-rise mt-9 flex flex-col gap-3 sm:flex-row"
+        style={{ ["--rise-delay" as string]: "440ms" }}
+      >
         {banner.cta ? (
-          <Button asChild size="lg" className="shadow-md">
+          <Button asChild size="lg" variant="highlight">
             <Link href={banner.cta.href}>
               {banner.cta.label}
               <Icon icon={ArrowRight02Icon} aria-hidden="true" />
@@ -65,7 +81,7 @@ function SlideContent({
           asChild
           size="lg"
           variant="outline"
-          className="border-primary-200 bg-white text-primary-900 hover:border-primary-300 hover:bg-primary-50"
+          className="border-white/50 bg-transparent text-white hover:border-white hover:bg-white/10 dark:hover:bg-white/10"
         >
           <a
             href={whatsappLink(
@@ -85,11 +101,16 @@ function SlideContent({
   );
 }
 
-function PriceChip({ price }: { price: number }) {
+function PricePanel({ price, project }: { price: number; project: HeroProject }) {
   return (
-    <p className="absolute -bottom-4 left-4 rounded-2xl bg-highlight px-4 py-2.5 text-base font-extrabold text-highlight-foreground shadow-lg sm:left-6 sm:text-lg">
-      Mulai {formatRupiahRange(price)}
-    </p>
+    <div
+      className="hero-rise w-full border-t-2 border-highlight bg-white/95 px-6 py-5 text-primary-950 shadow-lg backdrop-blur-sm"
+      style={{ ["--rise-delay" as string]: "560ms" }}
+    >
+      <p className="text-sm text-subtle-foreground">Harga {project.name}</p>
+      <p className="mt-1 text-2xl font-bold tracking-tight">Mulai {formatRupiahRange(price)}</p>
+      <p className="mt-3 text-sm text-subtle-foreground">Bisa KPR konvensional dan syariah.</p>
+    </div>
   );
 }
 
@@ -102,24 +123,22 @@ export function HeroBanner({
 }) {
   if (banners.length === 0) {
     return (
-      <section className="bg-surface py-16 sm:py-24">
+      <section className="bg-primary-950 py-20 text-white sm:py-28">
         <Container>
-          <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-balance text-primary-950 sm:text-5xl">
-            {project?.name ?? "KIS Group"}
-          </h1>
-          {project?.area ? (
-            <p className="mt-3 text-lg text-subtle-foreground">{project.area}</p>
-          ) : null}
+          <RoofLine strokeWidth={2} className="h-7 w-24 text-highlight" />
+          <h1 className="mt-5 max-w-3xl text-display">{project?.name ?? "KIS Group"}</h1>
+          {project?.area ? <p className="mt-4 text-lead text-primary-100">{project.area}</p> : null}
         </Container>
       </section>
     );
   }
+  const price = project?.lowestPrice ?? null;
   const slides: HeroSlide[] = banners.map((banner, index) => ({
     id: banner.id,
     label: banner.title,
     image: slideImage(banner),
     content: <SlideContent banner={banner} project={project} isFirst={index === 0} />,
-    aside: project?.lowestPrice ? <PriceChip price={project.lowestPrice} /> : undefined,
+    aside: project && price ? <PricePanel price={price} project={project} /> : undefined,
   }));
   return <HeroCarousel slides={slides} />;
 }

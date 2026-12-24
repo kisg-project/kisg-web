@@ -24,7 +24,7 @@ function lowestInstallment(price: number): { product: KprProduct; monthly: numbe
 export function KprTeaser({ price }: { price: number }) {
   const lowest = lowestInstallment(price);
   return (
-    <div className="grid gap-6 rounded-4xl bg-gold-50 p-6 ring-1 ring-gold-200 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-end">
+    <div className="grid gap-6 rounded-md border-t-2 border-highlight bg-surface p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-end">
       <div>
         {lowest ? (
           <>
@@ -46,7 +46,7 @@ export function KprTeaser({ price }: { price: number }) {
           </>
         ) : null}
       </div>
-      <Button asChild size="lg" className="shadow-md">
+      <Button asChild size="lg">
         <Link href="/simulasi-kpr">
           Hitung simulasi lengkap
           <Icon icon={ArrowRight02Icon} aria-hidden="true" />

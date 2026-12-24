@@ -13,14 +13,14 @@ import { Icon } from "@/components/shared/icon";
 export async function SiteHeader() {
   const items = withProjectsHref(siteNav, await getProjectsHref());
   return (
-    <header className="sticky top-0 z-40 h-(--header-height) border-b border-primary-100/70 bg-background/95 pt-safe backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
-      <Container className="flex h-full items-center justify-between gap-4">
-        <Logo eager />
+    <header className="sticky top-0 z-40 h-(--header-height) border-b border-neutral-200 bg-background/95 pt-safe backdrop-blur-md supports-[backdrop-filter]:bg-background/85">
+      <Container className="flex h-full items-center justify-between gap-6">
+        <Logo eager imageClassName="h-11 w-auto min-w-24" />
         <Suspense fallback={<NavLinks items={items} pathname="" />}>
           <DesktopNav items={items} />
         </Suspense>
         <div className="flex items-center gap-2">
-          <Button asChild className="hidden shadow-sm xl:inline-flex">
+          <Button asChild className="hidden xl:inline-flex">
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
               <Icon icon={Call02Icon} aria-hidden="true" />
               Hubungi marketing

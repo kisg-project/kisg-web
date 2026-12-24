@@ -147,11 +147,12 @@ Pasangan yang gagal tidak boleh dipakai. Token di atas sudah menghindarinya:
 ## Pemakaian
 
 - Foto proyek adalah elemen utama. Warna brand mendukung, tidak menutupi foto.
-- Emas dipakai hemat: satu CTA aksen per layar, garis aksen pendek di bawah judul section, angka sorotan di strip statistik.
-- Latar gelap website (hero overlay, footer) memakai primary-950. Di atasnya teks putih dan aksen emas.
+- Emas dipakai hemat: satu CTA aksen per layar, garis tipis (indikator menu, panel harga, footer, indikator banner), garis atap yang tergambar.
+- Latar gelap website (hero, pita judul halaman, panel ajakan, footer) memakai primary-950. Di atasnya teks putih, teks pendukung primary-100 atau primary-200, dan aksen emas.
+- Gaya website sejak 23 Desember 2026: corporate developer properti, kanvas putih, sudut tegas, garis tipis neutral-200 sebagai pemisah, tipografi besar (`text-display`, `text-headline`, `text-title`, `text-lead`). Token radius dan tombol diatur di kelas `.site` di `globals.css`, jadi portal dan CMS tidak terpengaruh.
 - Logo di latar terang dan gelap memakai `logo-kis.png` yang sama. Ruang kosong di sekitar logo minimal setinggi huruf "G" pada tulisan GROUP. Lebar minimal 96 px di layar.
 - Font: Plus Jakarta Sans untuk heading dan body. Angka di tabel dan dashboard memakai `tabular-nums`.
-- Radius 4 sampai 8 px, bayangan tipis, tanpa gradien neon dan glassmorphism (CLAUDE.md bagian 6).
+- Radius 6 sampai 8 px di website, tanpa bayangan kartu, tanpa gradien neon dan glassmorphism (CLAUDE.md bagian 6).
 
 ## Pola UI portal (keputusan owner, 20 November 2026)
 

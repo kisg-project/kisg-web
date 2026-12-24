@@ -1,9 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Garis atap dari logo KIS (satu puncak, sisi kanan lebih panjang). Dipakai sebagai motif di hero,
- * judul halaman, dan panel ajakan. Hanya dekorasi, disembunyikan dari pembaca layar.
- */
 export function RoofLine({
   className,
   strokeWidth = 6,
@@ -21,6 +17,7 @@ export function RoofLine({
     >
       <polyline
         points="4,116 168,6 396,84"
+        pathLength={1}
         stroke="currentColor"
         strokeWidth={strokeWidth}
         strokeLinecap="round"

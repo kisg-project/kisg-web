@@ -40,7 +40,7 @@ export default async function PromoPage({ params }: PageProps<"/promo/[slug]">) 
         ]}
       >
         {promo.endsAt ? (
-          <p className="mt-4 inline-flex rounded-full bg-highlight px-3 py-1.5 text-sm font-bold text-highlight-foreground">
+          <p className="mt-4 inline-flex rounded-sm bg-highlight px-3 py-1.5 text-sm font-bold text-highlight-foreground">
             Berlaku sampai {formatDateWIB(promo.endsAt)}
           </p>
         ) : null}

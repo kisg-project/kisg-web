@@ -36,8 +36,8 @@ export default async function SimulasiKprPage() {
           project && unit ? (
             <>
               {project.name}, rumah {unit.name} seharga{" "}
-              <span className="font-semibold text-primary-950 tabular">{formatRupiah(price)}</span>.
-              Pilih produk bank, atur uang muka dan jangka waktu, lalu unduh hasilnya dalam PDF.
+              <span className="font-semibold text-white tabular">{formatRupiah(price)}</span>. Pilih
+              produk bank, atur uang muka dan jangka waktu, lalu unduh hasilnya dalam PDF.
             </>
           ) : (
             "Pilih produk bank, atur uang muka dan jangka waktu, lalu unduh hasilnya dalam PDF."
