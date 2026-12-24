@@ -36,7 +36,8 @@ Rombakan pola ecotown (25 Desember 2026)
 - [x] Font serif judul, header logo tengah dengan menu terbelah, hero foto selebar layar, intro mozaik, kartu tanpa bingkai, portofolio kartu foto, panel ajakan berfoto
 - [x] Detail proyek: pita judul berfoto, intro tengah dengan ringkasan unit berikon, galeri tanpa foto pita, panel minta info hijau dengan form, kartu brosur
 - [ ] Denah per lantai di kartu tipe unit (menunggu file denah per lantai dari owner)
-- [ ] Halaman lain: pita judul berfoto, kontak (form, peta, FAQ), berita per kategori, tentang, promo, karir
+- [x] Halaman lain: kontak (form di kiri, daftar kontak di kanan), berita dengan artikel utama, tentang (strip fakta, visi serif, layanan, panel ajakan), kartu promo dan karir tanpa bingkai
+- [ ] Kategori berita di CMS dan daftar berita per kategori bergaris judul
 - [ ] Landing page dengan bahasa visual yang sama, tetap fokus closing
 
 Form dan lead

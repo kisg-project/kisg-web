@@ -2,13 +2,13 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 164 butir selesai, 238 butir tersisa (41% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 165 butir selesai, 238 butir tersisa (41% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
 | No  | Fitur                                                                                   | Selesai | Sisa | Progres |
 | --- | --------------------------------------------------------------------------------------- | ------- | ---- | ------- |
-| 1   | [Website publik](fitur/website.md)                                                      | 18      | 9    | 67%     |
+| 1   | [Website publik](fitur/website.md)                                                      | 19      | 9    | 68%     |
 | 2   | [Landing page iklan](fitur/landing-page.md)                                             | 3       | 6    | 33%     |
 | 3   | [Integrasi Meta](fitur/meta.md)                                                         | 7       | 0    | 100%    |
 | 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 8       | 5    | 62%     |
@@ -44,7 +44,7 @@ Total: 164 butir selesai, 238 butir tersisa (41% selesai). Urutan kerja ada di [
 - [ ] Halaman testimoni konsumen asli (hanya data asli)
 - [ ] Halaman cara beli dan dokumen KPR (penjelasan singkat istilah KPR, SHM, PBG)
 - [ ] Denah per lantai di kartu tipe unit (menunggu file denah per lantai dari owner)
-- [ ] Halaman lain: pita judul berfoto, kontak (form, peta, FAQ), berita per kategori, tentang, promo, karir
+- [ ] Kategori berita di CMS dan daftar berita per kategori bergaris judul
 - [ ] Landing page dengan bahasa visual yang sama, tetap fokus closing
 - [ ] Turnstile aktif di production (kunci sudah ada di akun, cek pengaturan env)
 - [ ] Jadwal survei langsung dari halaman proyek (masuk ke CRM sebagai janji survei)

@@ -31,11 +31,18 @@ export default async function NewsPage() {
             description="Berita dan kabar proyek akan tampil di sini."
           />
         ) : (
-          <ul aria-label="Daftar berita" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul
+            aria-label="Daftar berita"
+            className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {posts.map((post, index) => (
-              <li key={post.id}>
-                <Reveal delay={(index % 3) * 80} className="h-full">
+              <li
+                key={post.id}
+                className={index === 0 ? "mb-6 sm:col-span-2 lg:col-span-3 lg:mb-10" : undefined}
+              >
+                <Reveal delay={index === 0 ? 0 : ((index - 1) % 3) * 80} className="h-full">
                   <MediaCard
+                    variant={index === 0 ? "feature" : "default"}
                     href={`/berita/${post.slug}`}
                     title={post.title}
                     image={post.cover}

@@ -11,7 +11,7 @@ interface MediaCardProps {
   image: { src: string; alt: string } | null;
   meta?: ReactNode;
   badge?: string;
-  variant?: "default" | "overlay";
+  variant?: "default" | "overlay" | "feature";
   children?: ReactNode;
 }
 
@@ -80,6 +80,35 @@ export function MediaCard({
           <TitleLink href={href}>{title}</TitleLink>
         </h3>
         {children ? <div className="mt-2 text-sm text-primary-50">{children}</div> : null}
+      </article>
+    );
+  }
+  if (variant === "feature") {
+    return (
+      <article className="group relative grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-primary-50 outline-offset-4 outline-ring group-has-[a:focus-visible]:outline-2 lg:col-span-7">
+          <Cover image={image} />
+          {badge ? <Badge>{badge}</Badge> : null}
+        </div>
+        <div className="flex flex-col gap-3 lg:col-span-5">
+          {meta ? <p className="text-sm text-muted-foreground">{meta}</p> : null}
+          <h3 className="text-headline text-primary-950">
+            <TitleLink href={href}>{title}</TitleLink>
+          </h3>
+          {children ? (
+            <div className="line-clamp-4 text-lead text-subtle-foreground">{children}</div>
+          ) : null}
+          <span
+            aria-hidden="true"
+            className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-primary-800"
+          >
+            Baca selengkapnya
+            <Icon
+              icon={ArrowRight02Icon}
+              className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+            />
+          </span>
+        </div>
       </article>
     );
   }

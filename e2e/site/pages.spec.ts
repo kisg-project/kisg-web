@@ -286,6 +286,43 @@ test.describe("SEO dan kontak", () => {
 });
 
 test.describe("Berita", () => {
+  test("berita terbaru tampil sebagai artikel utama di atas grid", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Grid berita hanya satu kolom di HP");
+    await page.goto("/berita");
+    const items = page.getByRole("list", { name: "Daftar berita" }).getByRole("listitem");
+    const first = items.first();
+    const second = items.nth(1);
+    await expect(first.getByText("Baca selengkapnya")).toBeVisible();
+    const firstBox = await first.boundingBox();
+    const secondBox = await second.boundingBox();
+    expect(firstBox && secondBox).toBeTruthy();
+    if (firstBox && secondBox) {
+      expect(firstBox.width).toBeGreaterThan(secondBox.width);
+      expect(secondBox.y).toBeGreaterThan(firstBox.y + firstBox.height - 1);
+    }
+  });
+
+  test("kontak menampilkan form di samping WhatsApp, email, kantor, dan Instagram", async ({
+    page,
+  }) => {
+    await page.goto("/kontak");
+    await expect(page.getByRole("form", { name: "Form kontak" })).toBeVisible();
+    const contacts = page.getByRole("list", { name: "Kontak KIS Group" });
+    for (const heading of ["WhatsApp marketing", "Email", "Kantor pemasaran", "Instagram"]) {
+      await expect(contacts.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+    }
+    const wa = await contacts
+      .getByRole("link", { name: "Chat lewat WhatsApp" })
+      .getAttribute("href");
+    expect(new URL(wa ?? "").hostname).toBe("wa.me");
+    await expect(
+      contacts.getByRole("list", { name: "Alamat email" }).getByRole("link"),
+    ).toHaveCount(3);
+    const maps = await contacts
+      .getByRole("link", { name: "Buka di Google Maps" })
+      .getAttribute("href");
+    expect(new URL(maps ?? "").hostname).toContain("google");
+  });
   test("daftar berita berisi artikel bersampul dari migrasi", async ({ page }) => {
     await page.goto("/berita");
     const items = page.getByRole("list", { name: "Daftar berita" }).getByRole("listitem");
