@@ -59,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function mosaicShape(index: number, count: number): string {
   if (index === 3) return "aspect-[16/7]";
-  if (index === 0 && count > 2) return "min-h-64";
+  if (index === 0 && count > 2) return "h-full min-h-64";
   return "aspect-[4/3]";
 }
 
@@ -181,7 +181,7 @@ export default async function HomePage() {
                       <Reveal delay={index * 80} className="h-full">
                         <Link
                           href={`${projectPath}#galeri`}
-                          className={`group relative block h-full overflow-hidden rounded-2xl bg-primary-100 ${mosaicShape(index, homeGallery.length)}`}
+                          className={`group relative block overflow-hidden rounded-2xl bg-primary-100 ${mosaicShape(index, homeGallery.length)}`}
                         >
                           <Image
                             src={image.src}
