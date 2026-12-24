@@ -145,6 +145,10 @@ Akun test dibuat lewat API admin Supabase lokal (`e2e/factories/users.ts`). Sesi
 | Slug bentrok ditolak dengan pesan jelas | `cms/cms.spec.ts` | 4 | Ditulis |
 | Lowongan berjenjang tampil di halaman jenjang karir dan detailnya | `cms/cms.spec.ts` | 4 | Ditulis |
 | RLS role cms: menulis konten, karyawan tidak; role cms tidak bisa digabung | `supabase/tests/database/06_cms_role.test.sql` | 4 | Ditulis |
+| Builder landing page: buat draf dengan 8 blok bawaan, pratinjau HP dan desktop di iframe (form nonaktif, header SAMEORIGIN), menu dan ringkasan CMS, axe, responsif | `cms/landing-builder.spec.ts` | 4 | Ditulis |
+| Builder: urutan lewat tombol dan keyboard, sembunyikan, tambah dan hapus blok, sampai ke database dan pratinjau | `cms/landing-builder.spec.ts` | 4 | Ditulis |
+| Builder: terbit tampil di /lp dan sitemap, arsip kembali 404, hapus soft delete, slug kembar, pratinjau salah 404, tanpa sesi ke masuk CMS | `cms/landing-builder.spec.ts` | 4 | Ditulis |
+| Database builder: satu hero, urutan blok lengkap tanpa ganda, hanya cms, perubahan blok memperbarui waktu ubah halaman | `supabase/tests/database/72_landing_builder.test.sql` | 4 | Ditulis |
 
 ### Absensi (`e2e/absensi/absensi.spec.ts`, PWA)
 

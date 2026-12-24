@@ -10,7 +10,7 @@ import { LEAD_ANCHOR } from "./landing-blocks";
 
 export function LpHeader({ message }: { message: string }) {
   return (
-    <header className="sticky top-0 z-40 h-(--header-height) border-b border-neutral-200 bg-background/95 pt-safe backdrop-blur-md supports-[backdrop-filter]:bg-background/85">
+    <header className="sticky top-0 z-40 h-(--header-height) border-b border-neutral-200 bg-background pt-safe">
       <Container className="flex h-full items-center justify-between gap-4">
         <Logo eager imageClassName="h-10 w-auto min-w-24 sm:h-11" />
         <Button asChild size="sm" className="sm:h-11 sm:px-5">

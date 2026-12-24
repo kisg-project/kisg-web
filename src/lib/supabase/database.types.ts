@@ -4569,6 +4569,9 @@ isOneToOne: false
 "remove_team_member":
 { Args: { "p_team": string,"p_user": string }; Returns: undefined
                            },
+"reorder_landing_blocks":
+{ Args: { "p_ids": (string)[],"p_page": string }; Returns: undefined
+                           },
 "request_attendance_exception":
 { Args: { "p_accuracy": number,"p_kind": Database["public"]['Enums']["attendance_kind"],"p_lat": number,"p_lng": number,"p_photo_path": string,"p_reason": string }; Returns: string
                            },

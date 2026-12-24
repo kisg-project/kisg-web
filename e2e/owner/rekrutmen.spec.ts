@@ -115,13 +115,17 @@ test.describe("Rekrutmen (owner)", () => {
     expect(invite.text).toContain("Kantor KIS Bekasi Utara");
 
     const supabase = adminClient();
-    const { data: notice } = await supabase
-      .from("notifications")
-      .select("kind, href")
-      .eq("user_id", interviewer.id)
-      .eq("kind", "wawancara_dijadwalkan")
-      .maybeSingle();
-    expect(notice?.href).toBe("/portal/wawancara");
+    await expect
+      .poll(async () => {
+        const { data: notice } = await supabase
+          .from("notifications")
+          .select("kind, href")
+          .eq("user_id", interviewer.id)
+          .eq("kind", "wawancara_dijadwalkan")
+          .maybeSingle();
+        return notice?.href;
+      })
+      .toBe("/portal/wawancara");
 
     const interviewerContext = await browser.newContext({
       storageState: { cookies: [], origins: [] },
