@@ -6,6 +6,7 @@ Halaman konversi untuk kampanye Meta Ads, disusun dari blok di CMS tanpa coding.
 ## Keputusan owner
 - Layout minimal tanpa navigasi utama. Aturan SEO dan responsif sama dengan website (`CLAUDE.md` bagian 6).
 - 23 Desember 2026: landing page berorientasi closing dan SEO maksimal, dengan gaya corporate yang sama dengan website. Header hanya logo dan tombol WhatsApp. Hero berisi harga ringkas dan form singkat (nama dan WhatsApp) di layar pertama. Di HP ada bar bawah WhatsApp dan Minta penawaran. Data proyek (tipe, harga, galeri, lokasi, FAQ) dibaca dari proyek, bukan diketik ulang di blok.
+- 25 Desember 2026: landing page bawaan `/lp/sejahtera-green-village` dibuat lewat migrasi (terbit, judul SEO berkata kunci lokasi, tombol "Minta daftar harga", urutan blok harga, galeri, simulasi KPR, lokasi, FAQ, form, WhatsApp). Landing page berikutnya dibuat sendiri oleh pengguna CMS. Biaya iklan dan biaya per lead dikerjakan sekalian integrasi Meta, tanpa input manual.
 - Halaman tayang kalau statusnya terbit, atau terjadwal dan waktunya sudah lewat, dan proyeknya terbit serta belum sold out. Selain itu 404 dengan ajakan ke halaman proyek.
 
 ## Cakupan
