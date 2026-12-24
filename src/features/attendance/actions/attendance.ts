@@ -19,6 +19,7 @@ import { formatDateWIB } from "@/lib/format";
 import { areaName } from "@/lib/geo/reverse-geocode";
 import { ActionError, adminActionClient, authActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { retryTransient } from "@/lib/supabase/query-error";
 import { enrollFace, forgetFace, verifyFace } from "../server";
 import {
   clockSchema,
@@ -359,18 +360,20 @@ export const decideExceptionAction = authActionClient
       { docType, docId: parsedInput.id, decision: parsedInput.decision },
     );
     const userAgent = await signerUserAgent();
-    const { data, error } = await createSupabaseAdminClient().rpc(spec.rpc, {
-      p_actor: ctx.userId,
-      p_id: parsedInput.id,
-      p_decision: parsedInput.decision,
-      ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
-      ...(userAgent ? { p_user_agent: userAgent } : {}),
-      p_method: signature.method,
-      ...(signature.credentialId ? { p_credential_id: signature.credentialId } : {}),
-      ...(parsedInput.lat !== undefined && parsedInput.lng !== undefined
-        ? { p_lat: parsedInput.lat, p_lng: parsedInput.lng }
-        : {}),
-    });
+    const { data, error } = await retryTransient(() =>
+      createSupabaseAdminClient().rpc(spec.rpc, {
+        p_actor: ctx.userId,
+        p_id: parsedInput.id,
+        p_decision: parsedInput.decision,
+        ...(parsedInput.note ? { p_note: parsedInput.note } : {}),
+        ...(userAgent ? { p_user_agent: userAgent } : {}),
+        p_method: signature.method,
+        ...(signature.credentialId ? { p_credential_id: signature.credentialId } : {}),
+        ...(parsedInput.lat !== undefined && parsedInput.lng !== undefined
+          ? { p_lat: parsedInput.lat, p_lng: parsedInput.lng }
+          : {}),
+      }),
+    );
     if (error) {
       if (error.code === "22023" || error.code === "42501") throw new ActionError(error.message);
       throw new Error(`Keputusan gagal disimpan: ${error.message}`);
