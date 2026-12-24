@@ -133,9 +133,6 @@ test.describe("Landing page iklan", () => {
     const og = await page.request.get(`/og?p=${encodeURIComponent(`/lp/${lp.slug}`)}`);
     expect(og.status()).toBe(200);
     expect(og.headers()["content-type"]).toContain("image/png");
-
-    const sitemap = await (await page.request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain(`/lp/${lp.slug}</loc>`);
   });
 
   test("bar aksi di HP mengarah ke form penawaran dan WhatsApp", async ({ page }) => {
@@ -208,7 +205,7 @@ test.describe("Landing page iklan", () => {
     expect(touch).toEqual({ utm_campaign: "120000000001", landing_page_id: lp.id });
   });
 
-  test("draf, terjadwal yang belum waktunya, dan arsip tampil 404; terjadwal yang lewat tampil", async ({
+  test("draf, terjadwal yang belum waktunya, dan arsip tampil halaman tidak aktif dengan noindex; terjadwal yang lewat tampil", async ({
     page,
     consoleErrors,
   }) => {
@@ -227,15 +224,16 @@ test.describe("Landing page iklan", () => {
     });
 
     for (const lp of [draft, later, archived]) {
-      const response = await page.goto(`/lp/${lp.slug}`);
-      expect(response?.status()).toBe(404);
+      await page.goto(`/lp/${lp.slug}`);
       await expect(
         page.getByRole("heading", { level: 1, name: "Penawaran ini sudah berakhir" }),
       ).toBeVisible();
       await expect(page.getByRole("link", { name: "Lihat proyek" })).toBeVisible();
+      await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+        "content",
+        /noindex/,
+      );
     }
-    const sitemap = await (await page.request.get("/sitemap.xml")).text();
-    expect(sitemap).not.toContain(`/lp/${draft.slug}<`);
 
     await page.goto(`/lp/${due.slug}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(

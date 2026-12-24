@@ -209,10 +209,10 @@ Kamera palsu dari canvas lewat `addInitScript` (semua browser), GPS lewat `conte
 
 | Skenario | Profil | Fase | Status |
 |---|---|---|---|
-| LP terbit: satu h1 dari hero, tanpa menu utama, blok tersembunyi dan promo kedaluwarsa tidak tampil, judul tab, deskripsi maks 160, canonical, gambar share, JSON-LD listing, FAQ, perusahaan, sitemap, axe, responsif | `landing/landing-page.spec.ts` | 5 | Ditulis |
+| LP terbit: satu h1 dari hero, tanpa menu utama, blok tersembunyi dan promo kedaluwarsa tidak tampil, judul tab, deskripsi maks 160, canonical, gambar share, JSON-LD listing, FAQ, perusahaan, axe, responsif | `landing/landing-page.spec.ts` | 5 | Ditulis |
 | Bar aksi HP: WhatsApp ke nomor marketing, Minta penawaran menggulir ke form hero, tersembunyi di desktop | `landing/landing-page.spec.ts` | 5 | Ditulis |
 | Form hero (tanpa email): validasi, lead bersumber `landing_page` dengan proyek dari halaman, `form_submissions` dan `utm_touchpoints` menyimpan id halaman dan UTM kampanye | `landing/landing-page.spec.ts` | 5 | Ditulis |
-| Draf, terjadwal yang belum waktunya, dan arsip 404 dengan ajakan ke proyek, tidak ada di sitemap; terjadwal yang sudah lewat tampil | `landing/landing-page.spec.ts` | 5 | Ditulis |
+| Draf, terjadwal yang belum waktunya, dan arsip menampilkan halaman tidak aktif dengan ajakan ke proyek dan `noindex`; terjadwal yang sudah lewat tampil | `landing/landing-page.spec.ts` | 5 | Ditulis |
 | Pengunjung tidak bisa membaca draf atau bloknya lewat API dan tidak bisa menulis | `landing/landing-page.spec.ts` | 5 | Ditulis |
 | Buat LP di builder, terbitkan, buka `/lp/[slug]`, tampilan sesuai di desktop dan mobile | D, MC, MS | 5 | Belum |
 | Kunjungan dengan UTM + `fbclid` sampai submit form: lead tersimpan dengan UTM, `fbc`, `fbp` benar | D, MC | 5 | Belum |
