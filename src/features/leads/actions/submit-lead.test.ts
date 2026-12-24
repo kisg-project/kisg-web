@@ -7,6 +7,11 @@ const state = {
   project: { id: "p1" } as { id: string } | null,
   consent: false,
   metaFails: false,
+  landing: { id: "lp-1", title: "SGV Desember", project_id: "p9" } as {
+    id: string;
+    title: string;
+    project_id: string;
+  } | null,
 };
 const metaEvents: Record<string, unknown>[] = [];
 const inserts: { table: string; row: Record<string, unknown> }[] = [];
@@ -35,6 +40,16 @@ function from(table: string) {
 vi.mock("@/env", () => ({ env: { NEXT_PUBLIC_SITE_URL: "https://kisgroup.co.id" } }));
 vi.mock("@/features/crm/server", () => ({ notifyLeadEntry: () => Promise.resolve() }));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({ from, rpc }) }));
+vi.mock("@/lib/supabase/public", () => ({
+  createSupabasePublicClient: () => {
+    const query = {
+      select: () => query,
+      eq: () => query,
+      maybeSingle: () => Promise.resolve({ data: state.landing, error: null }),
+    };
+    return { from: () => query };
+  },
+}));
 vi.mock("@/lib/security/rate-limit", () => ({
   clientIp: () => Promise.resolve("203.0.113.5"),
   hashKey: (value: string) => `hash-${value}`,
@@ -80,6 +95,7 @@ beforeEach(() => {
   state.project = { id: "p1" };
   state.consent = false;
   state.metaFails = false;
+  state.landing = { id: "lp-1", title: "SGV Desember", project_id: "p9" };
   inserts.length = 0;
   metaEvents.length = 0;
   rpc.mockClear();
@@ -193,6 +209,46 @@ describe("submitLeadAction", () => {
     state.metaFails = true;
     const result = await submitLeadAction({ ...valid, metaEventId });
     expect(result.data).toEqual({ ok: true, brochureUrl: null, metaTracked: false });
+  });
+
+  it("landing page aktif: sumber landing_page, proyek dari halaman, dan id halaman tercatat", async () => {
+    const landingPageId = "0b8a3c7e-1d2f-4a5b-9c6d-7e8f9a0b1c2d";
+    const result = await submitLeadAction({
+      ...valid,
+      formKind: "landing_page",
+      projectSlug: undefined,
+      landingPageId,
+      message: "",
+    });
+    expect(result.data?.ok).toBe(true);
+    expect(rpc).toHaveBeenCalledWith(
+      "upsert_lead",
+      expect.objectContaining({
+        p_project_id: "p9",
+        p_source_kind: "landing_page",
+        p_source_detail: "Landing page: SGV Desember",
+      }),
+    );
+    expect(inserts.find((i) => i.table === "utm_touchpoints")?.row).toMatchObject({
+      landing_page_id: "lp-1",
+    });
+    expect(inserts.find((i) => i.table === "form_submissions")?.row).toMatchObject({
+      form_kind: "landing_page",
+      landing_page_id: "lp-1",
+      status: "diterima",
+    });
+  });
+
+  it("landing page yang tidak aktif ditolak tanpa menyimpan lead", async () => {
+    state.landing = null;
+    const result = await submitLeadAction({
+      ...valid,
+      formKind: "landing_page",
+      landingPageId: "0b8a3c7e-1d2f-4a5b-9c6d-7e8f9a0b1c2d",
+    });
+    expect(result.serverError).toMatch(/sudah tidak aktif/);
+    expect(rpc).not.toHaveBeenCalled();
+    expect(statuses()).toEqual(["ditolak_validasi"]);
   });
 
   it("gagal simpan memberi pesan umum tanpa detail teknis", async () => {

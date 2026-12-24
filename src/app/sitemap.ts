@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { CAREER_LEVELS } from "@/config/careers";
 import { env } from "@/env";
 import { getActivePromos, getOpenCareers, getPublishedPosts } from "@/features/cms";
+import { getLiveLandingPages } from "@/features/landing-builder";
 import { getPublishedProjects } from "@/features/projects";
 
-// Hanya konten terbit (CLAUDE.md bagian 6). Daftar ikut diperbarui saat cache konten diperbarui.
 const STATIC_PAGES: {
   path: string;
   priority: number;
@@ -24,14 +24,14 @@ const STATIC_PAGES: {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = (path: string) => new URL(path, env.NEXT_PUBLIC_SITE_URL).toString();
-  // Gambar di sitemap membantu foto proyek dan berita muncul di Google Gambar.
   const images = (...sources: (string | null | undefined)[]) =>
     sources.filter((src): src is string => Boolean(src)).map((src) => url(src));
-  const [projects, posts, promos, careers] = await Promise.all([
+  const [projects, posts, promos, careers, landingPages] = await Promise.all([
     getPublishedProjects(),
     getPublishedPosts(500),
     getActivePromos(),
     getOpenCareers(),
+    getLiveLandingPages(),
   ]);
   return [
     ...STATIC_PAGES.map((page) => ({
@@ -43,6 +43,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: url(`/proyek/${project.slug}`),
       priority: 0.9,
       images: images(project.cover?.src),
+    })),
+    ...landingPages.map((page) => ({
+      url: url(`/lp/${page.slug}`),
+      lastModified: page.updatedAt,
+      priority: 0.8,
     })),
     ...posts.map((post) => ({
       url: url(`/berita/${post.slug}`),
