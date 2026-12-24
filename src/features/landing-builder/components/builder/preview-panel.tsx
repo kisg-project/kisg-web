@@ -50,7 +50,12 @@ export function PreviewPanel({ src, version }: { src: string; version: string })
           </Button>
         </div>
       </div>
-      <div className="overflow-auto rounded-xl border bg-muted/40 p-3">
+      <div
+        role="region"
+        aria-label={`Bingkai pratinjau ${current.label}`}
+        tabIndex={0}
+        className="overflow-auto rounded-xl border bg-muted/40 p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+      >
         <div
           className="mx-auto overflow-hidden rounded-lg border bg-background shadow-sm"
           style={{ width: current.width * scale, height: current.height * scale }}

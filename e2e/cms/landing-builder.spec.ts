@@ -104,6 +104,10 @@ test.describe("Panel CMS: builder landing page", () => {
 
     await page.getByRole("button", { name: "Desktop" }).click();
     await expect(page.locator('iframe[title="Pratinjau Desktop"]')).toBeVisible();
+    await expect(page.getByRole("region", { name: "Bingkai pratinjau Desktop" })).toHaveAttribute(
+      "tabindex",
+      "0",
+    );
 
     const response = await page.request.get(`/cms/pratinjau/${id}`);
     expect(response.headers()["x-frame-options"]).toBe("SAMEORIGIN");
