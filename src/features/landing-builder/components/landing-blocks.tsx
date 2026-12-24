@@ -41,22 +41,18 @@ function mapsUrl(project: ProjectDetail): string {
 function WhatsappButton({
   message,
   label = "Chat WhatsApp",
-  variant = "outline-light",
+  variant = "outline",
 }: {
   message: string;
   label?: string;
-  variant?: "outline-light" | "highlight" | "outline";
+  variant?: "highlight" | "outline";
 }) {
   return (
     <Button
       asChild
       size="lg"
-      variant={variant === "outline-light" ? "outline" : variant}
-      className={
-        variant === "outline-light"
-          ? "border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
-          : undefined
-      }
+      variant={variant}
+      className={variant === "outline" ? "border-primary-200 bg-white" : undefined}
     >
       <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
         <Icon icon={Call02Icon} aria-hidden="true" />
@@ -76,41 +72,23 @@ function HeroBlock({ content, ctx }: { content: LpBlockContent<"hero">; ctx: Blo
   const unit = project.unitTypes[0];
   const area = shortArea(project.address);
   return (
-    <section
-      aria-labelledby="lp-judul"
-      className="relative isolate overflow-hidden bg-primary-950 text-white"
-    >
-      {image ? (
-        <Image
-          src={image.src}
-          alt={image.alt}
-          fill
-          preload
-          fetchPriority="high"
-          sizes="100vw"
-          className="-z-20 object-cover"
-        />
-      ) : null}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-t from-primary-950 via-primary-950/80 to-primary-950/40 lg:bg-linear-to-r lg:from-primary-950 lg:via-primary-950/85 lg:to-primary-950/30"
-      />
-      <Container className="grid gap-10 pt-12 pb-14 sm:pt-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
+    <section aria-labelledby="lp-judul" className="bg-primary-50 text-primary-950">
+      <Container className="grid gap-8 pt-10 pb-14 sm:pt-14 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-8 lg:py-16">
         <div className="lg:col-span-7">
-          <p className="flex items-center gap-2 text-sm font-medium text-primary-100">
-            <Icon icon={Location01Icon} aria-hidden="true" className="size-4" />
+          <p className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white px-3.5 py-1.5 text-sm font-medium text-primary-900">
+            <Icon icon={Location01Icon} aria-hidden="true" className="size-4 text-primary" />
             {project.name}
             {area ? `, ${area}` : null}
           </p>
           <h1
             id="lp-judul"
-            className="hero-rise mt-4 text-[clamp(2.25rem,1.6rem+3vw,4rem)] leading-[1.05] font-bold tracking-tight text-balance"
+            className="hero-rise mt-5 text-[clamp(1.875rem,1.45rem+1.8vw,3rem)] leading-[1.1] font-bold tracking-tight text-balance"
           >
             {content.headline}
           </h1>
           {content.subheadline ? (
             <p
-              className="hero-rise mt-5 max-w-xl text-lead text-primary-100"
+              className="hero-rise mt-4 max-w-xl text-lead text-neutral-700"
               style={{ ["--rise-delay" as string]: "120ms" }}
             >
               {content.subheadline}
@@ -118,38 +96,38 @@ function HeroBlock({ content, ctx }: { content: LpBlockContent<"hero">; ctx: Blo
           ) : null}
           {price || unit ? (
             <dl
-              className="hero-rise mt-8 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-sm border border-white/15 bg-white/15 sm:grid-cols-3"
+              className="hero-rise mt-7 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-3"
               style={{ ["--rise-delay" as string]: "220ms" }}
             >
               {price ? (
-                <div className="col-span-2 bg-primary-950/70 p-4 sm:col-span-1">
-                  <dt className="text-xs text-primary-200">Harga</dt>
-                  <dd className="mt-1 text-lg font-bold text-highlight">
+                <div className="col-span-2 rounded-2xl border border-primary-100 bg-white p-4 sm:col-span-1">
+                  <dt className="text-xs text-neutral-700">Harga</dt>
+                  <dd className="mt-1 text-lg font-bold text-primary-800">
                     Mulai {formatRupiahRange(price)}
                   </dd>
                 </div>
               ) : null}
               {unit ? (
                 <>
-                  <div className="bg-primary-950/70 p-4">
-                    <dt className="text-xs text-primary-200">Tipe</dt>
+                  <div className="rounded-2xl border border-primary-100 bg-white p-4">
+                    <dt className="text-xs text-neutral-700">Tipe</dt>
                     <dd className="mt-1 text-lg font-bold">{unit.name}</dd>
                   </div>
-                  <div className="bg-primary-950/70 p-4">
-                    <dt className="text-xs text-primary-200">Kamar tidur</dt>
+                  <div className="rounded-2xl border border-primary-100 bg-white p-4">
+                    <dt className="text-xs text-neutral-700">Kamar tidur</dt>
                     <dd className="mt-1 text-lg font-bold tabular-nums">{String(unit.bedrooms)}</dd>
                   </div>
                 </>
               ) : null}
             </dl>
           ) : null}
-          <div className="mt-8 hidden flex-wrap gap-3 lg:flex">
+          <div className="mt-7 hidden flex-wrap gap-3 lg:flex">
             <WhatsappButton message={`Halo, saya ingin info ${project.name}.`} />
           </div>
         </div>
         <div
           id={LEAD_ANCHOR}
-          className="hero-rise scroll-mt-24 rounded-md border-t-2 border-highlight bg-white p-5 text-foreground shadow-lg sm:p-7 lg:col-span-5"
+          className="hero-rise scroll-mt-24 self-start rounded-3xl border border-primary-100 bg-white p-5 text-foreground shadow-[0_16px_40px_-24px_var(--color-primary-900)] sm:p-7 lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1"
           style={{ ["--rise-delay" as string]: "320ms" }}
         >
           <h2 className="text-title text-primary-950">{content.ctaLabel}</h2>
@@ -167,6 +145,19 @@ function HeroBlock({ content, ctx }: { content: LpBlockContent<"hero">; ctx: Blo
             short
           />
         </div>
+        {image ? (
+          <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-primary-100 lg:col-span-7">
+            <Image
+              src={image.src}
+              alt={image.alt}
+              fill
+              preload
+              fetchPriority="high"
+              sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+        ) : null}
       </Container>
     </section>
   );
@@ -325,31 +316,29 @@ function PromoBlock({
 }) {
   if (content.endsOn && content.endsOn < today) return null;
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-judul`}
-      className="relative isolate overflow-hidden bg-primary-950 py-16 text-white sm:py-20"
-    >
-      <Container className="grid gap-8 lg:grid-cols-12 lg:items-end">
-        <Reveal className="lg:col-span-8">
-          <h2 id={`${id}-judul`} className="text-headline">
-            {content.title}
-          </h2>
-          <p className="mt-4 max-w-2xl text-lead text-primary-100">{content.text}</p>
-          {content.endsOn ? (
-            <p className="mt-5 inline-flex rounded-sm border border-highlight/60 px-3 py-1.5 text-sm font-semibold text-highlight">
-              Berlaku sampai {formatDateWIB(`${content.endsOn}T12:00:00+07:00`)}
-            </p>
-          ) : null}
-          {content.terms ? (
-            <p className="mt-5 max-w-2xl text-sm text-primary-200">{content.terms}</p>
-          ) : null}
-        </Reveal>
-        <Reveal delay={80} className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-          <Button asChild size="lg" variant="highlight">
-            <a href={`#${LEAD_ANCHOR}`}>Ambil promo</a>
-          </Button>
-          <WhatsappButton message={`Halo, saya ingin info promo ${project.name}.`} />
+    <section id={id} aria-labelledby={`${id}-judul`} className="py-16 sm:py-20">
+      <Container>
+        <Reveal className="grid gap-8 rounded-3xl border border-primary-100 bg-primary-50 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-12 lg:items-end lg:px-14">
+          <div className="lg:col-span-8">
+            <h2 id={`${id}-judul`} className="text-headline text-primary-950">
+              {content.title}
+            </h2>
+            <p className="mt-4 max-w-2xl text-lead text-neutral-700">{content.text}</p>
+            {content.endsOn ? (
+              <p className="mt-5 inline-flex rounded-full bg-highlight px-3.5 py-1.5 text-sm font-bold text-highlight-foreground">
+                Berlaku sampai {formatDateWIB(`${content.endsOn}T12:00:00+07:00`)}
+              </p>
+            ) : null}
+            {content.terms ? (
+              <p className="mt-5 max-w-2xl text-sm text-neutral-700">{content.terms}</p>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+            <Button asChild size="lg">
+              <a href={`#${LEAD_ANCHOR}`}>Ambil promo</a>
+            </Button>
+            <WhatsappButton message={`Halo, saya ingin info promo ${project.name}.`} />
+          </div>
         </Reveal>
       </Container>
     </section>
@@ -363,7 +352,7 @@ function TestimoniBlock({ content, id }: { content: LpBlockContent<"testimoni">;
         {content.items.map((item, index) => (
           <li key={`${item.name}-${String(index)}`}>
             <Reveal delay={index * 60} className="h-full">
-              <figure className="flex h-full flex-col rounded-md border border-neutral-200 bg-card p-6">
+              <figure className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-card p-6">
                 <blockquote className="flex-1 text-base leading-relaxed text-primary-950">
                   <p>{item.quote}</p>
                 </blockquote>
@@ -434,7 +423,7 @@ function FormBlock({
         </Reveal>
         <Reveal
           delay={80}
-          className="rounded-md border border-neutral-200 bg-card p-5 sm:p-8 lg:col-span-7"
+          className="rounded-3xl border border-neutral-200 bg-card p-5 sm:p-8 lg:col-span-7"
         >
           <LeadForm
             formKind="landing_page"
@@ -451,22 +440,22 @@ function FormBlock({
 
 function CtaWaBlock({ content, id }: { content: LpBlockContent<"cta_wa">; id: string }) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-judul`}
-      className="relative isolate overflow-hidden bg-primary-950 py-16 text-white sm:py-20"
-    >
-      <Container className="flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
-        <Reveal>
-          <h2 id={`${id}-judul`} className="max-w-2xl text-headline">
-            {content.title}
-          </h2>
-          {content.text ? (
-            <p className="mt-4 max-w-2xl text-lead text-primary-100">{content.text}</p>
-          ) : null}
-        </Reveal>
-        <Reveal delay={80}>
-          <WhatsappButton message={content.message} label="Hubungi marketing" variant="highlight" />
+    <section id={id} aria-labelledby={`${id}-judul`} className="py-16 sm:py-20">
+      <Container>
+        <Reveal className="flex flex-col items-start gap-8 rounded-3xl bg-primary px-6 py-10 text-primary-foreground sm:px-10 sm:py-12 md:flex-row md:items-center md:justify-between lg:px-14">
+          <div className="max-w-2xl">
+            <h2 id={`${id}-judul`} className="text-headline">
+              {content.title}
+            </h2>
+            {content.text ? <p className="mt-4 text-lead text-primary-50">{content.text}</p> : null}
+          </div>
+          <div className="shrink-0">
+            <WhatsappButton
+              message={content.message}
+              label="Hubungi marketing"
+              variant="highlight"
+            />
+          </div>
         </Reveal>
       </Container>
     </section>
