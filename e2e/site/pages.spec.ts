@@ -106,20 +106,44 @@ test.describe("Detail proyek", () => {
   test("galeri bisa diperbesar dan digeser dengan tombol maupun keyboard", async ({ page }) => {
     await page.goto(PROJECT_PATH);
     const gallery = page.getByRole("list", { name: "Galeri Sejahtera Green Village" });
-    await expect(gallery.getByRole("listitem")).toHaveCount(7);
+    await expect(gallery.getByRole("listitem")).toHaveCount(6);
     await gallery.getByRole("button").first().click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("1 / 7")).toBeVisible();
+    await expect(dialog.getByText("1 / 6")).toBeVisible();
     await dialog.getByRole("button", { name: "Berikutnya" }).click();
-    await expect(dialog.getByText("2 / 7")).toBeVisible();
+    await expect(dialog.getByText("2 / 6")).toBeVisible();
     await page.keyboard.press("ArrowLeft");
-    await expect(dialog.getByText("1 / 7")).toBeVisible();
+    await expect(dialog.getByText("1 / 6")).toBeVisible();
     await page.keyboard.press("ArrowLeft");
-    await expect(dialog.getByText("7 / 7")).toBeVisible();
+    await expect(dialog.getByText("6 / 6")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });
 
+  test("pita judul berfoto, ringkasan unit, dan galeri tanpa foto pita", async ({ page }) => {
+    await page.goto(PROJECT_PATH);
+    const fileOf = (src: string) => decodeURIComponent(src).match(/[\w-]+\.webp/)?.[0] ?? src;
+    const heroImage = page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { level: 1 }) })
+      .locator("img")
+      .first();
+    await expect(heroImage).toBeVisible();
+    await expect(heroImage).toHaveAttribute("alt", /.+/);
+    const heroFile = fileOf((await heroImage.getAttribute("src")) ?? "");
+
+    const facts = page.getByRole("list", { name: "Ringkasan unit" });
+    await expect(facts.getByRole("listitem").filter({ hasText: "Tipe unit" })).toContainText("2");
+    await expect(facts.getByRole("listitem").filter({ hasText: "Luas tanah" })).toContainText(
+      "60 sampai 73 m²",
+    );
+
+    const sources = await page
+      .getByRole("list", { name: "Galeri Sejahtera Green Village" })
+      .locator("img")
+      .evaluateAll((images) => images.map((image) => image.getAttribute("src") ?? ""));
+    expect(sources.map(fileOf)).not.toContain(heroFile);
+  });
   test("tipe unit, FAQ, dan data terstruktur dari database", async ({ page }) => {
     await page.goto(PROJECT_PATH);
     const units = page.locator("#tipe-unit");
