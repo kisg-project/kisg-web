@@ -1,7 +1,7 @@
 import { Container } from "@/components/shared/container";
 import type { ProjectDetail } from "@/features/projects";
 import type { LpBlock } from "../schemas/blocks";
-import { LandingBlock } from "./landing-blocks";
+import { heroImageOf, LandingBlock } from "./landing-blocks";
 import { LpActionBar } from "./lp-chrome";
 
 export function LandingBody({
@@ -17,7 +17,11 @@ export function LandingBody({
   project: ProjectDetail;
   today: string;
 }) {
-  const hasHero = blocks.some((block) => block.type === "hero");
+  const hero = blocks.find(
+    (block): block is Extract<LpBlock, { type: "hero" }> => block.type === "hero",
+  );
+  const hasHero = hero !== undefined;
+  const heroImageSrc = hero ? (heroImageOf(hero.content, project)?.src ?? null) : null;
   const anchorBlockId = hasHero
     ? null
     : (blocks.find((block) => block.type === "form_lead")?.id ?? null);
@@ -34,7 +38,7 @@ export function LandingBody({
         <LandingBlock
           key={block.id}
           block={block}
-          ctx={{ pageId, project, today, anchorBlockId }}
+          ctx={{ pageId, project, today, anchorBlockId, heroImageSrc }}
         />
       ))}
       <LpActionBar

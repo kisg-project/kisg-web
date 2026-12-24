@@ -90,6 +90,38 @@ function uniquePhone() {
 }
 
 test.describe("Landing page iklan", () => {
+  test("hero berfoto memuat form penawaran dan galeri tidak mengulang foto hero", async ({
+    page,
+  }) => {
+    const lp = await createLandingPage({
+      status: "terbit",
+      blocks: [
+        {
+          type: "hero",
+          content: { headline: "Rumah dua kamar di Tambun Selatan", ctaLabel: "Minta penawaran" },
+        },
+        { type: "galeri", content: { title: "Galeri proyek" } },
+      ],
+    });
+    await page.goto(`/lp/${lp.slug}`);
+    const hero = page.locator("section").filter({ has: page.getByRole("heading", { level: 1 }) });
+    const heroImage = hero.locator("img").first();
+    await expect(heroImage).toBeVisible();
+    await expect(heroImage).toHaveAttribute("alt", /.+/);
+    await expect(hero.getByRole("form", { name: "Form minta penawaran" })).toBeVisible();
+    await expect(hero.getByText(/^Mulai Rp \d+ jutaan$/)).toBeVisible();
+
+    const fileOf = (src: string) => decodeURIComponent(src).match(/[\w-]+\.webp/)?.[0] ?? src;
+    const heroFile = fileOf((await heroImage.getAttribute("src")) ?? "");
+    const gallery = page.getByRole("list", { name: "Galeri Sejahtera Green Village" });
+    await expect(gallery.getByRole("listitem").first()).toBeVisible();
+    const sources = await gallery
+      .locator("img")
+      .evaluateAll((images) => images.map((image) => image.getAttribute("src") ?? ""));
+    expect(sources.map(fileOf)).not.toContain(heroFile);
+    await expectResponsive(page);
+  });
+
   test("landing page terbit tampil tanpa menu utama, SEO lengkap, axe, dan responsif", async ({
     page,
   }) => {
