@@ -44,6 +44,11 @@ const COPY: Record<FormKind, { submit: string; success: string; showMessage: boo
     success: "Brosur sedang diunduh. Marketing kami juga siap membantu lewat WhatsApp.",
     showMessage: false,
   },
+  landing_page: {
+    submit: "Minta penawaran",
+    success: "Terima kasih. Marketing kami segera menghubungi Anda lewat WhatsApp di jam kerja.",
+    showMessage: false,
+  },
   buku_tamu: {
     submit: "Daftar",
     success: "Terima kasih. Marketing yang bertugas segera menemui Anda.",
@@ -67,11 +72,19 @@ export function LeadForm({
   projectSlug,
   projectName,
   idPrefix,
+  landingPageId,
+  submitLabel,
+  label,
+  short = false,
 }: {
   formKind: FormKind;
   projectSlug?: string;
   projectName?: string;
   idPrefix: string;
+  landingPageId?: string;
+  submitLabel?: string;
+  label?: string;
+  short?: boolean;
 }) {
   const copy = COPY[formKind];
   const messageId = useId();
@@ -92,6 +105,7 @@ export function LeadForm({
       website: "",
       formKind,
       projectSlug,
+      landingPageId,
     },
   });
   const metaEventId = useRef<string | null>(null);
@@ -154,7 +168,7 @@ export function LeadForm({
   return (
     <form
       noValidate
-      aria-label={formKind === "buku_tamu" ? "Form buku tamu" : `Form ${formKind}`}
+      aria-label={label ?? (formKind === "buku_tamu" ? "Form buku tamu" : `Form ${formKind}`)}
       className="grid gap-4"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
@@ -186,15 +200,17 @@ export function LeadForm({
           {...form.register("phone")}
         />
       </div>
-      <TextField
-        label="Email (opsional)"
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-        error={errors.email?.message}
-        {...form.register("email")}
-      />
-      {copy.showMessage ? (
+      {short ? null : (
+        <TextField
+          label="Email (opsional)"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...form.register("email")}
+        />
+      )}
+      {copy.showMessage && !short ? (
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor={messageId}>
             {formKind === "buku_tamu" ? "Tipe atau kebutuhan (opsional)" : "Pesan (opsional)"}
@@ -271,9 +287,15 @@ export function LeadForm({
         </p>
       ) : null}
       <div>
-        <Button type="submit" size="lg" disabled={isExecuting}>
+        <Button
+          type="submit"
+          size="lg"
+          variant={short ? "highlight" : "default"}
+          disabled={isExecuting}
+          className={short ? "w-full" : undefined}
+        >
           <Icon icon={SentIcon} aria-hidden="true" />
-          {isExecuting ? "Mengirim" : copy.submit}
+          {isExecuting ? "Mengirim" : (submitLabel ?? copy.submit)}
         </Button>
       </div>
     </form>

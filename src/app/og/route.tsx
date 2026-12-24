@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { careerLevelBySlug } from "@/config/careers";
 import { getCareerBySlug, getPostBySlug, getPromoBySlug } from "@/features/cms";
+import { getLandingPage, landingPageHeadline } from "@/features/landing-builder";
 import { getProjectBySlug } from "@/features/projects";
 import { isOgPagePath, OG_PAGES } from "@/lib/seo/page-metadata";
 import { renderOgImage } from "@/lib/seo/og-image";
@@ -8,11 +9,9 @@ import { renderOgImage } from "@/lib/seo/og-image";
 interface OgContent {
   title: string;
   subtitle: string;
-  /** Path foto (public atau Supabase Storage). Kosong: foto sampul proyek unggulan. */
   photo?: string | null;
 }
 
-/** Judul, keterangan, dan foto untuk path halaman. null: path tidak dikenal atau kontennya tidak ada. */
 async function resolve(path: string): Promise<OgContent | null> {
   if (isOgPagePath(path)) return OG_PAGES[path];
   const [, section, slug, extra] = path.split("/");
@@ -24,6 +23,16 @@ async function resolve(path: string): Promise<OgContent | null> {
     return {
       title: project.name,
       subtitle: area ? `Perumahan di ${area}.` : "Perumahan KIS Group.",
+      photo: project.cover?.src,
+    };
+  }
+  if (section === "lp" && !extra) {
+    const page = await getLandingPage(slug);
+    const project = page ? await getProjectBySlug(page.projectSlug) : null;
+    if (!page || !project) return null;
+    return {
+      title: landingPageHeadline(page),
+      subtitle: project.name,
       photo: project.cover?.src,
     };
   }
@@ -64,10 +73,6 @@ async function resolve(path: string): Promise<OgContent | null> {
   return null;
 }
 
-/**
- * Foto halaman dalam JPEG lewat pengoptimal gambar Next (pembuat gambar share tidak membaca WebP).
- * Gagal mengambil foto tidak menggagalkan gambar share: foto bawaan dipakai.
- */
 async function loadPhoto(origin: string, src: string) {
   try {
     const url = new URL(`/_next/image?url=${encodeURIComponent(src)}&w=1200&q=75`, origin);
@@ -80,10 +85,6 @@ async function loadPhoto(origin: string, src: string) {
   }
 }
 
-/**
- * Gambar share bermerek (1200x630): /og?p=/simulasi-kpr atau /og?p=/berita/<slug>. Hanya path halaman
- * terdaftar atau konten yang ada di database, supaya tidak bisa dipakai membuat gambar berisi teks bebas.
- */
 export async function GET(request: NextRequest) {
   const path = request.nextUrl.searchParams.get("p") ?? "/";
   const content = path.length <= 200 ? await resolve(path) : null;

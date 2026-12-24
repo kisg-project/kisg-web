@@ -7,7 +7,12 @@ export const CACHE_TAGS = {
   careers: "careers",
   faqs: "faqs",
   settings: "site-settings",
+  landingPages: "landing-pages",
 } as const;
+
+export function landingPageTag(slug: string): string {
+  return `lp:${slug}`;
+}
 
 export function projectTag(slug: string): string {
   return `project:${slug}`;
