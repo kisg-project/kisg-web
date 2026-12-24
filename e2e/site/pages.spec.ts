@@ -106,20 +106,44 @@ test.describe("Detail proyek", () => {
   test("galeri bisa diperbesar dan digeser dengan tombol maupun keyboard", async ({ page }) => {
     await page.goto(PROJECT_PATH);
     const gallery = page.getByRole("list", { name: "Galeri Sejahtera Green Village" });
-    await expect(gallery.getByRole("listitem")).toHaveCount(7);
+    await expect(gallery.getByRole("listitem")).toHaveCount(6);
     await gallery.getByRole("button").first().click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("1 / 7")).toBeVisible();
+    await expect(dialog.getByText("1 / 6")).toBeVisible();
     await dialog.getByRole("button", { name: "Berikutnya" }).click();
-    await expect(dialog.getByText("2 / 7")).toBeVisible();
+    await expect(dialog.getByText("2 / 6")).toBeVisible();
     await page.keyboard.press("ArrowLeft");
-    await expect(dialog.getByText("1 / 7")).toBeVisible();
+    await expect(dialog.getByText("1 / 6")).toBeVisible();
     await page.keyboard.press("ArrowLeft");
-    await expect(dialog.getByText("7 / 7")).toBeVisible();
+    await expect(dialog.getByText("6 / 6")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });
 
+  test("pita judul berfoto, ringkasan unit, dan galeri tanpa foto pita", async ({ page }) => {
+    await page.goto(PROJECT_PATH);
+    const fileOf = (src: string) => decodeURIComponent(src).match(/[\w-]+\.webp/)?.[0] ?? src;
+    const heroImage = page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { level: 1 }) })
+      .locator("img")
+      .first();
+    await expect(heroImage).toBeVisible();
+    await expect(heroImage).toHaveAttribute("alt", /.+/);
+    const heroFile = fileOf((await heroImage.getAttribute("src")) ?? "");
+
+    const facts = page.getByRole("list", { name: "Ringkasan unit" });
+    await expect(facts.getByRole("listitem").filter({ hasText: "Tipe unit" })).toContainText("2");
+    await expect(facts.getByRole("listitem").filter({ hasText: "Luas tanah" })).toContainText(
+      "60 sampai 73 m²",
+    );
+
+    const sources = await page
+      .getByRole("list", { name: "Galeri Sejahtera Green Village" })
+      .locator("img")
+      .evaluateAll((images) => images.map((image) => image.getAttribute("src") ?? ""));
+    expect(sources.map(fileOf)).not.toContain(heroFile);
+  });
   test("tipe unit, FAQ, dan data terstruktur dari database", async ({ page }) => {
     await page.goto(PROJECT_PATH);
     const units = page.locator("#tipe-unit");
@@ -262,6 +286,43 @@ test.describe("SEO dan kontak", () => {
 });
 
 test.describe("Berita", () => {
+  test("berita terbaru tampil sebagai artikel utama di atas grid", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Grid berita hanya satu kolom di HP");
+    await page.goto("/berita");
+    const items = page.getByRole("list", { name: "Daftar berita" }).getByRole("listitem");
+    const first = items.first();
+    const second = items.nth(1);
+    await expect(first.getByText("Baca selengkapnya")).toBeVisible();
+    const firstBox = await first.boundingBox();
+    const secondBox = await second.boundingBox();
+    expect(firstBox && secondBox).toBeTruthy();
+    if (firstBox && secondBox) {
+      expect(firstBox.width).toBeGreaterThan(secondBox.width);
+      expect(secondBox.y).toBeGreaterThan(firstBox.y + firstBox.height - 1);
+    }
+  });
+
+  test("kontak menampilkan form di samping WhatsApp, email, kantor, dan Instagram", async ({
+    page,
+  }) => {
+    await page.goto("/kontak");
+    await expect(page.getByRole("form", { name: "Form kontak" })).toBeVisible();
+    const contacts = page.getByRole("list", { name: "Kontak KIS Group" });
+    for (const heading of ["WhatsApp marketing", "Email", "Kantor pemasaran", "Instagram"]) {
+      await expect(contacts.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+    }
+    const wa = await contacts
+      .getByRole("link", { name: "Chat lewat WhatsApp" })
+      .getAttribute("href");
+    expect(new URL(wa ?? "").hostname).toBe("wa.me");
+    await expect(
+      contacts.getByRole("list", { name: "Alamat email" }).getByRole("link"),
+    ).toHaveCount(3);
+    const maps = await contacts
+      .getByRole("link", { name: "Buka di Google Maps" })
+      .getAttribute("href");
+    expect(new URL(maps ?? "").hostname).toContain("google");
+  });
   test("daftar berita berisi artikel bersampul dari migrasi", async ({ page }) => {
     await page.goto("/berita");
     const items = page.getByRole("list", { name: "Daftar berita" }).getByRole("listitem");
