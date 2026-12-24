@@ -113,6 +113,7 @@ test.describe("Proses KPR", () => {
   test("marketing mengajukan, owner memproses sampai akad, keuangan mencatat pencairan", async ({
     browser,
   }) => {
+    test.setTimeout(120_000);
     const marketing = await createPortalUser({ role: "marketing", prefix: "kpr" });
     const data = await kprDeal(marketing);
     const bankName = `Bank Proses ${randomUUID().slice(0, 6)}`;

@@ -19,7 +19,7 @@ function slideImage(banner: Banner) {
   const common = {
     alt: banner.alt,
     fill: true,
-    sizes: "(min-width: 1280px) 58vw, (min-width: 1024px) 50vw, 100vw",
+    sizes: "100vw",
   } as const;
   const desktop = getImageProps({ ...common, src: banner.image }).props;
   const mobile = getImageProps({ ...common, src: banner.mobileImage ?? banner.image }).props;
@@ -50,31 +50,36 @@ function SlideContent({
     <div className="max-w-xl">
       {project?.area ? (
         <p
-          className="hero-rise inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white px-3.5 py-1.5 text-sm font-medium text-primary-900"
+          className="hero-rise inline-flex items-center gap-2 text-sm font-medium text-white sm:text-[0.9375rem]"
           style={rise(0)}
         >
-          <Icon icon={Location01Icon} aria-hidden="true" className="size-4 text-primary" />
+          <Icon icon={Location01Icon} aria-hidden="true" className="size-4 text-gold-300" />
           {project.name}, {project.area}
         </p>
       ) : null}
-      <Title className="hero-rise mt-6 text-display text-primary-950" style={rise(120)}>
+      <Title className="hero-rise mt-5 text-display text-white" style={rise(120)}>
         {banner.title}
       </Title>
       {banner.subtitle ? (
-        <p className="hero-rise mt-5 text-lead text-neutral-700" style={rise(240)}>
+        <p className="hero-rise mt-5 max-w-xl text-lead text-primary-50" style={rise(240)}>
           {banner.subtitle}
         </p>
       ) : null}
       <div className="hero-rise mt-8 flex flex-col gap-3 sm:flex-row" style={rise(360)}>
         {banner.cta ? (
-          <Button asChild size="lg">
+          <Button asChild size="lg" variant="highlight">
             <Link href={banner.cta.href}>
               {banner.cta.label}
               <Icon icon={ArrowRight02Icon} aria-hidden="true" />
             </Link>
           </Button>
         ) : null}
-        <Button asChild size="lg" variant="outline" className="border-primary-200 bg-white">
+        <Button
+          asChild
+          size="lg"
+          variant="outline"
+          className="border-white/70 bg-transparent text-white hover:border-white hover:bg-white hover:text-primary-950"
+        >
           <a
             href={whatsappLink(
               project
@@ -96,11 +101,11 @@ function SlideContent({
 function PricePanel({ price, project }: { price: number; project: HeroProject }) {
   return (
     <div
-      className="hero-rise w-full rounded-2xl border border-primary-100 bg-white px-5 py-4 shadow-[0_12px_32px_-16px_var(--color-primary-900)] sm:w-auto sm:min-w-64"
+      className="hero-rise w-full rounded-2xl bg-white px-5 py-4 text-primary-950 sm:w-auto sm:min-w-64"
       style={rise(480)}
     >
       <p className="text-sm text-neutral-600">Harga {project.name}</p>
-      <p className="mt-1 text-2xl font-bold tracking-tight text-primary-950">
+      <p className="mt-1 font-display text-[1.75rem] leading-tight font-medium">
         Mulai {formatRupiahRange(price)}
       </p>
       <p className="mt-1 text-sm text-primary-800">KPR konvensional dan syariah</p>
