@@ -124,8 +124,10 @@ export default async function HomePage() {
           >
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
               <Reveal className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:col-span-5">
-                <h3 className="text-headline text-primary-950">{project.name}</h3>
-                <p className="mt-5 flex gap-2 text-lead text-subtle-foreground">
+                <h3 className="text-2xl font-bold tracking-tight text-primary-950 sm:text-[1.75rem]">
+                  {project.name}
+                </h3>
+                <p className="mt-4 flex gap-2 text-base text-subtle-foreground">
                   <Icon
                     icon={Location01Icon}
                     aria-hidden="true"
@@ -136,7 +138,7 @@ export default async function HomePage() {
                 {lowestPrice(project.unitTypes) ? (
                   <dl className="mt-8 rounded-2xl bg-primary-50 px-5 py-4">
                     <dt className="text-sm text-neutral-700">Harga mulai</dt>
-                    <dd className="mt-1 text-3xl font-bold tracking-tight text-primary-950">
+                    <dd className="mt-1 text-2xl font-bold tracking-tight text-primary-950">
                       {formatRupiahRange(lowestPrice(project.unitTypes) ?? 0)}
                     </dd>
                   </dl>

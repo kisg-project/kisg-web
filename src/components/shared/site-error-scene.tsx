@@ -30,10 +30,10 @@ export function SiteErrorScene({
 }) {
   return (
     <Container className="py-10 sm:py-16">
-      <section className="relative overflow-hidden rounded-[2.5rem] bg-primary-50 px-6 py-12 text-center sm:px-12 sm:py-16 dark:bg-primary-950">
+      <section className="relative overflow-hidden rounded-3xl bg-primary-50 px-6 py-12 text-center sm:px-12 sm:py-16 dark:bg-primary-950">
         <p
           aria-hidden="true"
-          className="relative text-[5.5rem] leading-none font-extrabold tracking-tight text-primary-700 tabular-nums sm:text-[8rem] dark:text-primary-300"
+          className="relative text-6xl leading-none font-bold tracking-tight text-primary-700 tabular-nums sm:text-7xl dark:text-primary-300"
         >
           {code}
         </p>

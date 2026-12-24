@@ -13,7 +13,7 @@ import { Icon } from "@/components/shared/icon";
 export async function SiteHeader() {
   const items = withProjectsHref(siteNav, await getProjectsHref());
   return (
-    <header className="sticky top-0 z-40 h-(--header-height) border-b border-neutral-200 bg-background/95 pt-safe backdrop-blur-md supports-[backdrop-filter]:bg-background/85">
+    <header className="sticky top-0 z-40 h-(--header-height) border-b border-neutral-200 bg-background pt-safe">
       <Container className="flex h-full items-center justify-between gap-6">
         <Logo eager imageClassName="h-11 w-auto min-w-24" />
         <Suspense fallback={<NavLinks items={items} pathname="" />}>

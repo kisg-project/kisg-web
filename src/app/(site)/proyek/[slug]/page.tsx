@@ -135,7 +135,7 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
       {project.description ? (
         <Section id="tentang-proyek" title="Tentang proyek" className="scroll-mt-(--header-height)">
           <Reveal>
-            <p className="max-w-4xl text-xl leading-relaxed text-primary-950 sm:text-2xl sm:leading-relaxed">
+            <p className="max-w-3xl text-lg leading-relaxed text-neutral-800 sm:text-xl sm:leading-relaxed">
               {project.description}
             </p>
           </Reveal>

@@ -29,7 +29,7 @@ export function KprTeaser({ price }: { price: number }) {
         {lowest ? (
           <>
             <p className="text-sm text-subtle-foreground">Angsuran mulai</p>
-            <p className="mt-1 text-4xl font-extrabold tracking-tight text-primary-900 tabular sm:text-5xl">
+            <p className="mt-1 text-3xl font-bold tracking-tight text-primary-900 tabular sm:text-4xl">
               {formatRupiah(lowest.monthly)}
               <span
                 aria-hidden="true"
