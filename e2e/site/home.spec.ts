@@ -190,6 +190,50 @@ test.describe("Beranda", () => {
     await expect(nav.getByRole("link", { name: "Kontak" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Buka menu" })).toBeHidden();
   });
+
+  test("header desktop menaruh logo di tengah dengan menu terbelah kiri dan kanan", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Khusus layar lebar");
+    await page.goto("/");
+    const width = await page.evaluate(() => document.documentElement.clientWidth);
+    const logo = await page
+      .getByRole("banner")
+      .getByRole("link", { name: "KIS Group, ke beranda" })
+      .boundingBox();
+    const groups = page.getByRole("navigation", { name: "Navigasi utama" }).getByRole("list");
+    await expect(groups).toHaveCount(2);
+    await expect(groups.first().getByRole("link", { name: "Proyek" })).toBeVisible();
+    await expect(groups.last().getByRole("link", { name: "Kontak" })).toBeVisible();
+    const left = await groups.first().boundingBox();
+    const right = await groups.last().boundingBox();
+    expect(logo && left && right).toBeTruthy();
+    if (logo && left && right) {
+      expect(Math.abs(logo.x + logo.width / 2 - width / 2)).toBeLessThan(2);
+      expect(left.x + left.width).toBeLessThan(logo.x);
+      expect(right.x).toBeGreaterThan(logo.x + logo.width);
+    }
+    await page.getByRole("banner").getByRole("link", { name: "KIS Group, ke beranda" }).click();
+    await expect(page).toHaveURL("/");
+  });
+
+  test("rekam jejak menampilkan proyek sold out sebagai kartu foto menuju detailnya", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const cards = page.getByRole("list", { name: "Proyek terjual habis" }).getByRole("listitem");
+    await expect(cards.first()).toBeVisible();
+    const first = cards.first();
+    await expect(first.getByText("Sold out")).toBeVisible();
+    await expect(first.getByRole("img")).toBeVisible();
+    const link = first.getByRole("heading", { level: 3 }).getByRole("link");
+    const href = await link.getAttribute("href");
+    expect(href).toMatch(/^\/proyek\/[\w-]+$/);
+    await link.click();
+    await expect(page).toHaveURL(href ?? "");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  });
 });
 
 test.describe("SEO", () => {

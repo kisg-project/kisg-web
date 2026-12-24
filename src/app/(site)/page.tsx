@@ -57,6 +57,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ path: "/", description: describe(await getFeaturedProject()) });
 }
 
+function mosaicShape(index: number, count: number): string {
+  if (index === 3) return "aspect-[16/7]";
+  if (index === 0 && count > 2) return "min-h-64";
+  return "aspect-[4/3]";
+}
+
 function mapsUrl(project: ProjectDetail): string {
   const query =
     project.lat !== null && project.lng !== null
@@ -78,9 +84,12 @@ export default async function HomePage() {
   const projectPath = project ? `/proyek/${project.slug}` : "/";
 
   const bannerImages = new Set(banners.flatMap((banner) => [banner.image, banner.mobileImage]));
-  const homeGallery = (project?.gallery ?? [])
+  const galleryPool = (project?.gallery ?? [])
     .filter((image) => !bannerImages.has(image.src))
-    .slice(0, 4);
+    .slice(0, 5);
+  const ctaImage = galleryPool[4] ?? null;
+  const homeGallery = galleryPool.slice(0, 4);
+  const intro = project?.tagline ?? project?.description ?? null;
 
   return (
     <>
@@ -116,29 +125,27 @@ export default async function HomePage() {
 
       {project ? (
         <>
-          <Section
-            id="sorotan"
-            title="Proyek unggulan"
-            description="Rumah yang sedang dipasarkan, lengkap dengan harga dan spesifikasi."
-            className="scroll-mt-(--header-height)"
-          >
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
-              <Reveal className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:col-span-5">
-                <h3 className="text-2xl font-bold tracking-tight text-primary-950 sm:text-[1.75rem]">
+          <Section id="sorotan" className="scroll-mt-(--header-height)">
+            <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+              <Reveal className="lg:col-span-5">
+                <h2 id="sorotan-judul" className="text-headline text-primary-950">
                   {project.name}
-                </h3>
-                <p className="mt-4 flex gap-2 text-base text-subtle-foreground">
+                </h2>
+                <p className="mt-4 flex gap-2 text-[0.9375rem] text-subtle-foreground">
                   <Icon
                     icon={Location01Icon}
                     aria-hidden="true"
-                    className="mt-1 size-5 shrink-0 text-primary"
+                    className="mt-0.5 size-5 shrink-0 text-primary"
                   />
                   {formatAddress(project.address)}
                 </p>
+                {intro ? (
+                  <p className="mt-6 line-clamp-5 text-lead text-neutral-700">{intro}</p>
+                ) : null}
                 {lowestPrice(project.unitTypes) ? (
-                  <dl className="mt-8 rounded-2xl bg-primary-50 px-5 py-4">
+                  <dl className="mt-8 border-l-2 border-highlight pl-5">
                     <dt className="text-sm text-neutral-700">Harga mulai</dt>
-                    <dd className="mt-1 text-2xl font-bold tracking-tight text-primary-950">
+                    <dd className="mt-1 font-display text-[1.75rem] leading-tight font-medium text-primary-950">
                       {formatRupiahRange(lowestPrice(project.unitTypes) ?? 0)}
                     </dd>
                   </dl>
@@ -157,24 +164,33 @@ export default async function HomePage() {
               </Reveal>
               {homeGallery.length > 0 ? (
                 <ul
-                  className="grid grid-cols-3 gap-2 sm:gap-3 lg:col-span-7"
+                  className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-7"
                   aria-label={`Foto ${project.name}`}
                 >
                   {homeGallery.map((image, index) => (
-                    <li key={image.id} className={index === 0 ? "col-span-3" : undefined}>
-                      <Reveal delay={index * 80}>
+                    <li
+                      key={image.id}
+                      className={
+                        index === 0 && homeGallery.length > 2
+                          ? "row-span-2"
+                          : index === 3
+                            ? "col-span-2"
+                            : undefined
+                      }
+                    >
+                      <Reveal delay={index * 80} className="h-full">
                         <Link
                           href={`${projectPath}#galeri`}
-                          className={`group relative block overflow-hidden rounded-2xl bg-primary-100 ${index === 0 ? "aspect-[16/10]" : "aspect-square"}`}
+                          className={`group relative block h-full overflow-hidden rounded-2xl bg-primary-100 ${mosaicShape(index, homeGallery.length)}`}
                         >
                           <Image
                             src={image.src}
                             alt={image.alt}
                             fill
                             sizes={
-                              index === 0
+                              index === 3
                                 ? "(min-width: 1024px) 56vw, 100vw"
-                                : "(min-width: 1024px) 19vw, 33vw"
+                                : "(min-width: 1024px) 28vw, 50vw"
                             }
                             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                           />
@@ -186,7 +202,6 @@ export default async function HomePage() {
               ) : null}
             </div>
           </Section>
-
           <Section id="tipe-unit" tone="surface" className="scroll-mt-(--header-height)">
             <div className="grid gap-6">
               {project.unitTypes.map((unitType, index) => (
@@ -300,7 +315,7 @@ export default async function HomePage() {
                     title={item.name}
                     image={item.cover}
                     badge="Sold out"
-                    meta="Terjual habis"
+                    variant="overlay"
                   >
                     {formatAddress(item.address)}
                   </MediaCard>
@@ -371,6 +386,7 @@ export default async function HomePage() {
 
       <CtaPanel
         id="cta-judul"
+        image={ctaImage ? { src: ctaImage.src, alt: ctaImage.alt } : null}
         title="Jadwalkan survei lokasi"
         description={`Lihat rumah contoh dan lingkungannya langsung. Marketing kami mengatur jadwal kunjungan${project ? ` ke ${project.name}` : ""}.`}
         action={

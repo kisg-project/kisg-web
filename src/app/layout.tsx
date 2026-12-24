@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Frank_Ruhl_Libre, Plus_Jakarta_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { siteConfig } from "@/config/site";
@@ -12,6 +12,12 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const frankRuhl = Frank_Ruhl_Libre({
+  variable: "--font-frank-ruhl",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: {
@@ -20,8 +26,6 @@ export const metadata: Metadata = {
   },
   description: `${siteConfig.featuredProject.name} di ${siteConfig.featuredProject.area}, Kabupaten Bekasi. Dikembangkan oleh ${siteConfig.legalName}.`,
   applicationName: siteConfig.name,
-  // Ikon tab dari file src/app/favicon.ico, icon.png, dan apple-icon.png (dibuat dari logo KIS).
-  // Gambar share bawaan untuk halaman yang tidak mengatur sendiri.
   openGraph: {
     type: "website",
     locale: "id_ID",
@@ -40,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${plusJakarta.variable} h-full`}>
+    <html lang="id" className={`${plusJakarta.variable} ${frankRuhl.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         {children}
         <Analytics />
