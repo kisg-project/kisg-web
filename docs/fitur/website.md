@@ -10,6 +10,7 @@ Profil perusahaan dan etalase proyek yang mengubah pengunjung menjadi lead di CR
 - 22 November 2026: harga ringkas "Rp 570 jutaan" di judul, hero, kartu, dan brosur. Harga lengkap di detail unit, simulasi KPR, dan JSON-LD.
 - 22 November 2026: brosur PDF diunduh setelah form brosur.
 - 24 Desember 2026: gaya terang dan lapang menggantikan gaya gelap 23 Desember. Hero beranda dua kolom di latar mint (judul kiri, foto proyek besar kanan dengan chip harga), tanpa garis atap dan tanpa strip angka di bawah hero.
+- 25 Desember 2026: tampilan mengikuti pola ecotown.id dengan warna logo KIS dan serif Frank Ruhl Libre untuk judul besar. Menggantikan hero dua kolom 24 Desember.
 - Fase 3: banyak gerak halus, scrollbar minimalis, dropdown custom.
 - Detail aturan tampilan, SEO, dan responsif ada di `CLAUDE.md` bagian 6.
 
@@ -30,6 +31,12 @@ Halaman
 - [ ] Daftar unit tersedia per proyek dengan filter tipe dan harga
 - [ ] Halaman testimoni konsumen asli (hanya data asli)
 - [ ] Halaman cara beli dan dokumen KPR (penjelasan singkat istilah KPR, SHM, PBG)
+
+Rombakan pola ecotown (25 Desember 2026)
+- [x] Font serif judul, header logo tengah dengan menu terbelah, hero foto selebar layar, intro mozaik, kartu tanpa bingkai, portofolio kartu foto, panel ajakan berfoto
+- [ ] Detail proyek dan tipe unit: intro tengah, strip ikon spesifikasi, kartu tipe unit, denah per lantai, panel foto dan form lead
+- [ ] Halaman lain: pita judul berfoto, kontak (form, peta, FAQ), berita per kategori, tentang, promo, karir
+- [ ] Landing page dengan bahasa visual yang sama, tetap fokus closing
 
 Form dan lead
 - [x] Form minat, kontak, dan brosur dengan Zod, honeypot, rate limit, persetujuan PDP
