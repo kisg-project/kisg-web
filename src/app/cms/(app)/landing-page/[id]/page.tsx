@@ -31,26 +31,29 @@ export default async function CmsLandingEditorPage({
   const live = page.status === "terbit";
 
   return (
-    <div className="tone-blue grid gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageHeader title={page.title} description={`/lp/${page.slug}`} />
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={live ? "default" : "secondary"}>{LP_STATUS_LABEL[page.status]}</Badge>
-          {live ? (
-            <Button asChild variant="outline">
-              <a
-                href={`${env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}/lp/${page.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Icon icon={LinkSquare02Icon} aria-hidden="true" />
-                Lihat di website
-              </a>
-            </Button>
-          ) : null}
-          <DeleteLandingPageButton id={page.id} title={page.title} />
-        </div>
-      </div>
+    <div className="tone-blue grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+      <PageHeader
+        title={page.title}
+        description={`/lp/${page.slug}`}
+        actions={
+          <>
+            <Badge variant={live ? "default" : "secondary"}>{LP_STATUS_LABEL[page.status]}</Badge>
+            {live ? (
+              <Button asChild variant="outline">
+                <a
+                  href={`${env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}/lp/${page.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Icon icon={LinkSquare02Icon} aria-hidden="true" />
+                  Lihat di website
+                </a>
+              </Button>
+            ) : null}
+            <DeleteLandingPageButton id={page.id} title={page.title} />
+          </>
+        }
+      />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-start">
         <div className="grid min-w-0 gap-6">
           <section aria-label="Pengaturan" className="grid gap-4 app-card p-4 sm:p-5">

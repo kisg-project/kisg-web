@@ -18,7 +18,7 @@ export function PreviewPanel({ src, version }: { src: string; version: string })
   const scale = size === "desktop" ? 0.5 : 1;
 
   return (
-    <section aria-label="Pratinjau" className="grid gap-3">
+    <section aria-label="Pratinjau" className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">Pratinjau</h2>
         <div className="flex gap-1.5" role="group" aria-label="Ukuran pratinjau">
@@ -54,7 +54,7 @@ export function PreviewPanel({ src, version }: { src: string; version: string })
         role="region"
         aria-label={`Bingkai pratinjau ${current.label}`}
         tabIndex={0}
-        className="overflow-auto rounded-xl border bg-muted/40 p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+        className="min-w-0 overflow-auto rounded-xl border bg-muted/40 p-3 [contain:inline-size] outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
       >
         <div
           className="mx-auto overflow-hidden rounded-lg border bg-background shadow-sm"
