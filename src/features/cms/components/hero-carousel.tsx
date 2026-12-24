@@ -64,7 +64,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Banner utama"
-      className="relative isolate grid min-h-hero overflow-hidden bg-primary-950 text-white"
+      className="relative isolate grid min-h-hero overflow-hidden bg-primary-50 text-primary-950"
       onMouseEnter={() => {
         setHovered(true);
       }}
@@ -96,45 +96,41 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               aria-hidden={!active}
               inert={!active}
               className={cn(
-                "relative col-start-1 row-start-1 grid transition-opacity duration-1000 ease-out",
+                "col-start-1 row-start-1 grid transition-opacity duration-700 ease-out",
                 active ? "z-10 opacity-100" : "z-0 opacity-0",
               )}
             >
-              <picture>
-                <source
-                  media="(min-width: 768px), (orientation: landscape)"
-                  srcSet={slide.image.desktopSrcSet}
-                  sizes={slide.image.sizes}
-                />
-                <source srcSet={slide.image.mobileSrcSet} sizes={slide.image.sizes} />
-                <img
-                  src={slide.image.src}
-                  alt={slide.image.alt}
-                  sizes={slide.image.sizes}
-                  fetchPriority={slideIndex === 0 ? "high" : "low"}
-                  loading={slideIndex === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  className={cn(
-                    "absolute inset-0 -z-20 size-full object-cover object-[50%_60%] transition-transform duration-[9000ms] ease-out",
-                    active ? "scale-[1.06]" : "scale-100",
-                  )}
-                />
-              </picture>
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 -z-10 bg-linear-to-t from-primary-950 via-primary-950/60 to-primary-950/15 lg:bg-linear-to-r lg:from-primary-950/90 lg:via-primary-950/45 lg:to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-linear-to-t from-primary-950/80 to-transparent"
-              />
-              <div className="mx-auto grid w-full max-w-7xl items-end gap-8 px-4 pt-28 pb-24 sm:px-6 sm:pb-28 lg:grid-cols-12 lg:px-8 lg:pb-32">
-                <div className="lg:col-span-8 xl:col-span-7">{slide.content}</div>
-                {slide.aside ? (
-                  <div className="lg:col-span-4 lg:col-start-9 lg:justify-self-end xl:col-span-4 xl:col-start-9">
-                    {slide.aside}
+              <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pt-10 pb-20 sm:px-6 sm:pt-14 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pt-14 lg:pb-24">
+                <div className="lg:col-span-6 xl:col-span-5">{slide.content}</div>
+                <div className="relative lg:col-span-6 xl:col-span-7">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-primary-100 lg:aspect-[5/4] xl:aspect-[4/3]">
+                    <picture>
+                      <source
+                        media="(min-width: 768px), (orientation: landscape)"
+                        srcSet={slide.image.desktopSrcSet}
+                        sizes={slide.image.sizes}
+                      />
+                      <source srcSet={slide.image.mobileSrcSet} sizes={slide.image.sizes} />
+                      <img
+                        src={slide.image.src}
+                        alt={slide.image.alt}
+                        sizes={slide.image.sizes}
+                        fetchPriority={slideIndex === 0 ? "high" : "low"}
+                        loading={slideIndex === 0 ? "eager" : "lazy"}
+                        decoding="async"
+                        className={cn(
+                          "absolute inset-0 size-full object-cover object-[50%_60%] transition-transform duration-[9000ms] ease-out",
+                          active ? "scale-[1.04]" : "scale-100",
+                        )}
+                      />
+                    </picture>
                   </div>
-                ) : null}
+                  {slide.aside ? (
+                    <div className="relative -mt-12 px-4 sm:absolute sm:bottom-5 sm:left-5 sm:mt-0 sm:px-0">
+                      {slide.aside}
+                    </div>
+                  ) : null}
+                </div>
               </div>
             </div>
           );
@@ -143,13 +139,13 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
       {count > 1 ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 pb-5 sm:px-6 sm:pb-7 lg:px-8">
-            <p aria-hidden="true" className="text-sm font-medium text-primary-100 tabular-nums">
+          <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 pb-5 sm:px-6 sm:pb-6 lg:px-8">
+            <p aria-hidden="true" className="text-sm font-semibold text-primary-800 tabular-nums">
               {String(index + 1).padStart(2, "0")}
               <span className="mx-2 text-primary-300">/</span>
               {String(count).padStart(2, "0")}
             </p>
-            <div className="pointer-events-auto -mr-1 flex items-center">
+            <div className="pointer-events-auto flex items-center">
               {slides.map((slide, slideIndex) => (
                 <button
                   key={slide.id}
@@ -165,10 +161,10 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "block h-0.5 transition-[width,background-color] duration-500",
+                      "block h-1.5 rounded-full transition-[width,background-color] duration-500",
                       slideIndex === index
-                        ? "w-12 bg-highlight"
-                        : "w-6 bg-white/45 group-hover:bg-white/80",
+                        ? "w-10 bg-primary"
+                        : "w-5 bg-primary-200 group-hover:bg-primary-400",
                     )}
                   />
                 </button>

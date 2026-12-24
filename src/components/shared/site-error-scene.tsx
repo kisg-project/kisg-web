@@ -9,7 +9,6 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Container } from "@/components/shared/container";
 import { Icon, type AppIcon } from "@/components/shared/icon";
-import { RoofLine } from "@/components/shared/roof-line";
 
 const QUICK_LINKS: { href: string; label: string; icon: AppIcon }[] = [
   { href: "/proyek", label: "Proyek", icon: Building03Icon },
@@ -32,7 +31,6 @@ export function SiteErrorScene({
   return (
     <Container className="py-10 sm:py-16">
       <section className="relative overflow-hidden rounded-[2.5rem] bg-primary-50 px-6 py-12 text-center sm:px-12 sm:py-16 dark:bg-primary-950">
-        <RoofLine className="absolute inset-x-0 top-6 mx-auto h-16 w-[min(80%,28rem)] text-primary-200 dark:text-primary-800" />
         <p
           aria-hidden="true"
           className="relative text-[5.5rem] leading-none font-extrabold tracking-tight text-primary-700 tabular-nums sm:text-[8rem] dark:text-primary-300"

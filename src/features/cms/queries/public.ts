@@ -21,12 +21,7 @@ import {
   toPromo,
   toPromoSummary,
 } from "../utils/map";
-import { parseHomeStats, type HomeStat } from "../utils/stats";
 
-// Konten website yang terbit (RLS anon). Di-cache per tag, diperbarui dari admin (Fase 4) atau paling
-// lama tiap jam, supaya promo dan lowongan yang berakhir hilang dengan sendirinya.
-
-/** Banner beranda yang terbit dan sedang berlaku, urut sesuai admin. */
 export async function getActiveBanners(): Promise<Banner[]> {
   "use cache";
   cacheTag(CACHE_TAGS.banners);
@@ -41,7 +36,6 @@ export async function getActiveBanners(): Promise<Banner[]> {
 
 const POST_SUMMARY = "id, slug, title, excerpt, cover_path, cover_alt, published_at";
 
-/** Berita terbit, terbaru lebih dulu. */
 export async function getPublishedPosts(limit = 30): Promise<PostSummary[]> {
   "use cache";
   cacheTag(CACHE_TAGS.posts);
@@ -70,7 +64,6 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
 
 const PROMO_SUMMARY = "id, slug, title, summary, cover_path, cover_alt, starts_at, ends_at";
 
-/** Promo terbit yang sedang berlaku, yang paling cepat berakhir lebih dulu. */
 export async function getActivePromos(): Promise<PromoSummary[]> {
   "use cache";
   cacheTag(CACHE_TAGS.promos);
@@ -98,7 +91,6 @@ export async function getPromoBySlug(slug: string): Promise<Promo | null> {
 
 const CAREER_SUMMARY = "id, slug, title, department, location, employment_type, closes_on, level";
 
-/** Lowongan terbit yang belum tutup. */
 export async function getOpenCareers(): Promise<CareerSummary[]> {
   "use cache";
   cacheTag(CACHE_TAGS.careers);
@@ -122,18 +114,4 @@ export async function getCareerBySlug(slug: string): Promise<Career | null> {
     .maybeSingle();
   if (error) return handleContentError("lowongan", error, null);
   return data ? toCareer(data) : null;
-}
-
-/** Angka strip statistik beranda dari site_settings (publik). Kosong kalau belum diisi. */
-export async function getHomeStats(): Promise<HomeStat[]> {
-  "use cache";
-  cacheTag(CACHE_TAGS.settings);
-  cacheLife("hours");
-  const { data, error } = await createSupabasePublicClient()
-    .from("site_settings")
-    .select("value")
-    .eq("key", "stats.home")
-    .maybeSingle();
-  if (error) return handleContentError("statistik", error, []);
-  return parseHomeStats(data?.value);
 }

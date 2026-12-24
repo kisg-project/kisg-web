@@ -16,7 +16,6 @@ Cara kirim: tempel di chat, atau taruh file di folder Downloads lalu kabari nama
 | Titik Google Maps kantor | | Perlu (link share atau koordinat) | Fase 3 |
 | Profil singkat perusahaan (tahun berdiri, sejarah singkat) | Berdiri 2022, fokus rumah terjangkau di Kabupaten Bekasi (Company Profile PT KISG 2024) | Ada | |
 | Visi dan misi | Dari Company Profile PT KISG 2024, tampil di `/tentang` | Ada | |
-| Statistik beranda (jumlah proyek, unit terjual, keluarga penghuni, tahun berdiri) | Tahun berdiri 2022, 16 unit Sejahtera Green Village, luas bangunan 36 m2 (`site_settings` key `stats.home`). Unit terjual dan keluarga penghuni belum ada | Sebagian | Fase 3 |
 | Foto kantor dan tim (opsional) | | Perlu | Fase 3 |
 
 ### Beda kontak di Company Profile PT KISG (2024), perlu konfirmasi owner

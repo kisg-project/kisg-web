@@ -3,21 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Reveal } from "@/components/shared/reveal";
-import { RoofLine } from "@/components/shared/roof-line";
 import { Section } from "@/components/shared/section";
 import { EmptyState } from "@/components/shared/state-message";
+import { CtaPanel } from "@/components/site/cta-panel";
 import { MediaCard } from "@/components/site/media-card";
 import { Button } from "@/components/ui/button";
 import { siteConfig, whatsappLink } from "@/config/site";
 import { env } from "@/env";
-import {
-  getActiveBanners,
-  getActivePromos,
-  getHomeStats,
-  getPublishedPosts,
-  HeroBanner,
-  StatsStrip,
-} from "@/features/cms";
+import { getActiveBanners, getActivePromos, getPublishedPosts, HeroBanner } from "@/features/cms";
 import { KprTeaser } from "@/features/kpr";
 import {
   formatAddress,
@@ -73,12 +66,11 @@ function mapsUrl(project: ProjectDetail): string {
 }
 
 export default async function HomePage() {
-  const [banners, project, promos, posts, stats, projects] = await Promise.all([
+  const [banners, project, promos, posts, projects] = await Promise.all([
     getActiveBanners(),
     getFeaturedProject(),
     getActivePromos(),
     getPublishedPosts(3),
-    getHomeStats(),
     getPublishedProjects(),
   ]);
   const delivered = projects.filter((item) => item.status === "sold_out");
@@ -121,7 +113,6 @@ export default async function HomePage() {
             : null
         }
       />
-      <StatsStrip stats={stats} />
 
       {project ? (
         <>
@@ -143,8 +134,8 @@ export default async function HomePage() {
                   {formatAddress(project.address)}
                 </p>
                 {lowestPrice(project.unitTypes) ? (
-                  <dl className="mt-8 border-y border-neutral-200 py-5">
-                    <dt className="text-sm text-muted-foreground">Harga mulai</dt>
+                  <dl className="mt-8 rounded-2xl bg-primary-50 px-5 py-4">
+                    <dt className="text-sm text-neutral-700">Harga mulai</dt>
                     <dd className="mt-1 text-3xl font-bold tracking-tight text-primary-950">
                       {formatRupiahRange(lowestPrice(project.unitTypes) ?? 0)}
                     </dd>
@@ -172,7 +163,7 @@ export default async function HomePage() {
                       <Reveal delay={index * 80}>
                         <Link
                           href={`${projectPath}#galeri`}
-                          className={`group relative block overflow-hidden rounded-sm bg-primary-100 ${index === 0 ? "aspect-[16/10]" : "aspect-square"}`}
+                          className={`group relative block overflow-hidden rounded-2xl bg-primary-100 ${index === 0 ? "aspect-[16/10]" : "aspect-square"}`}
                         >
                           <Image
                             src={image.src}
@@ -297,7 +288,7 @@ export default async function HomePage() {
         >
           <ul
             aria-label="Proyek terjual habis"
-            className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
             {delivered.slice(0, 3).map((item, index) => (
               <li key={item.id}>
@@ -320,7 +311,7 @@ export default async function HomePage() {
 
       {promos.length > 0 ? (
         <Section id="promo" tone="surface" title="Promo berlaku">
-          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {promos.slice(0, 3).map((promo, index) => (
               <li key={promo.id}>
                 <Reveal delay={index * 80} className="h-full">
@@ -355,7 +346,7 @@ export default async function HomePage() {
             </Button>
           }
         >
-          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post, index) => (
               <li key={post.id}>
                 <Reveal delay={index * 80} className="h-full">
@@ -376,26 +367,12 @@ export default async function HomePage() {
         </Section>
       ) : null}
 
-      <section
-        aria-labelledby="cta-judul"
-        className="relative isolate overflow-hidden bg-primary-950 text-white"
-      >
-        <RoofLine
-          strokeWidth={1.5}
-          className="absolute -right-10 bottom-0 -z-10 h-48 w-[32rem] text-highlight/40 sm:h-64 sm:w-[44rem]"
-        />
-        <Reveal className="mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-4 py-20 sm:px-6 sm:py-24 md:flex-row md:items-end md:justify-between lg:px-8 lg:py-28">
-          <div className="max-w-2xl">
-            <h2 id="cta-judul" className="text-headline">
-              Jadwalkan survei lokasi
-            </h2>
-            <p className="mt-5 text-lead text-primary-100">
-              Lihat rumah contoh dan lingkungannya langsung. Marketing kami mengatur jadwal
-              kunjungan
-              {project ? ` ke ${project.name}` : ""}.
-            </p>
-          </div>
-          <Button asChild variant="highlight" size="lg" className="shrink-0">
+      <CtaPanel
+        id="cta-judul"
+        title="Jadwalkan survei lokasi"
+        description={`Lihat rumah contoh dan lingkungannya langsung. Marketing kami mengatur jadwal kunjungan${project ? ` ke ${project.name}` : ""}.`}
+        action={
+          <Button asChild variant="highlight" size="lg">
             <a
               href={whatsappLink(
                 project
@@ -409,8 +386,8 @@ export default async function HomePage() {
               Atur jadwal survei
             </a>
           </Button>
-        </Reveal>
-      </section>
+        }
+      />
     </>
   );
 }

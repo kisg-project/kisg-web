@@ -154,15 +154,10 @@ test.describe("Profil perusahaan", () => {
     }
   });
 
-  test("beranda: strip angka dari database, dan detail proyek memuat deskripsi", async ({
-    page,
-  }) => {
+  test("beranda tanpa strip angka, dan detail proyek memuat deskripsi", async ({ page }) => {
     await page.goto("/");
-    const stats = page.getByRole("region", { name: "KIS Group dalam angka" });
-    await expect(stats.getByText("Unit di Sejahtera Green Village")).toBeVisible();
-    await stats.scrollIntoViewIfNeeded();
-    await expect(stats.getByText("16", { exact: true })).toBeVisible();
-    await expect(stats.getByText("2022", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("region", { name: "KIS Group dalam angka" })).toHaveCount(0);
     await page.goto(PROJECT_PATH);
     await expect(page.locator("#tentang-proyek")).toContainText("16 unit tipe 36");
   });

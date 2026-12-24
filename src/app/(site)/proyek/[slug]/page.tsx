@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Reveal } from "@/components/shared/reveal";
-import { RoofLine } from "@/components/shared/roof-line";
 import { Section } from "@/components/shared/section";
+import { CtaPanel } from "@/components/site/cta-panel";
 import { PageHero } from "@/components/site/page-hero";
 import { Button } from "@/components/ui/button";
 import { whatsappLink } from "@/config/site";
@@ -121,11 +121,11 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
         ]}
       >
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <span className="rounded-sm bg-primary-100 px-3.5 py-1.5 text-sm font-semibold text-primary-900">
+          <span className="rounded-full border border-primary-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-primary-900">
             {STATUS_LABEL[project.status]}
           </span>
           {fromPrice ? (
-            <span className="rounded-sm bg-highlight px-3.5 py-1.5 text-sm font-bold text-highlight-foreground">
+            <span className="rounded-full bg-highlight px-3.5 py-1.5 text-sm font-bold text-highlight-foreground">
               Mulai {formatRupiahRange(fromPrice)}
             </span>
           ) : null}
@@ -288,60 +288,45 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
         </Section>
       ) : null}
 
-      <section
-        aria-labelledby="cta-proyek"
-        className="relative isolate overflow-hidden bg-primary-950 py-20 text-white sm:py-24"
-      >
-        <RoofLine
-          strokeWidth={1.5}
-          className="absolute -right-10 bottom-0 -z-10 h-48 w-[32rem] text-highlight/40 sm:h-64 sm:w-[44rem]"
-        />
-        <Reveal className="mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-4 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
-          {soldOut ? (
-            <>
-              <div>
-                <h2 id="cta-proyek" className="max-w-2xl text-headline">
-                  Semua unit {project.name} sudah terjual
-                </h2>
-                <p className="mt-4 max-w-2xl text-lead text-primary-100">
-                  {available
-                    ? `Unit yang masih tersedia ada di ${available.name}.`
-                    : "Tanya proyek berikutnya lewat WhatsApp."}
-                </p>
-              </div>
-              {available ? (
-                <Button asChild variant="highlight" size="lg">
-                  <Link href={`/proyek/${available.slug}`}>
-                    Lihat {available.name}
-                    <Icon icon={ArrowRight02Icon} aria-hidden="true" />
-                  </Link>
-                </Button>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <div>
-                <h2 id="cta-proyek" className="max-w-2xl text-headline">
-                  Tertarik dengan {project.name}?
-                </h2>
-                <p className="mt-4 max-w-2xl text-lead text-primary-100">
-                  Tanya unit tersedia, simulasi cicilan, atau jadwal survei lewat WhatsApp.
-                </p>
-              </div>
+      {soldOut ? (
+        <CtaPanel
+          id="cta-proyek"
+          title={`Semua unit ${project.name} sudah terjual`}
+          description={
+            available
+              ? `Unit yang masih tersedia ada di ${available.name}.`
+              : "Tanya proyek berikutnya lewat WhatsApp."
+          }
+          action={
+            available ? (
               <Button asChild variant="highlight" size="lg">
-                <a
-                  href={whatsappLink(`Halo, saya ingin info ${project.name}.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon icon={Call02Icon} aria-hidden="true" />
-                  Hubungi marketing
-                </a>
+                <Link href={`/proyek/${available.slug}`}>
+                  Lihat {available.name}
+                  <Icon icon={ArrowRight02Icon} aria-hidden="true" />
+                </Link>
               </Button>
-            </>
-          )}
-        </Reveal>
-      </section>
+            ) : undefined
+          }
+        />
+      ) : (
+        <CtaPanel
+          id="cta-proyek"
+          title={`Tertarik dengan ${project.name}?`}
+          description="Tanya unit tersedia, simulasi cicilan, atau jadwal survei lewat WhatsApp."
+          action={
+            <Button asChild variant="highlight" size="lg">
+              <a
+                href={whatsappLink(`Halo, saya ingin info ${project.name}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon icon={Call02Icon} aria-hidden="true" />
+                Hubungi marketing
+              </a>
+            </Button>
+          }
+        />
+      )}
     </>
   );
 }

@@ -122,7 +122,7 @@ export default async function AboutPage() {
 
       {projects.length > 0 ? (
         <Section tone="surface" title="Proyek">
-          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project, index) => {
               const price = lowestPrice(project.unitTypes);
               return (
@@ -150,7 +150,7 @@ export default async function AboutPage() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-neutral-300 bg-card px-5 font-semibold transition-colors hover:border-primary-700 hover:text-primary-800"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-card px-5 font-semibold transition-colors hover:border-primary-700 hover:text-primary-800"
           >
             <Icon icon={Call02Icon} aria-hidden="true" className="size-4 text-primary" />
             WhatsApp {siteConfig.whatsapp.display}
@@ -160,7 +160,7 @@ export default async function AboutPage() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Instagram ${siteConfig.instagram.handle}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-neutral-300 bg-card px-5 font-semibold transition-colors hover:border-primary-700 hover:text-primary-800"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-card px-5 font-semibold transition-colors hover:border-primary-700 hover:text-primary-800"
           >
             <InstagramIcon aria-hidden="true" className="size-4 text-primary" />
             {siteConfig.instagram.handle}
