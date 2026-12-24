@@ -38,7 +38,7 @@ Rombakan pola ecotown (25 Desember 2026)
 - [ ] Denah per lantai di kartu tipe unit (menunggu file denah per lantai dari owner)
 - [x] Halaman lain: kontak (form di kiri, daftar kontak di kanan), berita dengan artikel utama, tentang (strip fakta, visi serif, layanan, panel ajakan), kartu promo dan karir tanpa bingkai
 - [ ] Kategori berita di CMS dan daftar berita per kategori bergaris judul
-- [ ] Landing page dengan bahasa visual yang sama, tetap fokus closing
+- [x] Landing page dengan bahasa visual yang sama, tetap fokus closing: hero foto selebar layar dengan form penawaran, judul serif, panel form hijau, galeri tanpa foto hero
 
 Form dan lead
 - [x] Form minat, kontak, dan brosur dengan Zod, honeypot, rate limit, persetujuan PDP
