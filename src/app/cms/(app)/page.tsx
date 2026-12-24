@@ -2,14 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
 import { getCmsSummary, requireCmsUser } from "@/features/cms-panel";
-import { ArrowRight02Icon, Briefcase01Icon, News01Icon } from "@hugeicons/core-free-icons";
+import { listCmsLandingPages } from "@/features/landing-builder";
+import {
+  ArrowRight02Icon,
+  Briefcase01Icon,
+  News01Icon,
+  WebDesign01Icon,
+} from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/shared/icon";
 
 export const metadata: Metadata = { title: "Ringkasan" };
 
 export default async function CmsHomePage() {
   const user = await requireCmsUser();
-  const summary = await getCmsSummary();
+  const [summary, landingPages] = await Promise.all([getCmsSummary(), listCmsLandingPages()]);
   const cards = [
     {
       href: "/cms/berita",
@@ -25,6 +31,13 @@ export default async function CmsHomePage() {
       published: summary.careers.published,
       drafts: summary.careers.drafts,
     },
+    {
+      href: "/cms/landing-page",
+      title: "Landing page",
+      icon: WebDesign01Icon,
+      published: landingPages.filter((page) => page.status === "terbit").length,
+      drafts: landingPages.filter((page) => page.status === "draft").length,
+    },
   ] as const;
   return (
     <div className="tone-mint grid gap-4">
@@ -32,7 +45,7 @@ export default async function CmsHomePage() {
         title="Panel CMS"
         description={`Masuk sebagai ${user.fullName || user.email}. Perubahan yang diterbitkan langsung tampil di website.`}
       />
-      <ul aria-label="Ringkasan konten" className="grid gap-4 sm:grid-cols-2">
+      <ul aria-label="Ringkasan konten" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((card) => (
           <li key={card.href}>
             <Link
