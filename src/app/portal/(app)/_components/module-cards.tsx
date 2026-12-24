@@ -67,7 +67,7 @@ export function ModuleCards({
   return (
     <div
       className={cn(
-        "rounded-xl border border-(--line-strong) bg-(--band-soft) px-2 py-4",
+        "min-w-0 rounded-xl border border-(--line-strong) bg-(--band-soft) px-2 py-4",
         className,
       )}
     >
@@ -80,7 +80,7 @@ export function ModuleCards({
             "--sn": pageCount(items.length, WIDE.perPage) * WIDE.cols,
           } as CSSProperties
         }
-        className="grid snap-x snap-mandatory [scrollbar-width:none] grid-cols-[repeat(var(--n),25%)] gap-y-4 overflow-x-auto overscroll-x-contain sm:grid-cols-[repeat(var(--sn),calc(100%/6))] [&::-webkit-scrollbar]:hidden"
+        className="grid w-full snap-x snap-mandatory [scrollbar-width:none] grid-cols-[repeat(var(--n),25%)] gap-y-4 overflow-x-auto overscroll-x-contain [contain:inline-size] sm:grid-cols-[repeat(var(--sn),calc(100%/6))] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((module, index) => {
           const narrow = place(index, NARROW);
