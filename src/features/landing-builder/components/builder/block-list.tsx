@@ -116,7 +116,7 @@ export function BlockList({
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold">Blok halaman</h2>
         <Button
@@ -131,7 +131,7 @@ export function BlockList({
           Tambah blok
         </Button>
       </div>
-      <ol aria-label="Urutan blok" className="grid gap-2">
+      <ol aria-label="Urutan blok" className="grid grid-cols-[minmax(0,1fr)] gap-2">
         {ordered.map((block, index) => (
           <li
             key={block.id}
@@ -195,7 +195,7 @@ export function BlockList({
               </span>
               <span className="block truncate text-xs text-muted-foreground">{summary(block)}</span>
             </span>
-            <span className="flex shrink-0 items-center gap-1">
+            <span className="flex shrink-0 items-center justify-end max-sm:w-full sm:gap-1">
               <Button
                 type="button"
                 variant="ghost"

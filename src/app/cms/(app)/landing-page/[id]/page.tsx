@@ -55,8 +55,11 @@ export default async function CmsLandingEditorPage({
         }
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-start">
-        <div className="grid min-w-0 gap-6">
-          <section aria-label="Pengaturan" className="grid gap-4 app-card p-4 sm:p-5">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+          <section
+            aria-label="Pengaturan"
+            className="grid min-w-0 gap-4 app-card p-4 [contain:inline-size] sm:p-5"
+          >
             <h2 className="text-base font-semibold">Pengaturan</h2>
             <SettingsForm
               key={[
@@ -83,7 +86,7 @@ export default async function CmsLandingEditorPage({
               }}
             />
           </section>
-          <section aria-label="Blok" className="app-card p-4 sm:p-5">
+          <section aria-label="Blok" className="min-w-0 app-card p-4 [contain:inline-size] sm:p-5">
             <BlockList
               pageId={page.id}
               blocks={page.blocks}
