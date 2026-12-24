@@ -128,6 +128,25 @@ test.describe("Detail proyek", () => {
     }
   });
 
+  test("foto besar galeri sejajar dengan dua baris foto di sampingnya", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Galeri desktop empat kolom");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(PROJECT_PATH);
+    const buttons = page
+      .getByRole("list", { name: "Galeri Sejahtera Green Village" })
+      .getByRole("button");
+    const big = await buttons.first().boundingBox();
+    const beside = await buttons.nth(4).boundingBox();
+    expect(big).not.toBeNull();
+    expect(beside).not.toBeNull();
+    if (big && beside) {
+      expect(Math.abs(big.y + big.height - beside.y - beside.height)).toBeLessThan(2);
+    }
+  });
+
   test("pita judul berfoto, ringkasan unit, dan galeri tanpa foto pita", async ({ page }) => {
     await page.goto(PROJECT_PATH);
     const fileOf = (src: string) => decodeURIComponent(src).match(/[\w-]+\.webp/)?.[0] ?? src;

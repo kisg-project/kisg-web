@@ -42,7 +42,7 @@ function tileLayout(index: number, count: number) {
   if (index === 0) {
     return {
       item: "col-span-2 row-span-2 sm:col-span-4 lg:col-span-6",
-      tile: "aspect-[4/3]",
+      tile: count >= 4 ? "aspect-[4/3] sm:aspect-auto sm:h-full" : "aspect-[4/3]",
       wide: true,
     };
   }
