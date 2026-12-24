@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Container } from "@/components/shared/container";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Reveal } from "@/components/shared/reveal";
 import { Section } from "@/components/shared/section";
@@ -34,8 +35,17 @@ import {
   organizationJsonLd,
 } from "@/lib/seo/structured-data";
 import { shareMetadata } from "@/lib/seo/page-metadata";
-import { ArrowRight02Icon, Call02Icon, Location01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/shared/icon";
+import {
+  ArrowRight02Icon,
+  Bathtub01Icon,
+  BedDoubleIcon,
+  Call02Icon,
+  Home01Icon,
+  Layers01Icon,
+  Location01Icon,
+  MapsSquare01Icon,
+} from "@hugeicons/core-free-icons";
+import { Icon, type AppIcon } from "@/components/shared/icon";
 
 const STATUS_LABEL: Record<ProjectDetail["status"], string> = {
   segera: "Segera hadir",
@@ -67,6 +77,55 @@ export async function generateMetadata({ params }: PageProps<"/proyek/[slug]">):
   });
 }
 
+function span(values: number[], unit: string): string | null {
+  if (values.length === 0) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const suffix = unit ? ` ${unit}` : "";
+  return min === max ? `${String(min)}${suffix}` : `${String(min)} sampai ${String(max)}${suffix}`;
+}
+
+function projectFacts(project: ProjectDetail): { icon: AppIcon; label: string; value: string }[] {
+  const units = project.unitTypes;
+  if (units.length === 0) return [];
+  const facts: { icon: AppIcon; label: string; value: string | null }[] = [
+    { icon: Layers01Icon, label: "Tipe unit", value: String(units.length) },
+    {
+      icon: Home01Icon,
+      label: "Luas bangunan",
+      value: span(
+        units.map((unit) => unit.buildingArea),
+        "m²",
+      ),
+    },
+    {
+      icon: MapsSquare01Icon,
+      label: "Luas tanah",
+      value: span(
+        units.map((unit) => unit.landArea),
+        "m²",
+      ),
+    },
+    {
+      icon: BedDoubleIcon,
+      label: "Kamar tidur",
+      value: span(
+        units.map((unit) => unit.bedrooms),
+        "",
+      ),
+    },
+    {
+      icon: Bathtub01Icon,
+      label: "Kamar mandi",
+      value: span(
+        units.map((unit) => unit.bathrooms),
+        "",
+      ),
+    },
+  ];
+  return facts.flatMap((fact) => (fact.value ? [{ ...fact, value: fact.value }] : []));
+}
+
 function mapsUrl(project: ProjectDetail): string {
   const query =
     project.lat !== null && project.lng !== null
@@ -89,6 +148,9 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
     ? (await getPublishedProjects()).find((item) => item.status !== "sold_out")
     : undefined;
   const siteplan = await getProjectSiteplan(project.id);
+  const heroImage = project.cover ?? project.gallery[0] ?? null;
+  const gallery = project.gallery.filter((image) => image.src !== heroImage?.src);
+  const facts = projectFacts(project);
 
   return (
     <>
@@ -111,6 +173,7 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
       />
       <PageHero
         title={project.name}
+        image={heroImage ? { src: heroImage.src, alt: heroImage.alt } : null}
         description={
           project.tagline ??
           (area ? `Perumahan di ${area}, ${project.address.city ?? ""}`.trim() : undefined)
@@ -132,20 +195,45 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
         </div>
       </PageHero>
 
-      {project.description ? (
-        <Section id="tentang-proyek" title="Tentang proyek" className="scroll-mt-(--header-height)">
-          <Reveal>
-            <p className="max-w-3xl text-lg leading-relaxed text-neutral-800 sm:text-xl sm:leading-relaxed">
-              {project.description}
-            </p>
-          </Reveal>
-        </Section>
+      {project.description || facts.length > 0 ? (
+        <section
+          id="tentang-proyek"
+          aria-labelledby="tentang-proyek-judul"
+          className="scroll-mt-(--header-height) py-16 sm:py-20 lg:py-24"
+        >
+          <Container>
+            <Reveal className="mx-auto max-w-3xl text-center">
+              <h2 id="tentang-proyek-judul" className="text-headline text-primary-950">
+                Tentang proyek
+              </h2>
+              {project.description ? (
+                <p className="mt-6 text-lead text-neutral-700">{project.description}</p>
+              ) : null}
+            </Reveal>
+            {facts.length > 0 ? (
+              <ul
+                aria-label="Ringkasan unit"
+                className="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-x-6 gap-y-8 border-y border-neutral-200 py-8 sm:grid-cols-3 lg:grid-cols-5"
+              >
+                {facts.map((fact) => (
+                  <li key={fact.label} className="flex flex-col items-center gap-2 text-center">
+                    <Icon icon={fact.icon} aria-hidden="true" className="size-6 text-primary" />
+                    <span className="font-display text-xl font-medium text-primary-950 tabular-nums">
+                      {fact.value}
+                    </span>
+                    <span className="text-sm text-subtle-foreground">{fact.label}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </Container>
+        </section>
       ) : null}
 
-      {project.gallery.length > 0 ? (
+      {gallery.length > 0 ? (
         <Section id="galeri" title="Galeri" className="scroll-mt-(--header-height)">
           <Reveal>
-            <ProjectGallery images={project.gallery} projectName={project.name} />
+            <ProjectGallery images={gallery} projectName={project.name} />
           </Reveal>
         </Section>
       ) : null}
@@ -245,41 +333,74 @@ export default async function ProjectPage({ params }: PageProps<"/proyek/[slug]"
       ) : null}
 
       {soldOut ? null : (
-        <Section
+        <section
           id="minta-info"
-          tone="surface"
-          title="Minta info"
-          description="Isi nama dan nomor WhatsApp. Marketing kami menghubungi Anda di jam kerja."
-          className="scroll-mt-(--header-height)"
+          aria-labelledby="minta-info-judul"
+          className="scroll-mt-(--header-height) bg-surface py-16 text-surface-foreground sm:py-20 lg:py-24"
         >
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-            <Reveal className="rounded-3xl border border-neutral-200 bg-card p-5 sm:p-6 lg:col-span-7">
-              <LeadForm
-                formKind="minat"
-                projectSlug={project.slug}
-                projectName={project.name}
-                idPrefix="minat"
-              />
+          <Container className="grid gap-6">
+            <Reveal className="grid overflow-hidden rounded-3xl border border-neutral-200 bg-card lg:grid-cols-12">
+              <div className="flex flex-col gap-6 bg-primary px-5 py-10 text-primary-foreground sm:px-10 lg:col-span-5 lg:px-12 lg:py-14">
+                <h2 id="minta-info-judul" className="text-headline">
+                  Minta info {project.name}
+                </h2>
+                <p className="text-lead text-primary-50">
+                  Isi nama dan nomor WhatsApp. Marketing kami menghubungi Anda di jam kerja.
+                </p>
+                {fromPrice ? (
+                  <p className="border-l-2 border-highlight pl-4">
+                    <span className="block text-sm text-primary-100">Harga mulai</span>
+                    <span className="font-display text-[1.75rem] leading-tight font-medium">
+                      {formatRupiahRange(fromPrice)}
+                    </span>
+                  </p>
+                ) : null}
+                <Button
+                  asChild
+                  variant="outline"
+                  className="mt-auto self-start border-white/70 bg-transparent text-white hover:border-white hover:bg-white hover:text-primary-950"
+                >
+                  <a
+                    href={whatsappLink(`Halo, saya ingin info ${project.name}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon icon={Call02Icon} aria-hidden="true" />
+                    Chat WhatsApp
+                  </a>
+                </Button>
+              </div>
+              <div className="px-5 py-8 sm:px-10 sm:py-10 lg:col-span-7 lg:px-12 lg:py-14">
+                <LeadForm
+                  formKind="minat"
+                  projectSlug={project.slug}
+                  projectName={project.name}
+                  idPrefix="minat"
+                />
+              </div>
             </Reveal>
             <Reveal
               delay={80}
-              className="rounded-3xl border border-neutral-200 bg-card p-5 sm:p-6 lg:col-span-5"
+              className="grid gap-6 rounded-3xl border border-neutral-200 bg-card px-5 py-8 sm:px-10 lg:grid-cols-12 lg:px-12"
             >
-              <h3 className="text-lg font-bold">Unduh brosur</h3>
-              <p className="mt-1 mb-4 text-sm text-subtle-foreground">
-                Isi nama dan nomor WhatsApp, brosur PDF langsung terunduh.
-              </p>
-              <LeadForm
-                formKind="brosur"
-                projectSlug={project.slug}
-                projectName={project.name}
-                idPrefix="brosur"
-              />
+              <div className="lg:col-span-5">
+                <h3 className="text-serif-title text-primary-950">Unduh brosur</h3>
+                <p className="mt-2 text-sm text-subtle-foreground">
+                  Isi nama dan nomor WhatsApp, brosur PDF langsung terunduh.
+                </p>
+              </div>
+              <div className="lg:col-span-7">
+                <LeadForm
+                  formKind="brosur"
+                  projectSlug={project.slug}
+                  projectName={project.name}
+                  idPrefix="brosur"
+                />
+              </div>
             </Reveal>
-          </div>
-        </Section>
+          </Container>
+        </section>
       )}
-
       {project.faqs.length > 0 ? (
         <Section id="faq" title="Pertanyaan umum" className="scroll-mt-(--header-height)">
           <Reveal className="max-w-3xl">
