@@ -138,13 +138,15 @@ test.describe("Detail proyek", () => {
     const buttons = page
       .getByRole("list", { name: "Galeri Sejahtera Green Village" })
       .getByRole("button");
-    const big = await buttons.first().boundingBox();
-    const beside = await buttons.nth(4).boundingBox();
-    expect(big).not.toBeNull();
-    expect(beside).not.toBeNull();
-    if (big && beside) {
-      expect(Math.abs(big.y + big.height - beside.y - beside.height)).toBeLessThan(2);
-    }
+    await buttons.first().scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        buttons.evaluateAll((nodes) => {
+          const bottoms = nodes.map((node) => node.getBoundingClientRect().bottom);
+          return Math.abs((bottoms[0] ?? 0) - (bottoms[4] ?? Number.POSITIVE_INFINITY));
+        }),
+      )
+      .toBeLessThan(2);
   });
 
   test("pita judul berfoto, ringkasan unit, dan galeri tanpa foto pita", async ({ page }) => {
