@@ -86,12 +86,12 @@ select is(
   (select count(*)::int from public.landing_pages where slug like 'uji-%'),
   6, 'manajer marketing membaca semua landing page untuk laporan'
 );
-select is(
-  (with u as (update public.landing_pages set title = 'Diubah manajer' where id = '00000000-0000-4000-8000-0000000071b1' returning 1)
-   select count(*)::int from u),
-  0, 'manajer marketing tidak bisa mengubah landing page'
-);
+update public.landing_pages set title = 'Diubah manajer' where id = '00000000-0000-4000-8000-0000000071b1';
 reset role;
+select is(
+  (select title from public.landing_pages where id = '00000000-0000-4000-8000-0000000071b1'),
+  'LP terbit', 'manajer marketing tidak bisa mengubah landing page'
+);
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000007102", "role": "authenticated"}', true);
