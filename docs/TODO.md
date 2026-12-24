@@ -2,14 +2,14 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 165 butir selesai, 238 butir tersisa (41% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 168 butir selesai, 235 butir tersisa (42% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
 | No  | Fitur                                                                                   | Selesai | Sisa | Progres |
 | --- | --------------------------------------------------------------------------------------- | ------- | ---- | ------- |
 | 1   | [Website publik](fitur/website.md)                                                      | 19      | 9    | 68%     |
-| 2   | [Landing page iklan](fitur/landing-page.md)                                             | 3       | 6    | 33%     |
+| 2   | [Landing page iklan](fitur/landing-page.md)                                             | 6       | 3    | 67%     |
 | 3   | [Integrasi Meta](fitur/meta.md)                                                         | 7       | 0    | 100%    |
 | 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 8       | 5    | 62%     |
 | 5   | [Panel CMS](fitur/cms.md)                                                               | 6       | 13   | 32%     |
@@ -52,9 +52,6 @@ Total: 165 butir selesai, 238 butir tersisa (41% selesai). Urutan kerja ada di [
 
 ### 2. Landing page iklan
 
-- [ ] Builder blok di CMS: hero, keunggulan, galeri, tipe dan harga, simulasi KPR, FAQ, testimoni, form lead, CTA WhatsApp
-- [ ] Urutan blok seret dan lepas, pratinjau HP dan desktop
-- [ ] Status draf, terjadwal, terbit, arsip
 - [ ] Varian A/B dengan bobot, pengunjung yang sama selalu melihat varian yang sama, varian tercatat di lead
 - [ ] Laporan per landing page: kunjungan, lead, konversi, biaya per lead
 - [ ] Visual regression dan Lighthouse 95+
