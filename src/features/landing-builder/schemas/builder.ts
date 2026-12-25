@@ -94,6 +94,31 @@ export const reorderBlocksSchema = z.object({
   ids: z.array(z.uuid()).min(1).max(40),
 });
 
+export const LP_VARIANT_STATUSES = ["draft", "terbit"] as const;
+export type LpVariantStatus = (typeof LP_VARIANT_STATUSES)[number];
+export const LP_VARIANT_STATUS_LABEL: Record<LpVariantStatus, string> = {
+  draft: "Draf",
+  terbit: "Aktif",
+};
+export const MAX_LP_VARIANTS = 3;
+
+export const createVariantSchema = z.object({
+  parentId: z.uuid(),
+  sourceId: z.uuid().optional(),
+});
+export type CreateVariantInput = z.input<typeof createVariantSchema>;
+
+export const variantSettingsSchema = z.object({
+  id: z.uuid(),
+  weight: z
+    .number({ error: "Isi bobot dengan angka 0 sampai 100." })
+    .int("Bobot harus bilangan bulat.")
+    .min(0, "Bobot minimal 0.")
+    .max(100, "Bobot maksimal 100."),
+  status: z.enum(LP_VARIANT_STATUSES).optional(),
+});
+export type VariantSettingsInput = z.input<typeof variantSettingsSchema>;
+
 export const blockVisibilitySchema = z.object({ id: z.uuid(), visible: z.boolean() });
 export const idSchema = z.object({ id: z.uuid() });
 

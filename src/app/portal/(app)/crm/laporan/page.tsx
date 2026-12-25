@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   Agreement01Icon,
   Analytics01Icon,
+  BrowserIcon,
   Clock01Icon,
   Coins01Icon,
   DashboardSpeed01Icon,
@@ -30,6 +31,7 @@ import {
 } from "@/config/crm";
 import { DEAL_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/config/sales";
 import { requirePortalUser } from "@/features/auth";
+import { variantLabel } from "@/features/landing-builder";
 import {
   CRM_REPORT_ROLES,
   formatDecimal,
@@ -41,6 +43,7 @@ import {
   recentMonths,
   ReportExport,
   ReportFilter,
+  groupLandingReport,
   resolvePeriod,
   salesPace,
   SALES_REPORT_ROLES,
@@ -51,9 +54,11 @@ import {
 import {
   getCrmReport,
   listCampaignReport,
+  listLandingReport,
   listReportProjects,
   listSalesReport,
   type CampaignReportRow,
+  type LandingReportRow,
 } from "@/features/reports/server";
 import { metaSpendEnabled } from "@/lib/meta";
 import { formatDateWIB, formatRupiah, toJakartaDateString } from "@/lib/format";
@@ -508,6 +513,59 @@ function CampaignSection({ rows, period }: { rows: CampaignReportRow[]; period: 
   );
 }
 
+function LandingSection({ rows, period }: { rows: LandingReportRow[]; period: ReportPeriod }) {
+  const groups = groupLandingReport(rows);
+  return (
+    <Section id="laporan-landing" title="Landing page">
+      {groups.length === 0 ? (
+        <EmptyState
+          title="Belum ada landing page"
+          description="Pengunjung, lead, dan closing per landing page tampil di sini."
+        />
+      ) : (
+        <ul
+          aria-label="Laporan per landing page"
+          className="grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-2"
+        >
+          {groups.map((group) => (
+            <DetailCard
+              key={group.landingPageId}
+              itemLabel={`Landing page ${group.title}`}
+              title={group.title}
+              meta={`${String(group.visitors)} pengunjung, ${String(group.leads)} lead, ${String(group.closings)} closing`}
+              leading={<Badge icon={BrowserIcon} tone="bg-violet-100 text-violet-800" />}
+              status={<Chip>{formatPercent(percent(group.leads, group.visitors))}</Chip>}
+              dialogTitle={group.title}
+              dialogDescription={`${group.projectName}, ${period.label}`}
+              dialogIcon={BrowserIcon}
+            >
+              <DetailRows
+                rows={[
+                  ["Alamat", `/lp/${group.slug}`],
+                  ["Pengunjung", String(group.visitors)],
+                  ["Kunjungan", String(group.visits)],
+                  ["Lead", String(group.leads)],
+                  ["Konversi", formatPercent(percent(group.leads, group.visitors))],
+                  ["Closing", String(group.closings)],
+                  ...(group.variants.length > 1
+                    ? group.variants.map((row): [string, string] => [
+                        `${variantLabel(row.variantKey)}${row.isDeleted ? " (dihapus)" : ""}`,
+                        `${String(row.visitors)} pengunjung, ${String(row.leads)} lead, ${formatPercent(percent(row.leads, row.visitors))}`,
+                      ])
+                    : []),
+                ]}
+              />
+            </DetailCard>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Pengunjung dihitung sekali per hari per perangkat.
+      </p>
+    </Section>
+  );
+}
+
 export default async function CrmReportPage({ searchParams }: PageProps<"/portal/crm/laporan">) {
   const user = await requirePortalUser(SALES_REPORT_ROLES);
   const params = await searchParams;
@@ -521,10 +579,11 @@ export default async function CrmReportPage({ searchParams }: PageProps<"/portal
   const projectId = projects.some((item) => item.id === requested) ? requested : null;
   const full = user.roles.some((role) => (CRM_REPORT_ROLES as readonly string[]).includes(role));
   const campaignsOn = full && metaSpendEnabled();
-  const [report, sales, campaigns] = await Promise.all([
+  const [report, sales, campaigns, landing] = await Promise.all([
     full ? getCrmReport(period, projectId) : Promise.resolve(null),
     listSalesReport(period, projectId),
     campaignsOn ? listCampaignReport(period, projectId) : Promise.resolve([]),
+    full ? listLandingReport(period, projectId) : Promise.resolve([]),
   ]);
 
   return (
@@ -553,6 +612,7 @@ export default async function CrmReportPage({ searchParams }: PageProps<"/portal
       />
       <ReportExport period={period.key} projectId={projectId} />
       {report ? <CrmSections report={report} period={period} /> : null}
+      {full ? <LandingSection rows={landing} period={period} /> : null}
       {campaignsOn ? <CampaignSection rows={campaigns} period={period} /> : null}
       <SalesSection rows={sales} />
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

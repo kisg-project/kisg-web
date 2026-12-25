@@ -17,9 +17,10 @@ const state = {
   roles: ["cms"] as string[],
   respond: (() => ({ data: null, error: null })) as Responder,
   rpcError: null as DbError,
+  rpcData: null as unknown,
 };
 const calls: Call[] = [];
-const rpc = vi.fn<(name: string, args: unknown) => Promise<{ data: null; error: DbError }>>();
+const rpc = vi.fn<(name: string, args: unknown) => Promise<{ data: unknown; error: DbError }>>();
 const updateTag = vi.fn<(tag: string) => void>();
 
 vi.mock("next/cache", () => ({ updateTag }));
@@ -70,13 +71,19 @@ vi.mock("@/lib/supabase/server", () => ({
       from,
       rpc: (name: string, args: unknown) => {
         void rpc(name, args);
-        return Promise.resolve({ data: null, error: state.rpcError });
+        return Promise.resolve({
+          data: state.rpcError ? null : state.rpcData,
+          error: state.rpcError,
+        });
       },
     }),
 }));
 
 const {
   createLandingPageAction,
+  createLandingVariantAction,
+  promoteLandingVariantAction,
+  saveVariantSettingsAction,
   deleteLandingBlockAction,
   deleteLandingPageAction,
   reorderLandingBlocksAction,
@@ -93,6 +100,7 @@ beforeEach(() => {
   state.roles = ["cms"];
   state.respond = () => ok(null);
   state.rpcError = null;
+  state.rpcData = null;
   calls.length = 0;
   rpc.mockClear();
   updateTag.mockClear();
@@ -318,5 +326,76 @@ describe("urutan, visibilitas, dan hapus", () => {
     });
     state.respond = () => ok(null);
     expect((await deleteLandingPageAction({ id: PAGE_ID })).serverError).toMatch(/tidak ditemukan/);
+  });
+});
+
+describe("varian A/B", () => {
+  it("membuat varian lewat RPC dan memperbarui cache halaman utama", async () => {
+    state.respond = () => ok({ slug: "promo" });
+    state.rpcData = OTHER_ID;
+    expect((await createLandingVariantAction({ parentId: PAGE_ID })).data).toEqual({
+      id: OTHER_ID,
+    });
+    expect(rpc).toHaveBeenCalledWith("create_landing_variant", { p_parent: PAGE_ID });
+    await createLandingVariantAction({ parentId: PAGE_ID, sourceId: BLOCK_ID });
+    expect(rpc).toHaveBeenLastCalledWith("create_landing_variant", {
+      p_parent: PAGE_ID,
+      p_source: BLOCK_ID,
+    });
+    expect(updateTag).toHaveBeenCalledWith("lp:promo");
+  });
+
+  it("batas varian dari database tampil apa adanya, error lain disamarkan", async () => {
+    state.respond = () => ok({ slug: "promo" });
+    state.rpcError = { code: "22023", message: "Maksimal 3 varian selain versi utama." };
+    expect((await createLandingVariantAction({ parentId: PAGE_ID })).serverError).toBe(
+      "Maksimal 3 varian selain versi utama.",
+    );
+    state.rpcError = { message: "connection reset" };
+    expect((await createLandingVariantAction({ parentId: PAGE_ID })).serverError).not.toMatch(
+      /connection/,
+    );
+  });
+
+  it("varian menyimpan bobot dan status, versi utama hanya bobot", async () => {
+    state.respond = (call) =>
+      call.op === "select" ? ok({ slug: "promo", variant_of: PAGE_ID }) : ok(null);
+    expect(
+      (await saveVariantSettingsAction({ id: OTHER_ID, weight: 30, status: "terbit" })).data,
+    ).toEqual({ ok: true });
+    expect(writes("update", "landing_pages")[0]?.values).toEqual({
+      traffic_weight: 30,
+      content_status: "terbit",
+    });
+    calls.length = 0;
+    state.respond = (call) =>
+      call.op === "select" ? ok({ slug: "promo", variant_of: null }) : ok(null);
+    await saveVariantSettingsAction({ id: PAGE_ID, weight: 70, status: "draft" });
+    expect(writes("update", "landing_pages")[0]?.values).toEqual({ traffic_weight: 70 });
+  });
+
+  it("bobot di luar 0 sampai 100 dan halaman hilang ditolak", async () => {
+    expect(
+      (await saveVariantSettingsAction({ id: OTHER_ID, weight: 120 })).validationErrors,
+    ).toBeDefined();
+    expect((await saveVariantSettingsAction({ id: OTHER_ID, weight: 10 })).serverError).toMatch(
+      /tidak ditemukan/,
+    );
+  });
+
+  it("memakai varian sebagai versi utama lewat RPC", async () => {
+    state.respond = () => ok({ slug: "promo" });
+    expect((await promoteLandingVariantAction({ id: OTHER_ID })).data).toEqual({ ok: true });
+    expect(rpc).toHaveBeenCalledWith("promote_landing_variant", { p_variant: OTHER_ID });
+    state.rpcError = { code: "22023", message: "Varian tidak ditemukan. Muat ulang halaman." };
+    expect((await promoteLandingVariantAction({ id: OTHER_ID })).serverError).toBe(
+      "Varian tidak ditemukan. Muat ulang halaman.",
+    );
+  });
+
+  it("akun selain CMS tidak bisa membuat varian", async () => {
+    state.roles = ["marketing"];
+    expect((await createLandingVariantAction({ parentId: PAGE_ID })).serverError).toBeDefined();
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

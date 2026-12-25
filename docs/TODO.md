@@ -2,14 +2,14 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 169 butir selesai, 234 butir tersisa (42% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 171 butir selesai, 233 butir tersisa (42% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
 | No  | Fitur                                                                                   | Selesai | Sisa | Progres |
 | --- | --------------------------------------------------------------------------------------- | ------- | ---- | ------- |
 | 1   | [Website publik](fitur/website.md)                                                      | 20      | 8    | 71%     |
-| 2   | [Landing page iklan](fitur/landing-page.md)                                             | 6       | 3    | 67%     |
+| 2   | [Landing page iklan](fitur/landing-page.md)                                             | 8       | 2    | 80%     |
 | 3   | [Integrasi Meta](fitur/meta.md)                                                         | 7       | 0    | 100%    |
 | 4   | [Chat Jaka](fitur/chat-jaka.md)                                                         | 8       | 5    | 62%     |
 | 5   | [Panel CMS](fitur/cms.md)                                                               | 6       | 13   | 32%     |
@@ -51,8 +51,7 @@ Total: 169 butir selesai, 234 butir tersisa (42% selesai). Urutan kerja ada di [
 
 ### 2. Landing page iklan
 
-- [ ] Varian A/B dengan bobot, pengunjung yang sama selalu melihat varian yang sama, varian tercatat di lead
-- [ ] Laporan per landing page: kunjungan, lead, konversi, biaya per lead
+- [ ] Biaya iklan dan biaya per lead per landing page, diambil dari Meta saat integrasi Meta (tanpa input manual)
 - [ ] Visual regression dan Lighthouse 95+
 
 ### 4. Chat Jaka

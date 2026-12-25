@@ -3,6 +3,7 @@ import {
   formatDecimal,
   formatMinutes,
   formatPercent,
+  groupLandingReport,
   monthLabel,
   monthsOfStock,
   percent,
@@ -102,5 +103,34 @@ describe("spendTitle", () => {
     expect(spendTitle({ month: "2026-11", projectName: null, source: null })).toBe(
       "Umum, semua proyek, November 2026",
     );
+  });
+});
+
+describe("groupLandingReport", () => {
+  const row = (landingPageId: string, variantKey: string, visitors: number, leads: number) => ({
+    landingPageId,
+    variantKey,
+    title: landingPageId === "lp-1" ? "SGV promo" : "SGV KPR",
+    slug: landingPageId,
+    projectName: "Sejahtera Green Village",
+    visits: visitors + 1,
+    visitors,
+    leads,
+    closings: leads > 2 ? 1 : 0,
+  });
+
+  it("menjumlahkan varian per landing page dan mengurutkan dari lead terbanyak", () => {
+    const groups = groupLandingReport([
+      row("lp-1", "a", 100, 2),
+      row("lp-1", "b", 80, 4),
+      row("lp-2", "a", 300, 3),
+    ]);
+    expect(groups.map((group) => group.landingPageId)).toEqual(["lp-1", "lp-2"]);
+    expect(groups[0]).toMatchObject({ visitors: 180, visits: 182, leads: 6, closings: 1 });
+    expect(groups[0]?.variants.map((variant) => variant.variantKey)).toEqual(["a", "b"]);
+  });
+
+  it("daftar kosong menghasilkan grup kosong", () => {
+    expect(groupLandingReport([])).toEqual([]);
   });
 });

@@ -7,9 +7,16 @@ import {
 } from "@/config/crm";
 import { DEAL_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/config/sales";
 import type { ExportReport, ExportSheet } from "@/lib/export/format";
-import type { CampaignReportRow, SalesReportRow } from "./queries";
+import type { CampaignReportRow, LandingReportRow, SalesReportRow } from "./queries";
 import type { CrmReport } from "./schemas";
-import { monthsOfStock, percent, perItem, salesPace, type ReportPeriod } from "./utils";
+import {
+  groupLandingReport,
+  monthsOfStock,
+  percent,
+  perItem,
+  salesPace,
+  type ReportPeriod,
+} from "./utils";
 
 function ratio(part: number, whole: number): number | null {
   const value = percent(part, whole);
@@ -314,10 +321,58 @@ function campaignSheet(rows: readonly CampaignReportRow[]): ExportSheet {
   };
 }
 
+function landingSheet(rows: readonly LandingReportRow[]): ExportSheet {
+  const groups = groupLandingReport(rows);
+  const total = (pick: (row: LandingReportRow) => number) =>
+    rows.reduce((value, row) => value + pick(row), 0);
+  return {
+    name: "Landing page",
+    title: "Landing page",
+    columns: [
+      { header: "Landing page", kind: "text" },
+      { header: "Versi", kind: "center" },
+      { header: "Proyek", kind: "text" },
+      { header: "Pengunjung", kind: "number" },
+      { header: "Kunjungan", kind: "number" },
+      { header: "Lead", kind: "number" },
+      { header: "Konversi", kind: "percent" },
+      { header: "Closing", kind: "number" },
+    ],
+    rows: groups.flatMap((group) =>
+      group.variants.map((row) => [
+        `${group.title} (/lp/${group.slug})`,
+        row.variantKey === "a"
+          ? "Utama"
+          : `Varian ${row.variantKey.toUpperCase()}${row.isDeleted ? ", dihapus" : ""}`,
+        group.projectName,
+        row.visitors,
+        row.visits,
+        row.leads,
+        ratio(row.leads, row.visitors),
+        row.closings,
+      ]),
+    ),
+    totals: [
+      "Total",
+      null,
+      null,
+      total((row) => row.visitors),
+      total((row) => row.visits),
+      total((row) => row.leads),
+      ratio(
+        total((row) => row.leads),
+        total((row) => row.visitors),
+      ),
+      total((row) => row.closings),
+    ],
+  };
+}
+
 export function crmReportExport(input: {
   report: CrmReport | null;
   sales: readonly SalesReportRow[];
   campaigns?: readonly CampaignReportRow[] | null;
+  landing?: readonly LandingReportRow[] | null;
   period: ReportPeriod;
   projectName: string | null;
   generatedAt: string;
@@ -331,6 +386,7 @@ export function crmReportExport(input: {
     sheets: [
       ...(input.report ? crmSheets(input.report, input.period) : []),
       ...(input.campaigns ? [campaignSheet(input.campaigns)] : []),
+      ...(input.landing ? [landingSheet(input.landing)] : []),
       salesSheet(input.sales),
     ],
   };
