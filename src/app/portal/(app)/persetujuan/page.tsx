@@ -55,6 +55,8 @@ import { TrainingApprovalCard } from "@/features/trainings";
 import { getTrainingRequestsByIds } from "@/features/trainings/server";
 import { LetterApprovalCard } from "@/features/letters";
 import { getLettersByIds } from "@/features/letters/server";
+import { LeaveApprovalCard } from "@/features/leave";
+import { getLeaveRequestsByIds } from "@/features/leave/server";
 import { getPriceListsByIds } from "@/features/units/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -145,6 +147,7 @@ export default async function ApprovalInboxPage() {
     warnings,
     trainings,
     letters,
+    leaves,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -161,10 +164,12 @@ export default async function ApprovalInboxPage() {
     getWarningsByIds(idsOf("surat_peringatan")),
     getTrainingRequestsByIds(idsOf("pelatihan")),
     getLettersByIds(idsOf("surat_hr")),
+    getLeaveRequestsByIds(idsOf("cuti")),
   ]);
   const warningOf = new Map(warnings.map((item) => [item.id, item]));
   const trainingOf = new Map(trainings.map((item) => [item.id, item]));
   const letterOf = new Map(letters.map((item) => [item.id, item]));
+  const leaveOf = new Map(leaves.map((item) => [item.id, item]));
   const changeOf = new Map(changes.map((item) => [item.id, item]));
   const contractOf = new Map(contracts.map((item) => [item.id, item]));
   const priceListOf = new Map(priceLists.map((item) => [item.id, item]));
@@ -243,6 +248,20 @@ export default async function ApprovalInboxPage() {
               <LetterApprovalCard
                 key={task.id}
                 letter={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "cuti") {
+        const item = leaveOf.get(task.docId);
+        return item
+          ? [
+              <LeaveApprovalCard
+                key={task.id}
+                item={item}
                 fingerprint={fingerprint}
                 face={faceStatus.enrolled}
                 context={context(task)}

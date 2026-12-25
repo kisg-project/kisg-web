@@ -16,7 +16,7 @@ import { CERTIFICATE_ROLES } from "@/config/certificates";
 import type { AppRole } from "@/config/roles";
 import type { InheritedDuty } from "@/lib/auth/account-roles";
 import { PORTAL_AREAS, ROLE_HOME } from "@/config/portal";
-import { getMyAttendance, getMyWorkReports } from "@/features/attendance";
+import { getMyAttendance, getMyDayOff, getMyWorkReports } from "@/features/attendance";
 import { requirePortalUser } from "@/features/auth";
 import { MandatoryAnnouncements } from "@/features/announcements";
 import { getUnreadMandatory } from "@/features/announcements/server";
@@ -68,49 +68,67 @@ async function MandatoryReading() {
 }
 
 async function AttendanceStats({ userId }: { userId: string }) {
-  const [{ today, history, needsCorrection }, reports] = await Promise.all([
+  const [{ today, history, needsCorrection }, reports, dayOff] = await Promise.all([
     getMyAttendance(userId),
     getMyWorkReports(userId),
+    getMyDayOff(userId),
   ]);
-  const step: NextStep = !today
-    ? {
-        pose: "melambai",
-        title: "Belum clock in hari ini",
-        text: "Foto wajah dan lokasi di titik absensi.",
-        href: "/portal/absensi/masuk",
-        action: "Clock in sekarang",
-      }
-    : !reports.rencana
+  const step: NextStep =
+    !today && dayOff.leave?.half === null
       ? {
-          pose: "clipboard",
-          title: "Isi rencana kerja hari ini",
-          text: "Wajib sebelum membuka modul lain.",
-          href: "/portal/absensi/rencana",
-          action: "Isi rencana",
+          pose: "jempol",
+          title: "Anda cuti hari ini",
+          text: `. Tidak perlu absen.`,
+          href: `/portal/cuti?cuti=${dayOff.leave.id}`,
+          action: "Lihat cuti",
         }
-      : !today.clockOutAt
+      : !today && dayOff.holiday
         ? {
-            pose: "tablet",
-            title: "Clock out saat pekerjaan selesai",
-            text: "Setelah itu isi hasil kerja hari ini.",
-            href: "/portal/absensi/pulang",
-            action: "Clock out",
+            pose: "jempol",
+            title: `Hari ini libur: ${dayOff.holiday}`,
+            text: "Tidak perlu absen.",
+            href: "/portal/absensi",
+            action: "Lihat absensi",
           }
-        : !reports.hasil
+        : !today
           ? {
-              pose: "clipboard",
-              title: "Kirim hasil kerja hari ini",
-              text: "Lampirkan foto kalau ada.",
-              href: "/portal/absensi/hasil",
-              action: "Isi hasil kerja",
+              pose: "melambai",
+              title: "Belum clock in hari ini",
+              text: "Foto wajah dan lokasi di titik absensi.",
+              href: "/portal/absensi/masuk",
+              action: "Clock in sekarang",
             }
-          : {
-              pose: "jempol",
-              title: "Absensi hari ini lengkap",
-              text: "Terima kasih, sampai besok.",
-              href: "/portal/absensi",
-              action: "Lihat riwayat",
-            };
+          : !reports.rencana
+            ? {
+                pose: "clipboard",
+                title: "Isi rencana kerja hari ini",
+                text: "Wajib sebelum membuka modul lain.",
+                href: "/portal/absensi/rencana",
+                action: "Isi rencana",
+              }
+            : !today.clockOutAt
+              ? {
+                  pose: "tablet",
+                  title: "Clock out saat pekerjaan selesai",
+                  text: "Setelah itu isi hasil kerja hari ini.",
+                  href: "/portal/absensi/pulang",
+                  action: "Clock out",
+                }
+              : !reports.hasil
+                ? {
+                    pose: "clipboard",
+                    title: "Kirim hasil kerja hari ini",
+                    text: "Lampirkan foto kalau ada.",
+                    href: "/portal/absensi/hasil",
+                    action: "Isi hasil kerja",
+                  }
+                : {
+                    pose: "jempol",
+                    title: "Absensi hari ini lengkap",
+                    text: "Terima kasih, sampai besok.",
+                    href: "/portal/absensi",
+                    action: "Lihat riwayat",
+                  };
   return (
     <>
       <NextStepCard step={step} />

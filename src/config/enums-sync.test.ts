@@ -24,6 +24,14 @@ import {
   GENDERS,
   MARITAL_STATUSES,
 } from "./hr";
+import {
+  HOLIDAY_KINDS,
+  LEAVE_ATTACHMENT_RULES,
+  LEAVE_DAY_BASES,
+  LEAVE_GRANT_KINDS,
+  LEAVE_HALVES,
+  LEAVE_STATUSES,
+} from "./leave";
 import { APP_ROLES } from "./roles";
 import { APPLICATION_STATUSES, INTERVIEW_MODES, INTERVIEW_RESULTS } from "./recruitment";
 import { LETTER_PLACEHOLDERS, LETTER_STATUSES, LETTER_SUBJECTS } from "./letters";
@@ -155,6 +163,18 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(sql).toMatch(/notification_kind add value if not exists 'surat_hr_diajukan'/i);
     expect(sql).toMatch(/notification_kind add value if not exists 'surat_hr_diputuskan'/i);
     for (const { key } of LETTER_PLACEHOLDERS) expect(sql).toContain(`'${key}'`);
+  });
+
+  it("enum cuti dan izin", () => {
+    expect(enumValues("leave_status")).toEqual([...LEAVE_STATUSES]);
+    expect(enumValues("leave_half")).toEqual([...LEAVE_HALVES]);
+    expect(enumValues("leave_attachment_rule")).toEqual([...LEAVE_ATTACHMENT_RULES]);
+    expect(enumValues("leave_day_basis")).toEqual([...LEAVE_DAY_BASES]);
+    expect(enumValues("leave_grant_kind")).toEqual([...LEAVE_GRANT_KINDS]);
+    expect(enumValues("holiday_kind")).toEqual([...HOLIDAY_KINDS]);
+    expect(sql).toMatch(/approval_doc_type add value if not exists 'cuti'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'cuti_diajukan'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'cuti_diputuskan'/i);
   });
 
   it("enum pengumuman", () => {

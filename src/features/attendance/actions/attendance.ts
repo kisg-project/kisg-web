@@ -347,6 +347,12 @@ const DECISION = {
     key: "surat",
     table: "hr_letters",
   },
+  cuti: {
+    rpc: "decide_leave_request",
+    label: "Pengajuan cuti",
+    key: "cuti",
+    table: "leave_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -575,6 +581,33 @@ export const decideExceptionAction = authActionClient
               (approved ? "PDF surat sudah bisa diunduh." : "Perbaiki isi surat lalu ajukan lagi."),
             href: `/portal/surat?surat=${parsedInput.id}`,
             dedupeKey: `surat:${parsedInput.id}:diputuskan:${parsed.data.verify_code.slice(0, 12)}`,
+            email: true,
+          },
+        );
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "cuti") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("leave_requests")
+        .select("number, type_name, user_id, requested_by, starts_on, ends_on")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify(
+          [...new Set([request.user_id, request.requested_by])].filter(
+            (person) => person !== ctx.userId,
+          ),
+          {
+            kind: "cuti_diputuskan",
+            title: `${request.type_name} ${request.number} ${verdict}`,
+            body:
+              parsedInput.note ??
+              (request.starts_on === request.ends_on
+                ? formatDateWIB(request.starts_on)
+                : `${formatDateWIB(request.starts_on)} sampai ${formatDateWIB(request.ends_on)}`),
+            href: `/portal/cuti?cuti=${parsedInput.id}`,
+            dedupeKey: `cuti:${parsedInput.id}:diputuskan`,
             email: true,
           },
         );
