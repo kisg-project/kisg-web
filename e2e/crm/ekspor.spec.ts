@@ -138,6 +138,7 @@ test.describe("Ekspor CRM", () => {
       "Kecepatan terjual",
       "Alasan batal",
       "Kampanye",
+      "Landing page",
       "Penjualan",
     ]);
     const summary = workbook.getWorksheet("Ringkasan");
@@ -147,6 +148,7 @@ test.describe("Ekspor CRM", () => {
     expect(summary?.getCell("A6").alignment.horizontal).toBe("right");
     const sales = workbook.getWorksheet("Penjualan");
     expect(sales?.getRow(5).getCell(9).value).toBe("Harga");
+    expect(workbook.getWorksheet("Landing page")?.getRow(5).getCell(4).value).toBe("Pengunjung");
     const pdf = await download(owner, "Unduh PDF");
     const content = await pdfText(pdf);
     expect(content).toContain("Laporan CRM");

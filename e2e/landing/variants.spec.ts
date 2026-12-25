@@ -247,6 +247,7 @@ test.describe("Panel CMS: varian A/B", () => {
     await expect(list.getByRole("listitem", { name: "Versi utama" })).toContainText(
       "100% pengunjung, bobot 100",
     );
+    await expectNoA11yViolations(page);
 
     await panel.getByRole("button", { name: "Tambah varian" }).click();
     await page
@@ -323,7 +324,6 @@ test.describe("Panel CMS: varian A/B", () => {
     await expect(list.getByRole("listitem")).toHaveCount(1);
     expect((await variantsOf(parent.id)).every((row) => row.deleted_at !== null)).toBe(true);
 
-    await expectNoA11yViolations(page);
     await expectResponsive(page);
   });
 
