@@ -24,11 +24,17 @@ update public.profiles set full_name = 'Karyawan Cuti' where id = '00000000-0000
 update public.profiles set full_name = 'Atasan Cuti' where id = '00000000-0000-4000-8000-000000007404';
 update public.profiles set full_name = 'Manajer HR Cuti' where id = '00000000-0000-4000-8000-000000007402';
 insert into public.position_holders (position_id, user_id)
-select id, '00000000-0000-4000-8000-000000007403' from public.positions where code = 'pengawas_lapangan';
-insert into public.position_holders (position_id, user_id)
-select id, '00000000-0000-4000-8000-000000007404' from public.positions where code = 'site_manager';
-insert into public.position_holders (position_id, user_id)
-select id, '00000000-0000-4000-8000-000000007402' from public.positions where code = 'manajer_hr';
+select p.id, v.user_id
+from (values
+  ('pengawas_lapangan', '00000000-0000-4000-8000-000000007403'::uuid),
+  ('site_manager', '00000000-0000-4000-8000-000000007404'::uuid),
+  ('manajer_hr', '00000000-0000-4000-8000-000000007402'::uuid)
+) as v (code, user_id)
+join public.positions p on p.code = v.code
+where not exists (
+  select 1 from public.position_holders h
+  where h.position_id = p.id and h.user_id = v.user_id and h.ended_at is null
+);
 update public.employee_profiles
 set joined_on = private.today_wib() - 800, manager_id = '00000000-0000-4000-8000-000000007404'
 where user_id = '00000000-0000-4000-8000-000000007403';
