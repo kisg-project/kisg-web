@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(44);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000007401', 'cuti-owner@kis.test'),
@@ -263,11 +263,13 @@ select throws_ok(
   $$select public.cancel_leave_request((select id from uji_cuti where name = 'cuti'))$$,
   '22023', 'Tulis alasan pembatalan minimal 5 karakter.', 'HR membatalkan cuti yang disetujui wajib beralasan'
 );
-select results_eq(
-  $$select public.cancel_leave_request((select id from uji_cuti where name = 'cuti'), 'Proyek mendesak, cuti dijadwalkan ulang')::text,
-      (select count(*)::int from public.leave_usages where request_id = (select id from uji_cuti where name = 'cuti'))$$,
-  $$values ('disetujui'::text, 0)$$,
-  'cuti yang dibatalkan HR mengembalikan saldo'
+select is(
+  public.cancel_leave_request((select id from uji_cuti where name = 'cuti'), 'Proyek mendesak, cuti dijadwalkan ulang')::text,
+  'disetujui', 'HR membatalkan cuti yang sudah disetujui dengan alasan'
+);
+select is(
+  (select count(*)::int from public.leave_usages where request_id = (select id from uji_cuti where name = 'cuti')),
+  0, 'cuti yang dibatalkan HR mengembalikan saldo'
 );
 select lives_ok(
   $$select public.save_public_holiday((select d from uji_tgl where name = 'senin') + 1, 'Libur uji perusahaan', 'libur_perusahaan')$$,
