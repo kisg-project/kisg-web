@@ -216,7 +216,7 @@ test.describe("Cuti dan izin", () => {
     await expect(
       employeePage.getByText("Anda cuti hari ini: Cuti tahunan. Tidak perlu absen."),
     ).toBeVisible();
-    await expect(employeePage.getByRole("button", { name: "Tetap clock in" })).toBeVisible();
+    await expect(employeePage.getByRole("link", { name: "Tetap clock in" })).toBeVisible();
     await expectNoA11yViolations(employeePage);
     await employeePage.goto("/portal");
     await expect(employeePage.getByText("Anda cuti hari ini")).toBeVisible();
