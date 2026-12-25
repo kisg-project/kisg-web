@@ -2,8 +2,91 @@
 
 Catatan semua pekerjaan yang sudah masuk ke `main` (tayang di production), terbaru di atas. Diperbarui sekaligus setelah beberapa PR tayang (bukan di setiap PR, supaya PR yang berjalan bersamaan tidak saling konflik): tanggal merge, ringkasan dalam bahasa Indonesia, dan nomor PR. Sisa pekerjaan ada di [TODO.md](TODO.md). Catatan versi teknis dalam bahasa Inggris dibuat otomatis oleh release-please di `CHANGELOG.md` saat rilis.
 
+## 25 Desember 2026
+
+- Landing page: varian A/B dengan bobot (maksimal 3 varian selain versi utama), pengunjung yang sama selalu melihat versi yang sama, lead dan kunjungan unik harian tercatat per varian, panel varian di CMS (tambah, atur, ubah blok, jadikan utama, hapus), laporan landing page di Laporan CRM dan ekspor Excel/PDF (#159)
+- Landing page bawaan `/lp/sejahtera-green-village` untuk Sejahtera Green Village, terbit dengan judul SEO berkata kunci lokasi (#158)
+- Galeri foto proyek: foto besar sejajar dengan dua baris foto di sampingnya; keputusan persetujuan dicoba ulang otomatis saat database sedang sibuk (#157)
+- Galeri foto proyek: baris terakhir selalu penuh tanpa foto yang tertinggal sendiri (#156)
+- Landing page gaya ecotown: hero foto layar penuh, judul serif, form penawaran di layar pertama, panel form terbelah (#155)
+- Website gaya ecotown: halaman detail proyek, kontak, tentang, dan berita (#154)
+- Website gaya ecotown: header logo di tengah dengan menu terbelah, hero foto selebar layar, judul serif Frank Ruhl Libre (#153)
+- Panel CMS: builder landing page dengan 11 tipe blok, urutan seret dan lepas, pratinjau HP dan desktop, status draf, terjadwal, terbit, dan arsip (#152)
+- PWA: grid shortcut dua baris per halaman yang digeser ke samping, header putih solid supaya tidak buram di iPad (#150)
+- Website terang dan lapang tanpa motif garis atap dan strip angka (#149)
+- Landing page iklan berorientasi closing: harga ringkas dan form singkat di layar pertama, bar aksi di HP, SEO lengkap, lead masuk CRM (#148)
+
+## 24 Desember 2026
+
+- Rombakan website menjadi corporate profesional (#147)
+
+## 23 Desember 2026
+
+- Pengumuman perusahaan: sasaran per role atau tim, lampiran, jadwal tayang, dan tanda sudah dibaca (#146)
+- Permintaan surat HR: ditinjau HR, disetujui direktur, PDF bernomor (#143)
+
+## 19 Desember 2026
+
+- Pelatihan: program, peserta, hasil, dan pengajuan pelatihan dengan persetujuan (#142)
+- Sertifikat: jenis sertifikat, sertifikat wajib per jabatan, dan pengingat kedaluwarsa (#141)
+
+## 18 Desember 2026
+
+- Surat peringatan dengan bukti, persetujuan owner, dan tanda terima karyawan (#140)
+- Penilaian kinerja per semester: sasaran, kompetensi, dan penguncian oleh HR (#139)
+- Mutasi, promosi, dan perubahan gaji dengan persetujuan (#138)
+- Kontrak kerja dengan persetujuan, tanda tangan karyawan, dan unggahan bermeterai (#137)
+- Checklist onboarding dan offboarding dengan wawancara keluar (#136)
+
+## 17 Desember 2026
+
+- Aset perusahaan: serah terima dan penyusutan (#135)
+- Rekrutmen: tahap pelamar, wawancara, offering letter, dan penerimaan karyawan (#134)
+- Kelola tim dan penugasan proyek dari portal (#133)
+- Kartu karyawan digital dengan verifikasi QR, PDF ukuran CR80, dan UID RFID (#132)
+- Dokumen karyawan di bucket privat dengan pengingat kedaluwarsa (#131)
+- Profil karyawan: status kerja, data pribadi, keluarga, dan data sensitif (#130)
+- Daftar harga berversi dengan persetujuan, jadwal berlaku, dan riwayat harga unit (#129)
+- Kelola tipe unit beserta spesifikasi dan denah dari portal (#128)
+- Siteplan proyek di daftar unit portal agen (#127)
+- CI: E2E dibagi ke 8 runner dengan 3 worker (#126)
+- Meta: Conversion Leads, halaman sinkron Meta, dan biaya iklan per kampanye (#125)
+
+## 16 Desember 2026
+
+- Meta: webhook Lead Ads ke CRM dengan cek tanda tangan dan antrean ulang (#124)
+- Meta: persetujuan cookie, Pixel, dan Conversions API (#123)
+- Ekspor PDF dan Excel untuk daftar lead dan laporan CRM (#122)
+- Kotak masuk CRM untuk mengambil alih chat Jaka dengan balasan realtime (#121)
+- Siteplan interaktif dari gambar yang diunggah, tampil di portal dan website (#120)
+- Perbaikan izin baca tabel wajah dan agenda CRM di production (#113)
+
+## 6 Desember 2026
+
+- Laporan CRM: funnel, sumber lead, waktu respons, biaya per lead, dan biaya per pembeli (#112)
+- QR buku tamu dan poster siap cetak (#110)
+- Komisi tim yang cair mengikuti pembayaran konsumen (#109)
+- Analisis konsumen dengan cek kemampuan bayar langsung, rantai persetujuan, dan PDF (#108)
+- Simulasi pembayaran per unit dan PDF penawaran bernomor untuk lead (#107)
+- Balik nama pembeli dengan bukti biaya, persetujuan, dan SPR serta PPJB pengganti (#106)
+- Diskon sesuai batas role, persetujuan di atas batas, dan promo dari owner (#105)
+- Pindah unit dengan persetujuan, uang yang sudah dibayar terbawa ke booking baru (#104)
+- Pembatalan booking dengan aturan owner, persetujuan, dan pencatatan pengembalian dana (#103)
+- Akad dengan AJB, serah terima kunci dengan nomor BAST, PDF, dan unggahan bertanda tangan (#102)
+
 ## 5 Desember 2026
 
+- PPJB dengan persetujuan digital, PDF berkop, dan unggahan bercap (#101)
+- Absensi: label jenis lokasi disembunyikan kalau nama tempat sudah menjelaskannya (#100)
+- Proses KPR per bank: tahap, SP3K, akad, dan pencairan bertahap (#99)
+- Portal: kartu ringkas dengan detail di dialog untuk CRM dan karyawan (#98)
+- Absensi: kartu ringkas dengan detail di dialog dan rekap yang mengikuti jadwal kerja (#97)
+- Dokumen konsumen di bucket privat dengan pemeriksaan (#96)
+- Absensi: wajah didaftarkan otomatis saat clock in berikutnya (#95)
+- Portal: kontrol seragam, tanpa tombol kembali di header, menu daftar wajah terlihat (#94)
+- Jadwal pembayaran konsumen dengan verifikasi bukti dan pengingat (#93)
+- SPR dengan persetujuan digital, PDF berkop, dan unggahan bercap (#92)
+- Booking unit dengan bukti booking fee dan verifikasi keuangan (#91)
 - CRM: buku tamu show unit di tablet, tamu yang mengisi masuk CRM sebagai lead walk in dan dibagikan ke marketing yang bertugas, tautan per proyek di menu CRM (#89)
 - CRM: gabung lead duplikat dengan saran otomatis (email atau nama sama), aktivitas, janji temu, dan tugas pindah ke lead utama, riwayat penggabungan, alamat lead lama dialihkan (#88)
 - Referral konsumen lama: program bisa dinyalakan owner (bawaan mati), kode KIS per konsumen lama, tautan `?ref=` di website tertaut otomatis ke lead, hadiah setelah akad dengan persetujuan owner dan bukti transfer (#87)
