@@ -104,6 +104,8 @@ function inputs(overrides: Partial<DraftInputs> = {}): DraftInputs {
     overtime: [],
     ytd: { months: 0, taxGross: 0, taxPension: 0, pph21: 0 },
     adjustments: [],
+    commissions: [],
+    loans: [],
     ...overrides,
   };
 }
@@ -496,6 +498,67 @@ describe("tarif PPh 21", () => {
     expect(progressiveTax(BRACKETS, 60_000_000)).toBe(3_000_000);
     expect(progressiveTax(BRACKETS, 100_000_000)).toBe(9_000_000);
     expect(progressiveTax(BRACKETS, 300_000_000)).toBe(44_000_000);
+  });
+
+  it("memasukkan komisi yang sudah ditransfer ke dasar PPh 21 tanpa membayar dua kali", () => {
+    const result = computeSlip(
+      rules(),
+      inputs({
+        commissions: [
+          {
+            payoutId: "p1",
+            label: "BK-2025-0001 termin uang muka",
+            amount: 1_500_000,
+            paidOn: "2025-01-10",
+          },
+          {
+            payoutId: "p2",
+            label: "BK-2025-0002 termin akad",
+            amount: 500_000,
+            paidOn: "2025-01-20",
+          },
+        ],
+      }),
+    );
+    expect(amount(result, "komisi")).toBe(2_000_000);
+    expect(amount(result, "komisi_ditransfer")).toBe(2_000_000);
+    expect(result.lines.find((line) => line.code === "komisi")?.source).toBe(
+      "2 termin komisi ditransfer periode ini: BK-2025-0001 termin uang muka, BK-2025-0002 termin akad",
+    );
+    expect(result.taxGross).toBe(8_011_050);
+    expect(amount(result, "pph21")).toBe(120_165);
+    expect(result.net).toBe(5_474_918 + 45_082 - 120_165);
+  });
+
+  it("memotong cicilan kasbon sampai sisa dan tetap di bawah batas potongan", () => {
+    const loans = [
+      { id: "k1", number: "KSB-2025-0001", installment: 500_000, remaining: 300_000 },
+      { id: "k2", number: "KSB-2025-0002", installment: 500_000, remaining: 2_000_000 },
+    ];
+    const plain = rules({ settings: { ...SETTINGS, bpjsEnabled: false, pph21Enabled: false } });
+    const result = computeSlip(plain, inputs({ loans }));
+    expect(amount(result, "kasbon:k1")).toBe(300_000);
+    expect(amount(result, "kasbon:k2")).toBe(500_000);
+    expect(result.lines.find((line) => line.code === "kasbon:k1")?.source).toBe(
+      "Cicilan Rp 500.000, sisa Rp 0 setelah bulan ini",
+    );
+    expect(result.lines.find((line) => line.code === "kasbon:k1")?.label).toBe(
+      "Kasbon KSB-2025-0001",
+    );
+    expect(result.taxGross).toBe(5_750_000);
+    expect(result.net).toBe(5_750_000 - 800_000);
+
+    const capped = computeSlip(
+      rules({
+        settings: { ...SETTINGS, bpjsEnabled: false, pph21Enabled: false, maxDeductionPercent: 10 },
+      }),
+      inputs({ loans }),
+    );
+    expect(amount(capped, "kasbon:k2")).toBe(275_000);
+    expect(capped.facts.capped).toBe(true);
+    expect(capped.lines.find((line) => line.code === "kasbon:k2")?.source).toBe(
+      "Cicilan Rp 500.000, dibatasi 10% upah (PP 36/2021), sisa Rp 1.725.000 setelah bulan ini",
+    );
   });
 
   it("mencari tarif TER sesuai kategori", () => {

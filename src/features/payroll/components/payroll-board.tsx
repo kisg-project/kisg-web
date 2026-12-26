@@ -26,7 +26,13 @@ import {
   type Pph21Scheme,
 } from "@/config/payroll";
 import { formatDateWIB, formatRupiah } from "@/lib/format";
-import type { EmployeeComponent, PayrollDrafts, PayrollEmployee, PayrollSetup } from "../types";
+import type {
+  EmployeeComponent,
+  PayrollDrafts,
+  PayrollEmployee,
+  PayrollLoans,
+  PayrollSetup,
+} from "../types";
 import {
   bracketGaps,
   bracketsOf,
@@ -53,11 +59,13 @@ import {
   RemoveComponentDialog,
 } from "./payroll-dialogs";
 import { PayrollDraftView } from "./payroll-draft";
+import { PayrollLoansView } from "./payroll-loans";
 
-type View = "draf" | "karyawan" | "komponen" | "aturan" | "bpjs" | "pph21";
+type View = "draf" | "kasbon" | "karyawan" | "komponen" | "aturan" | "bpjs" | "pph21";
 
 const VIEW_LABEL: Record<View, string> = {
   draf: "Draf gaji",
+  kasbon: "Kasbon",
   karyawan: "Karyawan",
   komponen: "Komponen",
   aturan: "Aturan",
@@ -559,9 +567,11 @@ function Pph21({ setup }: { setup: PayrollSetup }) {
 export function PayrollSetupView({
   setup,
   drafts,
+  loans,
 }: {
   setup: PayrollSetup;
   drafts: PayrollDrafts;
+  loans: PayrollLoans;
 }) {
   const [view, setView] = useState<View>("draf");
   return (
@@ -583,6 +593,7 @@ export function PayrollSetupView({
         ))}
       </div>
       {view === "draf" ? <PayrollDraftView drafts={drafts} /> : null}
+      {view === "kasbon" ? <PayrollLoansView setup={setup} loans={loans} /> : null}
       {view === "karyawan" ? <Employees setup={setup} /> : null}
       {view === "komponen" ? <Components setup={setup} /> : null}
       {view === "aturan" ? <Rules setup={setup} /> : null}

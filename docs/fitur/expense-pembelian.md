@@ -81,7 +81,7 @@ Pengajuan
 - [ ] ADV sesuai rancangan di atas
 - [ ] SETT sesuai rancangan di atas, termasuk pengembalian sisa dan pembayaran kekurangan
 - [ ] Banyak baris per pengajuan di semua jenis dokumen
-- [ ] Kasbon yang otomatis jadi potongan gaji (lihat [penggajian.md](penggajian.md))
+- [ ] Kasbon yang otomatis jadi potongan gaji (lihat [penggajian.md](penggajian.md)). Data kasbon dan potongan cicilan sudah ada di menu Kasbon penggajian (tabel `employee_loans`); yang tersisa adalah pengajuan kasbon dari modul ini dan ADV lewat batas yang menulis ke tabel itu
 - [ ] Dana operasional dan pembelian kecil
 - [ ] Kategori dengan kebijakan per role: batas per transaksi dan per bulan, nota wajib di atas nominal tertentu, role yang boleh memakai
 - [ ] Alokasi ke proyek, unit, atau kantor (pusat biaya)

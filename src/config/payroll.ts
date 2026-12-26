@@ -57,6 +57,22 @@ export const PAYROLL_LINE_KIND_LABEL: Record<PayrollLineKind, string> = {
   perusahaan: "Iuran perusahaan",
 };
 
+export const EMPLOYEE_LOAN_STATUSES = [
+  "menunggu",
+  "disetujui",
+  "ditolak",
+  "dibatalkan",
+  "lunas",
+] as const;
+export type EmployeeLoanStatus = (typeof EMPLOYEE_LOAN_STATUSES)[number];
+export const EMPLOYEE_LOAN_STATUS_LABEL: Record<EmployeeLoanStatus, string> = {
+  menunggu: "Menunggu persetujuan",
+  disetujui: "Berjalan",
+  ditolak: "Ditolak",
+  dibatalkan: "Dibatalkan",
+  lunas: "Lunas",
+};
+
 export const PPH21_SCHEMES = ["A", "B", "C", "pasal17"] as const;
 export type Pph21Scheme = (typeof PPH21_SCHEMES)[number];
 export const PPH21_SCHEME_LABEL: Record<Pph21Scheme, string> = {

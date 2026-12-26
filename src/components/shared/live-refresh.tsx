@@ -60,6 +60,7 @@ const TABLES = [
   "payroll_periods",
   "payroll_slips",
   "payroll_lines",
+  "employee_loans",
   "pph21_ptkp",
   "bpjs_rates",
   "pph21_brackets",

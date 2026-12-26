@@ -3,12 +3,35 @@ import type { Locator, Page } from "@playwright/test";
 import { createPortalUser, type TestUser } from "../factories/users";
 import { adminClient } from "../fixtures/supabase";
 import { expectNoA11yViolations, expectNotFound, expectResponsive } from "../fixtures/test";
-import { expect, storageStateFor, test } from "../fixtures/portal";
+import { expect, loginViaForm, storageStateFor, test } from "../fixtures/portal";
 
 function wibDate(offsetDays: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
     new Date(Date.now() + offsetDays * 86_400_000),
   );
+}
+
+async function fakeCamera(page: Page) {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 640;
+      const context = canvas.getContext("2d");
+      const draw = () => {
+        if (!context) return;
+        context.fillStyle = "#556677";
+        context.fillRect(0, 0, 640, 640);
+        context.fillStyle = "#e8c3a0";
+        context.beginPath();
+        context.arc(320, 300, 170, 0, Math.PI * 2);
+        context.fill();
+        requestAnimationFrame(draw);
+      };
+      draw();
+      return Promise.resolve(canvas.captureStream(15));
+    };
+  });
 }
 
 async function toastDone(page: Page, message: string) {
@@ -435,6 +458,320 @@ test.describe("Penggajian", () => {
         .delete()
         .in("starts_on", [second.startsOn, first.startsOn]);
     }
+  });
+
+  test("keuangan mencatat kasbon, Direktur Utama menyetujui, draf gaji memotong cicilan dan memasukkan komisi", async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(300_000);
+    const month = monthAt(-1);
+    const stamp = randomUUID().slice(0, 6);
+    const admin = adminClient();
+    const employee = await createPortalUser({ role: "site_supervisor", prefix: `kasbon-${stamp}` });
+    const marketing = await createPortalUser({ role: "marketing", prefix: `kasbon-mkt-${stamp}` });
+    const owner = await createPortalUser({ role: "owner", prefix: `kasbon-owner-${stamp}` });
+    try {
+      await seedEmployee(employee);
+      const days = await workdaysOf(month.startsOn, month.endsOn);
+      const attendance = await admin
+        .from("attendance_records")
+        .insert(days.map((day) => attendanceRow(employee, day)));
+      if (attendance.error) throw new Error(attendance.error.message);
+      const profile = await admin
+        .from("employee_profiles")
+        .select("nip")
+        .eq("user_id", employee.id)
+        .single();
+      if (profile.error) throw new Error(profile.error.message);
+
+      const project = await admin
+        .from("projects")
+        .insert({ slug: `uji-kasbon-${stamp}`, name: `Proyek kasbon ${stamp}`, status: "tersedia" })
+        .select("id")
+        .single();
+      if (project.error) throw new Error(project.error.message);
+      const unit = await admin
+        .from("units")
+        .insert({
+          project_id: project.data.id,
+          block: "KB",
+          number: stamp,
+          code: `KB-${stamp}`,
+          price: 500_000_000,
+          status: "booking",
+        })
+        .select("id")
+        .single();
+      if (unit.error) throw new Error(unit.error.message);
+      const lead = await admin
+        .from("leads")
+        .insert({
+          full_name: `Pembeli kasbon ${stamp}`,
+          phone: `+62813${String(Math.floor(Math.random() * 90_000_000) + 10_000_000)}`,
+          source_kind: "manual",
+          owner_id: marketing.id,
+        })
+        .select("id")
+        .single();
+      if (lead.error) throw new Error(lead.error.message);
+      const deal = await admin
+        .from("deals")
+        .insert({
+          lead_id: lead.data.id,
+          unit_id: unit.data.id,
+          project_id: project.data.id,
+          marketing_id: marketing.id,
+          list_price: 500_000_000,
+          final_price: 500_000_000,
+          payment_method: "kpr",
+          booking_fee: 5_000_000,
+          booking_due_at: new Date(Date.now() + 86_400_000).toISOString(),
+        })
+        .select("id, code")
+        .single();
+      if (deal.error) throw new Error(deal.error.message);
+      const commission = await admin
+        .from("sales_commissions")
+        .insert({
+          deal_id: deal.data.id,
+          role: "manajer",
+          user_id: employee.id,
+          base_price: 500_000_000,
+        })
+        .select("id")
+        .single();
+      if (commission.error) throw new Error(commission.error.message);
+      const payout = await admin.from("sales_commission_payouts").insert({
+        commission_id: commission.data.id,
+        stage: "uang_muka",
+        share: 50,
+        amount: 2_500_000,
+        status: "dibayar",
+        paid_on: days[3] ?? month.startsOn,
+        paid_at: new Date().toISOString(),
+      });
+      if (payout.error) throw new Error(payout.error.message);
+
+      await page.goto("/portal/gaji");
+      await page.getByRole("button", { name: "Kasbon", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Kasbon karyawan" })).toBeVisible();
+      await expectNoA11yViolations(page);
+
+      const record = async (purpose: string) => {
+        await page.getByRole("button", { name: "Catat kasbon" }).click();
+        const dialog = page.getByRole("dialog", { name: "Catat kasbon" });
+        await dialog.getByRole("button", { name: "Kirim untuk persetujuan" }).click();
+        await expect(dialog.getByText("Pilih karyawan.")).toBeVisible();
+        await choose(page, dialog, "Karyawan", `${employee.fullName}, ${profile.data.nip}`);
+        await dialog.getByLabel("Nominal kasbon").fill("1000000");
+        await dialog.getByLabel("Cicilan per bulan").fill("1500000");
+        await dialog.getByRole("button", { name: "Kirim untuk persetujuan" }).click();
+        await expect(
+          dialog.getByText("Cicilan per bulan minimal Rp10.000 dan tidak melebihi kasbon."),
+        ).toBeVisible();
+        await dialog.getByLabel("Cicilan per bulan").fill("400000");
+        await choose(page, dialog, "Mulai potong gaji", month.title);
+        await expect(dialog.getByRole("status")).toHaveText("Lunas dalam 3 kali potong gaji.");
+        await dialog.getByLabel("Keperluan").fill(purpose);
+        await expectNoA11yViolations(page);
+        await dialog.getByRole("button", { name: "Kirim untuk persetujuan" }).click();
+        await toastDone(page, "Kasbon dicatat dan dikirim untuk persetujuan.");
+        const { data, error } = await admin
+          .from("employee_loans")
+          .select("id, number, amount, installment, start_month, status")
+          .eq("user_id", employee.id)
+          .eq("purpose", purpose)
+          .single();
+        if (error) throw new Error(error.message);
+        expect(data).toMatchObject({
+          amount: 1_000_000,
+          installment: 400_000,
+          start_month: month.startsOn,
+          status: "menunggu",
+        });
+        return data;
+      };
+      const loan = await record("Biaya sekolah anak");
+      const extra = await record("Perbaikan motor");
+
+      const extraCard = page.getByRole("listitem", { name: `Kasbon ${extra.number}` });
+      await expect(extraCard).toContainText("Menunggu persetujuan");
+      await extraCard.getByRole("button").first().click();
+      const extraDetail = page.getByRole("dialog", { name: `Kasbon ${extra.number}`, exact: true });
+      await extraDetail.getByRole("button", { name: "Batalkan" }).click();
+      const cancel = page.getByRole("dialog", { name: `Batalkan ${extra.number}` });
+      await cancel.getByRole("button", { name: "Batalkan kasbon" }).click();
+      await expect(cancel.getByText("Tulis alasan 5 sampai 300 karakter.")).toBeVisible();
+      await cancel.getByLabel("Alasan").fill("Sudah dibantu koperasi");
+      await cancel.getByRole("button", { name: "Batalkan kasbon" }).click();
+      await toastDone(page, "Kasbon dibatalkan.");
+      await expect
+        .poll(async () => {
+          const { data } = await admin
+            .from("employee_loans")
+            .select("status, close_note")
+            .eq("id", extra.id)
+            .single();
+          return data;
+        })
+        .toEqual({ status: "dibatalkan", close_note: "Sudah dibantu koperasi" });
+
+      const context = await browser.newContext({ storageState: undefined });
+      const ownerPage = await context.newPage();
+      await fakeCamera(ownerPage);
+      await ownerPage.goto("/portal/login");
+      await loginViaForm(ownerPage, owner);
+      await expect(ownerPage).not.toHaveURL(/\/portal\/login/);
+      await ownerPage.goto("/portal/persetujuan");
+      const card = ownerPage.getByRole("listitem", { name: `Kasbon ${loan.number}` });
+      await expect(card.getByText("Keperluan: Biaya sekolah anak")).toBeVisible();
+      await expect(card).toContainText("Cicilan Rp 400.000 per bulan");
+      await expect(ownerPage.getByRole("listitem", { name: `Kasbon ${extra.number}` })).toHaveCount(
+        0,
+      );
+      await expectNoA11yViolations(ownerPage);
+      await card.getByRole("button", { name: "Setujui" }).click();
+      await ownerPage
+        .getByRole("dialog", { name: "Setujui pengajuan" })
+        .getByRole("button", { name: "Setujui" })
+        .click();
+      await ownerPage
+        .getByRole("dialog", { name: "Kamera tanda tangan wajah" })
+        .getByRole("button", { name: "Ambil foto (mode uji)" })
+        .click();
+      await toastDone(ownerPage, "Pengajuan disetujui.");
+      await context.close();
+      await expect
+        .poll(async () => {
+          const { data } = await admin
+            .from("employee_loans")
+            .select("status, decided_by")
+            .eq("id", loan.id)
+            .single();
+          return data;
+        })
+        .toEqual({ status: "disetujui", decided_by: owner.id });
+      await expect
+        .poll(async () => {
+          const { count } = await admin
+            .from("notifications")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", employee.id)
+            .eq("kind", "kasbon_diputuskan");
+          return count;
+        })
+        .toBe(1);
+
+      await page.reload();
+      await page.getByRole("button", { name: "Draf gaji", exact: true }).click();
+      await createDraft(page, month);
+      await expect
+        .poll(() => lineOf(month.startsOn, employee.id, `kasbon:${loan.id}`))
+        .toMatchObject({
+          kind: "potongan",
+          label: `Kasbon ${loan.number}`,
+          amount: 400_000,
+          taxable: false,
+          source: "Cicilan Rp 400.000, sisa Rp 600.000 setelah bulan ini",
+        });
+      expect(await lineOf(month.startsOn, employee.id, `kasbon:${extra.id}`)).toBeNull();
+      expect(await lineOf(month.startsOn, employee.id, "komisi")).toMatchObject({
+        kind: "pendapatan",
+        amount: 2_500_000,
+        taxable: true,
+        source: `1 termin komisi ditransfer periode ini: ${deal.data.code} termin uang muka`,
+      });
+      expect(await lineOf(month.startsOn, employee.id, "komisi_ditransfer")).toMatchObject({
+        kind: "potongan",
+        amount: 2_500_000,
+        taxable: false,
+      });
+      const detail = await openSlip(page, employee);
+      await expect(
+        detail.getByRole("listitem", { name: `Kasbon ${loan.number} ${employee.fullName}` }),
+      ).toContainText("Rp 400.000");
+      await expect(
+        detail.getByRole("listitem", { name: `Komisi penjualan ${employee.fullName}` }),
+      ).toContainText("Rp 2.500.000");
+      await expect(
+        detail.getByRole("listitem", { name: `Komisi sudah ditransfer ${employee.fullName}` }),
+      ).toContainText("Rp 2.500.000");
+      await detail.getByRole("button", { name: "Tutup" }).click();
+
+      await page.getByRole("button", { name: "Kasbon", exact: true }).click();
+      const loanCard = page.getByRole("listitem", { name: `Kasbon ${loan.number}` });
+      await expect(loanCard).toContainText("sisa Rp 600.000");
+      await expect(loanCard).toContainText("Berjalan");
+      await loanCard.getByRole("button").first().click();
+      const loanDetail = page.getByRole("dialog", { name: `Kasbon ${loan.number}`, exact: true });
+      await expect(loanDetail).toContainText("Potongan gaji");
+      await expect(loanDetail).toContainText("Sudah dipotong");
+      await expect(loanDetail.getByRole("button", { name: "Batalkan" })).toHaveCount(0);
+      await loanDetail.getByRole("button", { name: "Tandai lunas" }).click();
+      const settle = page.getByRole("dialog", { name: `Tandai lunas ${loan.number}` });
+      await expect(
+        settle.getByText("Sisa Rp 600.000 tidak dipotong lagi dari gaji."),
+      ).toBeVisible();
+      await settle.getByLabel("Keterangan pelunasan").fill("Sisa dibayar tunai ke kasir");
+      await settle.getByRole("button", { name: "Tandai lunas" }).click();
+      await toastDone(page, "Kasbon ditandai lunas.");
+      await expect
+        .poll(async () => {
+          const { data } = await admin
+            .from("employee_loans")
+            .select("status, closed_by, close_note")
+            .eq("id", loan.id)
+            .single();
+          return data ? { ...data, closed_by: data.closed_by !== null } : null;
+        })
+        .toEqual({ status: "lunas", closed_by: true, close_note: "Sisa dibayar tunai ke kasir" });
+      await expectResponsive(page);
+    } finally {
+      await admin.from("payroll_periods").delete().eq("starts_on", month.startsOn);
+      await admin.from("employee_loans").delete().eq("user_id", employee.id);
+    }
+  });
+
+  test("karyawan dan atasan mendapat pengingat setelah terlambat tiga kali dalam satu periode", async () => {
+    const stamp = randomUUID().slice(0, 6);
+    const admin = adminClient();
+    const employee = await createPortalUser({ role: "site_supervisor", prefix: `telat-${stamp}` });
+    const manager = await createPortalUser({
+      role: "site_manager",
+      prefix: `telat-atasan-${stamp}`,
+    });
+    const link = await admin
+      .from("employee_profiles")
+      .update({ manager_id: manager.id })
+      .eq("user_id", employee.id);
+    if (link.error) throw new Error(link.error.message);
+    const days = ["2020-02-03", "2020-02-04", "2020-02-05", "2020-02-06"];
+    const reminders = async (userId: string) => {
+      const { data, error } = await admin
+        .from("notifications")
+        .select("title, href")
+        .eq("user_id", userId)
+        .eq("kind", "terlambat_berulang");
+      if (error) throw new Error(error.message);
+      return data;
+    };
+    for (const [index, day] of days.entries()) {
+      const insert = await admin
+        .from("attendance_records")
+        .insert(attendanceRow(employee, day, "08:30", 15));
+      if (insert.error) throw new Error(insert.error.message);
+      if (index === 1) expect(await reminders(employee.id)).toEqual([]);
+    }
+    expect(await reminders(employee.id)).toEqual([
+      { title: "Anda sudah terlambat 3 kali periode ini", href: "/portal/absensi" },
+    ]);
+    expect(await reminders(manager.id)).toEqual([
+      {
+        title: `${employee.fullName} terlambat 3 kali periode ini`,
+        href: "/portal/notifikasi",
+      },
+    ]);
   });
 
   test("keuangan memberi uang makan, menaikkannya mulai besok, lalu mengatur PTKP dan BPJS", async ({

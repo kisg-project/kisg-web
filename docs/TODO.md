@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 190 butir selesai, 214 butir tersisa (47% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 191 butir selesai, 213 butir tersisa (47% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -20,7 +20,7 @@ Total: 190 butir selesai, 214 butir tersisa (47% selesai). Urutan kerja ada di [
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
 | 11  | [HR dan karyawan](fitur/hr.md)                                                          | 17      | 0    | 100%    |
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 9       | 0    | 100%    |
-| 13  | [Penggajian](fitur/penggajian.md)                                                       | 10      | 8    | 56%     |
+| 13  | [Penggajian](fitur/penggajian.md)                                                       | 11      | 7    | 61%     |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 8       | 1    | 89%     |
 | 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 30      | 0    | 100%    |
@@ -135,7 +135,6 @@ Total: 190 butir selesai, 214 butir tersisa (47% selesai). Urutan kerja ada di [
 
 ### 13. Penggajian
 
-- [ ] Draf periode bulanan terisi otomatis, edit per baris dengan catatan
 - [ ] Persetujuan owner, periode terkunci, revisi dengan persetujuan ulang
 - [ ] File transfer bank (Excel) dan unggah bukti bayar
 - [ ] Slip gaji PDF berpassword, push, email, menu Slip gaji saya dengan QR verifikasi, status kirim dan kirim ulang
@@ -211,7 +210,7 @@ Total: 190 butir selesai, 214 butir tersisa (47% selesai). Urutan kerja ada di [
 - [ ] ADV sesuai rancangan di atas
 - [ ] SETT sesuai rancangan di atas, termasuk pengembalian sisa dan pembayaran kekurangan
 - [ ] Banyak baris per pengajuan di semua jenis dokumen
-- [ ] Kasbon yang otomatis jadi potongan gaji (lihat [penggajian.md](fitur/penggajian.md))
+- [ ] Kasbon yang otomatis jadi potongan gaji (lihat [penggajian.md](fitur/penggajian.md)). Data kasbon dan potongan cicilan sudah ada di menu Kasbon penggajian (tabel `employee_loans`); yang tersisa adalah pengajuan kasbon dari modul ini dan ADV lewat batas yang menulis ke tabel itu
 - [ ] Dana operasional dan pembelian kecil
 - [ ] Kategori dengan kebijakan per role: batas per transaksi dan per bulan, nota wajib di atas nominal tertentu, role yang boleh memakai
 - [ ] Alokasi ke proyek, unit, atau kantor (pusat biaya)

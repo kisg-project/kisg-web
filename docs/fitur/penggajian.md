@@ -19,8 +19,13 @@ Gaji dihitung otomatis dari data absensi, kasbon, dan komisi, disetujui owner, d
 - Gaji pokok dan tunjangan tetap diambil dari kontrak kerja yang berlaku, rekening dan NPWP dari profil karyawan. Tidak diinput ulang di penggajian.
 - Tarif BPJS awal: Kesehatan 4% dan 1% (batas upah Rp12.000.000), JHT 3,7% dan 2%, JP 2% dan 1% (batas upah Rp11.086.300 mulai 1 Maret 2026), JKK 0,24% (kelompok risiko sangat rendah, menunggu konfirmasi owner sesuai kepesertaan BPJS Ketenagakerjaan KIS), JKM 0,3%. TER kategori A, B, C dari lampiran PP 58/2023.
 
+## Keputusan owner (27 Desember 2026)
+- Komisi tim yang sudah ditransfer lewat menu Komisi tim masuk ke slip bulan itu sebagai penghasilan kena pajak (dasar PPh 21), dengan baris potongan "Komisi sudah ditransfer" supaya tidak dibayar dua kali. Tambahan PPh dipotong dari gaji bulan itu.
+- Menu Kasbon di Penggajian: keuangan mencatat kasbon (nominal, cicilan per bulan, bulan mulai potong), Direktur Utama menyetujui, cicilan otomatis menjadi potongan di draf gaji sampai lunas, dan sisa terlihat. Kasbon dari ADV yang lewat batas di modul pengajuan dana nanti menulis ke data kasbon yang sama.
+- Potongan cicilan kasbon ikut batas total potongan upah PP 36/2021 bersama potongan absensi.
+
 ## Sinkron otomatis antarmodul
-Tidak ada input ulang. Jam kerja dari pengaturan Jam kerja owner (`private.effective_schedule`: karyawan, lalu titik, lalu perusahaan). Hadir, terlambat, pulang awal, dan lupa clock out dari absensi. Izin, cuti, dan lembur dari pengajuan yang disetujui. Kasbon dari pengajuan dana yang dicairkan. Komisi dari closing di CRM. Gaji yang disetujui menjadi jurnal di keuangan.
+Tidak ada input ulang. Jam kerja dari pengaturan Jam kerja owner (`private.effective_schedule`: karyawan, lalu titik, lalu perusahaan). Hadir, terlambat, pulang awal, dan lupa clock out dari absensi. Izin, cuti, dan lembur dari pengajuan yang disetujui. Kasbon dari menu Kasbon yang disetujui (cicilan sampai lunas). Komisi dari termin Komisi tim yang sudah ditransfer di periode itu. Gaji yang disetujui menjadi jurnal di keuangan.
 
 ## Aturan absensi ke gaji (disetujui owner 26 Desember 2026)
 KIS belum punya aturan tertulis. Usulan default berikut bisa diubah owner di pengaturan, dan wajib dituangkan di peraturan perusahaan atau perjanjian kerja supaya potongan sah.
@@ -44,7 +49,7 @@ KIS belum punya aturan tertulis. Usulan default berikut bisa diubah owner di pen
 - [x] Batas total potongan dan syarat denda sesuai PP 36/2021 (dicek ulang ke sumber resmi saat dibangun), pembulatan rupiah konsisten
 - [x] Slip menampilkan rincian setiap baris beserta sumbernya (misal "Terlambat 3 kali, total 47 menit"), bruto, potongan, dan take home pay
 - [x] Pengaturan tarif BPJS (Kesehatan, JHT, JP, JKK, JKM) dan PPh 21 TER (PMK 168/2023) di tabel, bisa diubah tanpa deploy
-- [ ] Draf periode bulanan terisi otomatis, edit per baris dengan catatan
+- [x] Draf periode bulanan terisi otomatis, edit per baris dengan catatan
 - [ ] Persetujuan owner, periode terkunci, revisi dengan persetujuan ulang
 - [ ] File transfer bank (Excel) dan unggah bukti bayar
 - [ ] Slip gaji PDF berpassword, push, email, menu Slip gaji saya dengan QR verifikasi, status kirim dan kirim ulang
@@ -54,7 +59,7 @@ KIS belum punya aturan tertulis. Usulan default berikut bisa diubah owner di pen
 - [ ] Jurnal otomatis ke akuntansi (lihat [keuangan-akuntansi.md](keuangan-akuntansi.md))
 
 ## Test
-Perhitungan BPJS, PPh 21, dan potongan absensi diuji unit test dengan contoh angka dari aturan resmi. pgTAP: slip hanya terlihat oleh pemiliknya, keuangan, dan owner.
+Perhitungan BPJS, PPh 21, dan potongan absensi diuji unit test dengan contoh angka dari aturan resmi. pgTAP: slip hanya terlihat oleh pemiliknya, keuangan, dan owner. pgTAP kasbon: validasi pencatatan, persetujuan Direktur Utama, sisa dari potongan, batal dan lunas, komisi yang ditransfer masuk data hitung, dan pengingat terlambat ketiga ke karyawan dan atasan.
 
 ## Data dari owner
 - Kelompok risiko JKK di kepesertaan BPJS Ketenagakerjaan KIS (bawaan 0,24%, kantor dan pekerja proyek bisa berbeda).

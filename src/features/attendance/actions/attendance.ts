@@ -15,7 +15,7 @@ import {
   signerUserAgent,
 } from "@/features/approvals/server";
 import { notify } from "@/features/notifications/server";
-import { formatDateWIB, formatTimeWIB } from "@/lib/format";
+import { formatDateWIB, formatMonth, formatRupiah, formatTimeWIB } from "@/lib/format";
 import { areaName } from "@/lib/geo/reverse-geocode";
 import { ActionError, adminActionClient, authActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -359,6 +359,12 @@ const DECISION = {
     key: "lembur",
     table: "overtime_requests",
   },
+  kasbon: {
+    rpc: "decide_employee_loan",
+    label: "Kasbon",
+    key: "kasbon",
+    table: "employee_loans",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -639,6 +645,31 @@ export const decideExceptionAction = authActionClient
               `${formatDateWIB(request.work_date)}, ${formatTimeWIB(request.starts_at)} sampai ${formatTimeWIB(request.ends_at)}`,
             href: `/portal/lembur?lembur=${parsedInput.id}`,
             dedupeKey: `lembur:${parsedInput.id}:diputuskan`,
+            email: true,
+          },
+        );
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "kasbon") {
+      const { data: loan } = await createSupabaseAdminClient()
+        .from("employee_loans")
+        .select("number, user_id, requested_by, installment, start_month")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (loan) {
+        await notify(
+          [...new Set([loan.user_id, loan.requested_by])].filter((person) => person !== ctx.userId),
+          {
+            kind: "kasbon_diputuskan",
+            title: `Kasbon ${loan.number} ${verdict}`,
+            body:
+              parsedInput.note ??
+              (approved
+                ? `Dipotong ${formatRupiah(loan.installment)} per bulan mulai gaji ${formatMonth(loan.start_month)}.`
+                : "Kasbon tidak dipotong dari gaji."),
+            href: "/portal/notifikasi",
+            dedupeKey: `kasbon:${parsedInput.id}:diputuskan`,
             email: true,
           },
         );

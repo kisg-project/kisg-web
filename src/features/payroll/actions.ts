@@ -2,11 +2,16 @@
 
 import { z } from "zod";
 import { PAYROLL_ROLES } from "@/config/payroll";
+import { openApprovalAssignees } from "@/features/approvals/server";
+import { notify } from "@/features/notifications/server";
+import { formatMonth, formatRupiah } from "@/lib/format";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { calculatePeriod, recalculateSlip } from "./draft";
 import {
   addPayrollLineSchema,
   bpjsRateSchema,
+  closeLoanSchema,
   createPayrollDraftSchema,
   editPayrollLineSchema,
   payrollLineRefSchema,
@@ -19,6 +24,7 @@ import {
   pph21BracketSchema,
   pph21SettingsSchema,
   ptkpSchema,
+  requestLoanSchema,
 } from "./schemas";
 
 const payrollAction = roleActionClient(PAYROLL_ROLES);
@@ -282,4 +288,63 @@ export const removePph21BracketAction = payrollAction
     const { error } = await ctx.supabase.rpc("remove_pph21_bracket", { p_id: parsedInput.id });
     if (error) throw writeError(error, "Lapisan tarif gagal dihapus");
     return { id: parsedInput.id };
+  });
+
+export const requestLoanAction = payrollAction
+  .inputSchema(requestLoanSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { data, error } = await ctx.supabase.rpc("request_employee_loan", {
+      p_id: parsedInput.id,
+      p_user: parsedInput.userId,
+      p_amount: parsedInput.amount,
+      p_installment: parsedInput.installment,
+      p_start_month: parsedInput.startMonth,
+      p_purpose: parsedInput.purpose,
+    });
+    if (error) throw writeError(error, "Kasbon gagal dicatat");
+    const id = z.uuid().parse(data);
+    const admin = createSupabaseAdminClient();
+    const [assignees, loan] = await Promise.all([
+      openApprovalAssignees("kasbon", id),
+      admin
+        .from("employee_loans")
+        .select("number, user_id, amount, installment, start_month")
+        .eq("id", id)
+        .maybeSingle(),
+    ]);
+    if (loan.data) {
+      const { data: person } = await admin
+        .from("profiles")
+        .select("full_name, email")
+        .eq("id", loan.data.user_id)
+        .maybeSingle();
+      await notify(
+        assignees.filter((user) => user !== ctx.userId),
+        {
+          kind: "persetujuan_baru",
+          title: `Kasbon ${person?.full_name || person?.email || "karyawan"} menunggu persetujuan Anda`,
+          body: `${loan.data.number}, ${formatRupiah(loan.data.amount)}, cicilan ${formatRupiah(loan.data.installment)} mulai ${formatMonth(loan.data.start_month)}`,
+          href: "/portal/persetujuan",
+          dedupeKey: `kasbon:${id}:menunggu`,
+          email: true,
+        },
+      );
+    }
+    return { id };
+  });
+
+export const closeLoanAction = payrollAction
+  .inputSchema(closeLoanSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("close_employee_loan", {
+      p_id: parsedInput.id,
+      p_status: parsedInput.status,
+      p_note: parsedInput.note,
+    });
+    if (error)
+      throw writeError(
+        error,
+        parsedInput.status === "lunas" ? "Kasbon gagal ditandai lunas" : "Kasbon gagal dibatalkan",
+      );
+    return { id: parsedInput.id, status: parsedInput.status };
   });

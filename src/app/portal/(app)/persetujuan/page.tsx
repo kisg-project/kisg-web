@@ -59,6 +59,8 @@ import { LeaveApprovalCard } from "@/features/leave";
 import { getLeaveRequestsByIds } from "@/features/leave/server";
 import { OvertimeApprovalCard } from "@/features/overtime";
 import { getOvertimeRequestsByIds } from "@/features/overtime/server";
+import { LoanApprovalCard } from "@/features/payroll";
+import { getLoansByIds } from "@/features/payroll/server";
 import { getPriceListsByIds } from "@/features/units/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -151,6 +153,7 @@ export default async function ApprovalInboxPage() {
     letters,
     leaves,
     overtimes,
+    loans,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -169,7 +172,9 @@ export default async function ApprovalInboxPage() {
     getLettersByIds(idsOf("surat_hr")),
     getLeaveRequestsByIds(idsOf("cuti")),
     getOvertimeRequestsByIds(idsOf("lembur")),
+    getLoansByIds(idsOf("kasbon")),
   ]);
+  const loanOf = new Map(loans.map((item) => [item.id, item]));
   const warningOf = new Map(warnings.map((item) => [item.id, item]));
   const trainingOf = new Map(trainings.map((item) => [item.id, item]));
   const letterOf = new Map(letters.map((item) => [item.id, item]));
@@ -279,6 +284,20 @@ export default async function ApprovalInboxPage() {
         return item
           ? [
               <OvertimeApprovalCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "kasbon") {
+        const item = loanOf.get(task.docId);
+        return item
+          ? [
+              <LoanApprovalCard
                 key={task.id}
                 item={item}
                 fingerprint={fingerprint}
