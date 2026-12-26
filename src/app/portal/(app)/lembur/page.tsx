@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Analytics01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { OVERTIME_ROLES } from "@/config/overtime";
 import { requirePortalUser } from "@/features/auth";
 import { OvertimeBoardView } from "@/features/overtime";
@@ -29,6 +33,14 @@ export default async function OvertimePage({
       <PageHeader
         title="Lembur"
         description={`${String(waiting)} menunggu persetujuan, ${String(today)} lembur hari ini`}
+        actions={
+          <Button asChild size="sm" variant="outline">
+            <Link href="/portal/cuti/laporan">
+              <Icon icon={Analytics01Icon} size={16} />
+              Laporan
+            </Link>
+          </Button>
+        }
       />
       <OvertimeBoardView board={board} focusId={focusId} />
     </div>

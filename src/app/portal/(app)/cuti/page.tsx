@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Analytics01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { LEAVE_ROLES } from "@/config/leave";
 import { requirePortalUser } from "@/features/auth";
 import { LeaveBoardView } from "@/features/leave";
@@ -30,6 +34,14 @@ export default async function LeavePage({
       <PageHeader
         title="Cuti dan izin"
         description={`${String(waiting)} menunggu persetujuan, ${String(onLeave)} cuti hari ini`}
+        actions={
+          <Button asChild size="sm" variant="outline">
+            <Link href="/portal/cuti/laporan">
+              <Icon icon={Analytics01Icon} size={16} />
+              Laporan
+            </Link>
+          </Button>
+        }
       />
       <LeaveBoardView board={board} focusId={focusId} />
     </div>

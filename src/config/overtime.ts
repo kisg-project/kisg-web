@@ -32,3 +32,8 @@ export const OVERTIME_WAGE_DIVISOR = 173;
 export const OVERTIME_ROLES: readonly AppRole[] = PORTAL_ROLES;
 export const OVERTIME_MANAGE_ROLES: readonly AppRole[] = HR_ROLES;
 export const OVERTIME_RULE_ROLES = LEAVE_RULE_ROLES;
+export const OVERTIME_WAGE_ROLES = [
+  ...HR_ROLES,
+  "finance",
+  "finance_manager",
+] as const satisfies readonly AppRole[];

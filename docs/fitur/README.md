@@ -33,7 +33,7 @@ Aturan kerja:
 | 9 | Absensi dan laporan harian | [absensi.md](absensi.md) | Sebagian tayang (12 dari 19) |
 | 10 | Dashboard Direktur Utama | [dashboard-owner.md](dashboard-owner.md) | Sebagian tayang (3 dari 11) |
 | 11 | HR dan karyawan | [hr.md](hr.md) | Sebagian tayang (13 dari 17) |
-| 12 | Izin, cuti, lembur | [izin-cuti-lembur.md](izin-cuti-lembur.md) | Sebagian tayang (8 dari 9) |
+| 12 | Izin, cuti, lembur | [izin-cuti-lembur.md](izin-cuti-lembur.md) | Selesai, tayang |
 | 13 | Penggajian | [penggajian.md](penggajian.md) | Belum |
 | 14 | Pra-proyek dan lahan | [pra-proyek.md](pra-proyek.md) | Belum |
 | 15 | Produk, kavling, price list | [produk-kavling.md](produk-kavling.md) | Sebagian tayang (8 dari 9) |

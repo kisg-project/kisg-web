@@ -1,5 +1,5 @@
 import type { OvertimeDayKind, OvertimeStatus } from "@/config/overtime";
-import { formatDateWIB, formatTimeWIB } from "@/lib/format";
+import { formatDateWIB, formatTimeWIB, hoursLabel, minutesLabel } from "@/lib/format";
 import type { OvertimeRequest } from "./types";
 
 export type OvertimeGroup = "menunggu" | "disetujui" | "selesai";
@@ -16,17 +16,7 @@ export function overtimeGroup(status: OvertimeStatus): OvertimeGroup {
   return "selesai";
 }
 
-export function minutesLabel(minutes: number): string {
-  const safe = Math.max(Math.round(minutes), 0);
-  const hours = Math.floor(safe / 60);
-  const rest = safe % 60;
-  if (hours === 0) return `${String(rest)} menit`;
-  return rest === 0 ? `${String(hours)} jam` : `${String(hours)} jam ${String(rest)} menit`;
-}
-
-export function hoursLabel(hours: number): string {
-  return `${String(Math.round(hours * 100) / 100).replace(".", ",")} jam`;
-}
+export { hoursLabel, minutesLabel };
 
 function addDay(date: string): string {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);

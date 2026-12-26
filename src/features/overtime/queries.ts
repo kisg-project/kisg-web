@@ -1,6 +1,6 @@
 import "server-only";
 import { HR_ROLES } from "@/config/hr";
-import { OVERTIME_RULE_ROLES } from "@/config/overtime";
+import { OVERTIME_RULE_ROLES, OVERTIME_WAGE_ROLES } from "@/config/overtime";
 import type { AppRole } from "@/config/roles";
 import { toJakartaDateString } from "@/lib/format";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -9,12 +9,6 @@ import type { OvertimeBoard, OvertimeEmployee, OvertimeRequest, OvertimeSettings
 
 const REQUEST_FIELDS =
   "id, number, user_id, work_date, starts_at, ends_at, minutes, day_kind, six_day_week, reason, status, requested_by, decided_at, decision_note, cancelled_at, cancel_note, created_at";
-
-const WAGE_ROLES = [
-  ...HR_ROLES,
-  "finance",
-  "finance_manager",
-] as const satisfies readonly AppRole[];
 
 type RequestRow = {
   id: string;
@@ -162,7 +156,7 @@ export async function getOvertimeBoard(viewer: {
   const today = toJakartaDateString(new Date());
   const canManage = hasAny(viewer.roles, HR_ROLES);
   const canEditRules = hasAny(viewer.roles, OVERTIME_RULE_ROLES);
-  const seesWages = hasAny(viewer.roles, WAGE_ROLES);
+  const seesWages = hasAny(viewer.roles, OVERTIME_WAGE_ROLES);
   const supabase = await createSupabaseServerClient();
   const admin = createSupabaseAdminClient();
   const [self, requests, settings] = await Promise.all([
