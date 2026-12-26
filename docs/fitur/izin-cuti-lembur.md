@@ -14,7 +14,7 @@ Pengajuan ketidakhadiran dan lembur yang otomatis memengaruhi absensi dan gaji.
 - [x] Lembur: pengajuan sebelum lembur, realisasi jam dari absensi, persetujuan, perhitungan upah lembur sesuai aturan ketenagakerjaan
 - [x] Batal dan ubah pengajuan sebelum disetujui
 - [x] Hari yang disetujui tidak dihitung alpa di absensi
-- [ ] Laporan izin, cuti, lembur per periode, ekspor PDF dan Excel
+- [x] Laporan izin, cuti, lembur per periode, ekspor PDF dan Excel
 - [x] Notifikasi setiap langkah ke penyetuju dan pengaju
 
 ## Aturan yang berlaku
@@ -30,7 +30,8 @@ Pengajuan ketidakhadiran dan lembur yang otomatis memengaruhi absensi dan gaji.
 - Realisasi diambil dari absensi: irisan jam masuk dan pulang dengan jam lembur yang disetujui, dibulatkan ke bawah (bawaan per 30 menit), paling banyak sama dengan rencana. Lupa clock out tidak dihitung.
 - Upah per jam 1/173 dari gaji pokok dan tunjangan tetap kontrak kerja. Pengali hari kerja: jam pertama 1,5 kali, berikutnya 2 kali. Hari libur 6 hari kerja: jam 1 sampai 7 2 kali, jam 8 3 kali, jam 9 dan seterusnya 4 kali. Hari libur 5 hari kerja: jam 1 sampai 8 2 kali, jam 9 3 kali, jam 10 dan seterusnya 4 kali.
 - Upah lembur hanya terlihat oleh karyawan itu sendiri, HR, dan finance. Atasan melihat jam tanpa upah.
+- Laporan per bulan (menu Laporan di Cuti dan Lembur): rekap per karyawan, daftar cuti dan izin yang disetujui, dan lembur yang disetujui, dengan ekspor Excel dan PDF. HR melihat semua karyawan, atasan melihat timnya, karyawan melihat dirinya sendiri. Hari cuti dihitung hanya yang jatuh di bulan itu.
 - Alur persetujuan lembur: atasan langsung lalu Manajer HR (dokumen Lembur). Lembur yang disetujui dibatalkan karyawan sebelum mulai, atau oleh atasan dan HR dengan alasan.
 
 ## Data
-`leave_settings`, `leave_types`, `public_holidays`, `leave_requests`, `leave_grants` (hak cuti), `leave_usages` (pemakaian saldo). Lembur: `overtime_settings` (batas dan pembulatan), `overtime_requests`. Realisasi, jam dibayar, dan upah dihitung langsung lewat `overtime_details` dari absensi dan kontrak kerja, tidak disalin.
+`leave_settings`, `leave_types`, `public_holidays`, `leave_requests`, `leave_grants` (hak cuti), `leave_usages` (pemakaian saldo). Lembur: `overtime_settings` (batas dan pembulatan), `overtime_requests`. Realisasi, jam dibayar, dan upah dihitung langsung lewat `overtime_details` dari absensi dan kontrak kerja, tidak disalin. Laporan membaca `leave_period_report` (hari cuti di periode) dan `overtime_details`.

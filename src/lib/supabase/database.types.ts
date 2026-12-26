@@ -4611,6 +4611,11 @@ isOneToOne: false
 "leave_day_preview":
 { Args: { "p_ends_on": string,"p_half"?: Database["public"]['Enums']["leave_half"],"p_starts_on": string,"p_type": string,"p_user"?: string }; Returns: number
                            },
+"leave_period_report":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "days": number,"ends_on": string,"half": Database["public"]['Enums']["leave_half"],"id": string,"number": string,"paid": boolean,"period_days": number,"starts_on": string,"type_name": string,"user_id": string,"uses_balance": boolean
+            }[]
+                           },
 "log_export":
 { Args: { "p_detail": Json,"p_report": string }; Returns: undefined
                            },
