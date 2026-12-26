@@ -262,7 +262,7 @@ test.describe("Lembur", () => {
     await employeePage.goto(`/portal/lembur?lembur=${own?.id ?? ""}`);
     const ownDetail = await openOvertime(employeePage, ownNumber);
     await ownDetail.getByRole("button", { name: "Batalkan" }).click();
-    const confirm = employeePage.getByRole("alertdialog", { name: `Batalkan ${ownNumber}?` });
+    const confirm = employeePage.getByRole("dialog", { name: `Batalkan ${ownNumber}?` });
     await expect(confirm.getByText("Lembur batal dan tidak dihitung di gaji.")).toBeVisible();
     await confirm.getByRole("button", { name: "Ya, batalkan" }).click();
     await toastDone(employeePage, "Pengajuan lembur dibatalkan.");
