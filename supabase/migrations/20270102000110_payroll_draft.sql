@@ -405,7 +405,7 @@ as $$
 declare
   v_period public.payroll_periods;
   v_slip jsonb;
-  v_users uuid[] := '{}';
+  v_users uuid[] := array[]::uuid[];
 begin
   perform set_config('request.jwt.claim.sub', p_actor::text, true);
   perform private.require_payroll();
