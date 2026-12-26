@@ -4,10 +4,13 @@ import type {
   PayrollCalc,
   PayrollComponentKind,
   PayrollLateMode,
+  PayrollLineKind,
+  PayrollPeriodStatus,
   Pph21Scheme,
   PtkpStatus,
   TerCategory,
 } from "@/config/payroll";
+import type { DraftFacts } from "./engine";
 
 export type PayrollSettings = {
   periodStartDay: number;
@@ -104,6 +107,64 @@ export type Pph21Bracket = {
   lowerBound: number;
   upperBound: number | null;
   rate: number;
+};
+
+export type PayrollLine = {
+  code: string;
+  kind: PayrollLineKind;
+  label: string;
+  source: string | null;
+  amount: number;
+  autoAmount: number | null;
+  note: string | null;
+  taxable: boolean;
+};
+
+export type PayrollSlip = {
+  id: string;
+  userId: string;
+  fullName: string;
+  nip: string;
+  positionName: string | null;
+  ptkpStatus: string;
+  terCategory: TerCategory;
+  bank: { name: string; accountNumber: string; accountName: string } | null;
+  gross: number;
+  deductions: number;
+  net: number;
+  employerContributions: number;
+  taxGross: number;
+  pph21: number;
+  warnings: string[];
+  facts: DraftFacts | null;
+  lines: PayrollLine[];
+};
+
+export type PayrollPeriod = {
+  id: string;
+  year: number;
+  month: number;
+  title: string;
+  startsOn: string;
+  endsOn: string;
+  payOn: string;
+  status: PayrollPeriodStatus;
+  calculatedAt: string;
+};
+
+export type PayrollPeriodOption = {
+  year: number;
+  month: number;
+  title: string;
+  startsOn: string;
+  endsOn: string;
+  payOn: string;
+};
+
+export type PayrollDrafts = {
+  periods: PayrollPeriod[];
+  selected: (PayrollPeriod & { slips: PayrollSlip[]; editable: boolean; latest: boolean }) | null;
+  options: PayrollPeriodOption[];
 };
 
 export type PayrollSetup = {

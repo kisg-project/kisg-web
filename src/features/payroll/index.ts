@@ -1,2 +1,2 @@
 export { PayrollSetupView } from "./components/payroll-board";
-export type { PayrollSetup } from "./types";
+export type { PayrollDrafts, PayrollSetup } from "./types";

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EMPLOYMENT_STATUSES } from "@/config/hr";
 import {
   BPJS_PROGRAMS,
   PAYROLL_CALCS,
@@ -163,6 +164,189 @@ export const ptkpSchema = z.object({
   category: z.enum(TER_CATEGORIES, { error: "Pilih kategori TER." }),
 });
 export type PtkpInput = z.infer<typeof ptkpSchema>;
+
+const money = z.number().int();
+const isoDate = z.string().regex(DATE);
+
+export const draftInputsSchema = z.object({
+  userId: z.uuid(),
+  fullName: z.string(),
+  nip: z.string(),
+  positionName: z.string().nullable(),
+  employmentStatus: z.enum(EMPLOYMENT_STATUSES),
+  attendanceRequired: z.boolean(),
+  exitOn: isoDate.nullable(),
+  ptkpStatus: z.string(),
+  terCategory: z.enum(TER_CATEGORIES),
+  ptkpAnnual: money,
+  pph21: z.boolean(),
+  bpjsKesehatan: z.boolean(),
+  bpjsJht: z.boolean(),
+  bpjsJp: z.boolean(),
+  bpjsJkkJkm: z.boolean(),
+  bank: z
+    .object({ name: z.string(), accountNumber: z.string(), accountName: z.string() })
+    .nullable(),
+  minutesPerDay: z.number().int().positive(),
+  today: isoDate,
+  days: z.array(
+    z.object({
+      date: isoDate,
+      workday: z.boolean(),
+      holiday: z.boolean(),
+      employed: z.boolean(),
+      contract: z.string().nullable(),
+      baseSalary: money,
+      fixedAllowance: money,
+      attendance: z
+        .object({
+          lateMinutes: z.number().int(),
+          earlyMinutes: z.number().int(),
+          forgot: z.boolean(),
+        })
+        .nullable(),
+      leave: z
+        .object({ name: z.string(), paid: z.boolean(), half: z.enum(["pagi", "siang"]).nullable() })
+        .nullable(),
+    }),
+  ),
+  components: z.array(
+    z.object({
+      componentId: z.uuid(),
+      name: z.string(),
+      kind: z.enum(PAYROLL_COMPONENT_KINDS),
+      calc: z.enum(PAYROLL_CALCS),
+      amount: money.nullable(),
+      percent: z.number().nullable(),
+      taxable: z.boolean(),
+      bpjsBase: z.boolean(),
+      from: isoDate,
+      to: isoDate.nullable(),
+    }),
+  ),
+  overtime: z.array(
+    z.object({
+      number: z.string(),
+      workDate: isoDate,
+      paidMinutes: z.number().int(),
+      weightedHours: z.number(),
+      hourlyWage: money,
+    }),
+  ),
+  ytd: z.object({
+    months: z.number().int(),
+    taxGross: money,
+    taxPension: money,
+    pph21: money,
+  }),
+  adjustments: z.array(z.object({ periodId: z.string(), label: z.string(), amount: money })),
+});
+
+export const draftInputsListSchema = z.array(draftInputsSchema);
+
+const rate = z.object({
+  employerPercent: z.number(),
+  employeePercent: z.number(),
+  wageCap: z.number().nullable(),
+});
+
+export const draftRulesSchema = z.object({
+  month: z.number().int().min(1).max(12),
+  settings: z.object({
+    deductLate: z.boolean(),
+    lateMode: z.enum(PAYROLL_LATE_MODES),
+    lateAmount: money,
+    deductEarlyLeave: z.boolean(),
+    halfDayMinutes: z.number().int(),
+    deductAbsent: z.boolean(),
+    forgotClockOutPresent: z.boolean(),
+    maxDeductionPercent: z.number(),
+    bpjsEnabled: z.boolean(),
+    pph21Enabled: z.boolean(),
+    jobCostPercent: z.number(),
+    jobCostAnnualMax: money,
+    dailyFreeMax: money,
+    dailyRate: z.number(),
+    dailyMax: money,
+  }),
+  bpjs: z.object({
+    kesehatan: rate.optional(),
+    jht: rate.optional(),
+    jp: rate.optional(),
+    jkk: rate.optional(),
+    jkm: rate.optional(),
+  }),
+  brackets: z.array(
+    z.object({
+      scheme: z.enum(PPH21_SCHEMES),
+      lowerBound: money,
+      upperBound: money.nullable(),
+      rate: z.number(),
+    }),
+  ),
+});
+
+export const draftFactsSchema = z.object({
+  workdays: z.number(),
+  employedWorkdays: z.number(),
+  presentDays: z.number(),
+  pendingDays: z.number(),
+  absentDays: z.number(),
+  paidLeaveDays: z.number(),
+  unpaidLeaveDays: z.number(),
+  halfDays: z.number(),
+  lateCount: z.number(),
+  lateMinutes: z.number(),
+  earlyCount: z.number(),
+  earlyMinutes: z.number(),
+  overtimeCount: z.number(),
+  overtimeMinutes: z.number(),
+  capped: z.boolean(),
+  method: z.enum(["ter", "tahunan", "harian", "tidak"]),
+});
+
+export const createPayrollDraftSchema = z.object({
+  year: int(2020, 2100, "Pilih bulan gaji."),
+  month: int(1, 12, "Pilih bulan gaji."),
+});
+export type CreatePayrollDraftInput = z.infer<typeof createPayrollDraftSchema>;
+
+const lineNote = z
+  .string()
+  .trim()
+  .min(3, "Tulis alasan 3 sampai 300 karakter.")
+  .max(300, "Tulis alasan 3 sampai 300 karakter.");
+
+export const editPayrollLineSchema = z.object({
+  slipId: z.uuid(),
+  code: z.string().min(1).max(80),
+  amount: rupiah(10_000_000_000, "Isi nominal 0 sampai Rp10.000.000.000."),
+  note: lineNote,
+});
+export type EditPayrollLineInput = z.infer<typeof editPayrollLineSchema>;
+
+export const payrollLineRefSchema = z.object({
+  slipId: z.uuid(),
+  code: z.string().min(1).max(80),
+});
+
+export const addPayrollLineSchema = z.object({
+  slipId: z.uuid(),
+  id: z.uuid(),
+  kind: z.enum(["pendapatan", "potongan"], { error: "Pilih jenis baris." }),
+  label: z
+    .string()
+    .trim()
+    .min(2, "Isi nama baris 2 sampai 80 karakter.")
+    .max(80, "Isi nama baris 2 sampai 80 karakter."),
+  amount: rupiah(10_000_000_000, "Isi nominal 1 sampai Rp10.000.000.000.").refine(
+    (value) => value > 0,
+    "Isi nominal 1 sampai Rp10.000.000.000.",
+  ),
+  taxable: z.boolean(),
+  note: lineNote,
+});
+export type AddPayrollLineInput = z.infer<typeof addPayrollLineSchema>;
 
 export const pph21BracketSchema = z
   .object({

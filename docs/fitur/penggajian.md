@@ -37,12 +37,12 @@ KIS belum punya aturan tertulis. Usulan default berikut bisa diubah owner di pen
 - [x] Master komponen gaji (diatur owner/keuangan): nama, tambahan atau potongan, cara hitung (tetap, per hari hadir, rumus), kena pajak, ikut dasar BPJS, ikut dasar lembur
 - [x] Komponen gaji per karyawan dengan tanggal berlaku dan riwayat (naik gaji tanpa menimpa data lama): gaji pokok, tunjangan tetap (jabatan), tunjangan per hadir (uang makan, transport), potongan tetap, status PTKP, ikut BPJS, rekening
 - [x] Kebijakan potongan absensi di pengaturan: pembagi upah harian (hari kerja aktual sesuai jadwal karyawan), toleransi terlambat, potong per menit atau per kejadian, batas potongan per bulan, alpa = upah harian × hari alpa, pulang awal, lupa clock out yang belum dikoreksi dihitung hadir tanpa lembur
-- [ ] Periode dengan tanggal cut-off (misal 21 sampai 20), data absensi dikunci saat draf dibuat, koreksi setelah kunci masuk ke periode berikutnya sebagai penyesuaian
-- [ ] Izin, sakit, dan cuti dibayar atau tidak per jenis; hari libur nasional tidak dihitung alpa
-- [ ] Prorata karyawan masuk atau keluar di tengah periode, dan kenaikan gaji di tengah periode
-- [ ] Lembur dari pengajuan yang disetujui: upah per jam 1/173 × (gaji pokok + tunjangan tetap), pengali sesuai aturan ketenagakerjaan untuk hari kerja dan hari libur
-- [ ] Batas total potongan dan syarat denda sesuai PP 36/2021 (dicek ulang ke sumber resmi saat dibangun), pembulatan rupiah konsisten
-- [ ] Slip menampilkan rincian setiap baris beserta sumbernya (misal "Terlambat 3 kali, total 47 menit"), bruto, potongan, dan take home pay
+- [x] Periode dengan tanggal cut-off (misal 21 sampai 20), data absensi dikunci saat draf dibuat, koreksi setelah kunci masuk ke periode berikutnya sebagai penyesuaian
+- [x] Izin, sakit, dan cuti dibayar atau tidak per jenis; hari libur nasional tidak dihitung alpa
+- [x] Prorata karyawan masuk atau keluar di tengah periode, dan kenaikan gaji di tengah periode
+- [x] Lembur dari pengajuan yang disetujui: upah per jam 1/173 × (gaji pokok + tunjangan tetap), pengali sesuai aturan ketenagakerjaan untuk hari kerja dan hari libur
+- [x] Batas total potongan dan syarat denda sesuai PP 36/2021 (dicek ulang ke sumber resmi saat dibangun), pembulatan rupiah konsisten
+- [x] Slip menampilkan rincian setiap baris beserta sumbernya (misal "Terlambat 3 kali, total 47 menit"), bruto, potongan, dan take home pay
 - [x] Pengaturan tarif BPJS (Kesehatan, JHT, JP, JKK, JKM) dan PPh 21 TER (PMK 168/2023) di tabel, bisa diubah tanpa deploy
 - [ ] Draf periode bulanan terisi otomatis, edit per baris dengan catatan
 - [ ] Persetujuan owner, periode terkunci, revisi dengan persetujuan ulang

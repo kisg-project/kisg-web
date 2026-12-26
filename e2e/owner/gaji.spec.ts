@@ -111,8 +111,331 @@ async function openEmployee(page: Page, user: TestUser): Promise<Locator> {
   return detail;
 }
 
+type Month = {
+  year: number;
+  month: number;
+  startsOn: string;
+  endsOn: string;
+  key: string;
+  title: string;
+};
+
+function monthAt(offset: number): Month {
+  const [y, m] = wibDate(0).split("-").map(Number);
+  const first = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1 + offset, 1));
+  const year = first.getUTCFullYear();
+  const month = first.getUTCMonth() + 1;
+  const mm = String(month).padStart(2, "0");
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return {
+    year,
+    month,
+    startsOn: `${String(year)}-${mm}-01`,
+    endsOn: `${String(year)}-${mm}-${String(last).padStart(2, "0")}`,
+    key: `${String(year)}-${mm}`,
+    title: new Intl.DateTimeFormat("id-ID", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(first),
+  };
+}
+
+const rupiah = (value: number) => `Rp ${new Intl.NumberFormat("id-ID").format(value)}`;
+
+async function workdaysOf(from: string, to: string): Promise<string[]> {
+  const { data, error } = await adminClient()
+    .from("public_holidays")
+    .select("holiday_on")
+    .gte("holiday_on", from)
+    .lte("holiday_on", to);
+  if (error) throw new Error(error.message);
+  const holidays = new Set(data.map((row) => row.holiday_on));
+  const list: string[] = [];
+  for (let day = new Date(`${from}T00:00:00Z`); day.toISOString().slice(0, 10) <= to;) {
+    const value = day.toISOString().slice(0, 10);
+    const weekday = day.getUTCDay();
+    if (weekday >= 1 && weekday <= 5 && !holidays.has(value)) list.push(value);
+    day = new Date(day.getTime() + 86_400_000);
+  }
+  return list;
+}
+
+function attendanceRow(user: TestUser, day: string, clockIn = "08:00", late = 0) {
+  return {
+    user_id: user.id,
+    work_date: day,
+    clock_in_at: `${day}T${clockIn}:00+07:00`,
+    clock_in_lat: -6.2,
+    clock_in_lng: 107,
+    clock_in_photo_path: `${user.id}/${day}/masuk-gaji.webp`,
+    clock_out_at: `${day}T16:00:00+07:00`,
+    late_minutes: late,
+  };
+}
+
+async function linesOf(periodStart: string, userId: string) {
+  const { data, error } = await adminClient()
+    .from("payroll_slips")
+    .select(
+      "id, net, period:payroll_periods!inner(id, starts_on), lines:payroll_lines(code, kind, label, source, amount, auto_amount, note, taxable)",
+    )
+    .eq("user_id", userId)
+    .eq("period.starts_on", periodStart)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+async function lineOf(periodStart: string, userId: string, code: string) {
+  const slip = await linesOf(periodStart, userId);
+  return slip?.lines.find((line) => line.code === code) ?? null;
+}
+
+async function openSlip(page: Page, user: TestUser): Promise<Locator> {
+  await page.getByLabel("Cari nama atau NIP").fill(user.fullName);
+  await page
+    .getByRole("listitem", { name: `Slip ${user.fullName}` })
+    .getByRole("button")
+    .first()
+    .click();
+  const detail = page.getByRole("dialog", { name: user.fullName, exact: true });
+  await expect(detail).toBeVisible();
+  return detail;
+}
+
+async function createDraft(page: Page, month: Month) {
+  await page.getByRole("button", { name: "Buat draf gaji" }).click();
+  const dialog = page.getByRole("dialog", { name: "Buat draf gaji" });
+  await choose(page, dialog, "Bulan gaji", month.title);
+  await expect(dialog.getByRole("status")).toContainText("Gajian");
+  await dialog.getByRole("button", { name: "Hitung gaji" }).click();
+  await toastDone(page, "Draf gaji dibuat.");
+  await expect(page).toHaveURL(new RegExp(`periode=${month.key}`));
+  await expect(
+    page.getByRole("heading", { name: new RegExp(`^Gaji ${month.title}`) }),
+  ).toBeVisible();
+}
+
 test.describe("Penggajian", () => {
+  test.describe.configure({ mode: "serial" });
   test.use({ storageState: storageStateFor("finance") });
+
+  test("keuangan membuat draf gaji dari absensi, mengubah dan menambah baris, lalu koreksi masuk ke periode berikutnya", async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const first = monthAt(-2);
+    const second = monthAt(-1);
+    try {
+      const employee = await createPortalUser({
+        role: "site_supervisor",
+        prefix: `draf-${randomUUID().slice(0, 6)}`,
+      });
+      await seedEmployee(employee);
+      const admin = adminClient();
+      const schedule = await admin.from("work_schedules").insert({
+        scope: "karyawan",
+        user_id: employee.id,
+        start_time: "08:00",
+        end_time: "16:00",
+        workdays: [1, 2, 3, 4, 5],
+        late_tolerance_min: 15,
+      });
+      if (schedule.error) throw new Error(schedule.error.message);
+      const days = await workdaysOf(first.startsOn, second.endsOn);
+      const absent = days[1] ?? "";
+      const late = days[2] ?? "";
+      const attendance = await admin
+        .from("attendance_records")
+        .insert(
+          days
+            .filter((day) => day !== absent)
+            .map((day) =>
+              day === late
+                ? attendanceRow(employee, day, "08:20", 5)
+                : attendanceRow(employee, day),
+            ),
+        );
+      if (attendance.error) throw new Error(attendance.error.message);
+
+      await page.goto("/portal/gaji");
+      await expect(page.getByRole("heading", { level: 1, name: "Penggajian" })).toBeVisible();
+      await createDraft(page, first);
+
+      await expect
+        .poll(() => lineOf(first.startsOn, employee.id, "terlambat"))
+        .toMatchObject({
+          kind: "potongan",
+          source: "Terlambat 1 kali, total 20 menit",
+        });
+      const slip = await linesOf(first.startsOn, employee.id);
+      const amountOf = (code: string) =>
+        slip?.lines.find((line) => line.code === code)?.amount ?? -1;
+      expect(amountOf("gaji_pokok")).toBe(5_000_000);
+      expect(amountOf("tunjangan_tetap")).toBe(750_000);
+      const absentAmount = amountOf("alpa");
+      expect(absentAmount).toBe(
+        Math.round(5_750_000 / days.filter((day) => day <= first.endsOn).length),
+      );
+      expect(slip?.lines.find((line) => line.code === "alpa")?.source).toMatch(
+        /^1 hari tanpa absen dan tanpa izin/,
+      );
+
+      const detail = await openSlip(page, employee);
+      await expect(
+        detail.getByRole("listitem", { name: `Gaji pokok ${employee.fullName}` }),
+      ).toContainText("Rp 5.000.000");
+      await expect(
+        detail.getByRole("listitem", { name: `Terlambat ${employee.fullName}` }),
+      ).toContainText(rupiah(amountOf("terlambat")));
+      const absentRow = detail.getByRole("listitem", { name: `Tidak hadir ${employee.fullName}` });
+      await expect(absentRow).toContainText(rupiah(absentAmount));
+      await expectNoA11yViolations(page);
+
+      await absentRow.getByRole("button", { name: "Ubah Tidak hadir" }).click();
+      const edit = page.getByRole("dialog", { name: "Ubah Tidak hadir" });
+      await edit.getByLabel("Nominal").fill("0");
+      await edit.getByRole("button", { name: "Simpan" }).click();
+      await expect(edit.getByText("Tulis alasan 3 sampai 300 karakter.")).toBeVisible();
+      await edit.getByLabel("Alasan perubahan").fill("Dinas luar kota dengan surat tugas");
+      await edit.getByRole("button", { name: "Simpan" }).click();
+      await toastDone(page, "Baris gaji diubah.");
+      await expect
+        .poll(() => lineOf(first.startsOn, employee.id, "alpa"))
+        .toMatchObject({
+          amount: 0,
+          auto_amount: absentAmount,
+          note: "Dinas luar kota dengan surat tugas",
+        });
+      await expect(absentRow).toContainText(
+        `Diubah dari ${rupiah(absentAmount)}: Dinas luar kota dengan surat tugas`,
+      );
+
+      await absentRow.getByRole("button", { name: "Kembalikan Tidak hadir" }).click();
+      await page
+        .getByRole("dialog", { name: "Kembalikan Tidak hadir?" })
+        .getByRole("button", { name: "Kembalikan", exact: true })
+        .click();
+      await toastDone(page, "Baris gaji dikembalikan.");
+      await expect
+        .poll(() => lineOf(first.startsOn, employee.id, "alpa"))
+        .toMatchObject({
+          amount: absentAmount,
+          note: null,
+        });
+
+      await detail.getByRole("button", { name: "Tambah baris" }).click();
+      const add = page.getByRole("dialog", { name: "Tambah baris gaji" });
+      await add.getByLabel("Nama baris").fill("Bonus target");
+      await add.getByLabel("Nominal").fill("250000");
+      await add.getByLabel("Alasan").fill("Target penjualan proyek tercapai");
+      await expectNoA11yViolations(page);
+      await add.getByRole("button", { name: "Simpan" }).click();
+      await toastDone(page, "Baris gaji ditambahkan.");
+      const manual = async () =>
+        (await linesOf(first.startsOn, employee.id))?.lines
+          .filter((line) => line.code.startsWith("manual:"))
+          .map(({ kind, label, amount, auto_amount, taxable }) => ({
+            kind,
+            label,
+            amount,
+            auto_amount,
+            taxable,
+          })) ?? [];
+      const bonus = {
+        kind: "pendapatan",
+        label: "Bonus target",
+        amount: 250_000,
+        auto_amount: null,
+        taxable: true,
+      };
+      await expect.poll(manual).toEqual([bonus]);
+      await expect(
+        detail.getByRole("listitem", { name: `Bonus target ${employee.fullName}` }),
+      ).toContainText("Rp 250.000");
+      await detail.getByRole("button", { name: "Tutup" }).click();
+
+      await page.getByRole("button", { name: "Hitung ulang" }).click();
+      await page
+        .getByRole("dialog", { name: `Hitung ulang gaji ${first.title}?` })
+        .getByRole("button", { name: "Hitung ulang" })
+        .click();
+      await toastDone(page, "Draf gaji dihitung ulang.");
+      expect(await manual()).toEqual([bonus]);
+
+      const again = await openSlip(page, employee);
+      const bonusRow = again.getByRole("listitem", { name: `Bonus target ${employee.fullName}` });
+      await bonusRow.getByRole("button", { name: "Hapus Bonus target" }).click();
+      await page
+        .getByRole("dialog", { name: "Hapus Bonus target?" })
+        .getByRole("button", { name: "Ya, hapus" })
+        .click();
+      await toastDone(page, "Baris gaji dihapus.");
+      await expect.poll(manual).toEqual([]);
+      await expect(bonusRow).toHaveCount(0);
+      await again.getByRole("button", { name: "Tutup" }).click();
+
+      const correction = await admin
+        .from("attendance_records")
+        .insert(attendanceRow(employee, absent));
+      if (correction.error) throw new Error(correction.error.message);
+      await createDraft(page, second);
+      const period = await admin
+        .from("payroll_periods")
+        .select("id")
+        .eq("starts_on", first.startsOn)
+        .single();
+      if (period.error) throw new Error(period.error.message);
+      await expect
+        .poll(() => lineOf(second.startsOn, employee.id, `penyesuaian:${period.data.id}`))
+        .toMatchObject({
+          kind: "pendapatan",
+          label: `Penyesuaian ${first.title}`,
+          amount: absentAmount,
+        });
+      expect(await lineOf(second.startsOn, employee.id, "alpa")).toBeNull();
+      const next = await openSlip(page, employee);
+      await expect(
+        next.getByRole("listitem", { name: `Penyesuaian ${first.title} ${employee.fullName}` }),
+      ).toContainText(rupiah(absentAmount));
+      await next.getByRole("button", { name: "Tutup" }).click();
+
+      await page.goto(`/portal/gaji?periode=${first.key}`);
+      await expect(
+        page.getByText(
+          "Periode sesudahnya sudah dibuat. Koreksi absensi masuk ke periode terbaru.",
+        ),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Hapus draf" })).toHaveCount(0);
+
+      await page.goto(`/portal/gaji?periode=${second.key}`);
+      await page.getByRole("button", { name: "Hapus draf" }).click();
+      await page
+        .getByRole("dialog", { name: `Hapus draf gaji ${second.title}?` })
+        .getByRole("button", { name: "Ya, hapus" })
+        .click();
+      await toastDone(page, "Draf gaji dihapus.");
+      await expect
+        .poll(async () => {
+          const { count } = await admin
+            .from("payroll_periods")
+            .select("id", { count: "exact", head: true })
+            .eq("starts_on", second.startsOn);
+          return count;
+        })
+        .toBe(0);
+      await expect(
+        page.getByRole("heading", { name: new RegExp(`^Gaji ${first.title}`) }),
+      ).toBeVisible();
+      await expectResponsive(page);
+    } finally {
+      await adminClient()
+        .from("payroll_periods")
+        .delete()
+        .in("starts_on", [second.startsOn, first.startsOn]);
+    }
+  });
 
   test("keuangan memberi uang makan, menaikkannya mulai besok, lalu mengatur PTKP dan BPJS", async ({
     page,
@@ -127,6 +450,7 @@ test.describe("Penggajian", () => {
 
     await page.goto("/portal/gaji");
     await expect(page.getByRole("heading", { level: 1, name: "Penggajian" })).toBeVisible();
+    await page.getByRole("button", { name: "Karyawan", exact: true }).click();
     await expectNoA11yViolations(page);
     const detail = await openEmployee(page, employee);
     await expect(detail.getByText("Rp 5.000.000", { exact: true })).toBeVisible();

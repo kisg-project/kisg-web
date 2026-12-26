@@ -3,8 +3,13 @@
 import { z } from "zod";
 import { PAYROLL_ROLES } from "@/config/payroll";
 import { ActionError, roleActionClient } from "@/lib/safe-action";
+import { calculatePeriod, recalculateSlip } from "./draft";
 import {
+  addPayrollLineSchema,
   bpjsRateSchema,
+  createPayrollDraftSchema,
+  editPayrollLineSchema,
+  payrollLineRefSchema,
   employeeComponentSchema,
   employeePayrollSettingsSchema,
   endEmployeeComponentSchema,
@@ -186,6 +191,89 @@ export const savePph21BracketAction = payrollAction
     });
     if (error) throw writeError(error, "Lapisan tarif gagal disimpan");
     return { id: z.uuid().parse(data) };
+  });
+
+const periodKey = (year: number, month: number) =>
+  `${String(year)}-${String(month).padStart(2, "0")}`;
+
+export const calculatePayrollDraftAction = payrollAction
+  .inputSchema(createPayrollDraftSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const id = await calculatePeriod(ctx.supabase, ctx.userId, parsedInput.year, parsedInput.month);
+    return { id, key: periodKey(parsedInput.year, parsedInput.month) };
+  });
+
+export const deletePayrollDraftAction = payrollAction
+  .inputSchema(payrollIdSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const { error } = await ctx.supabase.rpc("delete_payroll_period", { p_id: parsedInput.id });
+    if (error) throw writeError(error, "Draf gaji gagal dihapus");
+    return { id: parsedInput.id };
+  });
+
+export const editPayrollLineAction = payrollAction
+  .inputSchema(editPayrollLineSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    await recalculateSlip(ctx.supabase, ctx.userId, parsedInput.slipId, (edits, lines) => {
+      const line = lines.find((item) => item.code === parsedInput.code);
+      if (!line) throw new ActionError("Baris gaji tidak ditemukan. Muat ulang halaman.");
+      return [
+        ...edits.filter((edit) => edit.code !== parsedInput.code),
+        {
+          code: line.code,
+          kind: line.kind,
+          label: line.label,
+          amount: parsedInput.amount,
+          note: parsedInput.note,
+          taxable: line.taxable,
+          manual: line.auto_amount === null,
+        },
+      ];
+    });
+    return { code: parsedInput.code };
+  });
+
+export const resetPayrollLineAction = payrollAction
+  .inputSchema(payrollLineRefSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    await recalculateSlip(ctx.supabase, ctx.userId, parsedInput.slipId, (edits, lines) => {
+      const line = lines.find((item) => item.code === parsedInput.code);
+      if (!line || line.auto_amount === null)
+        throw new ActionError("Baris ini tidak punya hitungan sistem.");
+      return edits.filter((edit) => edit.code !== parsedInput.code);
+    });
+    return { code: parsedInput.code };
+  });
+
+export const addPayrollLineAction = payrollAction
+  .inputSchema(addPayrollLineSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const code = `manual:${parsedInput.id}`;
+    await recalculateSlip(ctx.supabase, ctx.userId, parsedInput.slipId, (edits) => [
+      ...edits.filter((edit) => edit.code !== code),
+      {
+        code,
+        kind: parsedInput.kind,
+        label: parsedInput.label,
+        amount: parsedInput.amount,
+        note: parsedInput.note,
+        taxable: parsedInput.taxable,
+        manual: true,
+      },
+    ]);
+    return { code };
+  });
+
+export const removePayrollLineAction = payrollAction
+  .inputSchema(payrollLineRefSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    await recalculateSlip(ctx.supabase, ctx.userId, parsedInput.slipId, (edits, lines) => {
+      const line = lines.find((item) => item.code === parsedInput.code);
+      if (!line || line.auto_amount !== null)
+        throw new ActionError("Hanya baris tambahan manual yang bisa dihapus.");
+      return edits.filter((edit) => edit.code !== parsedInput.code);
+    });
+    return { code: parsedInput.code };
   });
 
 export const removePph21BracketAction = payrollAction
