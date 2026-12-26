@@ -20,6 +20,7 @@ import {
   Task01Icon,
   UserAdd01Icon,
   UserSwitchIcon,
+  WorkHistoryIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type AppIcon } from "@/components/shared/icon";
 import { toast } from "@/components/shared/toast";
@@ -85,6 +86,8 @@ const KIND_ICON: Record<NotificationItem["kind"], { icon: AppIcon; tone: string 
   surat_hr_diputuskan: { icon: Mail01Icon, tone: "bg-success-100 text-success-800" },
   cuti_diajukan: { icon: CalendarRemove01Icon, tone: "bg-orange-100 text-orange-700" },
   cuti_diputuskan: { icon: CalendarRemove01Icon, tone: "bg-primary-100 text-primary-700" },
+  lembur_diajukan: { icon: WorkHistoryIcon, tone: "bg-violet-100 text-violet-700" },
+  lembur_diputuskan: { icon: WorkHistoryIcon, tone: "bg-primary-100 text-primary-700" },
   pengumuman: { icon: Megaphone01Icon, tone: "bg-warning-100 text-warning-800" },
   komisi_tim_disetujui: { icon: CheckmarkCircle02Icon, tone: "bg-sky-100 text-sky-800" },
   komisi_tim_dibayar: { icon: CheckmarkCircle02Icon, tone: "bg-primary-100 text-primary-700" },

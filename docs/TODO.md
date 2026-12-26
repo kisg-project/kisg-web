@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 178 butir selesai, 226 butir tersisa (44% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 179 butir selesai, 225 butir tersisa (44% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -19,7 +19,7 @@ Total: 178 butir selesai, 226 butir tersisa (44% selesai). Urutan kerja ada di [
 | 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 12      | 7    | 63%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
 | 11  | [HR dan karyawan](fitur/hr.md)                                                          | 17      | 0    | 100%    |
-| 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 7       | 2    | 78%     |
+| 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 8       | 1    | 89%     |
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 8       | 1    | 89%     |
@@ -135,7 +135,6 @@ Total: 178 butir selesai, 226 butir tersisa (44% selesai). Urutan kerja ada di [
 
 ### 12. Izin, cuti, lembur
 
-- [ ] Lembur: pengajuan sebelum lembur, realisasi jam dari absensi, persetujuan, perhitungan upah lembur sesuai aturan ketenagakerjaan
 - [ ] Laporan izin, cuti, lembur per periode, ekspor PDF dan Excel
 
 ### 13. Penggajian

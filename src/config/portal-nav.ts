@@ -35,6 +35,7 @@ import {
   UserSearch01Icon,
   UserStar01Icon,
   UserSwitchIcon,
+  WorkHistoryIcon,
   WorkflowSquare01Icon,
   Wrench01Icon,
 } from "@hugeicons/core-free-icons";
@@ -50,6 +51,7 @@ import { CERTIFICATE_ROLES } from "./certificates";
 import { TRAINING_ROLES } from "./trainings";
 import { LETTER_ROLES } from "./letters";
 import { LEAVE_ROLES } from "./leave";
+import { OVERTIME_ROLES } from "./overtime";
 import { ANNOUNCEMENT_ROLES } from "./announcements";
 import { WARNING_ROLES } from "./warnings";
 
@@ -220,6 +222,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: CalendarRemove01Icon,
     tone: "orange",
     roles: LEAVE_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/lembur",
+    label: "Lembur",
+    icon: WorkHistoryIcon,
+    tone: "violet",
+    roles: OVERTIME_ROLES,
     ready: true,
     rail: true,
   },

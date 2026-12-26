@@ -32,6 +32,7 @@ import {
   LEAVE_HALVES,
   LEAVE_STATUSES,
 } from "./leave";
+import { OVERTIME_DAY_KINDS, OVERTIME_STATUSES } from "./overtime";
 import { APP_ROLES } from "./roles";
 import { APPLICATION_STATUSES, INTERVIEW_MODES, INTERVIEW_RESULTS } from "./recruitment";
 import { LETTER_PLACEHOLDERS, LETTER_STATUSES, LETTER_SUBJECTS } from "./letters";
@@ -175,6 +176,14 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(sql).toMatch(/approval_doc_type add value if not exists 'cuti'/i);
     expect(sql).toMatch(/notification_kind add value if not exists 'cuti_diajukan'/i);
     expect(sql).toMatch(/notification_kind add value if not exists 'cuti_diputuskan'/i);
+  });
+
+  it("enum lembur", () => {
+    expect(enumValues("overtime_status")).toEqual([...OVERTIME_STATUSES]);
+    expect(enumValues("overtime_day_kind")).toEqual([...OVERTIME_DAY_KINDS]);
+    expect(sql).toMatch(/approval_doc_type add value if not exists 'lembur'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'lembur_diajukan'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'lembur_diputuskan'/i);
   });
 
   it("enum pengumuman", () => {

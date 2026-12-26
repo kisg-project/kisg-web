@@ -51,6 +51,8 @@ const TABLES = [
   "leave_usages",
   "leave_settings",
   "public_holidays",
+  "overtime_requests",
+  "overtime_settings",
   "announcements",
   "announcement_reads",
   "hr_checklist_tasks",
