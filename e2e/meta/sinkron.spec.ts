@@ -16,13 +16,17 @@ function digits(length: number): string {
   return Array.from({ length }, () => String(randomInt(0, 10))).join("");
 }
 
+function leadgenId(): string {
+  return `91${digits(12)}1`;
+}
+
 test.describe("Sinkron Meta", () => {
   test("tahap CRM yang berubah menjadi event Conversion Leads dan terkirim", async ({
     request,
   }) => {
     await runWorker(request);
     const phone = `+62812${digits(8)}`;
-    const metaLeadId = `91${digits(13)}`;
+    const metaLeadId = leadgenId();
     const { data: lead } = await adminClient()
       .from("leads")
       .insert({
@@ -139,9 +143,9 @@ test.describe("Sinkron Meta", () => {
   });
 
   test("lead iklan yang gagal bisa diambil ulang sampai masuk CRM", async ({ browser }) => {
-    const leadgenId = `91${digits(13)}`;
+    const retriedId = leadgenId();
     await adminClient().from("meta_leadgen_events").insert({
-      leadgen_id: leadgenId,
+      leadgen_id: retriedId,
       status: "gagal",
       attempts: 8,
       last_error: "Meta menjawab status 500.",
@@ -153,7 +157,7 @@ test.describe("Sinkron Meta", () => {
     await page.goto("/portal/crm/meta");
     await page
       .getByRole("list", { name: "Lead iklan" })
-      .getByRole("button", { name: new RegExp(`Lead ${leadgenId}`) })
+      .getByRole("button", { name: new RegExp(`Lead ${retriedId}`) })
       .click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("Meta menjawab status 500.")).toBeVisible();
@@ -166,7 +170,7 @@ test.describe("Sinkron Meta", () => {
             await adminClient()
               .from("meta_leadgen_events")
               .select("status")
-              .eq("leadgen_id", leadgenId)
+              .eq("leadgen_id", retriedId)
               .single()
           ).data?.status,
       )

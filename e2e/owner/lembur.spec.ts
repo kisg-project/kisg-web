@@ -230,6 +230,23 @@ test.describe("Lembur", () => {
         clock_out_at: `${today}T22:50:00+07:00`,
       });
     if (error) throw new Error(error.message);
+    const reports = await adminClient()
+      .from("work_reports")
+      .insert([
+        {
+          user_id: employee.id,
+          work_date: today,
+          kind: "rencana",
+          content: "Pengecoran lantai dua.",
+        },
+        {
+          user_id: employee.id,
+          work_date: today,
+          kind: "hasil",
+          content: "Pengecoran lantai dua selesai.",
+        },
+      ]);
+    if (reports.error) throw new Error(reports.error.message);
     await employeePage.goto(`/portal/lembur?lembur=${filed?.id ?? ""}`);
     const filedDetail = await openOvertime(employeePage, filedNumber);
     await expect(filedDetail.getByText("50 menit dari absensi")).toBeVisible();

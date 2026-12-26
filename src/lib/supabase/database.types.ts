@@ -4742,7 +4742,7 @@ isOneToOne: false
 { Args: { "p_manager_due": string,"p_name": string,"p_period_end": string,"p_period_start": string,"p_self_due": string }; Returns: string
                            },
 "overtime_details":
-{ Args: { "p_ids": string[] }; Returns: {
+{ Args: { "p_ids": (string)[] }; Returns: {
               "actual_minutes": number,"amount": number,"hourly_wage": number,"id": string,"paid_minutes": number,"weighted_hours": number
             }[]
                            },
