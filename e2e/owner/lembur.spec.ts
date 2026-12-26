@@ -212,7 +212,7 @@ test.describe("Lembur", () => {
     await employeePage.goto("/portal/absensi");
     await expect(
       employeePage.getByRole("link", {
-        name: "Lembur hari ini 22.00 sampai 23.30. Clock out setelah lembur selesai.",
+        name: "Lembur hari ini 22.00 WIB sampai 23.30 WIB. Clock out setelah lembur selesai.",
       }),
     ).toBeVisible();
     await expectNoA11yViolations(employeePage);
