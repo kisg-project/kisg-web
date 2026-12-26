@@ -38,6 +38,8 @@ import {
   PAYROLL_CALCS,
   PAYROLL_COMPONENT_KINDS,
   PAYROLL_LATE_MODES,
+  PAYROLL_LINE_KINDS,
+  PAYROLL_PERIOD_STATUSES,
   PPH21_SCHEMES,
   TER_CATEGORIES,
 } from "./payroll";
@@ -198,6 +200,8 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(enumValues("payroll_component_kind")).toEqual([...PAYROLL_COMPONENT_KINDS]);
     expect(enumValues("payroll_calc")).toEqual([...PAYROLL_CALCS]);
     expect(enumValues("payroll_late_mode")).toEqual([...PAYROLL_LATE_MODES]);
+    expect(enumValues("payroll_period_status")).toEqual([...PAYROLL_PERIOD_STATUSES]);
+    expect(enumValues("payroll_line_kind")).toEqual([...PAYROLL_LINE_KINDS]);
     expect(enumValues("bpjs_program")).toEqual([...BPJS_PROGRAMS]);
     expect(enumValues("ter_category")).toEqual([...TER_CATEGORIES]);
     expect(enumValues("pph21_scheme")).toEqual([...PPH21_SCHEMES]);

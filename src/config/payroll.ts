@@ -40,6 +40,23 @@ export type PtkpStatus = (typeof PTKP_STATUSES)[number];
 export const TER_CATEGORIES = ["A", "B", "C"] as const;
 export type TerCategory = (typeof TER_CATEGORIES)[number];
 
+export const PAYROLL_PERIOD_STATUSES = ["draf", "diajukan", "disetujui", "dibayar"] as const;
+export type PayrollPeriodStatus = (typeof PAYROLL_PERIOD_STATUSES)[number];
+export const PAYROLL_PERIOD_STATUS_LABEL: Record<PayrollPeriodStatus, string> = {
+  draf: "Draf",
+  diajukan: "Menunggu persetujuan",
+  disetujui: "Disetujui",
+  dibayar: "Dibayar",
+};
+
+export const PAYROLL_LINE_KINDS = ["pendapatan", "potongan", "perusahaan"] as const;
+export type PayrollLineKind = (typeof PAYROLL_LINE_KINDS)[number];
+export const PAYROLL_LINE_KIND_LABEL: Record<PayrollLineKind, string> = {
+  pendapatan: "Pendapatan",
+  potongan: "Potongan",
+  perusahaan: "Iuran perusahaan",
+};
+
 export const PPH21_SCHEMES = ["A", "B", "C", "pasal17"] as const;
 export type Pph21Scheme = (typeof PPH21_SCHEMES)[number];
 export const PPH21_SCHEME_LABEL: Record<Pph21Scheme, string> = {

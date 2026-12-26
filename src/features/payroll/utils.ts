@@ -72,6 +72,40 @@ export function payrollPeriod(
   };
 }
 
+const monthFormatter = new Intl.DateTimeFormat("id-ID", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function periodTitle(year: number, month: number): string {
+  return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+const isoDow = (value: string) => {
+  const day = new Date(`${value}T00:00:00Z`).getUTCDay();
+  return day === 0 ? 7 : day;
+};
+
+export function shiftPayDate(
+  value: string,
+  holidays: ReadonlySet<string>,
+  workdays: number[],
+): string {
+  const days = workdays.length > 0 ? workdays : [1, 2, 3, 4, 5, 6];
+  let current = new Date(`${value}T00:00:00Z`);
+  for (let step = 0; step < 14; step += 1) {
+    const iso = current.toISOString().slice(0, 10);
+    if (!holidays.has(iso) && days.includes(isoDow(iso))) return iso;
+    current = new Date(current.getTime() - 86_400_000);
+  }
+  return value;
+}
+
+export function previousMonth(year: number, month: number): { year: number; month: number } {
+  return shift(year, month, -1);
+}
+
 export function bracketsOf(brackets: Pph21Bracket[], scheme: Pph21Scheme): Pph21Bracket[] {
   return brackets
     .filter((item) => item.scheme === scheme)

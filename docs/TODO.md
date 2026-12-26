@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 184 butir selesai, 220 butir tersisa (46% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 190 butir selesai, 214 butir tersisa (47% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -20,7 +20,7 @@ Total: 184 butir selesai, 220 butir tersisa (46% selesai). Urutan kerja ada di [
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
 | 11  | [HR dan karyawan](fitur/hr.md)                                                          | 17      | 0    | 100%    |
 | 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 9       | 0    | 100%    |
-| 13  | [Penggajian](fitur/penggajian.md)                                                       | 4       | 14   | 22%     |
+| 13  | [Penggajian](fitur/penggajian.md)                                                       | 10      | 8    | 56%     |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 8       | 1    | 89%     |
 | 16  | [CRM dan penjualan](fitur/crm-penjualan.md)                                             | 30      | 0    | 100%    |
@@ -135,12 +135,6 @@ Total: 184 butir selesai, 220 butir tersisa (46% selesai). Urutan kerja ada di [
 
 ### 13. Penggajian
 
-- [ ] Periode dengan tanggal cut-off (misal 21 sampai 20), data absensi dikunci saat draf dibuat, koreksi setelah kunci masuk ke periode berikutnya sebagai penyesuaian
-- [ ] Izin, sakit, dan cuti dibayar atau tidak per jenis; hari libur nasional tidak dihitung alpa
-- [ ] Prorata karyawan masuk atau keluar di tengah periode, dan kenaikan gaji di tengah periode
-- [ ] Lembur dari pengajuan yang disetujui: upah per jam 1/173 × (gaji pokok + tunjangan tetap), pengali sesuai aturan ketenagakerjaan untuk hari kerja dan hari libur
-- [ ] Batas total potongan dan syarat denda sesuai PP 36/2021 (dicek ulang ke sumber resmi saat dibangun), pembulatan rupiah konsisten
-- [ ] Slip menampilkan rincian setiap baris beserta sumbernya (misal "Terlambat 3 kali, total 47 menit"), bruto, potongan, dan take home pay
 - [ ] Draf periode bulanan terisi otomatis, edit per baris dengan catatan
 - [ ] Persetujuan owner, periode terkunci, revisi dengan persetujuan ulang
 - [ ] File transfer bank (Excel) dan unggah bukti bayar

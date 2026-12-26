@@ -2,14 +2,39 @@ import "server-only";
 import type { PtkpStatus } from "@/config/payroll";
 import { toJakartaDateString } from "@/lib/format";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import type { Tables } from "@/lib/supabase/database.types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { EmployeeComponent, PayrollEmployee, PayrollSetup } from "./types";
+import type { EmployeeComponent, PayrollEmployee, PayrollSettings, PayrollSetup } from "./types";
 
 function fail(label: string, error: { message: string } | null) {
   if (error) throw new Error(`${label} gagal dimuat: ${error.message}`);
 }
 
 const EXCLUDED_ROLES = ["cms", "agen"] as const;
+
+export function settingsFromRow(s: Tables<"payroll_settings">): PayrollSettings {
+  return {
+    periodStartDay: s.period_start_day,
+    payDay: s.pay_day,
+    payNextMonth: s.pay_next_month,
+    deductLate: s.deduct_late,
+    lateMode: s.late_mode,
+    lateAmount: s.late_amount,
+    deductEarlyLeave: s.deduct_early_leave,
+    halfDayMinutes: s.half_day_minutes,
+    deductAbsent: s.deduct_absent,
+    forgotClockOutPresent: s.forgot_clock_out_present,
+    maxDeductionPercent: s.max_deduction_percent,
+    lateReminderCount: s.late_reminder_count,
+    bpjsEnabled: s.bpjs_enabled,
+    pph21Enabled: s.pph21_enabled,
+    jobCostPercent: s.job_cost_percent,
+    jobCostAnnualMax: s.job_cost_annual_max,
+    dailyFreeMax: s.daily_free_max,
+    dailyRate: s.daily_rate,
+    dailyMax: s.daily_max,
+  };
+}
 
 export async function getPayrollSetup(): Promise<PayrollSetup> {
   const today = toJakartaDateString(new Date());
@@ -145,30 +170,9 @@ export async function getPayrollSetup(): Promise<PayrollSetup> {
     })
     .sort((left, right) => left.fullName.localeCompare(right.fullName, "id"));
 
-  const s = settings.data;
   return {
     today,
-    settings: {
-      periodStartDay: s.period_start_day,
-      payDay: s.pay_day,
-      payNextMonth: s.pay_next_month,
-      deductLate: s.deduct_late,
-      lateMode: s.late_mode,
-      lateAmount: s.late_amount,
-      deductEarlyLeave: s.deduct_early_leave,
-      halfDayMinutes: s.half_day_minutes,
-      deductAbsent: s.deduct_absent,
-      forgotClockOutPresent: s.forgot_clock_out_present,
-      maxDeductionPercent: s.max_deduction_percent,
-      lateReminderCount: s.late_reminder_count,
-      bpjsEnabled: s.bpjs_enabled,
-      pph21Enabled: s.pph21_enabled,
-      jobCostPercent: s.job_cost_percent,
-      jobCostAnnualMax: s.job_cost_annual_max,
-      dailyFreeMax: s.daily_free_max,
-      dailyRate: s.daily_rate,
-      dailyMax: s.daily_max,
-    },
+    settings: settingsFromRow(settings.data),
     components: (components.data ?? []).map((row) => ({
       id: row.id,
       systemKey: row.system_key,

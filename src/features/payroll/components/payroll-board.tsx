@@ -26,7 +26,7 @@ import {
   type Pph21Scheme,
 } from "@/config/payroll";
 import { formatDateWIB, formatRupiah } from "@/lib/format";
-import type { EmployeeComponent, PayrollEmployee, PayrollSetup } from "../types";
+import type { EmployeeComponent, PayrollDrafts, PayrollEmployee, PayrollSetup } from "../types";
 import {
   bracketGaps,
   bracketsOf,
@@ -52,10 +52,12 @@ import {
   RemoveBracketDialog,
   RemoveComponentDialog,
 } from "./payroll-dialogs";
+import { PayrollDraftView } from "./payroll-draft";
 
-type View = "karyawan" | "komponen" | "aturan" | "bpjs" | "pph21";
+type View = "draf" | "karyawan" | "komponen" | "aturan" | "bpjs" | "pph21";
 
 const VIEW_LABEL: Record<View, string> = {
+  draf: "Draf gaji",
   karyawan: "Karyawan",
   komponen: "Komponen",
   aturan: "Aturan",
@@ -554,8 +556,14 @@ function Pph21({ setup }: { setup: PayrollSetup }) {
   );
 }
 
-export function PayrollSetupView({ setup }: { setup: PayrollSetup }) {
-  const [view, setView] = useState<View>("karyawan");
+export function PayrollSetupView({
+  setup,
+  drafts,
+}: {
+  setup: PayrollSetup;
+  drafts: PayrollDrafts;
+}) {
+  const [view, setView] = useState<View>("draf");
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div role="group" aria-label="Tampilan gaji" className="flex flex-wrap gap-2">
@@ -574,6 +582,7 @@ export function PayrollSetupView({ setup }: { setup: PayrollSetup }) {
           </Button>
         ))}
       </div>
+      {view === "draf" ? <PayrollDraftView drafts={drafts} /> : null}
       {view === "karyawan" ? <Employees setup={setup} /> : null}
       {view === "komponen" ? <Components setup={setup} /> : null}
       {view === "aturan" ? <Rules setup={setup} /> : null}
