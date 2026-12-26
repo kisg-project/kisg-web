@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowDataTransferHorizontalIcon,
   ArrowRight01Icon,
+  CalendarRemove01Icon,
   CheckmarkCircle02Icon,
   ClipboardCheckIcon,
   Clock01Icon,
@@ -21,6 +22,7 @@ import {
   ClockPlaces,
   CorrectionDialog,
   getMyAttendance,
+  getMyDayOff,
   getMyWorkReports,
   type AttendanceDay,
 } from "@/features/attendance";
@@ -185,10 +187,16 @@ function HistoryRow({ day }: { day: AttendanceDay }) {
 
 export default async function AttendancePage() {
   const user = await requirePortalUser(ROLES, { skipWorkReport: true });
-  const [{ today, history, exceptions, needsCorrection, corrections }, reports] = await Promise.all(
-    [getMyAttendance(user.id), getMyWorkReports(user.id)],
-  );
+  const [{ today, history, exceptions, needsCorrection, corrections }, reports, dayOff] =
+    await Promise.all([getMyAttendance(user.id), getMyWorkReports(user.id), getMyDayOff(user.id)]);
   const next = nextStep(today, reports);
+  const off = today
+    ? null
+    : dayOff.leave?.half === null
+      ? `Anda cuti hari ini: ${dayOff.leave.typeName}. Tidak perlu absen.`
+      : dayOff.holiday
+        ? `Hari ini libur: ${dayOff.holiday}. Tidak perlu absen.`
+        : null;
 
   return (
     <div className="tone-green grid gap-4">
@@ -239,11 +247,22 @@ export default async function AttendancePage() {
           />
         </ol>
         {today ? <ClockPlaces day={today} /> : null}
+        {off ? (
+          <p className="text-orange-800 dark:text-orange-200 flex items-center gap-2 rounded-xl bg-orange-50 px-3 py-3 text-[0.8125rem] font-semibold dark:bg-neutral-900">
+            <Icon icon={CalendarRemove01Icon} className="size-5 shrink-0" />
+            {off}
+          </p>
+        ) : null}
         {next ? (
-          <Button asChild size="lg" className="h-12 w-full rounded-xl text-sm">
+          <Button
+            asChild
+            size="lg"
+            variant={off ? "outline" : "default"}
+            className="h-12 w-full rounded-xl text-sm"
+          >
             <Link href={`/portal/absensi/${next}`}>
               <Icon icon={STEP[next].icon} />
-              {STEP[next].action}
+              {off && next === "masuk" ? "Tetap clock in" : STEP[next].action}
               <Icon icon={ArrowRight01Icon} className="arrow-nudge ml-auto" />
             </Link>
           </Button>

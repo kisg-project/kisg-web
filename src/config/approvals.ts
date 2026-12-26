@@ -17,6 +17,7 @@ export const APPROVAL_DOC_TYPES = [
   "surat_peringatan",
   "pelatihan",
   "surat_hr",
+  "cuti",
 ] as const;
 export type ApprovalDocType = (typeof APPROVAL_DOC_TYPES)[number];
 
@@ -36,6 +37,7 @@ export const APPROVAL_DOC_LABEL: Record<ApprovalDocType, string> = {
   surat_peringatan: "Surat peringatan",
   pelatihan: "Pengajuan pelatihan",
   surat_hr: "Surat HR",
+  cuti: "Cuti dan izin",
 };
 
 export const APPROVAL_DOC_HAS_AMOUNT: Record<ApprovalDocType, boolean> = {
@@ -54,6 +56,7 @@ export const APPROVAL_DOC_HAS_AMOUNT: Record<ApprovalDocType, boolean> = {
   surat_peringatan: false,
   pelatihan: true,
   surat_hr: false,
+  cuti: false,
 };
 
 export const APPROVAL_STEP_KINDS = ["atasan", "jabatan"] as const;

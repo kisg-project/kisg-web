@@ -138,7 +138,7 @@ export function ScheduleWidget({
             <Agenda
               tone="orange"
               title="Kehadiran"
-              detail={`${String(day.onTime)} tepat waktu, ${String(day.late)} terlambat, ${String(day.absent)} belum absen`}
+              detail={`${String(day.onTime)} tepat waktu, ${String(day.late)} terlambat, ${String(day.absent)} belum absen${day.leave > 0 ? `, ${String(day.leave)} cuti` : ""}`}
             />
             <Agenda
               tone="violet"

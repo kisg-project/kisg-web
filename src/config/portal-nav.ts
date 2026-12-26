@@ -49,6 +49,7 @@ import { STAFF_ROLES, type AppRole } from "./roles";
 import { CERTIFICATE_ROLES } from "./certificates";
 import { TRAINING_ROLES } from "./trainings";
 import { LETTER_ROLES } from "./letters";
+import { LEAVE_ROLES } from "./leave";
 import { ANNOUNCEMENT_ROLES } from "./announcements";
 import { WARNING_ROLES } from "./warnings";
 
@@ -210,6 +211,15 @@ export const FEATURES: readonly NavFeature[] = [
     icon: Mortarboard01Icon,
     tone: "blue",
     roles: TRAINING_ROLES,
+    ready: true,
+    rail: true,
+  },
+  {
+    href: "/portal/cuti",
+    label: "Cuti dan izin",
+    icon: CalendarRemove01Icon,
+    tone: "orange",
+    roles: LEAVE_ROLES,
     ready: true,
     rail: true,
   },
@@ -445,14 +455,6 @@ export const FEATURES: readonly NavFeature[] = [
     icon: Target02Icon,
     tone: "red",
     roles: OWNER,
-    ready: false,
-  },
-  {
-    href: "#izin",
-    label: "Izin dan cuti",
-    icon: CalendarRemove01Icon,
-    tone: "orange",
-    roles: STAFF,
     ready: false,
   },
   {

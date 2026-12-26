@@ -377,6 +377,35 @@ export async function getMyWorkReports(
   return { rencana: pick("rencana"), hasil: pick("hasil") };
 }
 
+export interface DayOff {
+  leave: { id: string; typeName: string; half: "pagi" | "siang" | null } | null;
+  holiday: string | null;
+}
+
+export async function getMyDayOff(userId: string): Promise<DayOff> {
+  const supabase = await createSupabaseServerClient();
+  const date = todayWib();
+  const [leave, holiday] = await Promise.all([
+    supabase
+      .from("leave_requests")
+      .select("id, type_name, half")
+      .eq("user_id", userId)
+      .eq("status", "disetujui")
+      .lte("starts_on", date)
+      .gte("ends_on", date)
+      .order("half", { nullsFirst: true })
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("public_holidays").select("name").eq("holiday_on", date).maybeSingle(),
+  ]);
+  return {
+    leave: leave.data
+      ? { id: leave.data.id, typeName: leave.data.type_name, half: leave.data.half }
+      : null,
+    holiday: holiday.data?.name ?? null,
+  };
+}
+
 export interface OverviewAttachment {
   name: string;
   type: string;
@@ -399,6 +428,7 @@ export interface OverviewEmployee {
   rencana: OverviewReport | null;
   hasil: OverviewReport | null;
   scheduled: boolean;
+  leave: { typeName: string; half: "pagi" | "siang" | null } | null;
 }
 
 export interface OverviewException {
@@ -421,6 +451,7 @@ export interface OverviewException {
 
 export interface AttendanceOverview {
   date: string;
+  holiday: string | null;
   employees: OverviewEmployee[];
   pending: OverviewException[];
   decided: OverviewException[];
@@ -430,6 +461,7 @@ export interface AttendanceOverview {
     late: number;
     absent: number;
     off: number;
+    leave: number;
     pending: number;
   };
 }
@@ -479,38 +511,49 @@ async function signedUrls(bucket: string, paths: string[]): Promise<Map<string, 
 
 export async function getAttendanceOverview(date: string): Promise<AttendanceOverview> {
   const supabase = await createSupabaseServerClient();
-  const [people, records, reports, pendingRows, decidedRows, schedule] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, full_name, email, user_roles(role, is_primary)")
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .order("full_name"),
-    supabase
-      .from("attendance_records")
-      .select(
-        RECORD_SELECT +
-          ", user_id, clock_in_photo_path, clock_out_photo_path, clock_in_exception_id, clock_out_exception_id",
-      )
-      .eq("work_date", date),
-    supabase
-      .from("work_reports")
-      .select("user_id, kind, content, attachments, updated_at")
-      .eq("work_date", date),
-    supabase
-      .from("attendance_exceptions")
-      .select(EXCEPTION_SELECT)
-      .eq("status", "menunggu")
-      .order("requested_at"),
-    supabase
-      .from("attendance_exceptions")
-      .select(EXCEPTION_SELECT)
-      .eq("work_date", date)
-      .neq("status", "menunggu")
-      .order("decided_at", { ascending: false }),
-    supabase.from("work_schedules").select("scope, user_id, role, workdays"),
-  ]);
+  const [people, records, reports, pendingRows, decidedRows, schedule, leaves, holiday] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, full_name, email, user_roles(role, is_primary)")
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .order("full_name"),
+      supabase
+        .from("attendance_records")
+        .select(
+          RECORD_SELECT +
+            ", user_id, clock_in_photo_path, clock_out_photo_path, clock_in_exception_id, clock_out_exception_id",
+        )
+        .eq("work_date", date),
+      supabase
+        .from("work_reports")
+        .select("user_id, kind, content, attachments, updated_at")
+        .eq("work_date", date),
+      supabase
+        .from("attendance_exceptions")
+        .select(EXCEPTION_SELECT)
+        .eq("status", "menunggu")
+        .order("requested_at"),
+      supabase
+        .from("attendance_exceptions")
+        .select(EXCEPTION_SELECT)
+        .eq("work_date", date)
+        .neq("status", "menunggu")
+        .order("decided_at", { ascending: false }),
+      supabase.from("work_schedules").select("scope, user_id, role, workdays"),
+      supabase
+        .from("leave_requests")
+        .select("user_id, type_name, half")
+        .eq("status", "disetujui")
+        .lte("starts_on", date)
+        .gte("ends_on", date),
+      supabase.from("public_holidays").select("name").eq("holiday_on", date).maybeSingle(),
+    ]);
   if (people.error) throw new Error(`Gagal memuat karyawan: ${people.error.message}`);
+  if (leaves.error) throw new Error(`Gagal memuat cuti: ${leaves.error.message}`);
+  const leaveOf = new Map(leaves.data.map((row) => [row.user_id, row]));
+  const holidayName = holiday.data?.name ?? null;
   if (records.error) throw new Error(`Gagal memuat absensi: ${records.error.message}`);
 
   const staff = people.data.filter((row) => mustAttend(row.user_roles.map((item) => item.role)));
@@ -599,6 +642,7 @@ export async function getAttendanceOverview(date: string): Promise<AttendanceOve
 
   const employees: OverviewEmployee[] = staff.map((person) => {
     const record = recordRows.find((row) => row.user_id === person.id);
+    const leave = leaveOf.get(person.id);
     return {
       id: person.id,
       name: person.full_name || person.email,
@@ -614,13 +658,15 @@ export async function getAttendanceOverview(date: string): Promise<AttendanceOve
         : null,
       rencana: toReport(person.id, "rencana"),
       hasil: toReport(person.id, "hasil"),
-      scheduled: worksToday(person),
+      scheduled: !holidayName && worksToday(person) && !(leave && leave.half === null),
+      leave: leave ? { typeName: leave.type_name, half: leave.half } : null,
     };
   });
   const pending = pendingList.map(toException);
   const expected = employees.filter((item) => item.scheduled);
   return {
     date,
+    holiday: holidayName,
     employees,
     pending,
     decided: decidedList.map(toException),
@@ -629,7 +675,9 @@ export async function getAttendanceOverview(date: string): Promise<AttendanceOve
       present: employees.filter((item) => item.day).length,
       late: employees.filter((item) => (item.day?.lateMinutes ?? 0) > 0).length,
       absent: expected.filter((item) => !item.day).length,
-      off: employees.filter((item) => !item.scheduled && !item.day).length,
+      off: employees.filter((item) => !item.scheduled && !item.day && item.leave?.half !== null)
+        .length,
+      leave: employees.filter((item) => item.leave?.half === null && !item.day).length,
       pending: pending.length,
     },
   };
@@ -641,6 +689,7 @@ export interface AttendanceTrendDay {
   onTime: number;
   late: number;
   absent: number;
+  leave: number;
   reportsComplete: number | null;
 }
 
@@ -668,7 +717,7 @@ export async function getAttendanceTrend(days = 14): Promise<AttendanceTrendDay[
   const start =
     first && first.work_date > windowStart ? first.work_date : first ? windowStart : end;
   const span = Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000) + 1;
-  const [people, records, reports, schedule] = await Promise.all([
+  const [people, records, reports, schedule, leaves, holidays] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, created_at, user_roles(role, is_primary)")
@@ -685,8 +734,21 @@ export async function getAttendanceTrend(days = 14): Promise<AttendanceTrendDay[
       .gte("work_date", start)
       .lte("work_date", end),
     supabase.from("work_schedules").select("scope, user_id, role, workdays"),
+    supabase
+      .from("leave_requests")
+      .select("user_id, starts_on, ends_on")
+      .eq("status", "disetujui")
+      .is("half", null)
+      .lte("starts_on", end)
+      .gte("ends_on", start),
+    supabase
+      .from("public_holidays")
+      .select("holiday_on")
+      .gte("holiday_on", start)
+      .lte("holiday_on", end),
   ]);
   if (records.error) throw new Error(`Gagal memuat tren absensi: ${records.error.message}`);
+  const holidayDates = new Set((holidays.data ?? []).map((row) => row.holiday_on));
   const staff = (people.data ?? []).filter((row) =>
     mustAttend(row.user_roles.map((item) => item.role)),
   );
@@ -726,11 +788,21 @@ export async function getAttendanceTrend(days = 14): Promise<AttendanceTrendDay[
     const late = present.filter((row) => row.late_minutes > 0).length;
     const weekday = isoWeekday(date);
     const presentIds = new Set(present.map((row) => row.user_id));
-    const expected = staff.filter(
-      (row) =>
-        todayWib(new Date(row.created_at)) <= date && Boolean(staffDays.get(row.id)?.has(weekday)),
+    const holiday = holidayDates.has(date);
+    const away = new Set(
+      (leaves.data ?? [])
+        .filter((row) => row.starts_on <= date && row.ends_on >= date)
+        .map((row) => row.user_id),
     );
-    const workday = expected.length > 0 || companyDays.has(weekday);
+    const scheduled = holiday
+      ? []
+      : staff.filter(
+          (row) =>
+            todayWib(new Date(row.created_at)) <= date &&
+            Boolean(staffDays.get(row.id)?.has(weekday)),
+        );
+    const expected = scheduled.filter((row) => !away.has(row.id) || presentIds.has(row.id));
+    const workday = !holiday && (scheduled.length > 0 || companyDays.has(weekday));
     const complete = present.filter(
       (row) =>
         filed.has(`${row.user_id}|${date}|rencana`) && filed.has(`${row.user_id}|${date}|hasil`),
@@ -741,6 +813,7 @@ export async function getAttendanceTrend(days = 14): Promise<AttendanceTrendDay[
       onTime: present.length - late,
       late,
       absent: expected.filter((row) => !presentIds.has(row.id)).length,
+      leave: scheduled.filter((row) => away.has(row.id) && !presentIds.has(row.id)).length,
       reportsComplete: present.length > 0 ? Math.round((complete / present.length) * 100) : null,
     };
   });

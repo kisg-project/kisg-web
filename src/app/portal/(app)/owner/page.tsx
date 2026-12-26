@@ -147,6 +147,7 @@ export default async function OwnerPage() {
               late: today?.late ?? 0,
               absent: today?.absent ?? 0,
               off: overview.summary.off,
+              leave: overview.summary.leave,
             }}
           />
           <ApprovalsWidget pending={overview.pending} decided={overview.decided} />

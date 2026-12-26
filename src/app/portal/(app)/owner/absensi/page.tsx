@@ -5,6 +5,7 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Calendar03Icon,
+  CalendarRemove01Icon,
   ClipboardCheckIcon,
   File01Icon,
   Location01Icon,
@@ -148,6 +149,7 @@ function needsAttention(employee: OverviewEmployee): boolean {
 
 function MainStatus({ employee }: { employee: OverviewEmployee }) {
   const day = employee.day;
+  if (!day && employee.leave?.half === null) return <Chip tone="primary">Cuti</Chip>;
   if (!day) return <Chip tone="muted">Belum absen</Chip>;
   if (day.lateMinutes > 0)
     return <Chip tone="warning">{`Terlambat ${String(day.lateMinutes)} menit`}</Chip>;
@@ -167,7 +169,8 @@ function EmployeeCard({ employee }: { employee: OverviewEmployee }) {
         day.corrected ? "Jam pulang dikoreksi" : null,
         day.faceScore !== null ? `Wajah cocok ${String(Math.round(day.faceScore * 100))}%` : null,
         day.forgotClockOut && !day.clockOutAt ? "Lupa clock out" : null,
-        !employee.scheduled ? "Masuk di hari libur" : null,
+        !employee.scheduled && !employee.leave ? "Masuk di hari libur" : null,
+        employee.leave ? `Cuti: ${employee.leave.typeName}` : null,
       ].filter((item): item is string => item !== null)
     : [];
   return (
@@ -176,12 +179,20 @@ function EmployeeCard({ employee }: { employee: OverviewEmployee }) {
       meta={
         day
           ? `${formatTimeWIB(day.clockInAt)} sampai ${day.clockOutAt ? formatTimeWIB(day.clockOutAt) : "belum pulang"}`
-          : "Jadwal masuk hari ini"
+          : employee.leave
+            ? employee.leave.typeName
+            : "Jadwal masuk hari ini"
       }
       leading={<Selfie src={day?.selfieIn ?? null} name={employee.name} />}
       status={<MainStatus employee={employee} />}
       dialogTitle={employee.name}
-      dialogDescription={day ? "Detail kehadiran hari ini." : "Belum ada absen hari ini."}
+      dialogDescription={
+        day
+          ? "Detail kehadiran hari ini."
+          : employee.leave
+            ? "Sedang cuti hari ini."
+            : "Belum ada absen hari ini."
+      }
       dialogIcon={UserCheck01Icon}
     >
       {day ? (
@@ -210,7 +221,9 @@ function EmployeeCard({ employee }: { employee: OverviewEmployee }) {
         </>
       ) : (
         <p className="text-[0.8125rem] text-muted-foreground">
-          Karyawan ini dijadwalkan masuk hari ini tapi belum clock in.
+          {employee.leave
+            ? `Cuti hari ini: ${employee.leave.typeName}${employee.leave.half ? `, setengah hari ${employee.leave.half}` : ""}.`
+            : "Karyawan ini dijadwalkan masuk hari ini tapi belum clock in."}
         </p>
       )}
     </DetailCard>
@@ -229,7 +242,7 @@ export default async function OwnerAttendancePage({
   ]);
   const { summary } = overview;
   const visible = overview.employees
-    .filter((employee) => employee.scheduled || employee.day)
+    .filter((employee) => employee.scheduled || employee.day || employee.leave)
     .sort((a, b) => Number(needsAttention(b)) - Number(needsAttention(a)));
   const shortDate = new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
@@ -244,7 +257,7 @@ export default async function OwnerAttendancePage({
     <div className="tone-green grid grid-cols-[minmax(0,1fr)] gap-5">
       <PageHeader
         title="Kehadiran"
-        description={formatDateWIB(date)}
+        description={overview.holiday ? `, ${overview.holiday}` : formatDateWIB(date)}
         actions={
           <nav aria-label="Pilih tanggal" className="flex items-center gap-2">
             <div className="flex items-center gap-1.5">
@@ -283,7 +296,7 @@ export default async function OwnerAttendancePage({
           </nav>
         }
       />
-      <StatStrip aria-label="Ringkasan kehadiran" role="group">
+      <StatStrip columns={3} aria-label="Ringkasan kehadiran" role="group">
         <StatCard
           icon={UserGroupIcon}
           tone="blue"
@@ -304,6 +317,13 @@ export default async function OwnerAttendancePage({
           value={String(summary.absent)}
         />
         <StatCard icon={Calendar03Icon} tone="violet" label="Libur" value={String(summary.off)} />
+        <StatCard
+          icon={CalendarRemove01Icon}
+          tone="amber"
+          label="Cuti"
+          value={String(summary.leave)}
+          href="/portal/cuti"
+        />
       </StatStrip>
       <section aria-labelledby="menunggu" className="grid gap-3">
         <h2 id="menunggu" className="flex items-center gap-2 text-base font-semibold">

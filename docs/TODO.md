@@ -2,7 +2,7 @@
 
 Dibuat otomatis oleh `pnpm todos` dari checklist di [`docs/fitur/`](fitur/README.md). Jangan diedit langsung: centang atau tambah butir di file fiturnya, lalu jalankan `pnpm todos`. CI menolak PR kalau file ini tidak sama dengan checklist.
 
-Total: 171 butir selesai, 233 butir tersisa (42% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
+Total: 178 butir selesai, 226 butir tersisa (44% selesai). Urutan kerja ada di [katalog fitur](fitur/README.md#urutan-kerja).
 
 ## Ringkasan per fitur
 
@@ -19,7 +19,7 @@ Total: 171 butir selesai, 233 butir tersisa (42% selesai). Urutan kerja ada di [
 | 9   | [Absensi dan laporan harian](fitur/absensi.md)                                          | 12      | 7    | 63%     |
 | 10  | [Dashboard Direktur Utama](fitur/dashboard-owner.md)                                    | 3       | 8    | 27%     |
 | 11  | [HR dan karyawan](fitur/hr.md)                                                          | 17      | 0    | 100%    |
-| 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 0       | 9    | 0%      |
+| 12  | [Izin, cuti, lembur](fitur/izin-cuti-lembur.md)                                         | 7       | 2    | 78%     |
 | 13  | [Penggajian](fitur/penggajian.md)                                                       | 0       | 18   | 0%      |
 | 14  | [Pra-proyek dan lahan](fitur/pra-proyek.md)                                             | 0       | 12   | 0%      |
 | 15  | [Produk, kavling, price list](fitur/produk-kavling.md)                                  | 8       | 1    | 89%     |
@@ -135,15 +135,8 @@ Total: 171 butir selesai, 233 butir tersisa (42% selesai). Urutan kerja ada di [
 
 ### 12. Izin, cuti, lembur
 
-- [ ] Jenis izin dan cuti yang bisa diatur: cuti tahunan, sakit (lampiran surat dokter), izin, cuti melahirkan, cuti penting, dinas luar, tanpa upah
-- [ ] Saldo cuti per karyawan: hak tahunan, prorata karyawan baru, sisa tahun lalu dan kedaluwarsanya
-- [ ] Pengajuan dari PWA dengan lampiran, persetujuan atasan lalu HR atau owner sesuai aturan
-- [ ] Kalender tim: siapa izin atau cuti hari ini dan minggu ini
 - [ ] Lembur: pengajuan sebelum lembur, realisasi jam dari absensi, persetujuan, perhitungan upah lembur sesuai aturan ketenagakerjaan
-- [ ] Batal dan ubah pengajuan sebelum disetujui
-- [ ] Hari yang disetujui tidak dihitung alpa di absensi
 - [ ] Laporan izin, cuti, lembur per periode, ekspor PDF dan Excel
-- [ ] Notifikasi setiap langkah ke penyetuju dan pengaju
 
 ### 13. Penggajian
 

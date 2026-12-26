@@ -34,7 +34,8 @@ export function ExceptionDecision({
     | "mutasi_karyawan"
     | "surat_peringatan"
     | "pelatihan"
-    | "surat_hr";
+    | "surat_hr"
+    | "cuti";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState<ApprovalDecision | null>(null);

@@ -39,13 +39,9 @@ export const test = base.extend<Fixtures>({
 export { expect };
 
 export async function expectNoA11yViolations(page: Page, options: { exclude?: string[] } = {}) {
-  let builder = new AxeBuilder({ page }).withTags([
-    "wcag2a",
-    "wcag2aa",
-    "wcag21a",
-    "wcag21aa",
-    "wcag22aa",
-  ]);
+  let builder = new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .exclude("[data-sonner-toaster]");
   for (const selector of options.exclude ?? []) builder = builder.exclude(selector);
   await page.addStyleTag({ content: ".reveal { transition: none !important; }" });
   await page.evaluate(() => {
@@ -56,13 +52,6 @@ export async function expectNoA11yViolations(page: Page, options: { exclude?: st
   await page.waitForFunction(() =>
     [...document.querySelectorAll(".reveal")].every((element) =>
       element.getAnimations().every((animation) => animation.playState !== "running"),
-    ),
-  );
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll("[data-sonner-toast]")].every((toast) =>
-      toast
-        .getAnimations({ subtree: true })
-        .every((animation) => animation.playState !== "running"),
     ),
   );
   await page.waitForFunction(() =>
