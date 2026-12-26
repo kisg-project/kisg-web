@@ -2915,14 +2915,14 @@ isOneToOne: false
                   ]
                 },"payroll_periods": {
                   Row: {
-                    "calculated_at": string,"calculated_by": string | null,"created_at": string,"created_by": string | null,"ends_on": string,"id": string,"month": number,"pay_on": string,"rules": Json,"starts_on": string,"status": Database["public"]['Enums']["payroll_period_status"],"updated_at": string,"year": number
+                    "calculated_at": string,"calculated_by": string | null,"created_at": string,"created_by": string | null,"ends_on": string,"id": string,"month": number,"pay_on": string,"rules": NonNullable<Json>,"starts_on": string,"status": Database["public"]['Enums']["payroll_period_status"],"updated_at": string,"year": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "calculated_at"?: string,"calculated_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on": string,"id"?: string,"month": number,"pay_on": string,"rules"?: Json,"starts_on": string,"status"?: Database["public"]['Enums']["payroll_period_status"],"updated_at"?: string,"year": number
+                    "calculated_at"?: string,"calculated_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on": string,"id"?: string,"month": number,"pay_on": string,"rules"?: NonNullable<Json>,"starts_on": string,"status"?: Database["public"]['Enums']["payroll_period_status"],"updated_at"?: string,"year": number
                   }
                   Update: {
-                    "calculated_at"?: string,"calculated_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string,"id"?: string,"month"?: number,"pay_on"?: string,"rules"?: Json,"starts_on"?: string,"status"?: Database["public"]['Enums']["payroll_period_status"],"updated_at"?: string,"year"?: number
+                    "calculated_at"?: string,"calculated_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string,"id"?: string,"month"?: number,"pay_on"?: string,"rules"?: NonNullable<Json>,"starts_on"?: string,"status"?: Database["public"]['Enums']["payroll_period_status"],"updated_at"?: string,"year"?: number
                   }
                   Relationships: [
                     {
@@ -2961,14 +2961,14 @@ isOneToOne: false
                   ]
                 },"payroll_slips": {
                   Row: {
-                    "bank_account_name": string | null,"bank_account_number": string | null,"bank_name": string | null,"created_at": string,"deductions": number,"employer_contributions": number,"facts": Json,"full_name": string,"gross": number,"id": string,"inputs": Json,"net": number,"nip": string,"period_id": string,"position_name": string | null,"pph21": number,"ptkp_status": string,"tax_gross": number,"tax_pension": number,"ter_category": Database["public"]['Enums']["ter_category"],"updated_at": string,"user_id": string,"warnings": string[]
+                    "bank_account_name": string | null,"bank_account_number": string | null,"bank_name": string | null,"created_at": string,"deductions": number,"employer_contributions": number,"facts": NonNullable<Json>,"full_name": string,"gross": number,"id": string,"inputs": NonNullable<Json>,"net": number,"nip": string,"period_id": string,"position_name": string | null,"pph21": number,"ptkp_status": string,"tax_gross": number,"tax_pension": number,"ter_category": Database["public"]['Enums']["ter_category"],"updated_at": string,"user_id": string,"warnings": (string)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "bank_account_name"?: string | null,"bank_account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"deductions": number,"employer_contributions": number,"facts"?: Json,"full_name": string,"gross": number,"id"?: string,"inputs": Json,"net": number,"nip": string,"period_id": string,"position_name"?: string | null,"pph21": number,"ptkp_status": string,"tax_gross": number,"tax_pension": number,"ter_category": Database["public"]['Enums']["ter_category"],"updated_at"?: string,"user_id": string,"warnings"?: string[]
+                    "bank_account_name"?: string | null,"bank_account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"deductions": number,"employer_contributions": number,"facts"?: NonNullable<Json>,"full_name": string,"gross": number,"id"?: string,"inputs": NonNullable<Json>,"net": number,"nip": string,"period_id": string,"position_name"?: string | null,"pph21": number,"ptkp_status": string,"tax_gross": number,"tax_pension": number,"ter_category": Database["public"]['Enums']["ter_category"],"updated_at"?: string,"user_id": string,"warnings"?: (string)[]
                   }
                   Update: {
-                    "bank_account_name"?: string | null,"bank_account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"deductions"?: number,"employer_contributions"?: number,"facts"?: Json,"full_name"?: string,"gross"?: number,"id"?: string,"inputs"?: Json,"net"?: number,"nip"?: string,"period_id"?: string,"position_name"?: string | null,"pph21"?: number,"ptkp_status"?: string,"tax_gross"?: number,"tax_pension"?: number,"ter_category"?: Database["public"]['Enums']["ter_category"],"updated_at"?: string,"user_id"?: string,"warnings"?: string[]
+                    "bank_account_name"?: string | null,"bank_account_number"?: string | null,"bank_name"?: string | null,"created_at"?: string,"deductions"?: number,"employer_contributions"?: number,"facts"?: NonNullable<Json>,"full_name"?: string,"gross"?: number,"id"?: string,"inputs"?: NonNullable<Json>,"net"?: number,"nip"?: string,"period_id"?: string,"position_name"?: string | null,"pph21"?: number,"ptkp_status"?: string,"tax_gross"?: number,"tax_pension"?: number,"ter_category"?: Database["public"]['Enums']["ter_category"],"updated_at"?: string,"user_id"?: string,"warnings"?: (string)[]
                   }
                   Relationships: [
                     {
