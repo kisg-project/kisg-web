@@ -170,7 +170,7 @@ select throws_ok(
 );
 select throws_ok(
   $$select public.save_payroll_period('00000000-0000-4000-8000-000000007802', 2100, 1,
-    private.today_wib() + 40, private.today_wib() + 60, private.today_wib() + 60, '{}'::jsonb, '[]'::jsonb)$$,
+    current_date + 40, current_date + 60, current_date + 60, '{}'::jsonb, '[]'::jsonb)$$,
   '22023', 'Draf gaji baru bisa dibuat setelah periode dimulai.', 'periode yang belum mulai tidak bisa dihitung'
 );
 select throws_ok(

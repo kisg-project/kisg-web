@@ -85,16 +85,25 @@ revoke all on public.payroll_periods, public.payroll_slips, public.payroll_lines
 grant select on public.payroll_periods, public.payroll_slips, public.payroll_lines to authenticated;
 grant all on public.payroll_periods, public.payroll_slips, public.payroll_lines to service_role;
 
+create or replace function private.payroll_period_paid(p_period uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.payroll_periods p where p.id = p_period and p.status = 'dibayar')
+$$;
+revoke all on function private.payroll_period_paid(uuid) from public, anon;
+grant execute on function private.payroll_period_paid(uuid) to authenticated;
+
 create policy "periode gaji: owner dan keuangan" on public.payroll_periods
   for select to authenticated using (private.is_payroll());
 create policy "slip gaji: owner, keuangan, dan pemilik setelah dibayar" on public.payroll_slips
   for select to authenticated
   using (
     private.is_payroll()
-    or (
-      user_id = (select auth.uid())
-      and exists (select 1 from public.payroll_periods p where p.id = payroll_slips.period_id and p.status = 'dibayar')
-    )
+    or (user_id = (select auth.uid()) and private.payroll_period_paid(period_id))
   );
 create policy "baris slip gaji: mengikuti akses slip" on public.payroll_lines
   for select to authenticated
