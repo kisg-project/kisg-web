@@ -33,6 +33,14 @@ import {
   LEAVE_STATUSES,
 } from "./leave";
 import { OVERTIME_DAY_KINDS, OVERTIME_STATUSES } from "./overtime";
+import {
+  BPJS_PROGRAMS,
+  PAYROLL_CALCS,
+  PAYROLL_COMPONENT_KINDS,
+  PAYROLL_LATE_MODES,
+  PPH21_SCHEMES,
+  TER_CATEGORIES,
+} from "./payroll";
 import { APP_ROLES } from "./roles";
 import { APPLICATION_STATUSES, INTERVIEW_MODES, INTERVIEW_RESULTS } from "./recruitment";
 import { LETTER_PLACEHOLDERS, LETTER_STATUSES, LETTER_SUBJECTS } from "./letters";
@@ -184,6 +192,15 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(sql).toMatch(/approval_doc_type add value if not exists 'lembur'/i);
     expect(sql).toMatch(/notification_kind add value if not exists 'lembur_diajukan'/i);
     expect(sql).toMatch(/notification_kind add value if not exists 'lembur_diputuskan'/i);
+  });
+
+  it("enum penggajian", () => {
+    expect(enumValues("payroll_component_kind")).toEqual([...PAYROLL_COMPONENT_KINDS]);
+    expect(enumValues("payroll_calc")).toEqual([...PAYROLL_CALCS]);
+    expect(enumValues("payroll_late_mode")).toEqual([...PAYROLL_LATE_MODES]);
+    expect(enumValues("bpjs_program")).toEqual([...BPJS_PROGRAMS]);
+    expect(enumValues("ter_category")).toEqual([...TER_CATEGORIES]);
+    expect(enumValues("pph21_scheme")).toEqual([...PPH21_SCHEMES]);
   });
 
   it("enum pengumuman", () => {

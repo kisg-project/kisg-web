@@ -52,6 +52,7 @@ import { TRAINING_ROLES } from "./trainings";
 import { LETTER_ROLES } from "./letters";
 import { LEAVE_ROLES } from "./leave";
 import { OVERTIME_ROLES } from "./overtime";
+import { PAYROLL_ROLES } from "./payroll";
 import { ANNOUNCEMENT_ROLES } from "./announcements";
 import { WARNING_ROLES } from "./warnings";
 
@@ -453,12 +454,13 @@ export const FEATURES: readonly NavFeature[] = [
     ready: false,
   },
   {
-    href: "#penggajian",
+    href: "/portal/gaji",
     label: "Penggajian",
     icon: Money03Icon,
     tone: "gold",
-    roles: [...OWNER, "finance"],
-    ready: false,
+    roles: PAYROLL_ROLES,
+    ready: true,
+    rail: true,
   },
   {
     href: "#penjualan",
