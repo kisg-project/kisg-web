@@ -355,7 +355,7 @@ test.describe("Penggajian", () => {
       const bracket = page.getByRole("dialog", { name: "Tambah lapisan tarif" });
       await bracket.getByLabel("Penghasilan dari").fill("1000000");
       await bracket.getByLabel("Sampai (opsional)").fill("2000000");
-      await bracket.getByLabel("Tarif").fill("1");
+      await bracket.getByLabel("Tarif", { exact: true }).fill("1");
       await bracket.getByRole("button", { name: "Simpan" }).click();
       await expect(bracket.getByRole("alert")).toHaveText(
         "Lapisan bertumpuk dengan lapisan lain di tabel yang sama.",
