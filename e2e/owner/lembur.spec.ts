@@ -252,7 +252,10 @@ test.describe("Lembur", () => {
     await expect(filedDetail.getByText("50 menit dari absensi")).toBeVisible();
     await expect(filedDetail.getByText("30 menit, setara 0,75 jam")).toBeVisible();
     await expect(filedDetail.getByText(hr.fullName)).toBeVisible();
-    await expect(filedDetail.getByRole("button", { name: "Batalkan" })).toHaveCount(0);
+    const notStarted = Date.parse(`${today}T22:00:00+07:00`) > Date.now();
+    await expect(filedDetail.getByRole("button", { name: "Batalkan" })).toHaveCount(
+      notStarted ? 1 : 0,
+    );
     await expectNoA11yViolations(employeePage);
     await employeePage.keyboard.press("Escape");
 
