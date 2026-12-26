@@ -117,6 +117,8 @@ Produk di `/simulasi-kpr` ada di `src/config/kpr-products.ts`, masing-masing den
 | Batas waktu respons pertama lead (SLA) dan ke siapa eskalasinya | Fase 6 |
 | Lama hold unit sebelum otomatis kembali tersedia | Fase 6 |
 | Jam kerja customer service (untuk handoff chat) | Fase 7 |
+| Kelompok risiko JKK di kepesertaan BPJS Ketenagakerjaan (bawaan 0,24%, bisa diubah di Penggajian, Tarif BPJS) | Penggajian |
+| Nominal uang makan dan transport per hari hadir (komponen sudah ada, nominal bawaan masih Rp 0) | Penggajian |
 
 ## 6. Pembangunan dan KPI
 
