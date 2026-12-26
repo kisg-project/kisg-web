@@ -44,6 +44,10 @@ export type DraftOvertime = {
 
 export type DraftAdjustment = { periodId: string; label: string; amount: number };
 
+export type DraftCommission = { payoutId: string; label: string; amount: number; paidOn: string };
+
+export type DraftLoan = { id: string; number: string; installment: number; remaining: number };
+
 export type DraftInputs = {
   userId: string;
   fullName: string;
@@ -68,6 +72,8 @@ export type DraftInputs = {
   overtime: DraftOvertime[];
   ytd: { months: number; taxGross: number; taxPension: number; pph21: number };
   adjustments: DraftAdjustment[];
+  commissions: DraftCommission[];
+  loans: DraftLoan[];
 };
 
 export type DraftRate = {
@@ -442,6 +448,48 @@ export function computeSlip(
     });
   }
 
+  if (inputs.commissions.length > 0) {
+    const total = inputs.commissions.reduce((sum, row) => sum + row.amount, 0);
+    const detail = inputs.commissions.map((row) => row.label).join(", ");
+    const source = `${String(inputs.commissions.length)} termin komisi ditransfer periode ini: ${detail}`;
+    drafts.push({
+      code: "komisi",
+      kind: "pendapatan",
+      label: "Komisi penjualan",
+      source: source.length > 300 ? `${source.slice(0, 297)}...` : source,
+      value: total,
+      taxable: true,
+      attendance: false,
+      sortOrder: 65,
+    });
+    drafts.push({
+      code: "komisi_ditransfer",
+      kind: "potongan",
+      label: "Komisi sudah ditransfer",
+      source: "Sudah dibayar lewat menu Komisi tim, hanya untuk dasar PPh 21",
+      value: total,
+      taxable: false,
+      attendance: false,
+      sortOrder: 190,
+    });
+  }
+
+  const loanCodes: string[] = [];
+  inputs.loans.forEach((loan, index) => {
+    const code = `kasbon:${loan.id}`;
+    loanCodes.push(code);
+    add({
+      code,
+      kind: "potongan",
+      label: `Kasbon ${loan.number}`,
+      source: `Cicilan ${formatRupiah(loan.installment)}`,
+      value: Math.min(loan.installment, loan.remaining),
+      taxable: false,
+      attendance: false,
+      sortOrder: 180 + index,
+    });
+  });
+
   inputs.adjustments.forEach((adjustment, index) => {
     if (adjustment.amount === 0) return;
     drafts.push({
@@ -516,7 +564,7 @@ export function computeSlip(
 
   const capBase = Math.round(baseSum + allowanceSum);
   let room = Math.floor((capBase * s.maxDeductionPercent) / 100);
-  for (const code of [...CAPPED, ...cappedComponents]) {
+  for (const code of [...CAPPED, ...cappedComponents, ...loanCodes]) {
     const line = drafts.find((item) => item.code === code);
     if (!line) continue;
     if (line.value > room) {
@@ -526,6 +574,11 @@ export function computeSlip(
     }
     room -= line.value;
   }
+  inputs.loans.forEach((loan) => {
+    const line = drafts.find((item) => item.code === `kasbon:${loan.id}`);
+    if (line)
+      line.source = `${line.source ?? ""}, sisa ${formatRupiah(loan.remaining - line.value)} setelah bulan ini`;
+  });
 
   if (s.bpjsEnabled && lastEmployed) {
     const last = lastEmployed;

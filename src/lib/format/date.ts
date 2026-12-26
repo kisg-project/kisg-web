@@ -1,10 +1,14 @@
-// Semua waktu disimpan UTC (timestamptz) dan ditampilkan dalam Asia/Jakarta (CLAUDE.md bagian 5).
-
 const TIME_ZONE = "Asia/Jakarta";
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   timeZone: TIME_ZONE,
   day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const monthFormatter = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "UTC",
   month: "long",
   year: "numeric",
 });
@@ -29,23 +33,23 @@ function toDate(value: Date | string): Date {
   return date;
 }
 
-/** "19 November 2026" */
 export function formatDateWIB(value: Date | string): string {
   return dateFormatter.format(toDate(value));
 }
 
-/** "14.30 WIB" */
+export function formatMonth(value: string): string {
+  return monthFormatter.format(toDate(`${value.slice(0, 7)}-01T00:00:00Z`));
+}
+
 export function formatTimeWIB(value: Date | string): string {
   return `${timeFormatter.format(toDate(value)).replace(":", ".")} WIB`;
 }
 
-/** "19 November 2026, 14.30 WIB" */
 export function formatDateTimeWIB(value: Date | string): string {
   const date = toDate(value);
   return `${formatDateWIB(date)}, ${formatTimeWIB(date)}`;
 }
 
-/** Tanggal kalender di Jakarta dalam format YYYY-MM-DD, untuk kolom `date` (misal tanggal laporan). */
 export function toJakartaDateString(value: Date | string): string {
   return isoDateFormatter.format(toDate(value));
 }

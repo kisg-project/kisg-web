@@ -40,6 +40,7 @@ import {
   PAYROLL_LATE_MODES,
   PAYROLL_LINE_KINDS,
   PAYROLL_PERIOD_STATUSES,
+  EMPLOYEE_LOAN_STATUSES,
   PPH21_SCHEMES,
   TER_CATEGORIES,
 } from "./payroll";
@@ -205,6 +206,13 @@ describe("enum Postgres sama dengan src/config", () => {
     expect(enumValues("bpjs_program")).toEqual([...BPJS_PROGRAMS]);
     expect(enumValues("ter_category")).toEqual([...TER_CATEGORIES]);
     expect(enumValues("pph21_scheme")).toEqual([...PPH21_SCHEMES]);
+  });
+
+  it("enum kasbon", () => {
+    expect(enumValues("employee_loan_status")).toEqual([...EMPLOYEE_LOAN_STATUSES]);
+    expect(sql).toMatch(/approval_doc_type add value if not exists 'kasbon'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'kasbon_diputuskan'/i);
+    expect(sql).toMatch(/notification_kind add value if not exists 'terlambat_berulang'/i);
   });
 
   it("enum pengumuman", () => {

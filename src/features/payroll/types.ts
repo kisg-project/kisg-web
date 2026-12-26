@@ -1,6 +1,7 @@
 import type { EmploymentStatus } from "@/config/hr";
 import type {
   BpjsProgram,
+  EmployeeLoanStatus,
   PayrollCalc,
   PayrollComponentKind,
   PayrollLateMode,
@@ -175,4 +176,31 @@ export type PayrollSetup = {
   bpjsRates: BpjsRate[];
   ptkp: Ptkp[];
   brackets: Pph21Bracket[];
+};
+
+export type PayrollLoanDeduction = { periodTitle: string; amount: number };
+
+export type PayrollLoan = {
+  id: string;
+  number: string;
+  userId: string;
+  fullName: string;
+  amount: number;
+  installment: number;
+  startMonth: string;
+  purpose: string;
+  status: EmployeeLoanStatus;
+  deducted: number;
+  remaining: number;
+  deductions: PayrollLoanDeduction[];
+  createdAt: string;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  closedAt: string | null;
+  closeNote: string | null;
+};
+
+export type PayrollLoans = {
+  loans: PayrollLoan[];
+  months: { value: string; label: string }[];
 };

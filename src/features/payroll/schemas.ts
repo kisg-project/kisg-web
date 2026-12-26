@@ -240,6 +240,12 @@ export const draftInputsSchema = z.object({
     pph21: money,
   }),
   adjustments: z.array(z.object({ periodId: z.string(), label: z.string(), amount: money })),
+  commissions: z
+    .array(z.object({ payoutId: z.uuid(), label: z.string(), amount: money, paidOn: isoDate }))
+    .default([]),
+  loans: z
+    .array(z.object({ id: z.uuid(), number: z.string(), installment: money, remaining: money }))
+    .default([]),
 });
 
 export const draftInputsListSchema = z.array(draftInputsSchema);
@@ -347,6 +353,44 @@ export const addPayrollLineSchema = z.object({
   note: lineNote,
 });
 export type AddPayrollLineInput = z.infer<typeof addPayrollLineSchema>;
+
+export const requestLoanSchema = z
+  .object({
+    id: z.uuid(),
+    userId: z.uuid({ error: "Pilih karyawan." }),
+    amount: int(10_000, 1_000_000_000, "Nominal kasbon Rp10.000 sampai Rp1.000.000.000."),
+    installment: int(
+      10_000,
+      1_000_000_000,
+      "Cicilan per bulan minimal Rp10.000 dan tidak melebihi kasbon.",
+    ),
+    startMonth: date("Pilih bulan mulai potong."),
+    purpose: z
+      .string()
+      .trim()
+      .min(5, "Tulis keperluan kasbon 5 sampai 300 karakter.")
+      .max(300, "Tulis keperluan kasbon 5 sampai 300 karakter."),
+  })
+  .superRefine((value, ctx) => {
+    if (value.installment > value.amount)
+      ctx.addIssue({
+        code: "custom",
+        message: "Cicilan per bulan minimal Rp10.000 dan tidak melebihi kasbon.",
+        path: ["installment"],
+      });
+  });
+export type RequestLoanInput = z.infer<typeof requestLoanSchema>;
+
+export const closeLoanSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(["dibatalkan", "lunas"]),
+  note: z
+    .string()
+    .trim()
+    .min(5, "Tulis alasan 5 sampai 300 karakter.")
+    .max(300, "Tulis alasan 5 sampai 300 karakter."),
+});
+export type CloseLoanInput = z.infer<typeof closeLoanSchema>;
 
 export const pph21BracketSchema = z
   .object({
