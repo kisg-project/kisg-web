@@ -380,12 +380,13 @@ export async function getMyWorkReports(
 export interface DayOff {
   leave: { id: string; typeName: string; half: "pagi" | "siang" | null } | null;
   holiday: string | null;
+  overtime: { id: string; startsAt: string; endsAt: string } | null;
 }
 
 export async function getMyDayOff(userId: string): Promise<DayOff> {
   const supabase = await createSupabaseServerClient();
   const date = todayWib();
-  const [leave, holiday] = await Promise.all([
+  const [leave, holiday, overtime] = await Promise.all([
     supabase
       .from("leave_requests")
       .select("id, type_name, half")
@@ -397,12 +398,24 @@ export async function getMyDayOff(userId: string): Promise<DayOff> {
       .limit(1)
       .maybeSingle(),
     supabase.from("public_holidays").select("name").eq("holiday_on", date).maybeSingle(),
+    supabase
+      .from("overtime_requests")
+      .select("id, starts_at, ends_at")
+      .eq("user_id", userId)
+      .eq("status", "disetujui")
+      .eq("work_date", date)
+      .order("starts_at")
+      .limit(1)
+      .maybeSingle(),
   ]);
   return {
     leave: leave.data
       ? { id: leave.data.id, typeName: leave.data.type_name, half: leave.data.half }
       : null,
     holiday: holiday.data?.name ?? null,
+    overtime: overtime.data
+      ? { id: overtime.data.id, startsAt: overtime.data.starts_at, endsAt: overtime.data.ends_at }
+      : null,
   };
 }
 

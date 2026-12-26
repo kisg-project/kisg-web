@@ -57,6 +57,8 @@ import { LetterApprovalCard } from "@/features/letters";
 import { getLettersByIds } from "@/features/letters/server";
 import { LeaveApprovalCard } from "@/features/leave";
 import { getLeaveRequestsByIds } from "@/features/leave/server";
+import { OvertimeApprovalCard } from "@/features/overtime";
+import { getOvertimeRequestsByIds } from "@/features/overtime/server";
 import { getPriceListsByIds } from "@/features/units/server";
 import { formatDateTimeWIB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -148,6 +150,7 @@ export default async function ApprovalInboxPage() {
     trainings,
     letters,
     leaves,
+    overtimes,
   ] = await Promise.all([
     getExceptionsByIds(idsOf("absen_luar_lokasi")),
     getCorrectionsByIds(idsOf("koreksi_absen")),
@@ -165,11 +168,13 @@ export default async function ApprovalInboxPage() {
     getTrainingRequestsByIds(idsOf("pelatihan")),
     getLettersByIds(idsOf("surat_hr")),
     getLeaveRequestsByIds(idsOf("cuti")),
+    getOvertimeRequestsByIds(idsOf("lembur")),
   ]);
   const warningOf = new Map(warnings.map((item) => [item.id, item]));
   const trainingOf = new Map(trainings.map((item) => [item.id, item]));
   const letterOf = new Map(letters.map((item) => [item.id, item]));
   const leaveOf = new Map(leaves.map((item) => [item.id, item]));
+  const overtimeOf = new Map(overtimes.map((item) => [item.id, item]));
   const changeOf = new Map(changes.map((item) => [item.id, item]));
   const contractOf = new Map(contracts.map((item) => [item.id, item]));
   const priceListOf = new Map(priceLists.map((item) => [item.id, item]));
@@ -260,6 +265,20 @@ export default async function ApprovalInboxPage() {
         return item
           ? [
               <LeaveApprovalCard
+                key={task.id}
+                item={item}
+                fingerprint={fingerprint}
+                face={faceStatus.enrolled}
+                context={context(task)}
+              />,
+            ]
+          : [];
+      }
+      if (task.docType === "lembur") {
+        const item = overtimeOf.get(task.docId);
+        return item
+          ? [
+              <OvertimeApprovalCard
                 key={task.id}
                 item={item}
                 fingerprint={fingerprint}

@@ -15,7 +15,7 @@ import {
   signerUserAgent,
 } from "@/features/approvals/server";
 import { notify } from "@/features/notifications/server";
-import { formatDateWIB } from "@/lib/format";
+import { formatDateWIB, formatTimeWIB } from "@/lib/format";
 import { areaName } from "@/lib/geo/reverse-geocode";
 import { ActionError, adminActionClient, authActionClient } from "@/lib/safe-action";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -353,6 +353,12 @@ const DECISION = {
     key: "cuti",
     table: "leave_requests",
   },
+  lembur: {
+    rpc: "decide_overtime_request",
+    label: "Pengajuan lembur",
+    key: "lembur",
+    table: "overtime_requests",
+  },
 } as const;
 
 export const decideExceptionAction = authActionClient
@@ -608,6 +614,31 @@ export const decideExceptionAction = authActionClient
                 : `${formatDateWIB(request.starts_on)} sampai ${formatDateWIB(request.ends_on)}`),
             href: `/portal/cuti?cuti=${parsedInput.id}`,
             dedupeKey: `cuti:${parsedInput.id}:diputuskan`,
+            email: true,
+          },
+        );
+      }
+      return { verifyCode: parsed.data.verify_code, final: true };
+    }
+    if (docType === "lembur") {
+      const { data: request } = await createSupabaseAdminClient()
+        .from("overtime_requests")
+        .select("number, user_id, requested_by, work_date, starts_at, ends_at")
+        .eq("id", parsedInput.id)
+        .maybeSingle();
+      if (request) {
+        await notify(
+          [...new Set([request.user_id, request.requested_by])].filter(
+            (person) => person !== ctx.userId,
+          ),
+          {
+            kind: "lembur_diputuskan",
+            title: `Lembur ${request.number} ${verdict}`,
+            body:
+              parsedInput.note ??
+              `${formatDateWIB(request.work_date)}, ${formatTimeWIB(request.starts_at)} sampai ${formatTimeWIB(request.ends_at)}`,
+            href: `/portal/lembur?lembur=${parsedInput.id}`,
+            dedupeKey: `lembur:${parsedInput.id}:diputuskan`,
             email: true,
           },
         );

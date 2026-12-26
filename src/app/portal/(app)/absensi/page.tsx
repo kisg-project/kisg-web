@@ -12,6 +12,7 @@ import {
   Logout03Icon,
   TimeQuarterPassIcon,
   TaskDaily01Icon,
+  WorkHistoryIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type AppIcon } from "@/components/shared/icon";
 import { PageHeader } from "@/components/shared/page-header";
@@ -248,10 +249,19 @@ export default async function AttendancePage() {
         </ol>
         {today ? <ClockPlaces day={today} /> : null}
         {off ? (
-          <p className="text-orange-800 dark:text-orange-200 flex items-center gap-2 rounded-xl bg-orange-50 px-3 py-3 text-[0.8125rem] font-semibold dark:bg-neutral-900">
+          <p className="flex items-center gap-2 rounded-xl bg-orange-50 px-3 py-3 text-[0.8125rem] font-semibold text-orange-900 dark:bg-neutral-900 dark:text-orange-100">
             <Icon icon={CalendarRemove01Icon} className="size-5 shrink-0" />
             {off}
           </p>
+        ) : null}
+        {dayOff.overtime && !today?.clockOutAt ? (
+          <Link
+            href={`/portal/lembur?lembur=${dayOff.overtime.id}`}
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-violet-50 px-3 py-3 text-[0.8125rem] font-semibold text-violet-900 dark:bg-neutral-900 dark:text-violet-100"
+          >
+            <Icon icon={WorkHistoryIcon} className="size-5 shrink-0" />
+            {`Lembur hari ini ${formatTimeWIB(dayOff.overtime.startsAt)} sampai ${formatTimeWIB(dayOff.overtime.endsAt)}. Clock out setelah lembur selesai.`}
+          </Link>
         ) : null}
         {next ? (
           <Button
